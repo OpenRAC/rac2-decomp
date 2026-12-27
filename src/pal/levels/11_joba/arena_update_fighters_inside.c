@@ -96,7 +96,7 @@ extern u8 g_game_flag_table[];
 extern s32 g_arena_challenge_index_l11 __attribute__((sda));
 extern s32 arena_queue_voice_line(u8 *, s32);
 extern void arena_run_member_handlers_pal(u8 *);
-extern void load_scene_chunk_pal(s32, void *);
+extern void level_load_chunk_pal(s32, void *);
 extern s32 arena_get_challenge_flag_index(s32);
 extern void hero_reset_position_and_direction_pal(s32, f32 *, s32, s32);
 
@@ -113,7 +113,7 @@ void arena_reset_encounter_pal(Moby *obj) {
         state->camera_guide = 0;
     }
     if (g_level_chunks_l11.current != 0) {
-        load_scene_chunk_pal(0, state->request_key);
+        level_load_chunk_pal(0, state->request_key);
     }
     vec_clear_128(buf);
     if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {

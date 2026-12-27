@@ -55,7 +55,7 @@ void spinning_effect_update_pal(Moby *obj) {
     ctl->dist = value;
     if (g_spinning_effect_far_hero_distance <= value) obj->alpha = 255;
     gravity_get_up_direction(obj->position, axis, 0);
-    if (flag_set_first_pending(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
+    if (moby_enters_state(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
     if (obj->state == 0) {
         qzero_nc(rot);
         rot[2] = PAL_SPEED(PER_SEC(DEG(65)));

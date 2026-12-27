@@ -35,12 +35,12 @@ void effect_controller_spawn(void) {
     state->child_08 = CreateMoby(MOBY_CLASS_SHAPE_A);
     state->child_0C = CreateMoby(MOBY_CLASS_SHAPE_B);
     if ((unsigned char *)state->child_08) {
-        **(int **)((unsigned char *)state->child_08 + 0x68) = 0;
+        *((int *)((Moby *)state->child_08)->pvars) = 0;
         ((unsigned char *)state->child_08)[0x30] = 0xFF;
         state->child_08->draw_dist = 0xFF;
     }
     if ((unsigned char *)state->child_0C) {
-        **(int **)((unsigned char *)state->child_0C + 0x68) = 0;
+        *((int *)((Moby *)state->child_0C)->pvars) = 0;
         ((unsigned char *)state->child_0C)[0x30] = 0xFF;
         state->child_0C->draw_dist = 0xFF;
     }

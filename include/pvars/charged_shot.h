@@ -1,6 +1,8 @@
 #ifndef PVARS_CHARGED_SHOT_H
 #define PVARS_CHARGED_SHOT_H
 
+struct Moby;
+
 #include "common.h"
 
 /*
@@ -17,7 +19,7 @@ typedef struct ChargedShotVars {
     /* 0x30 */ f32 up[4];
     /* 0x40 */ s16 in_flight;
     /* 0x42 */ s16 can_hit_owner;
-    /* 0x44 */ void *owner;
+    /* 0x44 */ struct Moby *owner;
     /* 0x48 */ f32 turn_velocity[2];
     /* 0x50 */ f32 direction[4];
 } ChargedShotVars;

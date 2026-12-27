@@ -32,7 +32,7 @@ typedef struct {
     float mat[16];
 } HeroLockOnObject;
 
-extern unsigned char g_inventory_have_flags[] __attribute__((sda));
+extern unsigned char g_has_levitator[] __attribute__((sda));
 extern HeroLockOnObject *g_target_list_l00[];
 extern PartTexByType g_particle_texture_table_l00;
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
@@ -51,7 +51,7 @@ void hero_update_lock_on_weapon_fire_pal(void) {
     Particle *effect;
     WeaponRow *record;
 
-    if (g_hero.beam_hit && !g_hero.vehicle_mode && (g_inventory_have_flags[1] || g_inventory_have_flags[0x41])) {
+    if (g_hero.beam_hit && !g_hero.vehicle_mode && (g_has_levitator[1] || g_has_levitator[0x41])) {
         if ((hero_slot_item_id(3) == ITEM_THRUSTER_PACK || hero_slot_item_id(3) == ITEM_HELI_PACK) && !g_hero.pack_disabled) {
             if (fast_dec_word_timer(&g_hero.beam_timer)) {
                 HeroLockOnObject *object;
@@ -83,7 +83,7 @@ void hero_update_lock_on_weapon_fire_pal(void) {
                 if (angle > DEG(80) && g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level) {
                     Moby *weapon = g_hero.items[3].moby2;
                     weapon->glow_color = 0x800000ff;
-                    weapon->flags |= 0x10;
+                    weapon->flags |= MOBY_GLOWS;
                     qcopy(scratch_vec, g_hero.glow_pos[3]);
                     moby_transform_joint_to_world(weapon, 6, spark_a);
                     moby_transform_joint_to_world(weapon, 7, spark_b);

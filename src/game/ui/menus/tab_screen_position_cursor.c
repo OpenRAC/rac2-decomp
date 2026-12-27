@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -39,7 +40,7 @@ void tab_screen_update_list(UiTabScreen *self, int arg)
     *(int *)(indices + (self->tab << 2)) = option_list_get_selected(child);
     indices += self->tab << 2;
     if (old != *(int *)indices)
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
 }
 
 /* tab_screen_switch_tab -- the object's index picks one of three per-index records.
@@ -73,7 +74,7 @@ void tab_screen_switch_tab(UiTabScreen *self, int idx)
     }
     records = (idx == 0) ? (float *)self->tab_rows[0] : ((idx == 1) ? (float *)self->tab_rows[1] : (float *)self->tab_rows[2]);
     option_list_set_rows(child, records);
-    label_set_text(&self->title, GetLocalizedString((idx == 0) ? 0x2D55 : ((idx == 1) ? 0x2D56 : 0x31FE)));
+    label_set_text(&self->title, GetLocalizedString((idx == 0) ? TEXT_HELP : ((idx == 1) ? TEXT_OPTIONS : TEXT_SPECIALS_MENU)));
     sprite_set_frame(&self->back, scale);
     sprite_set_frame(&self->frame, scale);
     sprite_set_frame(&self->border, scale);

@@ -22,7 +22,7 @@ void moby_start_drop(Moby *self, s32 quiet) {
     L03Vars9C38 *vars = self->pvars;
 
     if (self->state != 2) {
-        self->flags = (self->flags & 0xFFBE) | 0x1000;
+        self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
         self->collision = ((s32 *)self->pclass)[4];
         moby_set_state(self, 2, -1);
         qcopy(self->position, vars);
@@ -33,7 +33,7 @@ void moby_start_drop(Moby *self, s32 quiet) {
                           g_slim_ship_turn_rate * PER_SEC_SQ(1), g_slim_ship_accel * PER_SEC(1));
         }
     }
-    self->flags |= 0x400;
+    self->flags |= MOBY_HAS_SHADOW;
     moby_update_ground_check(self);
     vars->state = 4;
 }

@@ -28,7 +28,7 @@ void beam_slots_draw(Moby *spawner) {
         if (!g_beam_slot_key[i] || g_beam_slot_state[i] < 2) continue;
         first_strip = i * 2;
         second_strip = first_strip + 1;
-        if (level_is_resident_flag_clear()) {
+        if (game_is_playing()) {
             *phase -= 0.2f;
             if (*phase <= -8.0f) *phase += 8.0f;
         }

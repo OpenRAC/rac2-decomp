@@ -94,7 +94,7 @@ int item_help_page_draw(void) {
 }
 
 extern UiState *g_ui[] __attribute__((sda));
-extern char g_menu_item_table_first[];
+extern char g_weapons_page_items[];
 extern char g_preview_extra_value_first[];
 
 /* Sets up the first model preview object of the menu with its model data. */
@@ -102,14 +102,14 @@ int weapon_help_page_enter(void)
 {
     if (g_ui[0] != 0) {
         item_list_screen_set_title_mode(&g_ui[0]->item_list_screen, 0);
-        item_list_screen_fill(&g_ui[0]->item_list_screen, g_menu_item_table_first);
+        item_list_screen_fill(&g_ui[0]->item_list_screen, g_weapons_page_items);
         item_list_screen_reset(&g_ui[0]->item_list_screen);
         item_list_screen_set_extra_value(&g_ui[0]->item_list_screen, g_preview_extra_value_first);
     }
     return 0;
 }
 
-extern char g_menu_item_table_second[];
+extern char g_gadgets_page_items[];
 extern char g_preview_extra_value_second[];
 
 /* Sets up the second model preview object of the menu with its model data. */
@@ -117,7 +117,7 @@ int gadget_help_page_enter(void)
 {
     if (g_ui[0] != 0) {
         item_list_screen_set_title_mode(&g_ui[0]->item_list_screen, 1);
-        item_list_screen_fill(&g_ui[0]->item_list_screen, g_menu_item_table_second);
+        item_list_screen_fill(&g_ui[0]->item_list_screen, g_gadgets_page_items);
         item_list_screen_reset(&g_ui[0]->item_list_screen);
         item_list_screen_set_extra_value(&g_ui[0]->item_list_screen, g_preview_extra_value_second);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -19,8 +20,8 @@
 
 /* An offset from a macro-addressed symbol is two words long and never fills a
    delay slot, while a bare macro-addressed scalar can. Retail shows both. */
-extern u8 g_level_flag_bytes[] MACRO_ADDR, g_str_debug_message_l17[] MACRO_ADDR, g_cheats MACRO_ADDR;
-#define g_joint_destroy_flag g_level_flag_bytes[2]
+extern u8 g_visited_snivelak[] MACRO_ADDR, g_str_debug_message_l17[] MACRO_ADDR, g_cheats MACRO_ADDR;
+#define D_001A7BDA D_001A7BD8[2]
 #define g_price_use_high_flag D_L17_001A7C88[7]
 extern s32 g_weapon_wheel_slot_seven_l17[] MACRO_ADDR;
 #define BUSY D_L17_001B2964[1]
@@ -49,7 +50,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
     moby_reset_matching_effects(obj);
     switch (obj->state) {
     case 0:
-        if (g_joint_destroy_flag) goto destroy;
+        if (g_visited_damosel) goto destroy;
         if (g_object_state_flags_g & 0x200) {
             s32 bolts = g_player_bolts;
             if (PRICE_LT(bolts)) moby_set_state(obj, 3, -1);
@@ -70,7 +71,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
         BUSY = 1;
         if (g_current_game_mode_l17 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             BUSY = 0;
@@ -79,7 +80,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
                 hero_reset_position_and_direction(p + 0x30, p + 0x70, 0, 1);
             }
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
+            obj->flags &= ~MOBY_HIDDEN;
             {
                 s32 bolts = g_player_bolts;
                 if (PRICE_LT(bolts)) moby_set_state(obj, 3, -1);
@@ -97,7 +98,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d7, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_TELESCREEN_TRANSMISSION, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
         }
         break;
@@ -112,7 +113,7 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 4.f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d8, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
+            text_print_localized_formatted(TEXT_BUY_TELESCREEN_TRANSMISSION_FOR_BOLTS, g_price_use_high_flag ? g_vendor_price_table_l17.price_high : g_vendor_price_table_l17.price, -1);
             level_apply_index_for_key(obj);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l17, 0x8a)) {
                 req_push_queue(&g_request_queue_l17, 0x12);
@@ -126,13 +127,13 @@ void UpdateBoltPurchaseMoby(Moby *obj) {
         BUSY = 1;
         if (g_current_game_mode_l17 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             BUSY = 0;
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
-            if (!g_joint_destroy_flag) {
+            obj->flags &= ~MOBY_HIDDEN;
+            if (!g_visited_damosel) {
                 {
                     s32 bolts = g_player_bolts;
                     g_player_bolts = bolts - (g_price_use_high_flag ? g_vendor_price_high : g_vendor_price_low);
@@ -153,7 +154,7 @@ destroy:
     if (obj->state) {
         if (!obj->next_seq && FastDecTimer(&((BoltPurchaseVars *)data)->idle_delay))
             ((BoltPurchaseVars *)data)->idle_delay = FloatToInt(math_random_float_range(1200.f, 2400.f));
-        else if ((obj->anim_flags & 2) && obj->next_seq)
+        else if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 10);
     }
 

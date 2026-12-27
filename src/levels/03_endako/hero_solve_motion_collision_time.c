@@ -145,8 +145,8 @@ void level_update_objects(void)
         object = g_scene_playback_state_l03.objects[i];
         if (object != 0 && object->oclass == 0xE29 /* moby class 3625 */)
             object->flags |= 0x800;
-        if (object->oclass == 0xD54 /* moby class 3412 */)
-            UpdateEquipmentPieces(object);
+        if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(object);
         if (object != 0 && object->oclass == MOBY_CLASS_TV_SCREENS) {
             u8 *vars = object->pvars;
             if (vars != 0)

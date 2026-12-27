@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "game/gameplay.h"
@@ -15,7 +16,7 @@
 extern unsigned char g_game_flag_table[0x100];
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern RequestQueue g_request_queue_l02;
@@ -39,9 +40,9 @@ void portal_update_pal(Moby *obj) {
         qcopy(vars->start_position, obj->position);
         qcopy(vars->start_rotation, obj->rot);
         level_row = g_current_map_index[0] << 4;
-        vars->is_done = g_moby_group_flags[obj->mission + level_row] >> 7;
-        if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
-            if (vars->linked_moby) moby_set_flag_bit(&g_moby_pool_start_l02[vars->linked_moby], 1);
+        vars->is_done = g_saved_mission_flags[obj->mission + level_row] >> 7;
+        if (g_saved_mission_flags[obj->mission + level_row] & 0x80) {
+            if (vars->linked_moby) moby_switch(&g_moby_pool_start_l02[vars->linked_moby], 1);
         }
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && g_game_flag_table[PROGRESS_SHIP_ARRIVAL_SCENE] == 26) {
             state_set_flag_one();
@@ -66,23 +67,23 @@ void portal_update_pal(Moby *obj) {
                 if (currentLevel == LEVEL_JAMMING_ARRAY) {
                     TryClaimNotice(8, 0x1303, 1);
                 } else {
-                    TryClaimNotice(8, g_moby_group_flags[obj->mission + (currentLevel << 4)] & 0x80 ? 0x131F : 0x1302, 1);
+                    TryClaimNotice(8, MISSION_IS_DONE_ON(currentLevel, obj->mission) ? 0x131F : 0x1302, 1);
                     dest_level = 26;
                 }
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
-                    data_set_small_value_and_refresh(dest_level, 1);
+                    level_leave_for(dest_level, 1);
                     if (dest_level == 26) g_game_flag_table[PROGRESS_JAMMING_ARRAY_FOUND] = 1;
                 }
             }
         }
-        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && (g_moby_group_flags[0x1a0 + obj->mission] & 0x80)) {
+        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && (g_saved_mission_flags[0x1a0 + obj->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
             if (req_push_queue(&g_request_queue_l02, 0xa7)) {
                 req_push_queue(&g_request_queue_l02, 4);
                 req_push_queue(&g_request_queue_l02, 0xa8);
                 req_launch_queued(&g_request_queue_l02);
-                game_set_stored_value_pair(moby_call_helper_two_one, obj);
+                cutscene_set_end_callback(moby_call_helper_two_one, obj);
                 g_hero.vent_updraft = 0;
                 moby_mark_flag_and_append_to_list(4);
                 moby_set_state(obj, 3, -1);

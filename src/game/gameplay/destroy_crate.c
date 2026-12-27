@@ -110,8 +110,8 @@ void DestroyCrate(Moby *self, int explode, CrateHit *hit)
             part_spawn_masked_debris((char *)self, kind, velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         }
     }
-    self->state = 3;
-    self->flags |= 1;
+    self->state = CRATE_BREAKS;
+    self->flags |= MOBY_HIDDEN;
     self->command = 15;
     self->collision = 0;
     if (explode) {

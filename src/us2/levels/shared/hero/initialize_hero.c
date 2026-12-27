@@ -26,7 +26,7 @@ typedef struct { Vec4 pos, rot; } Placement;
 extern int g_current_map_index_word[] __attribute__((sda));
 extern int g_menu_choice_table[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
-extern unsigned char g_barlow_hint_inside_flag[] __attribute__((sda));
+extern unsigned char g_has_heli_pack[] __attribute__((sda));
 extern Moby *g_moby_pool_start_l00[] __attribute__((sda));
 extern Moby *g_moby_pool_end_l00[] __attribute__((sda));
 extern int g_spherical_world_l00[] __attribute__((sda));
@@ -62,7 +62,7 @@ void InitializeHero_us2(void)
             FastVecAdd(&far, &far, g_hero.motion.pos);
             if (CollLine(&near, &far, 2, ((Moby *)g_hero.moby), 0) != 0)
                 qcopy(g_hero.motion.pos, &g_collision_hit_l00.point.q);
-            ((Moby *)g_hero.moby)->flags |= 2;
+            ((Moby *)g_hero.moby)->flags |= MOBY_NO_UPDATE;
             g_hero.own_moby = ((Moby *)g_hero.moby);
             g_hero.motion.rot[2] = ((Moby *)g_hero.moby)->rot[2];
             qcopy(g_hero.motion.pos, &((Moby *)g_hero.moby)->position);
@@ -93,10 +93,10 @@ void InitializeHero_us2(void)
         g_hero.sound_slots[i] = -1;
     g_hero.reach_distance = 2.125f;
     g_hero.reach_height = 1.25f;
-    if (*(int *)g_player_stats.unk_000 == 0)
+    if (g_player_stats.max_health == 0)
         hero_update_collection_progress_us2();
     g_hero.health.vehicle_mode_hp = 4;
-    g_hero.health.hp = *(int *)g_player_stats.unk_000;
+    g_hero.health.hp = g_player_stats.max_health;
     g_hero.health.saved_hp = g_hero.health.hp;
     g_hero.idle_look_timer = math_random_int_range(180, 300);
     g_hero.idle_look_ease_rate = 0.007f;
@@ -105,7 +105,7 @@ void InitializeHero_us2(void)
     if (g_spherical_world_l00[0] != 0)
         qcopy(g_hero.motion.gravity_point, g_spherical_world_center_l00);
     g_hero.beam_hit = 0;
-    if (g_barlow_hint_inside_flag[0] == 0)
+    if (g_has_heli_pack[0] == 0)
         g_hero.pack_disabled = 1;
 }
 

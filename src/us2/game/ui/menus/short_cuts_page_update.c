@@ -45,14 +45,14 @@ int short_cuts_page_update_us2(void)
             if (g_special_item_collected_flags[g_eight_entry_cursor] != 0) {
                 snd_play_from_global_bank(4, 0, 0);
                 switch (g_eight_entry_cursor) {
-case 0:            g_arena_state_flag = 2; data_set_small_value_and_refresh(2, 1); break;
-case 1:            g_arena_state_flag = 3; data_set_small_value_and_refresh(4, 1); break;
-case 2:            g_arena_state_flag = 3; data_set_small_value_and_refresh(11, 1); break;
-case 3:            g_arena_state_flag = 2; data_set_small_value_and_refresh(11, 1); break;
-case 4:            g_arena_state_flag = 1; data_set_small_value_and_refresh(26, 1); break;
-case 5:            g_arena_state_flag = 1; data_set_small_value_and_refresh(22, 1); break;
-case 6:            g_arena_state_flag = 1; data_set_small_value_and_refresh(23, 1); break;
-case 7:            g_arena_state_flag = 1; if (g_current_map_index != 21) g_saved_map_index = g_current_map_index; data_set_small_value_and_refresh(21, 1); break;
+case 0:            g_arena_state_flag = 2; level_leave_for(2, 1); break;
+case 1:            g_arena_state_flag = 3; level_leave_for(4, 1); break;
+case 2:            g_arena_state_flag = 3; level_leave_for(11, 1); break;
+case 3:            g_arena_state_flag = 2; level_leave_for(11, 1); break;
+case 4:            g_arena_state_flag = 1; level_leave_for(26, 1); break;
+case 5:            g_arena_state_flag = 1; level_leave_for(22, 1); break;
+case 6:            g_arena_state_flag = 1; level_leave_for(23, 1); break;
+case 7:            g_arena_state_flag = 1; if (g_current_map_index != 21) g_saved_map_index = g_current_map_index; level_leave_for(21, 1); break;
     }
 } else {
                 snd_play_from_global_bank(5, 0, 0);

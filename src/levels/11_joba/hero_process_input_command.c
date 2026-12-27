@@ -10,7 +10,7 @@
 
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_active_l11 __attribute__((sda));
-extern u8 g_hero_input_enabled __attribute__((sda));
+extern u8 g_has_gravity_boots __attribute__((sda));
 
 /* Reads the newest button command and sets the hero's attack, jump, cancel and hover flags. It then starts the matching hero state, such as a swing, a jump or a glide. */
 void hero_process_input_command(void)
@@ -31,7 +31,7 @@ void hero_process_input_command(void)
     if (command == GROUND_MAGNET && !g_hero.grab_lockout &&
         (!g_hero.frames_off_ground || g_hero.ground_distance < 2.5f)) {
         g_hero.on_magnet_ground = 1;
-        if (!g_hero.vehicle_mode && g_hero_input_enabled) g_hero.magnet_mode = 1;
+        if (!g_hero.vehicle_mode && g_has_gravity_boots) g_hero.magnet_mode = 1;
     }
     if (command == GROUND_QUICKSAND) g_hero.on_quicksand = 1;
     if (command == GROUND_DEADLY) g_hero.on_deadly_ground = 1;

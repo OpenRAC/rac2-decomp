@@ -1,13 +1,13 @@
 #include "common.h"
 
-extern unsigned char g_level_progress_flags[28][4];
+extern unsigned char g_platinum_bolts[28][4];
 
 extern int save_count_entries_above_threshold_us2(int index);
 
 extern int g_level_value_table[21];
 
 /* Sums the counts of every entry but 26, and clamps the total to 0..40. */
-int save_count_filled_slots_us2(void)
+int count_platinum_bolts_us2(void)
 {
     int count = 0;
     int i;
@@ -35,13 +35,13 @@ int save_count_entries_above_threshold_us2(int index)
     int j;
 
     for (i = 0; i < 4; i++) {
-        if (g_level_progress_flags[index][i] != 0) {
+        if (g_platinum_bolts[index][i] != 0) {
             count++;
         }
     }
     if (index == 2) {
         for (j = 0; j < 4; j++) {
-            if (g_level_progress_flags[26][j] != 0) {
+            if (g_platinum_bolts[26][j] != 0) {
                 count++;
             }
         }

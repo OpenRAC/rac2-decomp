@@ -35,12 +35,12 @@ extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern int g_leviathan_particle_param __attribute__((sda));
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int leviathan_update_helper_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern char *cam_alloc_override_slot_pal(int);
 extern void SetDeathBits_pal(void *,int,int);
-extern int math_is_value_within_step_pal(void *,float);
+extern int moby_anim_passes_pal(void *,float);
 extern Moby *cam_moby_create_pal(void *,int,int,int,void *,void *,void *,int,float,float);
 extern void leviathan_draw_charge_flash(void *), part_emit_beam_muzzle_glow(void *), DrawGrelbinBeamEffect(void *);
 extern void moby_tick_timers_age(void *);
@@ -150,17 +150,17 @@ void leviathan_update_pal(Moby *obj)
         if (obj->anim_flags&MOBY_ANIM_ENDED) {SetDeathBits_pal(obj,0,3);DeleteMoby(obj);return;}
     {
     HomingCollectibleVars *childState;
-    if (vars->info.health<=0.0f && math_is_value_within_step_pal(obj,37.0f) && !(g_level_checkpoint_l19.mobys.gone[(s16)(flags=(u16)obj->uid)])) {
-        int counts=g_moby_nibble_table[((s32)(flags<<16)>>17)+(g_current_map_index<<10)];
+    if (vars->info.health<=0.0f && moby_anim_passes_pal(obj,37.0f) && !(g_level_checkpoint_l19.mobys.gone[(s16)(flags=(u16)obj->uid)])) {
+        int counts=g_moby_kill_counts[((s32)(flags<<16)>>17)+(g_current_map_index<<10)];
         if (!((flags&1) ? (counts>>4)&7 : counts&7)) {
             spawnedActor=CreateMoby(MOBY_CLASS_HOMING_COLLECTIBLE);
             if (spawnedActor) {
                 u16 id=(u16)obj->uid;
                 if (id&1) {
-                    u8 *marks=g_moby_nibble_table+(((s32)(id<<16)>>17)+(g_current_map_index<<10));
+                    u8 *marks=g_moby_kill_counts+(((s32)(id<<16)>>17)+(g_current_map_index<<10));
                     if (((*marks>>4)&7)!=7) *marks+=0x10;
                 } else {
-                    u8 *marks=g_moby_nibble_table+(((s32)(id<<16)>>17)+(g_current_map_index<<10));
+                    u8 *marks=g_moby_kill_counts+(((s32)(id<<16)>>17)+(g_current_map_index<<10));
                     if ((*marks&7)!=7) *marks+=1;
                 }
                 spawnedActor->alpha=0x50;
@@ -240,7 +240,7 @@ void leviathan_update_pal(Moby *obj)
         }
         break;
     case LEVIATHAN_DIVES:
-        if (math_is_value_within_step_pal(obj,13.0f)) PlayMobySound(4,0,obj);
+        if (moby_anim_passes_pal(obj,13.0f)) PlayMobySound(4,0,obj);
         if (moby_get_anim_value(obj)>17.0f && obj->seq==2) {
             obj->anim_speed=0.5f;gfx_add_draw_callback_first(leviathan_draw_charge_flash,obj);
             if (obj->anim_flags&MOBY_ANIM_ENDED) {
@@ -316,7 +316,7 @@ void leviathan_update_pal(Moby *obj)
                 if (obj->next_seq!=1) anim_start_blended_pal(obj,1,0,8);
             }
         }
-        if (math_is_value_within_step_pal(obj,11.0f) && obj->seq==6) {
+        if (moby_anim_passes_pal(obj,11.0f) && obj->seq==6) {
             Moby *next;
             Moby *dead=vars->aim.moby;
             --g_active_yeti_count;

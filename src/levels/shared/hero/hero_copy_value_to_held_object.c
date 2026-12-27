@@ -465,7 +465,7 @@ void bot_update_head_tilt(Moby *object) {
     int look_at_point;
 
     if (fast_dec_word_timer(state->unk_384) != 0) {
-        if (object->behavior == 2) {
+        if (object->behavior == BOT_ATTACKS) {
             *(float *)&state->unk_384[4] = math_random_signed_float_range(5.0f, 60.0f) * 0.017453294f;
             *(float *)&state->unk_384[8] = math_random_float_range(-20.0f, 0.0f) * 0.017453294f;
             *(int *)state->unk_384 = math_random_int_range(30, 45);
@@ -529,7 +529,7 @@ unsigned char *moby_find_nearest_tilt_target(Moby *object) {
                 continue;
             if (entity->state == MOBY_DELETED)
                 continue;
-            if (entity->flags & 0x1000) {
+            if (entity->flags & MOBY_IS_TARGET) {
                 if (entity->pclass->type == 5) {
                     if (math_fabs(object->position[2] - entity->position[2]) < 1.5f) {
                         if (route_check_points(vars->route, object->position, entity->position)) {
@@ -693,7 +693,7 @@ typedef struct {
     int ids[8];
     unsigned int ref220;
     unsigned char pad1[0x354 - 0x224];
-    unsigned char *target;
+    Moby *target;
 } L03SeekState;
 
 /* Picks the object's target or a nearer reachable entity (type 0x972) from its eight groups,
@@ -711,7 +711,7 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
     int can_reach;
     int i;
 
-    best_distance = fast_vec_dist(object->position, vars->target + 0x10);
+    best_distance = fast_vec_dist(object->position, vars->target->position);
     chosen = vars->target;
     if (route_check_points(vars->ref220, object->position, chosen + 0x10))
         reachable = vars->target;

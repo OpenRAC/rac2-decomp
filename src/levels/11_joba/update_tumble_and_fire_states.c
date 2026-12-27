@@ -45,7 +45,7 @@ void UpdateTumbleAndFireStates(Moby *object)
     FastDiffRots(object->rot[2], angle);
     switch (object->state) {
     case 3:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             height = object->position[2];
             height -= g_enemy_height_step_l11;
             object->rot[2] = angle;
@@ -78,7 +78,7 @@ void UpdateTumbleAndFireStates(Moby *object)
         }
         break;
     case 4:
-        result = flag_set_first_pending(object);
+        result = moby_enters_state(object);
         aim = &state->pad_2BC[4];
         if (result) {
             if (object->next_seq != 7)
@@ -101,14 +101,14 @@ void UpdateTumbleAndFireStates(Moby *object)
         }
         break;
     case 5:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             object->command = 0;
             if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 3);
             state->fire_timer = 0;
         } else {
             if (object->command == 0) {
-                if (object->anim_flags & 2) {
+                if (object->anim_flags & MOBY_ANIM_ENDED) {
                     object->command = 1;
                     if (object->next_seq != 4)
                         anim_start_blended(object, 4, 0, 7);
@@ -116,7 +116,7 @@ void UpdateTumbleAndFireStates(Moby *object)
                     goto attack;
                 }
             }
-            if (object->command == 3 && (object->anim_flags & 2))
+            if (object->command == 3 && (object->anim_flags & MOBY_ANIM_ENDED))
                 moby_set_state(object, 4, -1);
         }
 attack:
@@ -146,7 +146,7 @@ attack:
         object->position[2] += g_enemy_height_step_l11;
         break;
     case 6:
-        if (flag_set_first_pending(object))
+        if (moby_enters_state(object))
             snd_play_from_class_bank(2, 0, object, 0xD4B);
         result = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if (result & 2)

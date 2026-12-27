@@ -58,7 +58,7 @@ struct LaunchMoby {
 
 extern Cuboid *g_cuboids_l00 __attribute__((sda));
 extern LevelPath *g_paths_l00[];
-extern LaunchMoby *g_equipment_pieces_l00[];
+extern LaunchMoby *g_ship_parts_l00[];
 extern int g_occlusion_mode_l00 __attribute__((sda));
 extern int g_level_frame_count_l00 __attribute__((sda));
 extern int g_current_game_mode_l00 __attribute__((sda));
@@ -88,16 +88,16 @@ void aranos_launch_update(LaunchMoby *obj) {
         LaunchMoby *child;
         LevelPath *initialPath;
 
-        if (flag_is_byte_set())
+        if (is_challenge_mode())
             moby_mark_flag_and_append_to_list(0x18);
         state_set_flag_one();
         if (ctx->pose != -1)
             hero_reset_position_and_direction(g_cuboids_l00[ctx->pose].position, g_cuboids_l00[ctx->pose].rotation, 0, 1);
-        moby_init_child_from_parent(ctx->child = CreateMoby(0xD54 /* moby class 3412 */), obj);
+        moby_init_child_from_parent(ctx->child = CreateMoby(MOBY_CLASS_PLAYER_SHIP), obj);
         initialPath = g_paths_l00[ctx->pathIndex];
         /* The copies write only the child position, so the no-clobber form is enough. */
         qcopy_nc(&ctx->child->position, initialPath->points);
-        SpawnEquipmentPieces(ctx->child);
+        ship_spawn_parts(ctx->child);
         child = ctx->child;
         qcopy_nc(&child->position, initialPath->points);
         child->f32 = 0x28F;
@@ -122,7 +122,7 @@ void aranos_launch_update(LaunchMoby *obj) {
         if (!game_is_either_mode_two()) {
             if (ctx->pose != -1)
                 hero_reset_position_and_direction(g_cuboids_l00[ctx->pose].position, g_cuboids_l00[ctx->pose].rotation, 0, 1);
-            SpawnEquipmentPieces(ctx->child);
+            ship_spawn_parts(ctx->child);
             cam_lock_entry(ctx->cue);
             g_occlusion_mode_l00 = 0;
             g_black_fade_l00 = 1.5f;
@@ -131,7 +131,7 @@ void aranos_launch_update(LaunchMoby *obj) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             snd_start_in_slot(0x17, 0, 0);
             g_occlusion_mode_l00 = 0;
         }
@@ -171,7 +171,7 @@ void aranos_launch_update(LaunchMoby *obj) {
         FastVecAdd(&ctx->child->position, &ctx->child->position, &offset);
         break;
     case 4:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             int target = ctx->target;
 
             g_occlusion_mode_l00 = 2;
@@ -193,10 +193,10 @@ void aranos_launch_update(LaunchMoby *obj) {
         euler_rotation_basis(ctx->child->matrix, &ctx->child->rotation);
     } else {
         i = 0;
-        while (g_equipment_pieces_l00[i]) {
-            g_equipment_pieces_l00[i]->flags |= 0x41;
-            g_equipment_pieces_l00[i]->flags &= 0xEFFF;
-            g_equipment_pieces_l00[i]->f98 = 0;
+        while (g_ship_parts_l00[i]) {
+            g_ship_parts_l00[i]->flags |= 0x41;
+            g_ship_parts_l00[i]->flags &= 0xEFFF;
+            g_ship_parts_l00[i]->f98 = 0;
             ++i;
         }
     }

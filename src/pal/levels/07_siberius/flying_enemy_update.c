@@ -103,7 +103,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
 
     switch (moby->behavior) {
     case 0:
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (vars->unk_258 == 1 && vars->unk_294 != 0
             && math_fabs(moby->position[2] - vars->unk_238) < 2.0f && g_current_game_mode_l00 != GAME_MODE_CUTSCENE) {
@@ -124,7 +124,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
         break;
     case 2: {
         Impact *effect_slot;
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (vars->unk_258 == 1 && vars->unk_294 != 0 && vars->unk_2B0 == 0) {
             moby_set_state(moby, 5, -1);
@@ -156,7 +156,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
         break;
     }
     case 3:
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if ((vars->unk_258 == 1 || vars->unk_25C == 1) && vars->unk_294 != 0) {
             moby_set_state(moby, 0xB, 4);
@@ -169,7 +169,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
         }
         break;
     case 4:
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
         if (vars->unk_258 != 1 && vars->unk_25C != 1) {
             if (moby->state != 5) if (moby->state != 4) {
@@ -193,7 +193,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
             Moby *child;
             PlayMobySound(0xC, 0, moby);
             child = vars->child;
-            if (child != 0 && child->oclass == 0xAB7)
+            if (child != 0 && child->oclass == MOBY_CLASS_HIT_BOX)
                 DeleteMoby(child);
             *(VecQuad *)point = 0;
             point[2] = 0.75f;
@@ -293,7 +293,7 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
                 anim_start_blended_pal(moby, 0xE, 0, 2);
             moby->collision = moby->pclass->collision;
             child = vars->child;
-            if (child->oclass == 0xAB7)
+            if (child->oclass == MOBY_CLASS_HIT_BOX)
                 DeleteMoby(child);
             vars->unk_30 = 0.5f;
             moby->flags |= MOBY_IS_TARGET;

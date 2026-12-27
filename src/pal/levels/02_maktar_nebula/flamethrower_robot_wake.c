@@ -21,7 +21,7 @@ void flamethrower_robot_wake_pal(Moby *moby, int alertDelay) {
     vars->was_hit = one;
     moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-    moby_set_state(moby, 3, 1);
+    moby_set_state(moby, FLAMETHROWER_ROBOT_ENTERS, 1);
     if (moby->next_seq != 2)
         anim_start_blended_pal(moby, 2, 0, 0);
     moby->collision = moby->pclass->collision;
@@ -62,7 +62,7 @@ void flamethrower_robot_knock_out_pal(Moby *moby) {
     }
     anim_start_blended_pal(moby, 0, 0, 3);
     func_PAL_002A0F68(moby);
-    moby_set_state(moby, 1, 0);
+    moby_set_state(moby, FLAMETHROWER_ROBOT_IS_OFF, 0);
     moby->in_view = 0;
     moby->collision = 0;
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;

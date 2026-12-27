@@ -746,7 +746,7 @@
 #define moby_fuse_linked_objects                func_L02_002EF388
 #define FillQuadPacket                          func_L02_002EF968
 #define part_spawn_spark_burst_line             func_L02_002EFB60
-#define level_is_resident_flag_clear            func_L02_002F1658
+#define game_is_playing                         func_L02_002F1658
 #define vec_subtract_vec4                       func_L02_002F1FB8
 #define vec_distance_squared_xy                 func_L02_002F21C0
 #define mat_multiply_rotation                   func_L02_002F2B88
@@ -755,7 +755,7 @@
 #define level_update_moby_list_effects          func_L02_00300CE8
 #define math_random_curved_scale                func_L02_0031E918
 #define math_random_planar_offset               func_L02_0031E9E8
-#define moby_set_group_enabled                  func_L02_0031F858
+#define moby_switch_group                       func_L02_0031F858
 #define vec_step_toward_target_limited          func_L02_00321C30
 #define moby_pack_handle                        func_L02_003272D8
 #define part_start_record_effect_by_index       func_L02_00327350

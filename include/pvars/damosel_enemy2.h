@@ -3,6 +3,31 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum DamoselEnemy2Behavior {
+    DAMOSEL_WALKER_IS_CALM = 0,
+    DAMOSEL_WALKER_FOLLOWS_HERO = 1,
+    DAMOSEL_WALKER_FIGHTS = 2,
+    DAMOSEL_WALKER_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum DamoselEnemy2State {
+    DAMOSEL_WALKER_STARTS = 1,
+    DAMOSEL_WALKER_APPEARS = 2,
+    DAMOSEL_WALKER_FALLS = 3,
+    DAMOSEL_WALKER_LANDS = 4,
+    DAMOSEL_WALKER_STANDS = 5,
+    DAMOSEL_WALKER_IS_MOVED_NEAR_HERO = 6,
+    DAMOSEL_WALKER_WALKS = 7,
+    DAMOSEL_WALKER_SHOOTS = 8,
+    DAMOSEL_WALKER_AIMS_BEAM = 9,
+    DAMOSEL_WALKER_FIRES_BEAM = 10,
+    DAMOSEL_WALKER_ENDS_BEAM = 11,
+    DAMOSEL_WALKER_IS_HIT = 12,
+    DAMOSEL_WALKER_IS_OFF = 13
+};
+
 /*
  * Class 2021.
  * Its update: enemy_update_state_machine.

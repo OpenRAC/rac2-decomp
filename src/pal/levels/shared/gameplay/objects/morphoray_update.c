@@ -12,7 +12,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -22,6 +21,7 @@
 #include "game/render.h"
 #include "game/animation.h"
 #include "structs/moby_blocks.h"
+#include "enums/skill_point.h"
 
 typedef struct { float pos[4]; char *target; float total, left; short timer, seen;
     char pad20[0x44-0x20]; int delay; float yaw,pitch; } Ray;
@@ -30,7 +30,7 @@ typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char 
 extern CameraSystem g_camera_l00;
 extern PointLight g_point_lights_l00[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
-extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
+extern unsigned char g_skill_points[32] __attribute__((sda));
 extern int g_sheepinator_light_2_l00 MACRO_ADDR;
 extern int g_sheepinator_light_timer_2_l00 MACRO_ADDR;
 extern int g_sheepinator_sound_2_l00 MACRO_ADDR;
@@ -56,7 +56,7 @@ void morphoray_update_pal(Moby *object)
     Vec4A matrix[3];
     Vec4A basis[4];
     Ray *state=object->pvars;
-    char *target;
+    Moby *target;
     TargetInfo *info; PointLight *entry;
     int special=0;
     float rate, value;
@@ -110,8 +110,8 @@ void morphoray_update_pal(Moby *object)
         target=sheepinator_find_target(object,matrix,&state->yaw,&state->pitch);
         fast_dec_word_timer(&state->delay);
         if (state->target) {
-            if (*(unsigned char *)((u8 *)state->target + 0x20)==MOBY_FREE) goto clear_target;
-            if (*(unsigned char *)((u8 *)state->target + 0x20)==MOBY_DELETED) {
+            if (((Moby *)state->target)->state==MOBY_FREE) goto clear_target;
+            if (((Moby *)state->target)->state==MOBY_DELETED) {
 clear_target:
                 state->target=0; state->delay=0;
             }
@@ -141,10 +141,10 @@ clear_target:
         } else g_sheepinator_gauge_fraction=1.0f;
         gauge_popup_show(1,0x60000000,0,g_sheepinator_gauge_fraction);
         if (state->target && state->left<=0.0f) {
-            int oclass=*(short *)((u8 *)state->target + 0xaa);
+            int oclass=((Moby *)state->target)->oclass;
             if (g_current_map_index==LEVEL_TODANO && oclass==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
-                if (++g_sheepinator_shot_counter>=16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
-                    g_item_enabled_flags[ITEM_CHOPPER]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(4659,-1); g_scene_trigger_flag_l00=1;
+                if (++g_sheepinator_shot_counter>=16 && !g_skill_points[SKILL_POINT_TRY_TO_SLEEP]) {
+                    g_skill_points[SKILL_POINT_TRY_TO_SLEEP]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(4659,-1); g_scene_trigger_flag_l00=1;
                 }
             }
             PlayMobySound(3,0,object);

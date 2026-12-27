@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -26,43 +27,7 @@ extern u16 *g_moby_group_lists_l05[];
 extern Moby *g_moby_pool_start_l05[] MACRO_ADDR;
 extern CameraSystem g_camera_l05;
 extern int g_label_mode;
-/* The HUD label idiom, as in src/levels/15_gorn/gorn_hud_draw_sprites.c. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-
-/* label_y with the rounded result as its own handle. Its display-mode and result tests
- * have no effect (dead-test rounding helper, allowed by owner ruling of 7 November 2026,
- * precedent src/game/render/paintings_page_draw.c); they set retail's block and register layout at entry. */
-static __inline__ int hud_coord(float value, float scale, float half)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    int copy;
-
-    if (mode == 1)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l05[0], g_label_mode)
 
 /* Draws the small HUD markers over nearby objects, pointing toward them. */
 void hud_draw_object_markers(void)
@@ -75,10 +40,10 @@ void hud_draw_object_markers(void)
     u16 *list,*nextList;
     int i,alpha,c,ty;
     u8 *entry;
-    y = (float)hud_coord(g_hud_marker_y, g_hud_scale_l05[0], 0.5f);
+    y = (float)hud_scale_y(g_hud_marker_y);
     texture = GetEffectTextureDescriptor(g_marker_texture_id);
     AppendSubpixelTexturedScreenQuad(g_hud_marker_x,y,g_hud_marker_size,g_hud_marker_height,0,0,g_hud_marker_u,g_marker_quad_v_end,0x80808080ULL,texture);
-    for (i=0;i<level_get_saved_value();i++) {
+    for (i=0;i<cam_is_look_skipped();i++) {
         entry = g_space_enemy_kinds[i];
         nextList = g_moby_group_lists_l05[entry[0x21]];
         if (!nextList) continue;
@@ -106,7 +71,7 @@ void hud_draw_object_markers(void)
                     if (distance > g_hud_marker_size+g_hud_marker_size) distance=g_hud_marker_size+g_hud_marker_size;
                     else if (distance < 0.0f) distance=0.0f;
                     x = offset[0]+g_hud_marker_x;
-                    ty = label_y((void *)alpha, g_hud_marker_y-offset[1], g_hud_scale_l05[0], 0.5f, 1);
+                    ty = hud_scale_y(g_hud_marker_y-offset[1]);
                     y = (float)ty;
                     c = state->marker_value;
                     c |= alpha<<24;
@@ -128,7 +93,7 @@ void hud_draw_object_markers(void)
                     if (distance > g_hud_marker_size+g_hud_marker_size) distance=g_hud_marker_size+g_hud_marker_size;
                     else if (distance < 0.0f) distance=0.0f;
                     x = offset[0]+g_hud_marker_x;
-                    ty = label_y(state, g_hud_marker_y-offset[1], g_hud_scale_l05[0], 0.5f, 1);
+                    ty = hud_scale_y(g_hud_marker_y-offset[1]);
                     y = (float)ty;
                     c = state->marker_value;
                     c |= alpha<<24;

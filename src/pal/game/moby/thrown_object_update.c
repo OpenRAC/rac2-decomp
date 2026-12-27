@@ -214,7 +214,7 @@ void thrown_object_update_pal(Moby *object)
             part_spawn_blast_effect_moby_pal(object, object->position, direction, object->position[2]);
             PlayMobySound(1, 0, object);
             object->state = 6;
-            object->flags |= 0x41;
+            object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 lancer_call_setup_any();
                 *(int *)(data + 0x20) = 0;

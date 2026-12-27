@@ -146,7 +146,7 @@ int help_log_text_update_pal(HelpLogText *loader)
    optional second line. */
 typedef struct { short fields[12]; } MenuTextRectangle;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern void SetupGifPaging(int);
 extern void FontPrintWindow_pal(short *, unsigned long, int, int, float, unsigned long, char *);
 extern int g_object_initial_field SDATA(D_PAL_001ABBA4);
@@ -218,7 +218,7 @@ int menu_list_draw_pal(MenuList *menu)
         FontPrintWindow_pal(rectangle.fields, colour, text, -1, scale, textureWord, font);
         if (selected) gfx_enable_screen_flag();
         if (menu->flags & 0x200)
-            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_item_enabled_flags[index] != 0);
+            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_skill_points[index] != 0);
         if (menu->flags & 0x800)
             DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_language == *(int *)(*(short **)(&menu->items) + index * 6 + 2));
         rectangle.fields[5] += rectangle.fields[7];

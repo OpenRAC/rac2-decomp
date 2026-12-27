@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -16,14 +17,14 @@
 
 extern CameraSystem g_camera_l02;
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern u16 g_beam_emitter_id;
 extern void part_throw_front_sparks_pal(u8 *);
 extern void beam_draw_wavy_to_target_pal(u8 *);
 extern int g_current_map_index __attribute__((sda));
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 releases it (DeleteMoby) when the table byte
-   of its owner (g_moby_group_flags, indexed by the byte at +0xB0 and g_current_map_index) has bit 7 set; otherwise
+   of its owner (g_saved_mission_flags, indexed by the byte at +0xB0 and g_current_map_index) has bit 7 set; otherwise
    it takes twice the size at +0x24 of its type record, sets or clears bit 15 of its flags at +0x34
    by math_random_int_below(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
    math_random_angle. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
@@ -43,7 +44,7 @@ void beam_emitter_update_pal(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
+        if (MISSION_IS_DONE(moby->mission)) {
             DeleteMoby(moby);
             return;
         }

@@ -10,7 +10,7 @@
 
 extern MenuSystem g_menu_system;
 
-extern unsigned int g_equipment_bits;
+extern unsigned int g_ship_parts_shown;
 /* Text ids per setting value. */
 extern short g_robot_part_ids_b[4];
 extern short g_robot_part_ids_c[4];
@@ -24,7 +24,7 @@ extern const PreviewChoices g_preview_choices[21];
 extern PreviewDisplay g_preview_display;
 extern int g_preview_selection __attribute__((sda));
 
-/* Builds the options menu from the settings word g_equipment_bits, then finds the preset
+/* Builds the options menu from the settings word g_ship_parts_shown, then finds the preset
    matching the settings. */
 extern void view_reset_fov_and_fog(void);
 
@@ -40,7 +40,7 @@ int model_preview_menu_init_us2(void)
     int i;
 
     view_reset_fov_and_fog();
-    settings = g_equipment_bits;
+    settings = g_ship_parts_shown;
     setting_a = (settings >> 2) & 3;
     setting_b = (settings >> 4) & 1;
     setting_c = (settings >> 6) & 1;
@@ -58,7 +58,7 @@ int model_preview_menu_init_us2(void)
     line = (Moby *)((char *)g_menu_system.preview_parts + 0x200);
     moby_init_instance(line, g_robot_part_ids_b[setting_a]);
     line->command = 8;
-    line->flags |= 0x8000;
+    line->flags |= MOBY_MIRRORED;
     line = (Moby *)((char *)g_menu_system.preview_parts + 0x300);
     moby_init_instance(line, g_robot_part_ids_c[setting_b]);
     line->command = 0;
@@ -68,7 +68,7 @@ int model_preview_menu_init_us2(void)
     line = (Moby *)((char *)g_menu_system.preview_parts + 0x500);
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
     line->command = 1;
-    line->flags |= 0x8000;
+    line->flags |= MOBY_MIRRORED;
     part_count = 6;
     if (g_robot_part_ids_e[setting_d] != 0) {
         line = (Moby *)((char *)g_menu_system.preview_parts + 0x600);
@@ -82,20 +82,20 @@ int model_preview_menu_init_us2(void)
     line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
     line->command = kind_3;
-    line->flags |= 0x8000;
+    line->flags |= MOBY_MIRRORED;
     line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->command = kind_4;
     line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->command = kind_4;
-    line->flags |= 0x8000;
-    if ((g_equipment_bits >> 12) & 1) {
+    line->flags |= MOBY_MIRRORED;
+    if ((g_ship_parts_shown >> 12) & 1) {
         line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(line, 0x10E2);
         line->command = 5;
     }
-    if ((g_equipment_bits >> 13) & 1) {
+    if ((g_ship_parts_shown >> 13) & 1) {
         line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(line, 0x10E4);
         line->command = 6;
@@ -126,7 +126,7 @@ int model_preview_menu_init_us2(void)
     g_menu_system.preview_part_count = part_count;
     g_menu_system.preview_timer = 300;
     for (g_preview_selection = 0; g_preview_selection < 21; g_preview_selection++) {
-        if ((g_equipment_bits & g_preview_choices[g_preview_selection].selection_mask) == g_preview_choices[g_preview_selection].required_bits) {
+        if ((g_ship_parts_shown & g_preview_choices[g_preview_selection].selection_mask) == g_preview_choices[g_preview_selection].required_bits) {
             break;
         }
     }

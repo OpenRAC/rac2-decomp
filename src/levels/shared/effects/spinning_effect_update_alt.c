@@ -33,7 +33,7 @@ void spinning_effect_update_alt(Moby *moby) {
     SpinningEffect2Vars *pvars = moby->pvars;
     float step;
     unsigned int age;
-    if (flag_set_first_pending(moby) && moby->state == 16)
+    if (moby_enters_state(moby) && moby->state == 16)
         snd_start_in_slot(18, 0, 0);
     if (moby->in_view) {
         float player_distance = fast_vec_dist(g_hero.motion.pos, moby->position);
@@ -56,7 +56,7 @@ void spinning_effect_update_alt(Moby *moby) {
         scratch_vector[2] = ((45.0f - (float)moby->state_time) * 22.0f + 155.0f)
                  * 0.00029088825f;
         euler_rotation_basis(scratch.early.matrix, scratch_vector);
-        if (flag_set_first_pending(moby)) moby->alpha = 127;
+        if (moby_enters_state(moby)) moby->alpha = 127;
         if (moby->alpha >= 3) --moby->alpha;
         if (moby->alpha >= 11 && moby->state == 16) {
             switch (moby->state_time & 3) {

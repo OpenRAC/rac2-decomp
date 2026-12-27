@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/message_mode.h"
 #include "structs/cuboid.h"
 #include "structs/vector.h"
@@ -123,7 +124,7 @@ void yeedil_boss_update(Moby *self) {
                     ((s32)self->collision) = 0;
                     self->flags = (self->flags | 0x41) & 0xEFFF;
                 } else {
-                    self->flags = (self->flags & 0xFFBE) | 0x1000;
+                    self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                     ((s32)self->collision) = self->pclass->collision;
                 }
             }
@@ -133,17 +134,17 @@ void yeedil_boss_update(Moby *self) {
         }
         switch (self->state) {
         case YEEDIL_BOSS_STANDS:
-            if (flag_set_first_pending(self) != 0 && self->next_seq != 0x13) {
+            if (moby_enters_state(self) != 0 && self->next_seq != 0x13) {
                 anim_start_blended(self, 0x13, 0, 0x14);
             }
             hero_moby = g_hero.moby;
             moby_start_effect_from_entry(self, fast_arc_tan(hero_moby->position[0] - self->position[0], hero_moby->position[1] - self->position[1]));
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 enemy_choose_next_state(self);
             }
             break;
         case YEEDIL_BOSS_HOLDS_ORB:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 6) {
                     anim_start_blended(self, 6, 0, 0x14);
                 }
@@ -171,7 +172,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_JUMPS:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 yeedil_boss_start_jump(self);
                 if (self->next_seq != 6) {
                     anim_start_blended(self, 6, 0, 0x14);
@@ -203,7 +204,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_CHASES:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 moby_set_motion_limits_range(self, g_yeedil_boss_motion_range);
                 if (self->next_seq != 2) {
                     anim_start_blended(self, 2, 0, 0x14);
@@ -220,7 +221,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_LOBS_OBJECT:
-            if (flag_set_first_pending(self) != 0 && self->next_seq != 0xB) {
+            if (moby_enters_state(self) != 0 && self->next_seq != 0xB) {
                 anim_start_blended(self, 0xB, 0, 0xF);
             }
             if (moby_get_anim_value(self) < 31.0f) {
@@ -229,7 +230,7 @@ void yeedil_boss_update(Moby *self) {
                 if (enemy_is_valid_target(self, pvars->prey) == 0) {
                     moby_set_state(self, YEEDIL_BOSS_STANDS, -1);
                 }
-            } else if (math_is_value_within_step(self, 32.0f) != 0) {
+            } else if (moby_anim_passes(self, 32.0f) != 0) {
                 target = pvars->prey;
                 FastVecScale(vecs, g_yeedil_boss_vec, g_yeedil_boss_scale);
                 matrix_mul_vec3(vecs, vecs, self->rot_rows);
@@ -238,7 +239,7 @@ void yeedil_boss_update(Moby *self) {
                 pvars->target_class = (target->oclass);
                 moby_run_type_update(target);
                 self->anim_speed = g_yeedil_boss_anim_value;
-            } else if (math_is_value_within_step(self, 50.0f) != 0) {
+            } else if (moby_anim_passes(self, 50.0f) != 0) {
                 self->anim_speed = 1.0f;
             }
             if (moby_get_anim_value(self) >= 60.0f) {
@@ -247,7 +248,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_MOVES:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 2) {
                     anim_start_blended(self, 2, 0, 0x14);
                 }
@@ -261,7 +262,7 @@ void yeedil_boss_update(Moby *self) {
             break;
         case YEEDIL_BOSS_FIRES_SHOTS: {
             int puff;
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
@@ -289,7 +290,7 @@ void yeedil_boss_update(Moby *self) {
             break;
         }
         case YEEDIL_BOSS_FIRES_DAMAGE_SHOTS:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
@@ -305,7 +306,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_FIRES_AT_PLAYER:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
@@ -320,7 +321,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_LOBS_SHOTS:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
@@ -335,7 +336,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_FIRES_GROUP_SHOT:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 0x11) {
                     anim_start_blended(self, 0x11, 0, 0x14);
                 }
@@ -353,7 +354,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_SENDS_MINIONS:
-            if (flag_set_first_pending(self) != 0 && self->next_seq != 0x11) {
+            if (moby_enters_state(self) != 0 && self->next_seq != 0x11) {
                 anim_start_blended(self, 0x11, 0, 0x14);
             }
             if ((g_level_frame_count_l20[0] & 7) == (((s32)self >> 8) & 7)) {
@@ -365,7 +366,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_STEPS_ASIDE:
-            anim_done = flag_set_first_pending(self);
+            anim_done = moby_enters_state(self);
             side_offset = ((char *)&pvars->aim_offset_x);
             if (anim_done != 0) {
                 if (self->next_seq != 2) {
@@ -382,7 +383,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_WATCHES_MINIONS:
-            if (flag_set_first_pending(self) != 0 && self->next_seq != 1) {
+            if (moby_enters_state(self) != 0 && self->next_seq != 1) {
                 anim_start_blended(self, 1, 0, 0x14);
             }
             enemy_compute_aim_turn_angle(self, g_hero.motion.pos);
@@ -394,11 +395,11 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_FALLS:
-            if (flag_set_first_pending(self) != 0 && self->next_seq != 0x15) {
+            if (moby_enters_state(self) != 0 && self->next_seq != 0x15) {
                 anim_start_blended(self, 0x15, 0, 0xA);
             }
             { float cuboid = coll_probe_ground_height_below(self->position, 0, 0.5f); ApproachValue(&self->position[2], cuboid, PER_SEC(10)); }
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 if (self->command != 0) {
                     moby_set_state(self, YEEDIL_BOSS_STANDS, 0);
                 } else {
@@ -409,14 +410,14 @@ void yeedil_boss_update(Moby *self) {
             break;
         case YEEDIL_BOSS_ATTACKS_CLOSE: {
             f32 dist;
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 7) {
                     anim_start_blended(self, 7, 0, 0x14);
                 }
                 moby_set_motion_limits_range(self, 1.0f);
                 pvars->hit_count = 0;
             }
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 switch (self->seq) {
                 case 7:
                     if (self->next_seq != 8) {
@@ -450,12 +451,12 @@ void yeedil_boss_update(Moby *self) {
                     }
                 }
             }
-            if (self->seq == 8 && math_is_value_within_step(self, 6.0f) != 0) {
+            if (self->seq == 8 && moby_anim_passes(self, 6.0f) != 0) {
                 g_camera_l20.shake[0].frames_max = 0;
                 g_camera_l20.shake[2].frames = 0x2D;
                 g_camera_l20.shake[2].amplitude = 0.05f;
             }
-            if (self->seq == 9 && math_is_value_within_step(self, 30.0f) != 0) {
+            if (self->seq == 9 && moby_anim_passes(self, 30.0f) != 0) {
                 if (pvars->hit_count >= 2 || g_hero.state.current == HERO_STATE_SURFACE_HURT) {
                     yeedil_boss_explode_death(self);
                     moby_set_state(self, YEEDIL_BOSS_JUMPS, -1);
@@ -467,7 +468,7 @@ void yeedil_boss_update(Moby *self) {
             break;
         }
         case YEEDIL_BOSS_DIES:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 if (self->next_seq != 0x15) {
                     anim_start_blended(self, 0x15, 0, 0xA);
                 }
@@ -506,12 +507,12 @@ void yeedil_boss_update(Moby *self) {
                 ((s32)self->collision) = 0;
                 self->flags = (self->flags | 0x41) & 0xEFFF;
             }
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 self->anim_speed = 0;
             }
             break;
         case YEEDIL_BOSS_STARTS_ENDING:
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 g_extras_menu_page_l20[0] = 0;
                 game_mode_begin(GAME_MODE_CREDITS, GAME_MODE_COMES_BACK, 0, 0, 0);
             }
@@ -542,9 +543,9 @@ void yeedil_boss_update(Moby *self) {
             if (g_current_game_mode_l20[0] == 0 && g_requested_game_mode_l20 <= 0) {
                 int first_text, second_text;
                 moby_set_state(self, YEEDIL_BOSS_WAITS_FOR_MENU, -1);
-                first_text = GetLocalizedString(0x325E);
-                second_text = GetLocalizedString(0x3210);
-                settings_store_four(first_text, second_text, GetLocalizedString(0xA1F), 1);
+                first_text = GetLocalizedString(TEXT_CHALLENGE_MODE);
+                second_text = GetLocalizedString(TEXT_TIMEWARP_TO_BEFORE_THE_LAST_BOSS);
+                settings_store_four(first_text, second_text, GetLocalizedString(TEXT_CHALLENGE_MODE_HELP), 1);
                 menu_set_size_limits(0x40, 0x20);
                 game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_QUESTION, 0, 0);
             }
@@ -564,7 +565,7 @@ void yeedil_boss_update(Moby *self) {
             }
             break;
         case YEEDIL_BOSS_WANDERS:
-            anim_done_b = flag_set_first_pending(self);
+            anim_done_b = moby_enters_state(self);
             side_offset_copy = ((char *)&pvars->aim_offset_x);
             if (anim_done_b != 0) {
                 f32 radius = math_random_float_range(5.0f, 15.0f);
@@ -589,13 +590,13 @@ void yeedil_boss_update(Moby *self) {
             break;
         case YEEDIL_BOSS_GESTURES: {
             int anim;
-            if (flag_set_first_pending(self) != 0) {
+            if (moby_enters_state(self) != 0) {
                 anim = (math_random_int_below(3) != 0) ? 0x13 : 0x14;
                 if (self->next_seq != anim) {
                     anim_start_blended(self, anim, 0, 0x14);
                 }
             }
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 moby_set_state(self, YEEDIL_BOSS_WANDERS, -1);
             }
             break;

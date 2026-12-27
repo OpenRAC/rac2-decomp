@@ -206,7 +206,7 @@ void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
         new_manager->update_dist = 0xFF;
     }
     count = g_glow_queue_count;
-    moby->flags |= 2;
+    moby->flags |= MOBY_NO_UPDATE;
     moby->anim_speed = 0;
     moby->anim_time = 0;
     if (count < 0x40) {
@@ -247,16 +247,16 @@ void flashing_ring_update(Moby *moby)
         if (moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0xC);
         moby_vars->unk_50 = 0;
-        moby->flags |= 0x1000;
+        moby->flags |= MOBY_IS_TARGET;
         break;
     case 1:
-        if ((moby->anim_flags & 2) != 0) {
+        if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (moby->next_seq != 0)
                 anim_start_immediate(moby, 0, 0);
         }
         if (moby->command == 0)
             break;
-        moby->flags &= 0xEFFF;
+        moby->flags &= ~MOBY_IS_TARGET;
         anim_start_immediate(moby, 1, 0);
         if (moby_vars->is_active != 0) {
             moby_vars->timer_10 = 10;
@@ -280,14 +280,14 @@ void flashing_ring_update(Moby *moby)
             if (fast_dec_word_timer(&moby_vars->timer_0C) != 0)
                 moby->command = 0;
         }
-        if ((moby->anim_flags & 2) != 0) {
+        if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (moby->next_seq == 1)
                 anim_start_immediate(moby, 2, 0);
         }
         if (moby->command != 0)
             break;
-        if ((moby->anim_flags & 2) != 0) {
-            moby->flags |= 0x1000;
+        if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
+            moby->flags |= MOBY_IS_TARGET;
             anim_start_immediate(moby, 3, 0);
             moby->state = 1;
             moby->glow_color = g_flashing_ring_color_a;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "pvars/sandfly.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
@@ -101,14 +102,14 @@ void crawler_release_sounds(Moby *moby)
     CrawlerData *vars = moby->pvars;
     s32 done, second_handle;
 
-    if (moby->group != 0xFF) moby_set_byte_on_group(moby->group, 1);
-    if (vars->f484 != -1) moby_set_byte_on_group(vars->f484, 1);
+    if (moby->group != 0xFF) moby_set_group_command(moby->group, 1);
+    if (vars->f484 != -1) moby_set_group_command(vars->f484, 1);
     second_handle = vars->f488;
     done = 1;
     if (second_handle == -1) {
         done = 1;
     } else {
-        moby_set_byte_on_group(vars->f484, 1);
+        moby_set_group_command(vars->f484, 1);
         done = 1;
     }
     moby->command = done;
@@ -132,7 +133,7 @@ int crawler_move_toward_goal(Moby *object, float accel, float unused1, float dam
         state->unk_474 = math_random_float_range(30.0f, 90.0f);
     }
     if (state->alert_frames != 0 ||
-        (object->state == 8 && object->behavior != 0) ||
+        (object->state == CRAWLER_ATTACKS && object->behavior != 0) ||
         vec_distance_xy(object->position, state->point) < 5.0f)
         state->unk_470 = 0;
     result = moby_turn_toward_target_and_step(object, state->point, state->unk_470);
@@ -208,7 +209,7 @@ void crawler_update_hits_aim(Moby *object)
     if (object->position[2] < state->ground_z + 0.12f) {
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11) {
             state->info.health = 0;
-            object->state = 11;
+            object->state = CRAWLER_DIES;
             return;
         }
     }
@@ -220,7 +221,7 @@ void crawler_update_hits_aim(Moby *object)
         state->alert_frames = 240;
         crawler_release_sounds(object);
     }
-    if (object->state < 9 && object->state != 4) {
+    if (object->state < CRAWLER_IS_HIT && object->state != CRAWLER_LEAPS) {
         pitchAngle = (float *)((char *)object + 0xF4);
         rollAngle = object->rot;
         *(VecQuad *)angles = 0;
@@ -237,7 +238,7 @@ void crawler_update_hits_aim(Moby *object)
         target = -fast_arc_tan(angles[2], angles[1]);
         math_approach_target_with_direction_mode(rollAngle, target, &state->pad_454[16], DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
     }
-    if (object->state == 8 && !object->behavior) {
+    if (object->state == CRAWLER_ATTACKS && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
         if (state->hit == (int)g_hero.moby) {
             qcopy(state->search_center, g_hero.motion.pos);
@@ -416,7 +417,7 @@ void gfx_draw_lens_flare_l08(Moby *object) {
     g_lens_flare_state_l08.intensity = 0.0f;
 }
 
-extern u8 g_inventory_have_flags[] __attribute__((sda));
+extern u8 g_has_levitator[] __attribute__((sda));
 extern RequestQueue g_request_queue_l08;
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
@@ -429,7 +430,7 @@ void glider_update(Moby *self) {
 
     switch (self->state) {
     case 0:
-        if (g_inventory_have_flags[13] != 0) {
+        if (g_has_levitator[13] != 0) {
             DeleteMoby(self);
             break;
         }
@@ -452,18 +453,18 @@ void glider_update(Moby *self) {
         g_glider_flag_table[10] = 1;
         if (g_current_game_mode_l08[0] == 2) {
             self->in_view = 0;
-            self->flags |= 1;
+            self->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two() != 0)
             break;
         g_glider_flag_table[10] = 0;
         self->in_view = 1;
         entry = g_cuboids_l08[0];
-        self->flags &= 0xFFFE;
+        self->flags &= ~MOBY_HIDDEN;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
-        help_unlock_entry(0x15);
-        msg_box_show_short_text_id(0x122B, -1);
+        give_item(0x15);
+        msg_box_show_short_text_id(TEXT_YOU_GOT_THE_GLIDER, -1);
         MemcardSave(0, -1);
         DeleteMoby(self);
         break;
@@ -585,14 +586,14 @@ void sandfly_release_sounds(Moby *moby)
     CrawlerData *vars = moby->pvars;
     s32 done, second_handle;
 
-    if (moby->group != 0xFF) moby_set_byte_on_group(moby->group, 1);
-    if (vars->f1D8 != -1) moby_set_byte_on_group(vars->f1D8, 1);
+    if (moby->group != 0xFF) moby_set_group_command(moby->group, 1);
+    if (vars->f1D8 != -1) moby_set_group_command(vars->f1D8, 1);
     second_handle = vars->f1DC;
     done = 1;
     if (second_handle == -1) {
         done = 1;
     } else {
-        moby_set_byte_on_group(vars->f1D8, 1);
+        moby_set_group_command(vars->f1D8, 1);
         done = 1;
     }
     moby->command = done;

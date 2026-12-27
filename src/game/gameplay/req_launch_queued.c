@@ -45,16 +45,16 @@ s32 req_launch_queued(BarlowUtilityQueueView *queue) {
 
 
 extern s32 g_level_is_over __attribute__((sda));
-extern s32 g_last_map_index __attribute__((sda));
+extern s32 g_next_level __attribute__((sda));
 extern s32 g_save_menu_flags;
 extern s32 g_pending_level_id;
 extern void flag_clear_word(void);
 
-/* Stores a new value in the small data words and, when asked, resets the related state. */
-void data_set_small_value_and_refresh(int newValue, int refresh)
+/* Ends the level and names the next one, -1 for none. Saves the game when asked. */
+void level_leave_for(int newValue, int refresh)
 {
     g_level_is_over = 1;
-    g_last_map_index = newValue;
+    g_next_level = newValue;
     if (newValue == -1) {
         if (g_memcard_state.save_requests != 0) {
             g_memcard_state.save_requests = 0;

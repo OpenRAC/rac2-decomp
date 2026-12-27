@@ -63,7 +63,7 @@ void yeedil_boss_init_damage(Moby *moby) {
   if (req_push_queue(&g_request_queue_l20,0xA1)) {
       if(pvars->info.morph!=2) SetDeathBits(moby,0,3);
       req_push_queue(&g_request_queue_l20,0xA0); req_launch_queued(&g_request_queue_l20);
-      moby_set_state(moby,YEEDIL_BOSS_DIES,6); game_set_stored_value_pair(moby_start_screen_effect_state,moby);
+      moby_set_state(moby,YEEDIL_BOSS_DIES,6); cutscene_set_end_callback(moby_start_screen_effect_state,moby);
   }
  } else if(health<=pvars->next_health) {
   moby_set_state(moby,YEEDIL_BOSS_FALLS,5); ++pvars->stage;

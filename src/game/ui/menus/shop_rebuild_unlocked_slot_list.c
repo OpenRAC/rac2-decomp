@@ -29,7 +29,7 @@ void shop_rebuild_unlocked_slot_list(void)
     for (i = g_shop_saved_bolts_level != 0 ? g_shop_saved_bolts_level + 1 : 1; i < 5; i++) {
         if ((unsigned int)i >= 8 ||
             ((g_game_flag_table[PROGRESS_ARMOR_BOUGHT] >> i) & 1) == 0) {
-            if (flag_is_byte_set() == 0)
+            if (is_challenge_mode() == 0)
                 continue;
         }
         g_vendor_menu_state.rows.armor[g_vendor_menu_state.row_count].armor = i;

@@ -29,7 +29,7 @@ void mission_third_update_us2(void *object)
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         entries = space_get_enemy_kinds();
-        count = level_get_saved_value();
+        count = cam_is_look_skipped();
         for (i = 0; i < count; i++) {
             if (((Moby *)entries[i])->oclass == MOBY_CLASS_MISSION_TARGET_SHIP)
                 space_spawn_enemy_group(entries[i], 1);

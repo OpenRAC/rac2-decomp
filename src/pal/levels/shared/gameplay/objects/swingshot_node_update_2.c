@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/swingshot_node.h"
 typedef struct {
     u8 pad0[0x14];
     struct Moby *target;
@@ -56,11 +57,11 @@ have:
 
     switch (moby->state) {
     case 0:
-    case 1:
+    case SWINGSHOT_NODE_IS_READY:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 8);
-            moby->state = 1;
+            moby->state = SWINGSHOT_NODE_IS_READY;
         }
         if (data->target != 0) {
             u8 *hook;
@@ -79,7 +80,7 @@ have:
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 8);
                 PlayMobySound(0, 0, moby);
-                moby->state = 2;
+                moby->state = SWINGSHOT_NODE_IS_HIDDEN;
             }
         } else if (g_hero.state.current == HERO_STATE_PULL_SHOOT) {
             if (vars != 0) {
@@ -109,7 +110,7 @@ have:
             }
         }
         break;
-    case 2:
+    case SWINGSHOT_NODE_IS_HIDDEN:
         gfx_add_draw_callback_first(DrawWavyLinkStrip, moby);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 4)
             anim_start_blended_pal(moby, 4, 0, 8);
@@ -214,7 +215,7 @@ have:
             qcopy(data->target->position, probe_pos);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 8);
-            moby->state = 1;
+            moby->state = SWINGSHOT_NODE_IS_READY;
         }
         break;
     case 9:
@@ -277,7 +278,7 @@ have:
             qcopy(data->target->position, probe_pos);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 8);
-            moby->state = 1;
+            moby->state = SWINGSHOT_NODE_IS_READY;
         }
         if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING && vars != 0) {
             *(f32 *)(vars + 4) = fast_vec_dist(g_hero.swing_target_moby->position, data->target->position) * 0.1f;
@@ -361,7 +362,7 @@ have:
             qcopy(data->target->position, probe_pos);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 8);
-            moby->state = 1;
+            moby->state = SWINGSHOT_NODE_IS_READY;
         }
         if (g_hero.state.control_mode == HERO_MODE_PULL && vars != 0) {
             *(f32 *)(vars + 4) = fast_vec_dist(g_hero.pull_target->position, data->target->position) * 0.1f;

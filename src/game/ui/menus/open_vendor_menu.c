@@ -32,7 +32,7 @@ extern CameraSystem g_camera;
 extern unsigned char g_language[] __attribute__((sda));
 extern unsigned char g_display_mode_flag;
 extern int g_is_pal_video;
-extern int g_equipment_bits MACRO_ADDR;
+extern int g_ship_parts_shown MACRO_ADDR;
 extern int g_shop_saved_bolts_level;
 extern int g_shop_saved_menu_mode __attribute__((sda)), g_shop_sub_menu_flag __attribute__((sda));
 extern char g_shop_moby_offset_a[] SDATA(D_001AD1E0), g_shop_moby_offset_b[] SDATA(D_001AD1F0);
@@ -57,7 +57,7 @@ void OpenVendorMenu(Moby *moby)
     if (g_is_pal_video) g_pal_aspect_scale = 1.076923f;
     else g_pal_aspect_scale = 1.0f;
     g_vendor_menu_state.is_portable = 0;
-    g_shop_saved_bolts_level = g_player_bolts.level;
+    g_shop_saved_bolts_level = g_player_bolts.armor;
     open_arg = moby;
     if ((unsigned)moby < 4) {
         g_vendor_menu_state.is_portable = 1;
@@ -159,7 +159,7 @@ void OpenVendorMenu(Moby *moby)
     g_vendor_menu_state.moby = moby;
     g_vendor_menu_state.memory = g_level_memory.draw_lists[0] + 0x60000;
     PlayMobySound(3, 17, moby);
-    g_vendor_menu_state.ship_look = g_equipment_bits;
+    g_vendor_menu_state.ship_look = g_ship_parts_shown;
     g_vendor_menu_state.old_held_item = *(short *)g_load_entry_index;
     subtitle_clear_state();
     g_current_game_mode = GAME_MODE_VENDOR;

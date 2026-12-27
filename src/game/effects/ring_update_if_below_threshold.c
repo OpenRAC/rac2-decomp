@@ -61,7 +61,7 @@ void moby_notify_nearby_of_kind(Moby *object)
             if (kind == 0xfe) return;
             if (kind == 0xfd) return;
             if (cursor && cursor->pclass &&
-                ((Moby *)cursor)->pclass->type == 0x13) {
+                cursor->pclass->type == 0x13) {
                 if (fast_vec_dist(cursor->position, object->position) < g_pickup_notify_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }

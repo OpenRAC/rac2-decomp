@@ -48,7 +48,7 @@ void climbing_enemy_update(Moby *self)
                 moby_set_state(self, CLIMBER_HITS, 1);
             break;
         case 1:
-            if (flag_set_second_pending(self))
+            if (moby_enters_behavior(self))
                 moby_set_controller_speed_limits(self,
                     g_climbing_enemy_rate_a * PER_SEC_SQ(1),
                     g_climbing_enemy_rate_b * PER_SEC(1),
@@ -80,9 +80,9 @@ void climbing_enemy_update(Moby *self)
 
     switch (self->state) {
     case CLIMBER_STANDS:
-        if (flag_set_first_pending(self) && self->next_seq != 6)
+        if (moby_enters_state(self) && self->next_seq != 6)
             anim_start_blended(self, 6, 0, 20);
-        if (self->anim_flags & 2) {
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             __builtin_memcpy(scratch.choices, g_climbing_enemy_choices, 16);
             if (self->next_seq != scratch.choices[math_random_int_below(4)])
                 anim_start_blended(self, scratch.choices[math_random_int_below(4)], 0, 20);
@@ -108,7 +108,7 @@ void climbing_enemy_update(Moby *self)
         }
         break;
     case CLIMBER_TURNS:
-        if (flag_set_first_pending(self) && self->next_seq != 8)
+        if (moby_enters_state(self) && self->next_seq != 8)
             anim_start_blended(self, 8, 0, 20);
         angle = fast_arc_tan(g_hero.motion.pos[0] - self->position[0],
                              g_hero.motion.pos[1] - self->position[1]);
@@ -117,7 +117,7 @@ void climbing_enemy_update(Moby *self)
             moby_set_state(self, CLIMBER_STANDS, -1);
         break;
     case CLIMBER_CLIMBS_TO_LINK:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
             moby_set_state_value_l14(&g_moby_pool_start_l14[vars->linked_moby], 0);
@@ -129,7 +129,7 @@ void climbing_enemy_update(Moby *self)
         }
         break;
     case CLIMBER_WALKS:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 8)
                 anim_start_blended(self, 8, 0, 20);
             moby_set_state_value_l14(&g_moby_pool_start_l14[vars->linked_moby], 0);
@@ -140,7 +140,7 @@ void climbing_enemy_update(Moby *self)
         }
         break;
     case CLIMBER_HITS:
-        if (flag_set_first_pending(self) && self->next_seq != 16)
+        if (moby_enters_state(self) && self->next_seq != 16)
             anim_start_blended(self, 16, 7, 7);
         anim_time = moby_get_anim_value(self);
         if (anim_time < 19.0f) {
@@ -163,9 +163,9 @@ void climbing_enemy_update(Moby *self)
             moby_set_state(self, CLIMBER_WAKES, -1);
         break;
     case CLIMBER_WAKES:
-        if (flag_set_first_pending(self) && self->next_seq != 1)
+        if (moby_enters_state(self) && self->next_seq != 1)
             anim_start_blended(self, 1, 0, 2);
-        if (self->anim_flags & 2)
+        if (self->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(self, CLIMBER_STANDS, 0);
         break;
     }

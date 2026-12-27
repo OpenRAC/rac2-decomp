@@ -22,7 +22,7 @@ int actor_choose_path_goal(Moby *moby)
         if (vars->patrol_path != -1) {
             char *goalPoint;
 
-            if (moby->state < 3)
+            if (moby->state < PATH_GUNNER_FOLLOWS_PATH)
                 pathData = g_paths_l06[vars->patrol_path];
             else
                 pathData = g_paths_l06[vars->chase_path];

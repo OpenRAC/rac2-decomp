@@ -15,7 +15,7 @@ extern const QuickScreenWeaponWord g_radial_info_left_word_pair_a;
 extern const QuickScreenWeaponWord g_radial_info_left_word_pair_b;
 extern const QuickScreenWeaponWord g_radial_info_left_word_pair_c;
 extern const QuickScreenWeaponWord g_radial_info_shared_word_pair;
-extern char g_menu_item_table_first[];
+extern char g_weapons_page_items[];
 extern UiState *g_ui __attribute__((sda));
 
 /* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
@@ -41,7 +41,7 @@ void quick_select_screen_draw_weapon_grid_pal(UiQuickSelectScreen *menu)
     descriptor[9] = (int)&q4;
     descriptor[1] = 4;
     descriptor[2] = 6;
-    descriptor[0] = (int)g_menu_item_table_first;
+    descriptor[0] = (int)g_weapons_page_items;
     descriptor[17] = (int)&menu->name_label;
     descriptor[13] = (int)&menu->bar;
     descriptor[14] = 0;

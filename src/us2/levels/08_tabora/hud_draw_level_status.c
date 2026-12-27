@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui_us2.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -158,7 +159,7 @@ int hud_draw_level_status_us2(void)
     char text[64];
     int hero = (int)((u8 *)&g_hero);
     Moby *hero_moby = *(unsigned char **)(hero + 0x1830);
-    unsigned char *s = hero_moby->pvars;
+    HudState *s = hero_moby->pvars;
     int mask = -1;
 
     if (*(float *)(hero + 0x183C) < *(float *)(hero + 0x1840) * 0.25f)
@@ -179,7 +180,7 @@ int hud_draw_level_status_us2(void)
         gfx_append_vectors_to_packet(2, 0x47, test | ((unsigned long)g_hud_bar_test_high_flag << 17),
             0x42, alpha | ((unsigned long)g_hud_bar_alpha_high_flag << 32));
     }
-    FastDecTimer(s + 0x8E);
+    FastDecTimer(((unsigned char *)s) + 0x8E);
     if (g_ui_l08) {
         float delta, ratio;
         unsigned char *str;
@@ -201,7 +202,7 @@ int hud_draw_level_status_us2(void)
         x = (float)(g_screen_width / 2);
         y = label_y(str, g_hud_bar_label_y, g_hud_scale_l08, 0.5f, 1);
         sprite(str, mask & 0x55F0C070, x, g_screen_height / 2 + y, fade, fade, z);
-        delta = *(float *)(hero + 0x183C) - ((HudState *)s)->level;
+        delta = *(float *)(hero + 0x183C) - s->level;
         delta *= 0.2f;
         {
             float magnitude = math_fabs(delta);
@@ -209,8 +210,8 @@ int hud_draw_level_status_us2(void)
         }
         bar_color_low = g_hud_bar_color_a;
         bar_color_high = g_hud_bar_color_b;
-        ((HudState *)s)->level += delta;
-        ratio = ((HudState *)s)->level / *(float *)(hero + 0x1840);
+        s->level += delta;
+        ratio = s->level / *(float *)(hero + 0x1840);
         palette.a = bar_color_low;
         palette.b = bar_color_high;
         *(struct Palette *)colors = palette;
@@ -224,15 +225,15 @@ int hud_draw_level_status_us2(void)
     }
     if (g_current_map_index == LEVEL_TABORA || g_current_map_index == LEVEL_GRELBIN) {
         unsigned char *str;
-        if (*(short *)(s + 0x8E)) {
+        if (*(short *)(((unsigned char *)s) + 0x8E)) {
             float ratio, scale, alpha;
             int color;
-            if (*(short *)(s + 0x8E) == 1) snd_play_from_class_bank(3,0,hero_moby,0x85C);
-            ratio = IntToFloat(180-*(short *)(s + 0x8E)) / IntToFloat(180);
+            if (*(short *)(((unsigned char *)s) + 0x8E) == 1) snd_play_from_class_bank(3,0,hero_moby,0x85C);
+            ratio = IntToFloat(180-*(short *)(((unsigned char *)s) + 0x8E)) / IntToFloat(180);
             scale = g_hud_bar_scale_start + (g_hud_bar_scale_end-g_hud_bar_scale_from)*math_ease_out_quad(ratio);
             alpha = IntegerPower(3,1.0f-ratio)*127.0f;
             color = FloatToInt(alpha*0.5f) << 24;
-            str = GetLocalizedString(0x2def);
+            str = GetLocalizedString(TEXT_NO_CARD_PAL);
             DrawCenteredScaledText(g_screen_width-g_hud_bar_label_x_margin,g_screen_height-hud_coord(g_hud_mode_l08, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f),
                 (color|0x80)&mask,str,0x11,scale*0.96f);
             color = FloatToInt(alpha*0.75f) << 24;
@@ -241,12 +242,12 @@ int hud_draw_level_status_us2(void)
             color = FloatToInt(alpha) << 24;
             DrawCenteredScaledText(g_screen_width-g_hud_bar_label_x_margin,g_screen_height-hud_coord(g_hud_mode_l08, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f),
                 (color|0x808080)&mask,str,0x11,scale);
-        } else if (*(int *)(s + 0x6C)) {
-            if (*(float *)(s + 0x68) > g_hud_bar_threshold_l08) {
+        } else if (*(int *)(((unsigned char *)s) + 0x6C)) {
+            if (*(float *)(((unsigned char *)s) + 0x68) > g_hud_bar_threshold_l08) {
                 int x, y, pad;
                 char *line;
                 str = GetLocalizedString(0x3076);
-                thread_call_var_args_worker(text,str,FloatToInt(*(float *)(s + 0x68)));
+                thread_call_var_args_worker(text,str,FloatToInt(*(float *)(((unsigned char *)s) + 0x68)));
                 line = text;
                 pad = 0; /* 24 pixels further left in language 3 */
                 if (g_display_mode_index == 3)
@@ -257,7 +258,7 @@ int hud_draw_level_status_us2(void)
                 hero = mask & hero;
                 text_draw_medium(x,y,(unsigned int)hero,line,strlen(line));
             } else if (g_pad_state.held & PAD_SQUARE) {
-                str = GetLocalizedString(0x2ded);
+                str = GetLocalizedString(TEXT_NO_CARD_CONTINUE_QUESTION_PAL);
                 DrawCenteredScaledText(g_screen_width-g_hud_bar_label_x_margin,g_screen_height-hud_coord(g_hud_mode_l08, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f),
                     (unsigned int)(mask&0x80F0F0F0),str,0xD,g_hud_bar_text_param);
             } else {
@@ -265,15 +266,15 @@ int hud_draw_level_status_us2(void)
                 scale = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08)*0.1f);
                 scale = FastSin(scale);
                 scale = g_hud_bar_scale_base + g_hud_bar_scale_mult*scale;
-                str = GetLocalizedString(0x2dee);
+                str = GetLocalizedString(TEXT_NO_CARD);
                 DrawCenteredScaledText(g_screen_width-g_hud_bar_label_x_margin,g_screen_height-hud_coord(g_hud_mode_l08, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f),
                     (unsigned int)(mask&0x80F0F0F0),str,0x11,scale);
             }
         }
-        if (s[0x8A]) {
+        if (((unsigned char *)s)[0x8A]) {
             float ratio, width, height, dx, dy, top;
             int color, tex, x, y, a, b, alpha;
-            ratio = IntToFloat(*(short *)(s + 0x88))/IntToFloat(g_mining_vehicle_timer_max);
+            ratio = IntToFloat(*(short *)(((unsigned char *)s) + 0x88))/IntToFloat(g_mining_vehicle_timer_max);
             width = math_square(ratio)*32.0f;
             height = math_square(ratio)*24.0f;
             dx = g_hud_bar_slide_x*math_ease_out_quad(ratio);
@@ -295,7 +296,7 @@ int hud_draw_level_status_us2(void)
                     (float)(g_screen_width/2+32)-dx,(float)(g_screen_height/2+g_hud_bar_y_offset_l08),1.0f,1.0f,0.0f);
                 hero_end_saved_float_hold();
             }
-            if (s[0x8A] < 3) {
+            if (((unsigned char *)s)[0x8A] < 3) {
                 int icon_color=color|0xF0F0B0;
                 colors[0]=icon_color;
                 colors[1]=icon_color;
@@ -303,7 +304,7 @@ int hud_draw_level_status_us2(void)
                 colors[3]=icon_color;
                 tex=GetIconFrame(0xEAA2,3);
                 x=FloatToInt((float)g_screen_width-g_hud_bar_right_margin_l08-dy);
-                y=FloatToInt(g_hud_bar_top_offset+(float)g_hud_bar_y_offset_l08+(float)*(short *)(s + 0x8C)+top);
+                y=FloatToInt(g_hud_bar_top_offset+(float)g_hud_bar_y_offset_l08+(float)*(short *)(((unsigned char *)s) + 0x8C)+top);
                 y=scaled_coord(y,g_hud_scale_l08,0.5f,1);
                 a=FloatToInt(height);
                 b=FloatToInt(height);
@@ -313,7 +314,7 @@ int hud_draw_level_status_us2(void)
         radar_draw(hero_moby);
     }
     gfx_append_vectors_to_packet(2,0x47,0x5340B,0x42,0x8000000044ULL);
-    *(float *)(s + 0x68)=1000000.0f;
-    *(int *)(s + 0x6C)=0;
+    *(float *)(((unsigned char *)s) + 0x68)=1000000.0f;
+    *(int *)(((unsigned char *)s) + 0x6C)=0;
     return 1;
 }

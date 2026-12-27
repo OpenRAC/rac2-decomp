@@ -19,7 +19,7 @@
 
 /* An offset from a macro-addressed symbol is two words long and never fills a
    delay slot, while a bare macro-addressed scalar can. Retail shows both. */
-extern u8 g_level_flag_bytes[] MACRO_ADDR, g_str_debug_message_l17[] MACRO_ADDR, g_cheats MACRO_ADDR;
+extern u8 g_visited_snivelak[] MACRO_ADDR, g_str_debug_message_l17[] MACRO_ADDR, g_cheats MACRO_ADDR;
 extern s32 g_weapon_wheel_slot_seven_l17[] MACRO_ADDR;
 
 extern s32 g_object_state_flags_g NOT_SDA;
@@ -40,7 +40,7 @@ void bolt_purchase_moby_update_pal(Moby *obj) {
     moby_reset_matching_effects(obj);
     switch (obj->state) {
     case 0:
-        if (g_level_flag_bytes[2]) goto destroy;
+        if (g_visited_snivelak[2]) goto destroy;
         if (g_object_state_flags_g & 0x200) {
             s32 bolts = g_player_bolts;
             if (PRICE_LT(bolts)) moby_set_state(obj, 3, -1);
@@ -61,7 +61,7 @@ void bolt_purchase_moby_update_pal(Moby *obj) {
         g_weapon_wheel_slot_seven_l17[1] = 1;
         if (g_current_game_mode_l17 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l17[1] = 0;
@@ -70,7 +70,7 @@ void bolt_purchase_moby_update_pal(Moby *obj) {
                 hero_reset_position_and_direction(p + 0x30, p + 0x70, 0, 1);
             }
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
+            obj->flags &= ~MOBY_HIDDEN;
             {
                 s32 bolts = g_player_bolts;
                 if (PRICE_LT(bolts)) moby_set_state(obj, 3, -1);
@@ -117,13 +117,13 @@ void bolt_purchase_moby_update_pal(Moby *obj) {
         g_weapon_wheel_slot_seven_l17[1] = 1;
         if (g_current_game_mode_l17 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l17[1] = 0;
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
-            if (!g_level_flag_bytes[2]) {
+            obj->flags &= ~MOBY_HIDDEN;
+            if (!g_visited_snivelak[2]) {
                 {
                     s32 bolts = g_player_bolts;
                     g_player_bolts = bolts - (g_str_debug_message_l17[7] ? g_vendor_price_high : g_vendor_price_low);
@@ -144,7 +144,7 @@ destroy:
     if (obj->state) {
         if (!obj->next_seq && FastDecTimer(data + 0x11e))
             *(u16 *)(data + 0x11e) = FloatToInt((math_random_float_range(1200.f, 2400.f) * 5.f + 2.f) * 0.16666667f);
-        else if ((obj->anim_flags & 2) && obj->next_seq)
+        else if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 8);
     }
 

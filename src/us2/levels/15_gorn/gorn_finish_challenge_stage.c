@@ -22,7 +22,7 @@ extern int g_gorn_reward_table[4][3] __attribute__((sda));
 extern int g_feltzin_menu_opened_l15 __attribute__((sda)), g_feltzin_intro_done_l15 __attribute__((sda));
 extern int g_feltzin_selected_entry_l15 __attribute__((sda)), g_gorn_cutscene_started_flag __attribute__((sda));
 extern int g_gorn_finished_stage_num, g_player_bolts;
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 /* Absolute suffix view shared with snd_clamp_copy_volumes. */
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void level_store_value_pair_us2(int, void *);
@@ -57,7 +57,7 @@ void gorn_finish_challenge_stage_us2(Moby *moby, int stage_num)
         g_gorn_finished_stage_num = stage_num;
         g_feltzin_menu_opened_l15 = 0;
         g_feltzin_intro_done_l15 = 0;
-        if (g_extras_unlocked_flag) reward *= 10;
+        if (g_challenge_mode_count) reward *= 10;
         g_feltzin_challenge_data_l15[stage_num] = times_done + 1;
         g_player_bolts = g_player_bolts + reward;
         snd_clamp_copy_volumes();

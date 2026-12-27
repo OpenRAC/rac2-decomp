@@ -376,12 +376,12 @@ void snivelak_finish_boss_intro_state(Moby *moby)
     g_snivelak_boss_state = 1;
     snivelak_clean_up_arena_mobys(moby);
     SetMobyAndGroupsEnabled(moby, 1);
-    moby_set_flag_bit(&g_moby_pool_start_l16[0][vars->linked_moby], 1);
+    moby_switch(&g_moby_pool_start_l16[0][vars->linked_moby], 1);
     level_capture_checkpoint_state(g_cuboids_l16[0][vars->checkpoint_index].position,
                   g_cuboids_l16[0][vars->checkpoint_index].rotation);
     snd_play_unplayed_voice_line(moby, 0, 2);
     MemcardSave(0, -1);
-    moby_set_state(moby, 2, 1);
+    moby_set_state(moby, SNIVELAK_WALKS, SNIVELAK_FIGHTS);
 }
 
 /* Level teardown: releases the handles the level state holds. */

@@ -40,8 +40,8 @@ void helpdesk_screen_draw_us2(UiToggleScreen *object)
     text_draw_centered_small(0x100, 0xBE, color, buffer, -1);
 }
 
-extern unsigned char g_weapon_wheel_enabled __attribute__((sda));
-extern unsigned char g_option_toggle_b __attribute__((sda));
+extern unsigned char g_quick_select_pauses __attribute__((sda));
+extern unsigned char g_vibration_option __attribute__((sda));
 
 /* controls_screen_draw_us2, the v2.00 copy of controls_screen_draw: the same C with gfx_disable_screen_flag before the text and
  * gfx_enable_screen_flag after it. text_draw_centered_small must be declared int here (as in this unit), not void: the ignored
@@ -62,13 +62,13 @@ void controls_screen_draw_us2(UiToggleScreen *object)
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
     first = GetLocalizedString(0x2C30);
-    second = GetLocalizedString(pair.ids[g_option_toggle_b != 0]);
+    second = GetLocalizedString(pair.ids[g_vibration_option != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0x96, color, buffer, -1);
 
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
     label = GetLocalizedString(0x3079);
-    second = GetLocalizedString(pair.ids[g_weapon_wheel_enabled != 0]);
+    second = GetLocalizedString(pair.ids[g_quick_select_pauses != 0]);
     sprintf(buffer, format, label, second);
     text_draw_centered_small(0x100, 0xBE, color, buffer, -1);
     gfx_enable_screen_flag();

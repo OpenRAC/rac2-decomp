@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/level.h"
 #include "structs/ship_item.h"
 #include "structs/moby.h"
@@ -47,10 +48,10 @@ void pickup_update_homing_pal(Moby *object)
             int add = g_ship_items_alt[slot].max_ammo;
 
             if (math_random_int_below(4) != 0) {
-                ui_show_help_short_l00_pal(GetLocalizedString(0x1283), -1);
+                ui_show_help_short_l00_pal(GetLocalizedString(TEXT_GOT_PARTIAL_SHIELD), -1);
                 add = 0x21;
             } else {
-                ui_show_help_short_l00_pal(GetLocalizedString(0x1284), -1);
+                ui_show_help_short_l00_pal(GetLocalizedString(TEXT_GOT_FULL_SHIELD), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             g_ship_items_alt[slot].ammo += add;

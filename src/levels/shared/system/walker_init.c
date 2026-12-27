@@ -76,5 +76,5 @@ void walker_init(Moby *object) {
     } else {
         state->is_destroyed = 1;
     }
-    moby_set_state(object, 1, 1);
+    moby_set_state(object, HOVER_TANK_STANDS, HOVER_TANK_WAITS);
 }

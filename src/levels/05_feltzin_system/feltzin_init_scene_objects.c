@@ -122,7 +122,7 @@ void feltzin_init_scene_objects(void)
         Moby *current = g_scene_playback_state_l05.objects[i];
         if (current && current->oclass == 0xE29 /* moby class 3625 */)
             current->flags |= 0x800;
-        if (current->oclass == 0xD54 /* moby class 3412 */) UpdateEquipmentPieces(current);
+        if (current->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts(current);
         if (current && current->oclass == MOBY_CLASS_TV_SCREENS) {
             char *state = current->pvars;
             if (state) math_store_angle_update_result(current, state + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
@@ -402,7 +402,7 @@ void feltzin_enemy_init_position(Moby *obj)
     float radius, angle_a, angle_b;
 
     obj->state = 1;
-    obj->flags = obj->flags | 0x100;
+    obj->flags = obj->flags | MOBY_OWN_MATRIX;
     moby_get_motion_data(obj)->max_health = 0x14;
     space_enemy_spawn(obj, 1);
     table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
@@ -528,7 +528,7 @@ void feltzin_enemy_init_with_helpers(Moby *obj)
     float radius, angle_a, angle_b;
 
     obj->state = 1;
-    obj->flags = obj->flags | 0x100;
+    obj->flags = obj->flags | MOBY_OWN_MATRIX;
     info = moby_get_motion_data(obj);
     info->max_health = 5;
     space_enemy_spawn(obj, 1);
@@ -724,7 +724,7 @@ void feltzin_enemy_init_position_fast(Moby *obj)
     float radius, angle_a, angle_b;
 
     obj->state = 1;
-    obj->flags = obj->flags | 0x100;
+    obj->flags = obj->flags | MOBY_OWN_MATRIX;
     moby_get_motion_data(obj)->max_health = 5;
     space_enemy_spawn(obj, 1);
     table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];

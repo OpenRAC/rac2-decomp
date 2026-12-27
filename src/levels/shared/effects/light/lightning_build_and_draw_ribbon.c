@@ -121,9 +121,9 @@ void effect_update_spark_slots(Moby *owner)
             if (other) {
                 moby_forward_position_call(slot->target, v, 1);
                 FastVecScale(v, v, other->aim_height);
-                FastVecAdd(&slot->pos, v, slot->target + 0x10);
+                FastVecAdd(&slot->pos, v, slot->target->position);
             } else {
-                slot->pos = *(VecQuad *)(slot->target + 0x10);
+                slot->pos = *(VecQuad *)(slot->target->position);
             }
             ratio = IntToFloat(slot->time);
             ratio /= IntToFloat(slot->duration);
@@ -131,7 +131,7 @@ void effect_update_spark_slots(Moby *owner)
         }
         if (!fast_dec_word_timer(&slot->time))
             continue;
-        if (*(int *)(slot->target + 0x98) && !slot->hit) {
+        if (((Moby *)slot->target)->collision && !slot->hit) {
             FastVecSub(v, &slot->pos, &slot->start);
             vec_scale_to_length(v, v, PER_SEC(2));
             make_hit_descriptor(&packet, owner, 0x210000, v, Class3BBB68At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0]);

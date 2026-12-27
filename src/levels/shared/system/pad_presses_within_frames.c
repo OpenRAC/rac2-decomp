@@ -75,16 +75,16 @@ void part_free_effect_if_done(char *p)
    below zero. */
 void part_update_decaying_effect(char *particle)
 {
-    char *base = particle;
-    char *velocity = base + 32;
+    Particle *base = particle;
+    char *velocity = base->data;
     int color;
 
     FastVecScale(velocity, velocity, 0.975f);
-    FastVecAdd(base + 16, base + 16, velocity);
-    *(float *)(base + 0xC) = *(float *)(base + 0xC) + 14700.0f;
-    *(u8 *)(base + 8) = *(u8 *)(base + 8) + *(u8 *)(velocity + 0x10);
-    color = *(int *)(base + 4) + 0xFE000000;
-    *(int *)(base + 4) = color;
+    FastVecAdd(base->position, base->position, velocity);
+    base->size = base->size + 14700.0f;
+    base->spin = base->spin + *(u8 *)(velocity + 0x10);
+    color = base->color + 0xFE000000;
+    base->color = color;
     if (color < 0) {
         part_kill(base);
     }

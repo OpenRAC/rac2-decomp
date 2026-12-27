@@ -20,7 +20,7 @@ extern float g_effect_row_table[][8];
 extern char g_cutscene_particle_vel_a[16] SDATA(D_L15_001A9420);
 extern char g_cutscene_particle_vel_b[16] SDATA(D_L15_001A9430);
 extern char g_cutscene_particle_vel_c[16] SDATA(D_L15_001A9440);
-extern void UpdateEquipmentPieces_us2(void *);
+extern void ship_update_parts_us2(void *);
 
 /* Updates the Gorn stage objects and emits the scripted effects (USA v2.00: skips the 0xFA0 effect on map 0x33). */
 void gorn_stage_effects_update_us2(void)
@@ -44,8 +44,8 @@ void gorn_stage_effects_update_us2(void)
         if (moby && moby->oclass == 0xE29) {
             moby->flags |= 0x800;
         }
-        if (moby->oclass == 0xD54) {
-            UpdateEquipmentPieces_us2(moby);
+        if (moby->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts_us2(moby);
         }
         if (moby && moby->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             if (moby->pvars) {

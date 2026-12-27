@@ -7,26 +7,26 @@
 #include "game/math.h"
 
 
-/* Sets the first pending flag on the object and reports whether it was newly set. */
-s32 flag_set_first_pending(Moby *moby) {
- u8 flags=moby->pending_flags;
- if(((flags^1)&1)!=0) {moby->pending_flags=flags|1;return 1;}
+/* Returns 1 once after each moby_set_state: the time to set up the new state. */
+s32 moby_enters_state(Moby *moby) {
+ u8 flags=moby->state_flags;
+ if(((flags^MOBY_STATE_STARTED)&MOBY_STATE_STARTED)!=0) {moby->state_flags=flags|MOBY_STATE_STARTED;return 1;}
  return 0;
 }
 
-/* Sets the second pending flag and reports whether it was newly set. */
-s32 flag_set_second_pending(Moby *moby) {
-    u8 flags = moby->pending_flags;
-    if ((flags & 2) == 0) {
-        moby->pending_flags = flags | 2;
+/* Returns 1 once after the behavior (the step inside a state) was set. */
+s32 moby_enters_behavior(Moby *moby) {
+    u8 flags = moby->state_flags;
+    if ((flags & MOBY_BEHAVIOR_STARTED) == 0) {
+        moby->state_flags = flags | MOBY_BEHAVIOR_STARTED;
         return 1;
     }
     return 0;
 }
 
-/* Tells whether the third pending flag on the object is set. */
-s32 flag_is_third_pending_set(Moby *moby) {
-    return moby->pending_flags & 4;
+/* Tells whether another moby or a trigger switched this one on (moby_switch). */
+s32 moby_is_switched_on(Moby *moby) {
+    return moby->state_flags & MOBY_SWITCHED_ON;
 }
 
 extern int g_spherical_world __attribute__((sda));

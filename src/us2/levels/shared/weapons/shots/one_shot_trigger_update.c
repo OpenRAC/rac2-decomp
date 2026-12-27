@@ -12,7 +12,7 @@
 
 extern int g_destroyed_target_count __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_one_shot_trigger_done __attribute__((nosda));
+extern unsigned char g_skill_point_moving_violation __attribute__((nosda));
 extern int g_scene_trigger_flag_l02 __attribute__((sda));
 
 extern void value_set_entry_by_index_us2(int, int);
@@ -33,9 +33,9 @@ void one_shot_trigger_update_us2(struct TriggerState *self) {
         return;
     if (g_current_map_index != LEVEL_SNIVELAK)
         return;
-    if (g_one_shot_trigger_done != 0)
+    if (g_skill_point_moving_violation != 0)
         return;
-    g_one_shot_trigger_done = 1;
+    g_skill_point_moving_violation = 1;
     snd_play_from_global_bank(1, 0, 0);
     value_set_entry_by_index_us2(0x1233, -1);
     g_scene_trigger_flag_l02 = 1;

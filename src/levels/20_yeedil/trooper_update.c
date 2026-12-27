@@ -73,7 +73,7 @@ void trooper_update(Moby *object) {
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             trooper_choose_target((char *)object);
             trooper_choose_stand_point(object);
             trooper_play_anim_with_torso((char *)object, 11, 20, 0.0f);
@@ -90,7 +90,7 @@ void trooper_update(Moby *object) {
         }
         break;
     case 4:
-        if (flag_set_first_pending(object)) trooper_play_anim_with_torso((char *)object, 10, 20, 0.0f);
+        if (moby_enters_state(object)) trooper_play_anim_with_torso((char *)object, 10, 20, 0.0f);
         state->gun_yaw = fast_arc_tan(state->aim.position[0] - object->position[0],
                                                 state->aim.position[1] - object->position[1]);
         tick = object->state_time % 20;

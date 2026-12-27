@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "enums/game_mode.h"
@@ -13,11 +14,11 @@
 #include "structs/hero.h"
 
 extern int g_current_game_mode_l19 __attribute__((sda));
-extern u8 g_warp_trigger_flags[] __attribute__((sda));
+extern u8 g_visited_yeedil[] __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l19[4] __attribute__((sda));
 extern Cuboid *g_cuboids_l19[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern RequestQueue g_request_queue_l19;
 extern void snd_play_indexed_us2(s32 a0);
 
@@ -32,7 +33,7 @@ void warp_trigger_update_us2(Moby *moby)
     case 0:
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
-        if (g_warp_trigger_flags[0] != 0) {
+        if (g_visited_yeedil[0] != 0) {
             DeleteMoby(moby);
         } else {
             moby_set_state(moby, 1, -1);
@@ -66,8 +67,8 @@ void warp_trigger_update_us2(Moby *moby)
             moby->in_view = 1;
             if (moby->mission != MISSION_NONE) {
                 id = moby->mission;
-                if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
-                    moby_mark_table_entry_flagged(id);
+                if (MISSION_IS_DONE_ON(g_current_map_index[0], id) == 0)
+                    mission_set_done(id);
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 MemcardSave(0, -1);
             } else {

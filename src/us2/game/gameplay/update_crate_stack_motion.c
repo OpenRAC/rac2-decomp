@@ -64,7 +64,7 @@ void UpdateCrateStackMotion_us2(Moby *moby)
             matrix_mul_vec3(delta, delta, moby->rot_rows);
             if (math_fabs(delta[0]) < 0.55f && math_fabs(delta[1]) < 0.55f &&
                 delta[2] < 0.0f && delta[2] > -(g_hero.capsule_top + g_hero.capsule_radius) &&
-                (moby->state == 1 || moby->state == 5)) {
+                (moby->state == CRATE_STANDS || moby->state == CRATE_BURNS)) {
                 DestroyCrate(moby, moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE, 0);
                 crate_drop_loot_us2(moby);
             }
@@ -129,9 +129,9 @@ void UpdateCrateStackMotion_us2(Moby *moby)
                     /* A fast landing sets off a class 0x1F9 crate in state 1: this one, or the
                      * one below. */
                     if ((vars->flags & 0x20) && FastVecLength(vars->velocity) > PER_SEC_SQ(30)) {
-                        if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && moby->state == 1) {
+                        if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && moby->state == CRATE_STANDS) {
                             moby->command = 0;
-                            moby->state = 5;
+                            moby->state = CRATE_BURNS;
                         } else {
                             below = vars->below;
                             if (below != 0 && below->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && below->state == 1) {

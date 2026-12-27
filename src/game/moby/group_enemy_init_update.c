@@ -69,7 +69,7 @@ int group_enemy_init_update(Moby *self)
             moby_set_state(self,ROBOT_HANGS,ROBOT_WAITS_TO_DROP);
             if(self->next_seq!=12) anim_start_blended(self,12,0,0);
             self->collision=0; vars->info.aim_height=2.5f;
-            vars->hit_box=CreateMoby(0xAB7);
+            vars->hit_box=CreateMoby(MOBY_CLASS_HIT_BOX);
             if(!vars->hit_box) return 1;
             vars->hit_box->update_dist=self->update_dist;
             vars->hit_box->draw_dist=(unsigned short)self->draw_dist;

@@ -40,7 +40,7 @@ void snowfall_update_pal(Moby *obj) {
     switch (obj->state) {
     case 0:
         obj->update_dist = 255;
-        obj->flags |= 0x100;
+        obj->flags |= MOBY_OWN_MATRIX;
         if (g_current_map_index == LEVEL_SIBERIUS && g_level_frame_count_l07) {
             part_scatter_around_camera_pal(obj);
             moby_set_state(obj, 1, -1);
@@ -78,7 +78,7 @@ void snowfall_update_pal(Moby *obj) {
         qcopy_nc(&data->center, &tmp);
         break;
     case 2:
-        if (flag_set_first_pending(obj))
+        if (moby_enters_state(obj))
             g_particle_spin_vector_l07.z -= 60.0f;
         if (g_current_map_index == LEVEL_SIBERIUS && g_level_chunks_l07.current != 1) {
             moby_set_state(obj, 1, -1);

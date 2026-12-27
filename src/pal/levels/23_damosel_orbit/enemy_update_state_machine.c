@@ -1,4 +1,5 @@
-/* enemy_update_state_machine_pal, the PAL copy of enemy_update_state_machine: the same C, where rename flying_enemy_init_and_update becomes flying_enemy_init_and_update_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename moby_play_anim_and_link becomes moby_play_anim_and_link_pal; rename enemy_reset_calm becomes enemy_reset_calm_pal; rename enemy_snap_to_ground becomes enemy_snap_to_ground_pal; rename enemy_relocate_near_hero becomes enemy_relocate_near_hero_pal; rename moby_update_collision_controller becomes moby_call_helper_with_blocks_pal; rename UpdatePathFollowing becomes path_following_update_pal; rename math_is_value_within_step becomes math_is_value_within_step_pal; rename hero_launch_hit_effect becomes hero_launch_hit_effect_pal; rename child_update_orientation becomes child_update_orientation_pal; rename tether_update_glow becomes tether_update_glow_pal; .... */
+#include "names.h"
+/* enemy_update_state_machine_pal, the PAL copy of enemy_update_state_machine: the same C, where rename flying_enemy_init_and_update becomes flying_enemy_init_and_update_pal; rename SpawnExplosion becomes SpawnExplosion_pal; rename moby_play_anim_and_link becomes moby_play_anim_and_link_pal; rename enemy_reset_calm becomes enemy_reset_calm_pal; rename enemy_snap_to_ground becomes enemy_snap_to_ground_pal; rename enemy_relocate_near_hero becomes enemy_relocate_near_hero_pal; rename moby_update_collision_controller becomes moby_call_helper_with_blocks_pal; rename UpdatePathFollowing becomes path_following_update_pal; rename moby_anim_passes becomes moby_anim_passes_pal; rename hero_launch_hit_effect becomes hero_launch_hit_effect_pal; rename child_update_orientation becomes child_update_orientation_pal; rename tether_update_glow becomes tether_update_glow_pal; .... */
 #include "common.h"
 #include "units.h"
 #include "pal_frames.h"
@@ -65,7 +66,7 @@ extern void mothership_project_point_onto_surface(char *,float);
 extern void moby_play_anim_and_link_pal(char *,int,int,int,int,float);
 extern void hero_launch_hit_effect_pal(char *,float,f32 *,int);
 extern int moby_call_helper_with_blocks_pal(char *);
-extern int math_is_value_within_step_pal(char *,float);
+extern int moby_anim_passes_pal(char *,float);
 extern void *ribbon_trail_create(u8 *,u8 *,u8 *,u8,u8,float,float,float,float,short,short,int,int,int,int,int);
 
 /* Runs the enemy's state machine: updates its distance to the hero, then handles its states (idle, charge, beam attack, retreat). (PAL) */
@@ -85,7 +86,7 @@ void enemy_update_state_machine_pal(Moby *object)
     vars->unk_326=0;
     if (selected && (unsigned int)(object->state-9)>2)
         moby_clear_selected(object);
-    if (object->state!=13) {
+    if (object->state!=DAMOSEL_WALKER_IS_OFF) {
         vars->height=gravity_get_center_distance(object->position);
         FastVecSub(difference,g_hero.motion.pos,object->position);
         if (moby_measure_step_angle(object,(VecQuad *)difference,0)<=(PI / 4)) facing=1;
@@ -98,7 +99,7 @@ void enemy_update_state_machine_pal(Moby *object)
         qcopy(vars->goal, object->position);
         mothership_project_point_onto_surface(vars->goal,0.0f);
     }
-    if (object->behavior==3) {
+    if (object->behavior==DAMOSEL_WALKER_WAS_HIT) {
         flags=moby_dispatch_action_by_kind(object,(SDataCallDispatchContext *)&vars->reaction.fade.timer);
         if (vars->sound!=-1) {
             snd_stop_voice(vars->sound); vars->sound=-1;
@@ -127,20 +128,20 @@ void enemy_update_state_machine_pal(Moby *object)
             mothership_project_point_onto_surface(object->position,(-g_mothership_surface_radius)*2.0f);
         }
         if ((flags & 1UL) == 1UL) moby_reset_idle_clear_links(object);
-        else if (flag_set_first_pending(object) && object->next_seq==8) {
+        else if (moby_enters_state(object) && object->next_seq==8) {
             snd_start_in_slot(31,0,0);
             moby_play_anim_and_link_pal((char *)object,8,0,3,2,1.0f);
             vars->info.hit_timer=21; vars->timer_2A6=0;
             SpawnExplosion_pal(((char *)vars->target_moby)+0x10,0,10,15,15,15,15,0,1.0f,20.0f,0,0,0,0);
-        } else if ((flags & 2UL) == 2UL) moby_set_state(object,5,0);
+        } else if ((flags & 2UL) == 2UL) moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM);
     }
     switch (object->state) {
-    case 5:
-        if (flag_set_second_pending(object)) {
+    case DAMOSEL_WALKER_STANDS:
+        if (moby_enters_behavior(object)) {
             moby_play_anim_and_link_pal((char *)object,3,0,3,3,1.0f);
             if (vars->sound!=-1) { snd_stop_voice(vars->sound); vars->sound=-1; }
         }
-        if (object->state_time>7) moby_set_state(object,7,1);
+        if (object->state_time>7) moby_set_state(object,DAMOSEL_WALKER_WALKS,DAMOSEL_WALKER_FOLLOWS_HERO);
         else if (object->state_time>=9) {
             mask=0;
             if (object->next_seq!=3) mask|=1;
@@ -149,13 +150,13 @@ void enemy_update_state_machine_pal(Moby *object)
             moby_call_helper_with_blocks_pal((char *)object);
         }
         break;
-    case 1:
-        if (flag_set_second_pending(object)) enemy_reset_calm_pal((char *)object);
-        else if (object->state_time>=5) moby_set_state(object,3,0);
+    case DAMOSEL_WALKER_STARTS:
+        if (moby_enters_behavior(object)) enemy_reset_calm_pal((char *)object);
+        else if (object->state_time>=5) moby_set_state(object,DAMOSEL_WALKER_FALLS,DAMOSEL_WALKER_IS_CALM);
         break;
-    case 2:
+    case DAMOSEL_WALKER_APPEARS:
         object->collision=0;
-        if (flag_set_second_pending(object)) {
+        if (moby_enters_behavior(object)) {
             enemy_reset_calm_pal((char *)object);
             moby_play_anim_and_link_pal((char *)object,9,0,0,1,1.0f);
             moby_play_anim_and_link_pal((char *)object,1,0,0,2,1.0f);
@@ -164,14 +165,14 @@ void enemy_update_state_machine_pal(Moby *object)
         }
         gfx_add_draw_callback_first(gfx_draw_pulsing_beam,object);
         break;
-    case 6:
+    case DAMOSEL_WALKER_IS_MOVED_NEAR_HERO:
         enemy_relocate_near_hero_pal((char *)object); break;
-    case 3:
-        if (flag_set_second_pending(object) && object->next_seq!=1)
+    case DAMOSEL_WALKER_FALLS:
+        if (moby_enters_behavior(object) && object->next_seq!=1)
             moby_play_anim_and_link_pal((char *)object,1,0,3,3,1.0f);
         moby_call_helper_with_blocks_pal((char *)object);
         if (vars->move.ground_frames) {
-            moby_set_state(object,5,0);
+            moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM);
             moby_play_anim_and_link_pal((char *)object,3,0,8,3,1.0f);
         } else {
             FastVecScale(point,object->rot_rows[2],-3.0f);
@@ -179,20 +180,20 @@ void enemy_update_state_machine_pal(Moby *object)
             FastVecScale(difference,object->rot_rows[2],0.2f);
             FastVecAdd(difference,difference,object->position);
             if (CollLine(difference,point,18,0,0) && fast_vec_dist(g_coll_line_hit_point_2,object->position)<4.0f)
-                moby_set_state(object,4,0);
+                moby_set_state(object,DAMOSEL_WALKER_LANDS,DAMOSEL_WALKER_IS_CALM);
         }
         break;
-    case 4:
-        if (flag_set_second_pending(object) && object->next_seq!=2)
+    case DAMOSEL_WALKER_LANDS:
+        if (moby_enters_behavior(object) && object->next_seq!=2)
             moby_play_anim_and_link_pal((char *)object,2,0,5,3,1.0f);
         else if ((object->anim_flags&MOBY_ANIM_ENDED) || moby_get_anim_value((char *)object)>12.0f) {
-            moby_set_state(object,5,0);
+            moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM);
             moby_play_anim_and_link_pal((char *)object,3,0,17,3,1.0f);
         }
         moby_call_helper_with_blocks_pal((char *)object);
         break;
-    case 7:
-        if (flag_set_second_pending(object)) {
+    case DAMOSEL_WALKER_WALKS:
+        if (moby_enters_behavior(object)) {
             vars->unk_250=167;
             vars->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
             vars->target=(char *)g_hero.motion.pos;
@@ -200,30 +201,30 @@ void enemy_update_state_machine_pal(Moby *object)
         if (!object->in_view) vars->attack_delay=g_enemy_timer_float_idle;
         else if (vars->attack_delay==g_enemy_timer_float_idle)
             vars->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
-        if (vars->unk_250==0) moby_set_state(object,5,0);
+        if (vars->unk_250==0) moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM);
         else if (vars->sees_hero && facing && vars->distance<g_enemy_facing_limit)
-            moby_set_state(object,8,2);
+            moby_set_state(object,DAMOSEL_WALKER_SHOOTS,DAMOSEL_WALKER_FIGHTS);
         else path_following_update_pal(object);
         break;
-    case 8:
-        if (flag_set_first_pending(object)) vars->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
+    case DAMOSEL_WALKER_SHOOTS:
+        if (moby_enters_state(object)) vars->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
         if (((u8 *)((char *)vars->target_moby))[0x43]!=4) {
             moby_play_anim_and_link_pal((char *)object,4,0,8,2,1.0f);
             *(float *)((u8 *)(vars->target_moby) + 0x48)=g_mothership_state_param_b;
         }
         if (!vars->sees_hero || vars->distance>g_enemy_attack_time_limit) {
-            moby_set_state(object,5,0); vars->unk_250=0;
+            moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM); vars->unk_250=0;
         } else if (vars->distance>g_enemy_chase_time_limit ||
                    ((unsigned int)(object->next_seq-5)<2 && vars->distance>g_enemy_chase_time_limit-2.0f)) {
             vars->target=(char *)g_hero.motion.pos; path_following_update_pal(object);
         } else {
             moby_play_anim_and_link_pal((char *)object,3,0,8,1,1.0f); moby_call_helper_with_blocks_pal((char *)object);
         }
-        if (math_is_value_within_step_pal(vars->target_moby,28.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,0);
-        else if (math_is_value_within_step_pal(vars->target_moby,14.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,1);
+        if (moby_anim_passes_pal(vars->target_moby,28.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,0);
+        else if (moby_anim_passes_pal(vars->target_moby,14.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,1);
         break;
-    case 9:
-        if (flag_set_first_pending(object)) {
+    case DAMOSEL_WALKER_AIMS_BEAM:
+        if (moby_enters_state(object)) {
             moby_play_anim_and_link_pal((char *)object,6,0,10,1,g_enemy_state_anim_blend);
             moby_play_anim_and_link_pal((char *)object,8,0,10,2,4.0f);
             moby_stop_effects((char *)object);
@@ -233,21 +234,21 @@ void enemy_update_state_machine_pal(Moby *object)
             vars->sound=snd_play_from_class_bank(4,4,(char *)object,0x7E5);
         }
         if (!vars->sees_hero || vars->distance>g_enemy_attack_time_limit) {
-            moby_set_state(object,5,0); vars->unk_250=0; break;
+            moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM); vars->unk_250=0; break;
         }
         moby_transform_joint_to_world(vars->target_moby,1,vars->start_pos);
         moby_transform_joint_to_world(vars->target_moby,0,vars->target_pos);
         if ((int)object->state_time>g_enemy_high_health_threshold) {
             vars->target=(char *)g_hero.motion.pos;
-            if (vars->distance<g_enemy_min_state_time) moby_set_state(object,10,2);
+            if (vars->distance<g_enemy_min_state_time) moby_set_state(object,DAMOSEL_WALKER_FIRES_BEAM,DAMOSEL_WALKER_FIGHTS);
             path_following_update_pal(object);
         }
         break;
-    case 10:
-        if (!vars->sees_hero || vars->distance>g_enemy_retreat_time_limit) { moby_set_state(object,5,0); break; }
+    case DAMOSEL_WALKER_FIRES_BEAM:
+        if (!vars->sees_hero || vars->distance>g_enemy_retreat_time_limit) { moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM); break; }
         moby_transform_joint_to_world(vars->target_moby,1,vars->start_pos);
         moby_transform_joint_to_world(vars->target_moby,0,vars->target_pos);
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             moby_stop_effects((char *)object);
             vars->beam=ribbon_trail_create(vars->start_pos,object,(u8 *)g_boss_hit_point,95,80,4.0f,4.25f,0.7f,1.3f,35,5,0x5F0000,0x5F2020,0,-1,0);
             vars->beam_glow=ribbon_trail_create(vars->target_pos,object,(u8 *)g_boss_hit_point,95,80,4.0f,4.25f,0.7f,1.3f,35,5,0x5F0000,0x5F2020,0,-1,0);
@@ -265,21 +266,21 @@ void enemy_update_state_machine_pal(Moby *object)
             SpawnExplosion_pal(g_boss_hit_point,1,10,10,10,10,45,0,1.2f,20.0f,0,1,0,0);
             vars->can_flee=1;
         }
-        moby_set_state(object,11,2);
+        moby_set_state(object,DAMOSEL_WALKER_ENDS_BEAM,DAMOSEL_WALKER_FIGHTS);
         break;
-    case 11:
-        if (flag_set_first_pending(object)) {
+    case DAMOSEL_WALKER_ENDS_BEAM:
+        if (moby_enters_state(object)) {
             if (vars->sound!=-1) { snd_stop_voice(vars->sound); vars->sound=-1; }
-        } else if ((int)object->state_time>PAL_FRAMES(g_enemy_flee_health_threshold)) { moby_clear_selected((char *)object); moby_set_state(object,5,0); } else {
+        } else if ((int)object->state_time>PAL_FRAMES(g_enemy_flee_health_threshold)) { moby_clear_selected((char *)object); moby_set_state(object,DAMOSEL_WALKER_STANDS,DAMOSEL_WALKER_IS_CALM); } else {
             if ((int)object->state_time>=PAL_FRAMES(g_enemy_flee_health_threshold-5) && vars->can_flee) {
                 snd_start_in_slot(29,0,0); vars->can_flee=0; actuator_play_pattern(43);
             }
         }
         break;
-    case 12:
-    case 13:
+    case DAMOSEL_WALKER_IS_HIT:
+    case DAMOSEL_WALKER_IS_OFF:
         break;
     }
     moby_tick_timers((char *)object);
-    if (object->state!=13) { child_update_orientation_pal((char *)object); tether_update_glow_pal((char *)object); }
+    if (object->state!=DAMOSEL_WALKER_IS_OFF) { child_update_orientation_pal((char *)object); tether_update_glow_pal((char *)object); }
 }

@@ -76,7 +76,7 @@ void armed_enemy_update_pal(Moby *self) {
             moby_update_ground_check(self);
             self->shadow_range = 0x16;
         }
-        if (self->in_view != 0 && self->state >= 3) {
+        if (self->in_view != 0 && self->state >= ARMED_ENEMY_STANDS) {
             state->reaction.special_damage = 1.0f;
             found_target = moby_get_hit(self, 0x10000, 1);
             if ((char *)found_target != 0) {
@@ -97,7 +97,7 @@ void armed_enemy_update_pal(Moby *self) {
                 moby_apply_damage_to_object_pal(self, &state->reaction.fade.timer, 0);
             }
             if (state->info.health <= 0.0f && self->state != 0x15) {
-                moby_set_state(self, 0x15, 7);
+                moby_set_state(self, 0x15, ARMED_ENEMY_IS_HIT);
                 if (self->next_seq != 0x10)
                     anim_start_blended_pal(self, 0x10, 0, 0);
             }

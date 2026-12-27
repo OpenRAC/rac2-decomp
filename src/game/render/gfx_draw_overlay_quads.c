@@ -189,7 +189,7 @@ void moby_spawn_model_parts(void)
         endp = (int)rec + partData[0];
         partData = (int *)((u8 *)partData + 4);
         if (id == 0x215 /* moby class 533 */) {
-            id = 0xD54 /* moby class 3412 */;
+            id = MOBY_CLASS_PLAYER_SHIP;
         }
         mob = g_scene_playback_state.objects[i];
         if (mob == 0) {
@@ -200,12 +200,12 @@ void moby_spawn_model_parts(void)
                 mob = CreateMoby(id);
             }
             mob->draw_dist = 0x1FF;
-            mob->flags |= 6;
+            mob->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
             mob->lod_dist = 0xFF;
             mob->light = 0x20202000000000ULL;
             mob->collision = 0;
             if (((PartList *)mob->pclass)->flag) {
-                if (mob->oclass == 0xD54 /* moby class 3412 */) {
+                if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {
                     mob->metal_dist = 0;
                 } else {
                     mob->metal_dist = 8;
@@ -216,7 +216,7 @@ void moby_spawn_model_parts(void)
             mob->seq = idx;
             mob->next_seq = idx;
             g_scene_playback_state.objects[i] = mob;
-            if (mob->oclass == 0xD54 /* moby class 3412 */) {
+            if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {
                 g_scene_playback_state.equipment_moby = (u32)mob;
             }
         }

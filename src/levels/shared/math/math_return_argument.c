@@ -34,7 +34,7 @@ void AdjustPlayerHealth(int amount)
     damage = amount;
     mode = g_hero.vehicle_mode;
     if (mode == HERO_AS_RATCHET && amount > 0) {
-        level = *(s16 *)((u8 *)&g_player_stats + 0x18);
+        level = g_player_stats.armor;
         level = level < 5 ? level : 4;
         level = level > -1 ? level : 0;
         scale = g_player_damage_scale;

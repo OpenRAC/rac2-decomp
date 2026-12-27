@@ -659,7 +659,7 @@
 #define g_level_state_l08                    D_L08_0021DE80
 #define g_level_checkpoint_l08               D_L08_0021EAF0
 #define g_tabora_progress_mode               D_L08_0021F758
-#define g_equipment_pieces_l08               D_L08_00221AE0
+#define g_ship_parts_l08                     D_L08_00221AE0
 #define g_tether_rope_coll_starts            D_L08_0023A670
 #define g_tether_chain_steps_l08             D_L08_0023A680
 #define g_tether_chain_positions_l08         D_L08_0023A690
@@ -792,7 +792,7 @@
 #define crawler_update_hits_aim              func_L08_003D92D8
 #define crawler_spawn_spit_effect            func_L08_003D9798
 #define UpdateTaboraChaseEnemyAI             func_L08_003D9F68
-#define mode_get_setting                     func_L08_003DB4A0
+#define count_crystals_or_moonstones         func_L08_003DB4A0
 #define mode_get_selector                    func_L08_003DB4E8
 #define counter_meter_draw                   func_L08_003DB518
 #define counter_meter_update                 func_L08_003DB8E8

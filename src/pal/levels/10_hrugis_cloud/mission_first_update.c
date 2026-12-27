@@ -60,7 +60,7 @@ void mission_first_update_pal(Moby *object)
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         moby_list = space_get_enemy_kinds();
-        result = level_get_saved_value();
+        result = cam_is_look_skipped();
         for (i = 0; i < result; i++) {
             if (((Moby *)moby_list[i])->oclass == MOBY_CLASS_HRUGIS_BOSS) space_spawn_enemy_group_pal(moby_list[i], 1);
         }
@@ -91,7 +91,7 @@ void mission_first_update_pal(Moby *object)
                 mission_store_completion_counts();
                 MemcardSave(0,-1);
                 g_feltzin_challenge_data_l10--;
-                moby_set_flag_bit(&g_moby_pool_start_l10[*(int *)&vars->unk_2C],1);
+                moby_switch(&g_moby_pool_start_l10[*(int *)&vars->unk_2C],1);
                 g_state_frame_count = 0;
                 g_no_first_completion_flag = 0;
                 space_set_ship_stopped(1);
@@ -122,7 +122,7 @@ void mission_second_update_pal(u8 *moby) {
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         moby_list = space_get_enemy_kinds();
-        moby_count = level_get_saved_value();
+        moby_count = cam_is_look_skipped();
         for (i = 0; i < moby_count; i++) {
             current = moby_list[i];
             switch (current->oclass) {
@@ -174,7 +174,7 @@ void mission_third_update_pal(void *object)
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         entries = space_get_enemy_kinds();
-        count = level_get_saved_value();
+        count = cam_is_look_skipped();
         for (i = 0; i < count; i++) {
             if (((Moby *)entries[i])->oclass == MOBY_CLASS_MISSION_TARGET_SHIP)
                 space_spawn_enemy_group_pal(entries[i], 1);

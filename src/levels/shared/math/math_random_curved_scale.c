@@ -61,17 +61,17 @@ void math_random_planar_offset(float *outVec, float radius) {
 
 extern unsigned int g_moby_group_lists_l02[];
 extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
-extern void moby_set_flag_bit(Moby *entity, int enabled);
+extern void moby_switch(Moby *entity, int enabled);
 
 /* Walk the 16-bit stream the table entry points at; a negative word ends it. */
-/* Applies an on or off setting to every object in a group's list. */
-void moby_set_group_enabled(int groupId, int enabled) {
+/* Switches every moby of a group on or off. */
+void moby_switch_group(int groupId, int enabled) {
     short *entry;
 
     if (g_moby_group_lists_l02[groupId] != 0) {
         entry = (short *)g_moby_group_lists_l02[groupId];
         do {
-            moby_set_flag_bit(&g_moby_pool_start_l02[*(unsigned short *)entry & 0x7FFF], enabled);
+            moby_switch(&g_moby_pool_start_l02[*(unsigned short *)entry & 0x7FFF], enabled);
         } while (*entry++ >= 0);
     }
 }
@@ -613,10 +613,10 @@ void lamp_controller_update(Moby *controller) {
             controller->collision = 0;
             return;
         }
-        controller->flags = (controller->flags & 0xFFBE) | 0x1000;
+        controller->flags = (controller->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
         controller->collision = controller->pclass->collision;
     }
-    if (controller->flags & 2)
+    if (controller->flags & MOBY_NO_UPDATE)
         return;
     if (g_level_chunks_l02.current != 0)
         return;
@@ -637,7 +637,7 @@ void lamp_controller_update(Moby *controller) {
                 if (entity == 0)
                     break;
                 entity->in_view = 0;
-                entity->flags |= 1;
+                entity->flags |= MOBY_HIDDEN;
                 idPtr++;
             }
             moby_set_state(controller, 2, -1);
@@ -658,7 +658,7 @@ void lamp_controller_update(Moby *controller) {
                 if (entity == 0)
                     break;
                 entity->in_view = 1;
-                entity->flags &= 0xFFFE;
+                entity->flags &= ~MOBY_HIDDEN;
                 idPtr++;
             }
             moby_set_state(controller, 1, -1);
@@ -731,7 +731,7 @@ void lamp_draw_group_glows_a(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    animate = level_is_resident_flag_clear();
+    animate = game_is_playing();
     idPtr = g_moby_group_lists_l02[controller->group];
     while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
            ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
@@ -743,7 +743,7 @@ void lamp_draw_group_glows_a(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER &&
+                (entity->flags & MOBY_HIDDEN) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER &&
                 entity->state == 1) {
                 if (animate != 0) {
                     vars->glow_phase -= 0.1f;
@@ -769,7 +769,7 @@ void scenery_ship_draw_group_glows(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    animate = level_is_resident_flag_clear();
+    animate = game_is_playing();
     idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
     while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
            ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
@@ -781,7 +781,7 @@ void scenery_ship_draw_group_glows(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_SCENERY_SHIP &&
+                !(entity->flags & MOBY_HIDDEN) && entity->oclass == MOBY_CLASS_SCENERY_SHIP &&
                 entity->state == 1) {
                 if (animate != 0) {
                     vars->glow_phase -= 0.1f;
@@ -805,7 +805,7 @@ void lamp_draw_group_glows_b(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    animate = level_is_resident_flag_clear();
+    animate = game_is_playing();
     idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
     while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
            ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
@@ -817,7 +817,7 @@ void lamp_draw_group_glows_b(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_3 &&
+                !(entity->flags & MOBY_HIDDEN) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_3 &&
                 entity->state == 1) {
                 if (animate != 0) {
                     vars->glow_phase -= 0.1f;
@@ -842,7 +842,7 @@ void lamp_draw_group_glows_c(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    animate = level_is_resident_flag_clear();
+    animate = game_is_playing();
     idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
     while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
            ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
@@ -854,7 +854,7 @@ void lamp_draw_group_glows_c(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_9 &&
+                (entity->flags & MOBY_HIDDEN) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_9 &&
                 entity->state == 1) {
                 if (animate != 0) {
                     vars->glow_phase -= 0.1f;
@@ -890,7 +890,7 @@ void part_draw_group_glows_a(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_5 &&
+                !(entity->flags & MOBY_HIDDEN) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_5 &&
                 entity->state == 1) {
                 vars->glow_phase -= 0.1f;
                 if (vars->glow_phase <= -8.0f)
@@ -923,7 +923,7 @@ void part_draw_group_glows_b(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                !(entity->flags & 1) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_6 &&
+                !(entity->flags & MOBY_HIDDEN) && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_6 &&
                 entity->state == 1) {
                 vars->glow_phase -= 0.1f;
                 if (vars->glow_phase <= -8.0f)
@@ -958,7 +958,7 @@ void part_draw_group_glows_double(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_7 &&
+                (entity->flags & MOBY_HIDDEN) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_7 &&
                 entity->state == 1) {
                 vars->glow_phase -= 0.1f;
                 if (vars->glow_phase <= -8.0f)
@@ -984,7 +984,7 @@ void part_draw_group_glows_c(Moby *controller) {
 
     if (controller->group == 0xFF)
         return;
-    animate = level_is_resident_flag_clear();
+    animate = game_is_playing();
     idPtr = (unsigned short *)g_moby_group_lists_l02[controller->group];
     while (controller->group != 0xFF && controller->group <= g_moby_group_count_l02 && idPtr != 0 &&
            ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == (unsigned short *)g_moby_group_lists_l02[controller->group])) {
@@ -996,7 +996,7 @@ void part_draw_group_glows_c(Moby *controller) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
             if (fast_bsphere_check(bounds, (float)vars->view_radius) != -1 &&
-                (entity->flags & 1) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_8 &&
+                (entity->flags & MOBY_HIDDEN) == 0 && entity->oclass == MOBY_CLASS_LAMP_CONTROLLER_8 &&
                 entity->state == 1) {
                 if (animate != 0) {
                     vars->glow_phase -= 0.1f;
@@ -1057,7 +1057,7 @@ void nanotech_crate_init(Moby *moby) {
     NanotechCrateVars *vars;
     short classId;
 
-    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     vars = moby->pvars;
     moby->collision = moby->pclass->collision;
     moby->state = 1;

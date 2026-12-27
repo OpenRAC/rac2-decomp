@@ -19,7 +19,7 @@ extern f32 g_object_scale SDATA(D_L03_001A9420);
 extern s32 g_object_timer SDATA(D_L03_001A9424);
 /* Four matrices of three quadwords, filled from twelve joints of one moby. */
 extern VecQuad g_joint_world_matrices[][3];
-extern void UpdateEquipmentPieces_us2(void *);
+extern void ship_update_parts_us2(void *);
 
 /* Per-frame pass over the level's objects: starts the startup animations, updates special objects, and drives the Endako intro objects and particles. */
 void level_update_objects_us2(void)
@@ -34,8 +34,8 @@ void level_update_objects_us2(void)
         object = *(u8 **)(base + i * 4 + 0x18C);
         if (object != 0 && object->oclass == 0xE29)
             object->flags |= 0x800;
-        if (object->oclass == 0xD54 /* moby class 3412 */)
-            UpdateEquipmentPieces_us2(object);
+        if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts_us2(object);
         if (object != 0 && object->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             u8 *vars = object->pvars;
             if (vars != 0)

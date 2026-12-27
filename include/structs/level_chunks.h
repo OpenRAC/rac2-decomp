@@ -3,7 +3,7 @@
 #include "common.h"
 
 /*
- * The ground of some levels has up to three parts, and only one of them is loaded (g_level_chunks, load_scene_chunk).
+ * The ground of some levels has up to three parts, and only one of them is loaded (g_level_chunks, level_load_chunk).
  * The level file has the planes between them.
  */
 typedef struct LevelChunks {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -11,7 +12,7 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern u8 g_moby_group_flags[][16];
+extern u8 g_saved_mission_flags[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern LevelPath *g_paths_l11[];
 extern u8 *cam_alloc_override_slot_pal(s32);
@@ -54,7 +55,7 @@ void joba_path_follower_update_pal(Moby *object) {
             }
             (*(u8 **)(state + 0x68))[0x1E] = 1;
             object->state = 1;
-            if (g_moby_group_flags[g_current_map_index[0]][object->mission] & 0x80) {
+            if (MISSION_IS_DONE_ON(g_current_map_index[0], object->mission)) {
                 LevelPath *path;
                 cam_end_override(*(u8 **)(state + 0x68));
                 path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
@@ -77,7 +78,7 @@ void joba_path_follower_update_pal(Moby *object) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
                 cam_end_override(*(u8 **)(state + 0x68));
-                moby_set_byte_on_group(object->group, 0);
+                moby_set_group_command(object->group, 0);
             }
             slot = *(s32 *)(state + 0x70);
             if (slot != -1) {
@@ -93,7 +94,7 @@ void joba_path_follower_update_pal(Moby *object) {
             if (vec_distance_xy(((object->position)), point) < 0.05f) ++*(s32 *)(state + 0x64);
         }
         if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
-            moby_set_byte_on_group(object->group, 0);
+            moby_set_group_command(object->group, 0);
             vec_copy(object->position, path + 0x10);
             object->state = 0;
             *(s32 *)(state + 0x64) = 0;
@@ -111,7 +112,7 @@ void joba_path_follower_update_pal(Moby *object) {
         u8 *path;
         if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
             path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
-            moby_set_byte_on_group(object->group, 0);
+            moby_set_group_command(object->group, 0);
             vec_copy((position), path + 0x10);
             object->state = 0;
             *(s32 *)(state + 0x64) = 0;
@@ -165,7 +166,7 @@ void joba_path_follower_update_pal(Moby *object) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
                 *(s32 *)(state + 0x64) = 0;
-                moby_set_byte_on_group(object->group, 0);
+                moby_set_group_command(object->group, 0);
                 slot = *(s32 *)(state + 0x70);
                 if (slot != -1) {
                     VoicePoolRow *record = VOICE_ROW(slot);

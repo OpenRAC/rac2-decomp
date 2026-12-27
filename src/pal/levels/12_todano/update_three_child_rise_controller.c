@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/checkpoint.h"
@@ -12,7 +13,7 @@ extern CheckpointState g_level_checkpoint_l12;
 /* UpdateThreeChildRiseController_pal, the PAL copy of UpdateThreeChildRiseController: the same C, where rename SpawnExplosion becomes SpawnExplosion_pal; rename part_spawn_masked_debris becomes part_spawn_masked_debris_pal; rename linked_moby_trigger_burst becomes linked_moby_trigger_burst_pal; scale g_break_child_duration / 2; wrap g_break_child_duration PAL_FRAMES({e}). */
 #include "pvars/three_child_rise.h"
 
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern s32 g_current_map_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 extern Moby *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
@@ -44,7 +45,7 @@ void UpdateThreeChildRiseController_pal(Moby *self)
         id = (u16)self->uid;
         if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy0;
-        packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+        packed = KILL_COUNT_BYTE(id);
         if (id & 1) {
             if ((packed >> 4) & 7)
                 goto Destroy0;
@@ -146,11 +147,11 @@ Destroy0:
         }
         id = (u16)self->uid;
         if (id & 1) {
-            counter = &g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+            counter = &KILL_COUNT_BYTE(id);
             if (((*counter >> 4) & 7) != 7)
                 *counter += 16;
         } else {
-            counter = &g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+            counter = &KILL_COUNT_BYTE(id);
             if ((*counter & 7) != 7)
                 *counter += 1;
         }

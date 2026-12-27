@@ -24,7 +24,7 @@ void UpdateHeroAimTarget(float range, float angle, float elevation)
     qcopy(&position, g_hero.rot_matrix);
     if (g_hero.stick_magnitude > 0.5f && g_hero.locked_on == 0) {
         Moby *locked = g_hero.lock_target;
-        if (locked == 0 || (u8)locked->state == 254 || (u8)locked->state == 253) {
+        if (locked == 0 || (u8)locked->state == MOBY_FREE || (u8)locked->state == MOBY_DELETED) {
             hero_resolve_stick_direction(0, 1.0f);
             heading = g_hero.motion.move_yaw;
             qcopy(&position, g_hero.motion.move_dir);
@@ -33,7 +33,7 @@ void UpdateHeroAimTarget(float range, float angle, float elevation)
         }
     }
     candidate = g_hero.lock_target;
-    if (candidate == 0 || (u8)candidate->state == 254 || (u8)candidate->state == 253)
+    if (candidate == 0 || (u8)candidate->state == MOBY_FREE || (u8)candidate->state == MOBY_DELETED)
         target = SelectBestTargetInCone(g_hero.motion.pos, &position, angle, elevation, &count, 0, 0, 0, range, 0.0f, 0.0f, 1, 0);
     else
         target = candidate;

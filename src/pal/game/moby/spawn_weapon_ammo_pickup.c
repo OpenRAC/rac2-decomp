@@ -21,12 +21,12 @@ typedef struct {
 
 extern unsigned int stub_empty_19(int);
 extern int g_spherical_world;
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 extern Moby *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void UpdateWeaponAmmoPickup_pal(void *);
 
 /* Spawns an ammo pickup (class 0xCDB, updated by UpdateWeaponAmmoPickup_pal) for a weapon at a position;
-   an amount of -1 takes the weapon's default, doubled while g_extras_unlocked_flag is set. */
+   an amount of -1 takes the weapon's default, doubled while g_challenge_mode_count is set. */
 char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int extra)
 {
     float rotation[4] __attribute__((aligned(16)));
@@ -66,7 +66,7 @@ char *SpawnWeaponAmmoPickup_pal(float *position, int weapon, int amount, int ext
                 + slots[stub_empty_19(weapon)] * stride))->pickup_rounds;
         else
             data->amount = amount;
-        if (g_extras_unlocked_flag)
+        if (g_challenge_mode_count)
             data->amount *= 2;
         data->weapon = weapon;
         data->f6C = (float)extra;

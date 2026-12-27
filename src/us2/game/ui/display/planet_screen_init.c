@@ -1,11 +1,12 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/map_overlay.h"
 #include "structs/ui_us2.h"
 #include "game/particles.h"
 #include "game/text.h"
 
 
-extern int planet_screen_update_us2(char *, int);
+extern int planet_screen_update_us2(UiPlanetScreen *, int);
 extern char g_circle_menu_icon_data[];
 extern void label_set_text(void *, void *);
 extern int *ui_use_cell(int, int);
@@ -72,7 +73,7 @@ void planet_screen_init_us2(UiPlanetScreen *object, UiPool *owner)
     label_set_text(hintText, GetLocalizedString(0x333E));
     widget_set_scale(hintText, 0.9f, 0.9f, 0.0f, 0.0f);
     label_set_text(buttonText, GetLocalizedString(0x2BE5));
-    label_set_text(titleText, GetLocalizedString(0x3129));
+    label_set_text(titleText, GetLocalizedString(TEXT_NEED_COORDINATES));
     label_set_text(infoText, GetLocalizedString(0x2C67));
     label_set_alignment(buttonText, 0);
     label_set_alignment(titleText, 0);
@@ -125,39 +126,39 @@ extern float g_info_panel_offset_x_seventh __attribute__((sda));
 extern float g_info_panel_offset_y_seventh[] __attribute__((sda));
 
 /* Places the info panel's parts around its anchor and sets the location name and label text. (USA v2.00) */
-int planet_screen_update_us2(char *object, int flags)
+int planet_screen_update_us2(UiPlanetScreen *object, int flags)
 {
-    UiPromptBar *child = (UiPromptBar *)&((UiPlanetScreen *)object)->prompts;
-    UiLabel *label = (UiLabel *)&((UiPlanetScreen *)object)->name_label;
+    UiPromptBar *child = (UiPromptBar *)&object->prompts;
+    UiLabel *label = (UiLabel *)&object->name_label;
     MapOverlay *state;
     int text;
     float x, y;
 
     prompt_bar_update_us2(child);
-    prompt_bar_set_position(child, (((UiPlanetScreen *)object)->position)[0], (((UiPlanetScreen *)object)->position)[1]);
-    x = g_info_panel_offset_x_first + (((UiPlanetScreen *)object)->position)[0];
-    y = g_info_panel_offset_y_first[0] + (((UiPlanetScreen *)object)->position)[1];
-    widget_set_position(&((UiPlanetScreen *)object)->back_hint, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_second + (((UiPlanetScreen *)object)->position)[0];
-    y = g_info_panel_offset_y_second[0] + (((UiPlanetScreen *)object)->position)[1];
-    widget_set_position(&((UiPlanetScreen *)object)->title, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_third + (((UiPlanetScreen *)object)->position)[0];
-    y = g_info_panel_offset_y_third[0] + (((UiPlanetScreen *)object)->position)[1];
-    widget_set_position(&((UiPlanetScreen *)object)->info, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_sixth + (((UiPlanetScreen *)object)->position)[0];
-    y = g_info_panel_offset_y_sixth[0] + (((UiPlanetScreen *)object)->position)[1];
-    widget_set_position(&((UiPlanetScreen *)object)->icon, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_seventh + (((UiPlanetScreen *)object)->position)[0];
-    y = g_info_panel_offset_y_seventh[0] + (((UiPlanetScreen *)object)->position)[1];
-    widget_set_position(&((UiPlanetScreen *)object)->box, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_fifth + (((UiPlanetScreen *)object)->position)[0];
-    y = g_info_panel_offset_y_fifth[0] + (((UiPlanetScreen *)object)->position)[1];
+    prompt_bar_set_position(child, (object->position)[0], (object->position)[1]);
+    x = g_info_panel_offset_x_first + (object->position)[0];
+    y = g_info_panel_offset_y_first[0] + (object->position)[1];
+    widget_set_position(&object->back_hint, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_second + (object->position)[0];
+    y = g_info_panel_offset_y_second[0] + (object->position)[1];
+    widget_set_position(&object->title, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_third + (object->position)[0];
+    y = g_info_panel_offset_y_third[0] + (object->position)[1];
+    widget_set_position(&object->info, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_sixth + (object->position)[0];
+    y = g_info_panel_offset_y_sixth[0] + (object->position)[1];
+    widget_set_position(&object->icon, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_seventh + (object->position)[0];
+    y = g_info_panel_offset_y_seventh[0] + (object->position)[1];
+    widget_set_position(&object->box, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_fifth + (object->position)[0];
+    y = g_info_panel_offset_y_fifth[0] + (object->position)[1];
     widget_set_position(label, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_fourth + (((UiPlanetScreen *)object)->position)[0];
-    y = g_info_panel_offset_y_fourth[0] + (((UiPlanetScreen *)object)->position)[1];
-    widget_set_position(&((UiPlanetScreen *)object)->value, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_fourth + (object->position)[0];
+    y = g_info_panel_offset_y_fourth[0] + (object->position)[1];
+    widget_set_position(&object->value, x, y, 0.0f, 0.0f);
     state = &g_map_overlay_state;
-    text_format_location_name(((UiPlanetScreen *)object)->name, state->level);
+    text_format_location_name(object->name, state->level);
     text = g_menu_text_id_table[state->level * 2 + 1];
     if (text >= 0)
         label_set_text(label, GetLocalizedString(text));

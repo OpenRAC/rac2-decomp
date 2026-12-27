@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -16,7 +17,7 @@ extern CheckpointState g_level_checkpoint_l09;
    mix (docs/build/compiler-notes.md, small data). */
 
 /* One 1 KB table per planet, a 3-bit count in each nibble; the low bit of the number picks it. */
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
 
 /* The level's target points: retail indexes these records with a 0x80-byte stride. */
@@ -39,7 +40,7 @@ extern Moby *g_moby_pool_start_l09 MACRO_ADDR; /* the level's mobys, 0x100 bytes
 
 /* A moby that glides to a target point once another moby arms it, and stays there afterwards.
    State 0 records where it starts; if it was triggered before (its flag byte, or its count in
-   g_moby_nibble_table) it is put on the target at once (state 3), otherwise it waits (state 1). State 1
+   g_moby_kill_counts) it is put on the target at once (state 3), otherwise it waits (state 1). State 1
    waits for the trigger moby to be armed and alive, passes the arming on to the linked moby,
    raises its own count (up to 7) and starts moving. State 2 eases position and rotation towards
    the target over `time` frames with a cosine curve. State 3 sets flag 2 of the moby when there
@@ -55,7 +56,7 @@ void target_mover_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         if (vars->point == -1) {
-            moby->flags |= 2;
+            moby->flags |= MOBY_NO_UPDATE;
             moby_set_state(moby, 4, -1);
             break;
         }
@@ -64,11 +65,11 @@ void target_mover_update(Moby *moby) {
         id = (u16)moby->uid;
         /* The byte is read once, ahead of the odd/even test, and each arm tests its own nibble. */
         if (g_level_checkpoint_l09.mobys.gone[(s16)id]
-            || (bits = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)],
+            || (bits = KILL_COUNT_BYTE(id),
                 (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
             qcopy_nc(moby->position, g_cuboids_l09[vars->point].position);
             qcopy_nc(moby->rot, g_cuboids_l09[vars->point].rotation);
-            moby->flags |= 2;
+            moby->flags |= MOBY_NO_UPDATE;
             moby_set_state(moby, 3, -1);
         } else {
             moby_set_state(moby, 1, -1);
@@ -87,11 +88,11 @@ void target_mover_update(Moby *moby) {
             g_moby_pool_start_l09[vars->link].command = moby->state;
         id2 = (u16)moby->uid;
         if (id2 & 1) {
-            if (((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] >> 4) & 7) != 7)
-                g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] += 0x10;
+            if (((KILL_COUNT_BYTE(id2) >> 4) & 7) != 7)
+                KILL_COUNT_BYTE(id2) += 0x10;
         } else {
-            if ((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] & 7) != 7)
-                g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] += 1;
+            if ((KILL_COUNT_BYTE(id2) & 7) != 7)
+                KILL_COUNT_BYTE(id2) += 1;
         }
         moby_set_state(moby, 2, -1);
         break;
@@ -111,7 +112,7 @@ void target_mover_update(Moby *moby) {
         break;
     case 3:
         if (vars->link == -1 || g_moby_pool_start_l09[vars->link].command == 0)
-            moby->flags |= 2;
+            moby->flags |= MOBY_NO_UPDATE;
         break;
     }
 }

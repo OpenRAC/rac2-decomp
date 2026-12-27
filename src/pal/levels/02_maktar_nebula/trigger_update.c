@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 
-extern unsigned char g_barlow_hint_inside_flag;
+extern unsigned char g_has_heli_pack;
 extern void hero_trigger_spawn_effect(void);
 
 /* Updates a trigger volume. State 0 marks it and moves to state 1; state 1 spawns the hero effect and, while the hero is inside the cuboid, sets the hero's field at +0x19A to 4 (PAL). */
@@ -15,7 +15,7 @@ void trigger_update_l02_pal(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        if (g_barlow_hint_inside_flag == 0)
+        if (g_has_heli_pack == 0)
             g_hero.pack_disabled = 1;
         moby_set_state(moby, 1, -1);
         break;

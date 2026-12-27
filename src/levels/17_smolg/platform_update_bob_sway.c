@@ -31,7 +31,7 @@ void platform_update_bob_sway(Moby *moby)
 {
     RidePlatformVars *state = moby->pvars;
 
-    if (moby->state == 3) {
+    if (moby->state == RIDE_PLATFORM_WAITS) {
         moby_bob(moby, &state->bob_phase, &state->bob_offset, g_platform_bob_amplitude,
                       g_platform_bob_period * DEG_PER_SEC(1),
                       state->base_height);

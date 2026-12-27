@@ -68,7 +68,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
 
         switch (state->state1) {
         case 0:
-            if (!trigger || trigger->state == 254 || trigger->state == 253 ||
+            if (!trigger || trigger->state == MOBY_FREE || trigger->state == MOBY_DELETED ||
                 trigger->state == state->target) {
                 state->timer = 0;
                 state->state1 = 1;
@@ -120,7 +120,7 @@ void update_two_trigger_path_platform_pal(Moby *object)
 
                 if (index != -1 && g_moby_pool_start_l17[index].state != 3)
                     allow = 0;
-                if (allow && (!trigger || trigger->state == 254 || trigger->state == 253 ||
+                if (allow && (!trigger || trigger->state == MOBY_FREE || trigger->state == MOBY_DELETED ||
                               trigger->state == state->target)) {
                     state->timer = 0;
                     state->state2 = 1;

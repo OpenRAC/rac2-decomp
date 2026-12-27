@@ -122,7 +122,7 @@ int menu_choice_list_update_widgets_us2(UiChoiceList *m, int pad)
     }
     if (step != 0) {
         original = m->selected;
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
         last = m->count - 1;
         enabled_flags = (EnabledSet *)m->enabled;
         do {

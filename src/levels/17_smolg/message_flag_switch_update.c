@@ -42,7 +42,7 @@ void message_flag_switch_update(Moby *self) {
         }
         break;
     case 1:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             script_queue_keyed_request(state->request_key_10, state->request);
             ((u8 *)&g_game_flag_table)[0x85] = 1;
             g_death_height_l17[0] = 75.0f;
@@ -52,7 +52,7 @@ void message_flag_switch_update(Moby *self) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             script_queue_keyed_request(state->request_key_18, state->request);
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_04) != 0) {

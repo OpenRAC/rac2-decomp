@@ -498,7 +498,7 @@ void moby_init_reach_and_position(Moby *moby)
     float radius, angle_a, angle_b;
 
     moby->state = 1;
-    moby->flags = moby->flags | 0x100;
+    moby->flags = moby->flags | MOBY_OWN_MATRIX;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
     space_enemy_spawn(moby, 1);
     spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
@@ -604,7 +604,7 @@ void moby_init_state_and_position(Moby *moby)
     float radius, angle_a, angle_b;
 
     moby->state = 1;
-    moby->flags = moby->flags | 0x100;
+    moby->flags = moby->flags | MOBY_OWN_MATRIX;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 5;
     space_enemy_spawn(moby, 1);
     spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];

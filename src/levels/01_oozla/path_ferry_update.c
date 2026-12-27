@@ -18,7 +18,7 @@
 extern void path_sample_position(void *path, int loop, void *out, void *angles, int flags, float t);
 
 struct RumbleWave;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern LevelPath *g_paths_l01[];
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
@@ -71,8 +71,8 @@ void path_ferry_update(Moby *object)
             context->ride.flags |= 0x10;
             if (context->has_rider != 0) {
                 object->in_view = 0;
-                ((Moby *)object)->collision = 0;
-                ((Moby *)object)->flags |= 1;
+                object->collision = 0;
+                object->flags |= MOBY_HIDDEN;
                 moby_set_state(object, 1, -1);
             } else {
                 moby_set_state(object, 2, -1);
@@ -82,18 +82,18 @@ void path_ferry_update(Moby *object)
     case 1: {
         int i, index, ready, bank;
         object->in_view = 0;
-        ((Moby *)object)->collision = 0;
-        ((Moby *)object)->flags |= 1;
+        object->collision = 0;
+        object->flags |= MOBY_HIDDEN;
         bank = g_current_map_index*16;
         ready = 1;
         for (i = 0; i < 5; ++i) {
             index = *(int *)((char *)context + (0x2DC + 4*i));
-            if (index != -1 && !(g_moby_group_flags[index + bank] & 0x80)) ready = 0;
+            if (index != -1 && !(g_saved_mission_flags[index + bank] & 0x80)) ready = 0;
         }
         if (ready) {
             object->in_view = 1;
-            ((Moby *)object)->flags &= ~1;
-            ((Moby *)object)->collision = object->pclass->collision;
+            object->flags &= ~MOBY_HIDDEN;
+            object->collision = object->pclass->collision;
             moby_set_state(object, 2, -1);
         }
         break;

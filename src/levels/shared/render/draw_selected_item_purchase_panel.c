@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
@@ -15,18 +16,18 @@ void DrawSelectedItemPurchasePanel(void) {
     if (g_vendor_menu_state_l00.buy_step != 0) {
         if (g_vendor_menu_state_l00.rows.ship_parts[index].price <= g_bolt_count) {
             text_draw_centered_medium(438, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0x113B), -1);
+                          (unsigned char *)GetLocalizedString(TEXT_YES), -1);
             text_draw_centered_medium(438, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0x1138), -1);
+                          (unsigned char *)GetLocalizedString(TEXT_NO), -1);
         } else {
             text_draw_centered_medium(438, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0x1124), -1);
+                          (unsigned char *)GetLocalizedString(TEXT_BACK), -1);
         }
     } else {
         text_draw_centered_medium(438, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
-                      (unsigned char *)GetLocalizedString(0x1125), -1);
+                      (unsigned char *)GetLocalizedString(TEXT_BUY), -1);
         text_draw_centered_medium(438, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                      (unsigned char *)GetLocalizedString(0x2D4F), -1);
+                      (unsigned char *)GetLocalizedString(TEXT_EXIT), -1);
     }
     hud_draw_sprite(GetIconFrame(0xEAA8, 1), 402, (int)(g_pal_aspect_scale_l00 * 64.0f + 0.5f), 89,
                   (int)(g_pal_aspect_scale_l00 * 115.0f + 0.5f), 64);

@@ -9,12 +9,12 @@
 #include "pvars/rotated_rig.h"
 
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern LevelChunks g_level_chunks_l19;
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern float g_group_release_speed_min_a[] SDATA(g_group_release_speed_min_a);
 extern float g_group_release_speed_max_a[] SDATA(g_group_release_speed_max_a);
 extern float g_group_release_speed_min_b[] SDATA(g_group_release_speed_min_b);

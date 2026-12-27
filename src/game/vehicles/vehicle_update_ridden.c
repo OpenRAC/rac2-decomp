@@ -233,7 +233,7 @@ void vehicle_update_ridden(Moby *obj)
             vec_scale_to_length(&scratch.rotation, obj->rot_rows, 1.0f);
             part_spawn_blast_effect_moby(obj, obj->position, &scratch.rotation, obj->position[2]);
             obj->state = 6;
-            obj->flags |= 0x41;
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == GAME_MODE_CUTSCENE) {
                 cam_clear_moby_in_view();
                 vars->ridden_vehicle = 0;

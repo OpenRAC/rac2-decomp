@@ -81,7 +81,7 @@ void robot_init_pal(Moby *object) {
         protopet_reset_to_start_anim(object);
         break;
     case 2:
-        moby_set_state(object, 2, 1);
+        moby_set_state(object, DAMOSEL_ROBOT_STANDS_ALERT, 1);
         break;
     }
 }
@@ -109,7 +109,7 @@ void robot_handle_hits_pal(Moby *moby)
     }
     old_anim = moby->prev_state;
     moby_apply_damage_to_object_pal(moby, &vars->reaction, 0);
-    if (moby->state == 9 &&
+    if (moby->state == DAMOSEL_ROBOT_IS_HIT &&
         (moby->prev_state == 9 || moby->prev_state == 4 || moby->prev_state == 3))
         moby->prev_state = old_anim;
     if (moby->position[2] < 90.0f) {
@@ -122,5 +122,5 @@ void robot_handle_hits_pal(Moby *moby)
     vec_copy(offset_temp, offset);
     FastVecAdd(world_pos, moby->position, offset_temp);
     coll_sweep_from_object(moby, world_pos, vars->move.radius + 0.2f, 10.0f, 1.0f, 0x4000000, 0, 1, 0);
-    if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
+    if (moby->state >= DAMOSEL_ROBOT_STANDS_ALERT) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

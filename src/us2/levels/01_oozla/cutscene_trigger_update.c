@@ -22,7 +22,7 @@ extern u8 *g_moby_pool_start_l01 __attribute__((sda));
 
 /* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
-extern u8 g_swamp_cutscene_flag __attribute__((sda));
+extern u8 g_has_dynamo __attribute__((sda));
 extern UsageStat g_subtitle_history[];
 extern RequestQueue g_request_queue_l01;
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
@@ -58,7 +58,7 @@ extern int subtitle_request_voice_line_us2(int, int);
    the second `p != 0` guard of the walk; swamp_monster_sync_linked_parts_health returns a word, and the retail
    copy of the 0.2 limit holds one ulp more than 0.2f. */
 /* Three states on the byte at +0x20: 0 raises the moby by 0.75 and sets its scale to 1.5 times
-   the class value (or frees it while g_swamp_cutscene_flag is set); 1 turns it (+0xF8) and, once the point
+   the class value (or frees it while g_has_dynamo is set); 1 turns it (+0xF8) and, once the point
    g_hero_position lies in the cuboid its vars name at +4, queues movie 0x26 (QueueMovie) and enters
    state 2; 2 bumps the counter at +0x96, waits for game_is_either_mode_two, then runs the level calls for
    the entry its vars name at +8, flags the object named at +0xC once, steps the subtitle history
@@ -73,7 +73,7 @@ void cutscene_trigger_update_us2(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (g_swamp_cutscene_flag) {
+        if (g_has_dynamo) {
             DeleteMoby(moby);
             break;
         }
@@ -98,7 +98,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two())
             break;
@@ -106,7 +106,7 @@ void cutscene_trigger_update_us2(Moby *moby)
         g_cutscene_flag = 0;
         g_black_fade_l01 = 0;
         hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
-        help_unlock_entry(0x24);
+        give_item(0x24);
         moby_handle_request_slot_state(0x24);
         value_set_entry_by_index_us2(0x1225, -1);
         MemcardSave(0, -1);

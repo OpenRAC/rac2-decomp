@@ -45,7 +45,7 @@ char *megaturret_spawn_shot_pal(void *owner, Vec4 *position, Vec4 *velocity)
     float angle;
     if (object) {
         int initialState = 255;
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         work = object->pvars;
         object->draw_dist = initialState;
         object->state = 0;

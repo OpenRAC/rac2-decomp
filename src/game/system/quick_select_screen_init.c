@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "structs/ui.h"
 #include "vector_math.h"
@@ -140,11 +141,11 @@ void quick_select_screen_init(UiQuickSelectScreen *self, UiPool *owner)
     label_init(base + (0x870 - 0x400), g_menu_hud_label_desc_alt, owner);
     *widget_get_colors(base + (0x828 - 0x400)) = 0x80F0F0F0;
     *widget_get_colors(base + (0x870 - 0x400)) = 0x80F0F0F0;
-    label_set_text(base + (0x828 - 0x400), GetLocalizedString(0x2D53));
+    label_set_text(base + (0x828 - 0x400), GetLocalizedString(TEXT_QUICK_SELECT));
     self->name[0] = 0;
     label_set_text(base + (0x870 - 0x400), (unsigned int)(base + (0xA18 - 0x400)));
-    label_set_text(base + (0x8B8 - 0x400), GetLocalizedString(0x2D5B));
-    label_set_text((base + (0x900 - 0x400)), GetLocalizedString(0x2D4F));
+    label_set_text(base + (0x8B8 - 0x400), GetLocalizedString(TEXT_EQUIP));
+    label_set_text((base + (0x900 - 0x400)), GetLocalizedString(TEXT_EXIT));
     label_set_text((base + (0x948 - 0x400)), (unsigned int)g_radial_menu_field_data_first);
     label_set_text((base + (0x990 - 0x400)), (unsigned int)g_radial_menu_field_data_second);
     bar_init(base + (0x260 - 0x400), 32, 0, g_menu_bar_desc, owner);

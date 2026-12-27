@@ -267,7 +267,7 @@ void item_screen_move_single_pal(UiItemScreen *menu, unsigned int buttons)
 }
 
 extern unsigned char g_item_owned_flags[];
-extern unsigned char g_starting_items_granted __attribute__((sda));
+extern unsigned char g_has_commando_suit __attribute__((sda));
 typedef struct { int v[4]; } Ids;
 extern Ids g_grid_menu_text_ids;
 
@@ -288,7 +288,7 @@ int item_screen_get_selected_text_pal(UiItemScreen *state)
         return 0;
     }
     case 1:
-        if (g_starting_items_granted != 0) {
+        if (g_has_commando_suit != 0) {
             value = (short)g_weapon_table[g_item_slot_to_record[ITEM_COMMANDO_SUIT]].vendor_text;
             break;
         }

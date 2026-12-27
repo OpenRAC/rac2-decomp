@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "enums/item_id.h"
@@ -104,8 +105,8 @@ void item_screen_init(UiItemScreen *self, UiPool *owner)
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     *widget_get_colors(&self->title) = 0x80F0F0F0;
     *widget_get_colors(&self->name_label) = 0x80F0F0F0;
-    label_set_text(&self->title, GetLocalizedString(0x2D54));
-    label_set_text(&self->name_label, GetLocalizedString(0x2D59));
+    label_set_text(&self->title, GetLocalizedString(TEXT_ITEMS));
+    label_set_text(&self->name_label, GetLocalizedString(TEXT_HEAD_ITEMS));
     label_set_text(self->counters, self->counter_texts);
     label_set_text(&self->counters[1], self->counter_texts[1]);
     label_set_text(&self->counters[2], self->counter_texts[2]);
@@ -113,7 +114,7 @@ void item_screen_init(UiItemScreen *self, UiPool *owner)
     label_set_alignment(&self->counters[1], 0);
     label_set_alignment(&self->counters[2], 0);
     self->selected = 0;
-    label_set_text(&self->hint, GetLocalizedString(0x2D4F));
+    label_set_text(&self->hint, GetLocalizedString(TEXT_EXIT));
     item_screen_update(self, 0);
 }
 
@@ -270,9 +271,9 @@ void item_screen_move_single(UiItemScreen *menu, unsigned int buttons)
 
 /* Per-mode lookup of the selected entry's id (the short at +0x42 of a 0xE0-byte record).
    Retail reads the mode 1 flag byte through a bare small-data symbol, so it is declared sda
-   under its own name (g_starting_items_granted, the byte at +6 of the g_item_owned_flags flags) in this -G0 file. */
+   under its own name (g_has_commando_suit, the byte at +6 of the g_item_owned_flags flags) in this -G0 file. */
 extern unsigned char g_item_owned_flags[];
-extern unsigned char g_starting_items_granted __attribute__((sda));
+extern unsigned char g_has_commando_suit __attribute__((sda));
 /* The four text ids, copied from their retail data: the build keeps no compiler .rodata. */
 typedef struct { int v[4]; } Ids;
 extern Ids g_grid_menu_text_ids;
@@ -294,7 +295,7 @@ int item_screen_get_selected_text(UiItemScreen *state)
         return 0;
     }
     case 1:
-        if (g_starting_items_granted != 0) {
+        if (g_has_commando_suit != 0) {
             value = (short)g_weapon_table[g_item_slot_to_record[ITEM_COMMANDO_SUIT]].vendor_text;
             break;
         }

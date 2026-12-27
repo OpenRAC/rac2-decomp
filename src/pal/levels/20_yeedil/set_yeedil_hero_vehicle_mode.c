@@ -49,7 +49,7 @@ void SetYeedilHeroVehicleMode_pal(s32 new_mode, s32 move_state, char *attach_obj
     UpdateYeedilHeroCollisionCapsule_pal();
     g_hero.capsule_top = g_hero.capsule_top_target;
     g_hero.capsule_bottom = g_hero.capsule_bottom_target;
-    g_hero.moby->flags |= 6;
+    g_hero.moby->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
     g_hero.anim_speed = 1.0f;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();

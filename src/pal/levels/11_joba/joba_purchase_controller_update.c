@@ -19,7 +19,7 @@
 #include "structs/hero.h"
 #include "enums/item_id.h"
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
-extern u8 g_inventory_have_flags, g_cheats;
+extern u8 g_has_levitator, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern RequestQueue g_request_queue_l11;
@@ -43,7 +43,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
     moby_reset_matching_effects_alt(moby);
     switch (moby->state) {
     case 0:
-        if (g_inventory_have_flags) { DeleteMoby(moby); return; }
+        if (g_has_levitator) { DeleteMoby(moby); return; }
         if (g_object_state_flags_d & 0x800) moby_set_state(moby, 2, -1);
         else moby_set_state(moby, 1, -1);
         moby_reset_vars_defaults(moby);
@@ -59,7 +59,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         g_level_state_flags[2] = 1;
         if (g_current_game_mode_l11[0] == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             Cuboid *record;
@@ -99,17 +99,17 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         g_level_state_flags[2] = 1;
         if (g_current_game_mode_l11[0] == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_level_state_flags[2] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
-            if (moby->group != 0xFF) moby_set_byte_on_group(moby->group, 1);
-            if (!g_inventory_have_flags) {
+            moby->flags &= ~MOBY_HIDDEN;
+            if (moby->group != 0xFF) moby_set_group_command(moby->group, 1);
+            if (!g_has_levitator) {
                 g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(150);
-                help_unlock_entry(8);
+                give_item(8);
             }
             record_index = *(int *)(vars + 0x124);
             if (record_index != -1) {
@@ -127,7 +127,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         if (moby->next_seq == 0 && FastDecTimer(vars + 0x11E)) {
             *(short *)(vars + 0x11E) = FloatToInt(((math_random_float_range(1200.0f, 2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
-        } else if ((moby->anim_flags & 2) && moby->next_seq != 0) {
+        } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 0) {
             anim_start_blended_pal(moby, 0, 0, 8);
         }
     }

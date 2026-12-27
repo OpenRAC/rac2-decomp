@@ -38,7 +38,7 @@ void UpdateFadingMobyList_pal(void) {
                 if (*callback) {
                     set_moby_color(fade_object, entry->rgb[0], entry->rgb[1], entry->rgb[2]);
                     fade_object->alpha = 128;
-                    fade_object->flags &= ~2;
+                    fade_object->flags &= ~MOBY_NO_UPDATE;
                     (*callback)(fade_object);
                 } else DeleteMoby(fade_object);
                 {

@@ -103,7 +103,7 @@ set_attack_animation:
         }
         break;
     case PATH_ENEMY_DISSOLVES:
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             vars->fall_delay=21; obj->collision=0;
             obj->flags=(obj->flags|0x41)&0xEFFF;
         }

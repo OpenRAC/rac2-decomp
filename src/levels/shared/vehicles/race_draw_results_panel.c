@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/ui.h"
 #include "globals/view_params.h"
 #include "units.h"
@@ -14,14 +16,14 @@ extern void VU1_addGSregister(u32 final_word, u64 value);
  * four opt-in switches (config/cflags.txt): -frac2-ga-no-lo-sum-pref (name row),
  * -frac2-ga-divisor-first (time / 60), -frac2-sched2-call-copy-fp-wait (0x96 row) and
  * -frac2-sched2-const-low-reg-first (0x2F79/0x2F99 order); docs/build/compiler-notes.md.
- * Owner standard of 12 November 2026. hud_coord and label_y are the owner-allowed dead-test helpers. */
+ * Owner standard of 12 November 2026. hud_scale_y_with and hud_label_y_with are the owner-allowed dead-test helpers. */
 #include "structs/moby.h"
 #include "structs/pad.h"
 #include "globals/water_camera.h"
 extern int g_screen_width, g_is_pal_video;
 extern int g_current_map_index;
 extern int g_current_map_index_word __attribute__((sda));
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 extern int g_selected_race_index __attribute__((sda));
 extern unsigned char *g_race_controller __attribute__((sda));
 extern UiState *g_ui_l04;
@@ -35,28 +37,11 @@ extern char g_str_race_time_format_a[], g_str_race_time_format_b[], g_str_race_t
 extern void gfx_draw_scaled_object_two_axes(void *, float, unsigned int, float, float, float, float);
 extern int sprintf(char *, const char *, ...);
 extern int g_race_hud_mode;
-/* Returns y * scale + rounding truncated to an integer, used as a screen row on the results
-   panel. The tests on the HUD mode and on the content pointer that follow do not change the
-   result. */
-static __inline__ int label_y(void *content, float y, float scale, float rounding, int compare_mode)
-{
-    int hud_mode = g_race_hud_mode;
-    float screen_y = y * scale + rounding;
-    int row = screen_y;
-    void *content_copy;
-
-    if (hud_mode == compare_mode)
-        screen_y = scale;
-    if (content != 0)
-        screen_y = scale;
-    content_copy = content;
-    if (content_copy != 0)
-        screen_y = rounding;
-    return row;
-}
+HUD_SCALE_Y(g_hud_scale_l04, g_race_hud_mode)
+HUD_LABEL_Y_WITH(g_race_hud_mode)
 
 /* Returns y * scale + rounding truncated to an integer, used as a screen row on the results
-   panel. Like label_y, with the content tests made before the HUD mode test; neither changes the
+   panel. Like hud_label_y_with, with the content tests made before the HUD mode test; neither changes the
    result. */
 static __inline__ int label_y3(void *content, float y, float scale, float rounding, int compare_mode)
 {
@@ -70,41 +55,10 @@ static __inline__ int label_y3(void *content, float y, float scale, float roundi
     if (hud_mode == compare_mode) screen_y = scale;
     return row;
 }
-/* Returns y * scale + rounding truncated to an integer, used as a screen row on the results
-   panel. Like label_y, but the later tests overwrite y; they do not change the result. */
-static __inline__ int label_y4(void *content, float y, float scale, float rounding, int compare_mode)
-{
-    int hud_mode = g_race_hud_mode;
-    float screen_y = y * scale + rounding;
-    int row;
-    void *content_copy;
-    if (hud_mode == compare_mode) y = scale;
-    row = screen_y;
-    if (content != 0) y = scale;
-    content_copy = content;
-    if (content_copy != 0) y = rounding;
-    return row;
-}
-/* Returns y * scale + rounding truncated to an integer, used as a screen row on the results
-   panel. The tests on HUD mode 1 and on a zero row that follow do not change the result. */
-static __inline__ int hud_coord(float y, float scale, float rounding)
-{
-    int hud_mode = g_race_hud_mode;
-    float screen_y = y * scale + rounding;
-    int row = screen_y;
-    int row_copy;
+HUD_SCALE_Y_WITH(g_race_hud_mode)
 
-    if (hud_mode == 1)
-        screen_y = scale;
-    if (row != 0)
-        screen_y = scale;
-    row_copy = row;
-    if (row_copy != 0)
-        screen_y = rounding;
-    return row;
-}
 /* Returns y * scale + rounding truncated to an integer, used as a screen row on the results
-   panel. Like hud_coord, but the HUD mode to test against is a parameter. */
+   panel. Like hud_scale_y_with, but the HUD mode to test against is a parameter. */
 static __inline__ int hud_coord1(float y, float scale, float rounding, int compare_mode)
 {
     int hud_mode = g_race_hud_mode;
@@ -117,10 +71,10 @@ static __inline__ int hud_coord1(float y, float scale, float rounding, int compa
     if (row_copy != 0) screen_y = rounding;
     return row;
 }
-#define Y(v) hud_coord((float)(v), D_L04_001B2D44, 0.5f)
+#define Y(v) hud_scale_y_with((float)(v), D_L04_001B2D44, 0.5f, 1)
 #define YS(v) Y(v)
-#define TEXT(x,y,s) { char *str_ = (s); int row_ = label_y(str_, (float)(y), D_L04_001B2D44, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_small(x,row_,0x80f0f0f0UL,str_,len_); }
-#define CENTER(y,s) { char *str_ = (s); int row_ = label_y(str_, (float)(y), D_L04_001B2D44, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_large(center,row_,0x80f0f0f0UL,str_,len_); }
+#define TEXT(x,y,s) { char *str_ = (s); int row_ = hud_label_y_with(str_, (float)(y), D_L04_001B2D44, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_small(x,row_,0x80f0f0f0UL,str_,len_); }
+#define CENTER(y,s) { char *str_ = (s); int row_ = hud_label_y_with(str_, (float)(y), D_L04_001B2D44, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_large(center,row_,0x80f0f0f0UL,str_,len_); }
 #define ROW(x,id) { int row_ = Y(286); char *str_ = GetLocalizedString(id); text_draw_medium(x,row_,0x80f0f0f0UL,str_,-1); }
 /* Draws the race results panel with the race name, rewards, best time and button prompts. */
 int race_draw_results_panel(void)
@@ -143,13 +97,13 @@ int race_draw_results_panel(void)
     g_view_params_l04.fov = tangent;
     UpdateViewContext();
     icon = image_table_find(g_ui_l04->images,0x45);
-    py = (float)label_y(icon, 200.0f, g_hud_scale_l04, 0.5f, 1);
+    py = (float)hud_scale_y(200.0f);
     scale = 0.92f;
     if (g_is_pal_video) scale = 0.9f;
     w = 1.0f;
     gfx_draw_scaled_object_two_axes(icon,centerf,0x60442d00,py,w,scale,(float)0);
     icon = image_table_find(g_ui_l04->images,0x44);
-    w = (float)label_y(icon, 200.0f, g_hud_scale_l04, 0.5f, 1);
+    w = (float)hud_scale_y(200.0f);
     v = 1.0f;
     scale = 0.92f;
     if (g_is_pal_video) scale = 0.9f;
@@ -161,19 +115,19 @@ int race_draw_results_panel(void)
     tint = 0x80f0f0f0;
     if (!(input->held & PAD_RIGHT)) tint = count;
     icon = image_table_find(g_ui_l04->images,0x4a);
-    gfx_draw_scaled_object_two_axes(icon,259.0f,tint,(float)label_y(icon, 283.0f, g_hud_scale_l04, 0.5f, one),1.0f,1.0f,0.0f);
+    gfx_draw_scaled_object_two_axes(icon,259.0f,tint,(float)hud_scale_y(283.0f),1.0f,1.0f,0.0f);
     tint = 0x80f0f0f0;
     if (!(input->held & PAD_LEFT)) tint = count;
     icon = image_table_find(g_ui_l04->images,0x4b);
-    gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_hud_scale_l04, 0.5f, one),1.0f,1.0f,0.0f);
+    gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)hud_scale_y(283.0f),1.0f,1.0f,0.0f);
     if (controller->state != 3) {
         float projection_angle = *(float *)(vars+0x28c)*DEG_PER_SEC(30);
         float sine = FastSin(projection_angle);
         g_view_params_l04.fov = sine / FastCos(projection_angle);
         UpdateViewContext();
     }
-    { int n_ = sprintf(buffer,GetLocalizedString(0x2f72),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }
-    { int row_ = hud_coord1(286.0f, g_hud_scale_l04, 0.5f, one); char *str_ = GetLocalizedString(0x2f40); text_draw_medium(119,row_,0x80f0f0f0UL,str_,-1); }
+    { int n_ = sprintf(buffer,GetLocalizedString(TEXT_CHALLENGE),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }
+    { int row_ = hud_coord1(286.0f, g_hud_scale_l04, 0.5f, one); char *str_ = GetLocalizedString(TEXT_PREV); text_draw_medium(119,row_,0x80f0f0f0UL,str_,-1); }
     ROW(356,0x2f41);
     ROW(181,0x2f3f);
     ROW(279,0x2f42);
@@ -187,46 +141,46 @@ int race_draw_results_panel(void)
         else { lang = g_current_map_index_word; second=0x2f99; first=0x2f79; }
         if (lang != LEVEL_JOBA) second = first;
         TEXT(center,150-shift,GetLocalizedString(second));
-        { char *label; if (g_race_challenge_table[g_selected_race_index].flags&1) label=GetLocalizedString(0x2f7c);
-        else label=GetLocalizedString(0x2f7b);
+        { char *label; if (g_race_challenge_table[g_selected_race_index].flags&1) label=GetLocalizedString(TEXT_WEAPONS_AND_TURBOS_AVAILABLE);
+        else label=GetLocalizedString(TEXT_TURBOS_AVAILABLE);
         TEXT(center,170-shift,label);
         if (g_current_map_index==LEVEL_JOBA) {
-            if (g_race_challenge_table[g_selected_race_index].flags&16) label=GetLocalizedString(0x2f9b);
-            else label=GetLocalizedString(0x2f9c);
+            if (g_race_challenge_table[g_selected_race_index].flags&16) label=GetLocalizedString(TEXT_SINGLE_TURRET_ACTIVE);
+            else label=GetLocalizedString(TEXT_ALL_TURRETS_ACTIVE);
             TEXT(center,190-shift,label);
-            if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(0x2fc5); TEXT(center,210-shift,label) }
-        } else if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(0x2fc5); { int row_ = label_y(label, (float)(190-shift), g_hud_scale_l04, 0.5f, 1); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
+            if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); TEXT(center,210-shift,label) }
+        } else if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); { int row_ = hud_scale_y((float)(190-shift)); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
         if(count>=3) count=2;
         if(g_race_challenge_table[g_selected_race_index].rewards[count]) {
             char *fmt = g_str_race_time_format_a;
-            char *str = GetLocalizedString(0x2f7d);
-            { unsigned char boost = g_extras_unlocked_flag;
+            char *str = GetLocalizedString(TEXT_PRIZE_2F7D);
+            { unsigned char boost = g_challenge_mode_count;
             reward = g_race_challenge_table[g_selected_race_index].rewards[count];
             if(boost) reward*=10; }
-            sprintf(buffer,fmt,str,reward,GetLocalizedString(0x2f5e));
-        } else { char *fmt = g_str_race_time_format_b; sprintf(buffer,fmt,GetLocalizedString(0x2f7d)); }
+            sprintf(buffer,fmt,str,reward,GetLocalizedString(TEXT_BOLTS));
+        } else { char *fmt = g_str_race_time_format_b; sprintf(buffer,fmt,GetLocalizedString(TEXT_PRIZE_2F7D)); }
         TEXT(center,shift+210,buffer);
         { int *times; if (g_current_map_index==LEVEL_BARLOW) { times = g_race_best_times_primary; time = times[g_selected_race_index]; } else { times = g_race_best_times_other; time = times[g_selected_race_index]; } }
         x = 0;
         if(time) {
             x = 110;
-            if (time / 60 % 60 < 10) sprintf(buffer,g_str_race_time_format_padded,GetLocalizedString(0x31c8),time/3600%60,time/60%60,time/6%10);
-            else sprintf(buffer,g_str_race_time_format_plain,GetLocalizedString(0x31c8),time/3600%60,time/60%60,time/6%10);
+            if (time / 60 % 60 < 10) sprintf(buffer,g_str_race_time_format_padded,GetLocalizedString(TEXT_FASTEST_TIME),time/3600%60,time/60%60,time/6%10);
+            else sprintf(buffer,g_str_race_time_format_plain,GetLocalizedString(TEXT_FASTEST_TIME),time/3600%60,time/60%60,time/6%10);
             { int col = center+46; TEXT(col,shift+230,buffer); }
         }
             { int col = center-x;
-            char *fmt = GetLocalizedString(0x2f7e);
+            char *fmt = GetLocalizedString(TEXT_WINS);
             sprintf(buffer,fmt,race_get_course_win_count(g_selected_race_index));
             TEXT(col,shift+230,buffer); }
     } else {
             char *fmt;
-            CENTER(150,GetLocalizedString(0x2f73));
+            CENTER(150,GetLocalizedString(TEXT_LOCKED));
             fmt = g_str_race_time_format_a;
-            { char *str = GetLocalizedString(0x2f7d);
+            { char *str = GetLocalizedString(TEXT_PRIZE_2F7D);
             reward = g_race_challenge_table[g_selected_race_index].rewards[count];
-            if(g_extras_unlocked_flag) reward*=10;
-            sprintf(buffer,fmt,str,reward,GetLocalizedString(0x2f5e)); }
-            { int row_ = label_y((void *)center, (float)(shift+210), g_hud_scale_l04, 0.5f, 1); int len_ = strlen(buffer); text_draw_centered_small(center,row_,0x80f0f0f0UL,buffer,len_); }
+            if(g_challenge_mode_count) reward*=10;
+            sprintf(buffer,fmt,str,reward,GetLocalizedString(TEXT_BOLTS)); }
+            { int row_ = hud_scale_y((float)(shift+210)); int len_ = strlen(buffer); text_draw_centered_small(center,row_,0x80f0f0f0UL,buffer,len_); }
     }
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     return 1;

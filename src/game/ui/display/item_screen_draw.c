@@ -43,7 +43,7 @@ extern unsigned long long option_list_construct(unsigned long long);
 
 extern char *label_construct(unsigned long long);
 
-extern void option_list_set_rows(unsigned char *owner, float *records);
+extern void option_list_set_rows(UiOptionList *, float *records);
 
 extern int option_list_get_selected(unsigned char *);
 
@@ -182,7 +182,7 @@ void *weapon_screen_construct(UiWeaponScreen *menu)
 /* The two menu labels at +0x2E8 and +0x330: shown according to the flags of the highlighted
    grid entry, and placed relative to the owner's position record. */
 
-extern MenuItemTableFirst g_menu_item_table_first[];
+extern MenuItemTableFirst g_weapons_page_items[];
 extern u8 g_item_owned_flags[] __attribute__((section(".sdata")));
 extern u8 g_weapon_mods_owned[] __attribute__((section(".sdata")));
 extern Vec2i g_menu_grid_movie_label_offset;
@@ -199,7 +199,7 @@ void weapon_screen_update_marks(UiWeaponScreen *menu)
     float x, y, x2, y2;
     u8 *item_flags;
     int flag_4;
-    int item_id = g_menu_item_table_first[menu->column + menu->row * 4].item;
+    int item_id = g_weapons_page_items[menu->column + menu->row * 4].item;
 
     if (g_item_owned_flags[item_id] == 0)
         return;
@@ -256,18 +256,18 @@ void option_list_init(UiOptionList *menu, UiPool *items)
 }
 
 /* Points the menu at a table of entries and counts how many are in use. */
-void option_list_set_rows(u8 *menu,f32 *entries) {
+void option_list_set_rows(UiOptionList *menu,f32 *entries) {
  f32 *end;
- ((UiOptionList *)menu)->rows=entries;
- ((UiOptionList *)menu)->count=0;
+ menu->rows=entries;
+ menu->count=0;
  end=entries+0x50;
  if(entries[0]>0.0f) {
   do {
    entries+=5;
-   (((UiOptionList *)menu)->count)++;
+   (menu->count)++;
   } while(*entries>0.0f && (s32)entries<(s32)end);
  }
- if(((UiOptionList *)menu)->selected>=((UiOptionList *)menu)->count) ((UiOptionList *)menu)->selected=0;
+ if(menu->selected>=menu->count) menu->selected=0;
 }
 
 /* Stores two settings on a menu object. */
@@ -708,7 +708,7 @@ void meter_draw(UiMeter *meter)
         size = 0;
         flip_mode = 0;
         if (meter->flash_timer) {
-            flash_color = math_ping_pong_blend_values(-1, 0x22222222, 10, 0, 0);
+            flash_color = color_ping_pong(-1, 0x22222222, 10, 0, 0);
             --meter->flash_timer;
         }
         for (i = 0; i < meter->max_health; i++) {
@@ -869,10 +869,10 @@ void hud_select_ring_slot(UiHud *screen, int text, float value)
     int *color;
     UiSprite *label;
     if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
     label = &screen->ring_cursor;
     color = (int *)widget_get_colors((unsigned char *)label);
-    *color = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *color = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
     *sprite_get_frame(label) = value;
     widget_set_visible(label, text);
 }

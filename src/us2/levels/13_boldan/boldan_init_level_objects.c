@@ -20,8 +20,8 @@ void boldan_init_level_objects_us2(void) {
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54)
-            UpdateEquipmentPieces(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(mob);
         if (mob != 0) {
             int wanted = 0xFA0;
 

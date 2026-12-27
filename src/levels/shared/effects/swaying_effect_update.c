@@ -25,7 +25,7 @@ void swaying_effect_update(Moby *moby) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(flag_set_first_pending(moby)) vars->timer=math_random_int_range(20,40);
+        if(moby_enters_state(moby)) vars->timer=math_random_int_range(20,40);
         add_vectors(tmp,moby->position,vars->velocity);
         scale_vector_xyz_in_place(tmp,vars->velocity,0.92f);
         if(fast_dec_word_timer((int *)&vars->timer)) {
@@ -38,7 +38,7 @@ void swaying_effect_update(Moby *moby) {
         }
         break;
     case 2:
-        if(flag_set_first_pending(moby)) {
+        if(moby_enters_state(moby)) {
             vars->timer=900;
             vars->floor_z=coll_probe_ground_height_below(moby->position,0,0.5f)+0.1f;
         }
@@ -61,7 +61,7 @@ void swaying_effect_update(Moby *moby) {
         if(moby->position[2]<vars->floor_z || fast_dec_word_timer((int *)&vars->timer)) moby_set_state(moby,3,-1);
         break;
     case 3:
-        if(flag_set_first_pending(moby)) vars->timer=60;
+        if(moby_enters_state(moby)) vars->timer=60;
         moby->rot[1]=(moby->rot[1]+(PI / 2))*0.95f-(PI / 2);
         moby->alpha=(int)((float)vars->timer*PER_SEC(80));
         if(fast_dec_word_timer((int *)&vars->timer)) {DeleteMoby(moby);return;}

@@ -61,7 +61,7 @@ void lift_update_l14_pal(Moby *moby)
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             state->speed = 0.0f;
             state->unk_70++;
         }
@@ -80,7 +80,7 @@ void lift_update_l14_pal(Moby *moby)
         } else math_step_value_toward_target(&moby->position[2], &state->speed, state->upper_z, state->acceleration, state->acceleration, 0.120000005f);
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             state->speed = 0.0f;
             state->unk_70++;
         }

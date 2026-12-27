@@ -27,7 +27,7 @@ void flying_away_update_pal(Moby *moby) {
         }
         break;
     case 1:
-        if (flag_is_third_pending_set(moby) != 0) {
+        if (moby_is_switched_on(moby) != 0) {
             if (vars->link != -1) {
                 moby_forward_transform_to_handler(moby, 1);
             }
@@ -48,7 +48,7 @@ void flying_away_update_pal(Moby *moby) {
             float step[4];
             float direction[4];
 
-            if (flag_set_first_pending(moby) != 0) {
+            if (moby_enters_state(moby) != 0) {
                 PlayMobySound(0, 0, moby);
             }
             set_vector_unit_z(direction);

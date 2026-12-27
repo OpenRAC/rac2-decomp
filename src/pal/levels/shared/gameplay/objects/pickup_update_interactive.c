@@ -1,4 +1,4 @@
-/* pickup_update_interactive_pal, the PAL copy of pickup_update_interactive: the same C, where UpdateEquipmentPieces
+/* pickup_update_interactive_pal, the PAL copy of pickup_update_interactive: the same C, where ship_update_parts
    becomes update_equipment_pieces_pal; 0x2798 becomes 0x12ea. */
 #include "common.h"
 #include "globals/hero_moby_default.h"
@@ -24,9 +24,9 @@ typedef struct PickupUpdateInteractiveVars {
 
 typedef void (*DrawCallback)(void *);
 extern int g_current_game_mode_l00 __attribute__((sda));
-extern char *g_equipment_pieces_l00[];
+extern char *g_ship_parts_l00[];
 extern short g_robot_part_ids_c_l00[2] MACRO_ADDR;
-extern unsigned int g_equipment_bits __attribute__((sda));
+extern unsigned int g_ship_parts_shown __attribute__((sda));
 extern CameraSystem g_camera_l00;
 extern char g_hero_position[];
 
@@ -56,10 +56,10 @@ void pickup_update_interactive_pal(Moby *object) {
     if (!g_current_game_mode_l00) update_equipment_pieces_pal(object);
     if ((unsigned char)object->in_view) {
         ((unsigned char *)private)[0xE] = (unsigned char)((unsigned char *)private)[0xE] + 2;
-        key = g_robot_part_ids_c_l00[(g_equipment_bits >> 4) & 1];
-        for (index = 0; g_equipment_pieces_l00[index]; index++) {
-            slot = g_equipment_pieces_l00 + index;
-            if (((Moby *)g_equipment_pieces_l00[index])->oclass == key) {
+        key = g_robot_part_ids_c_l00[(g_ship_parts_shown >> 4) & 1];
+        for (index = 0; g_ship_parts_l00[index]; index++) {
+            slot = g_ship_parts_l00 + index;
+            if (((Moby *)g_ship_parts_l00[index])->oclass == key) {
                 shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
@@ -79,7 +79,7 @@ void pickup_update_interactive_pal(Moby *object) {
                 private->unk_0C = 1;
         }
     }
-    if (object->flags & 1) private->unk_0C = 0;
+    if (object->flags & MOBY_HIDDEN) private->unk_0C = 0;
     if (private->unk_0C) {
         available = TryClaimNotice(2, 0x12ea, 1) != 0;
         if ((g_pad_state.pressed & PAD_TRIANGLE) && available) {

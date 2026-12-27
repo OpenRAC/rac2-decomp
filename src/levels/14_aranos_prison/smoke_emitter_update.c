@@ -87,7 +87,7 @@ void smoke_emitter_update(Moby *self)
             st->trigger = 0.0f;
             moby_set_state(self, 2, -1);
         }
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             st->accum = 0.0f;
             st->remaining = st->total;
         }
@@ -142,7 +142,7 @@ void smoke_emitter_update(Moby *self)
     case 3: {
         VoicePoolRow *e;
 
-        flag_set_first_pending(self);
+        moby_enters_state(self);
         e = VOICE_ROW(st->entry);
         if ((int)e->voice.moby != (int)self || e->voice.state == VOICE_FREE) {
             st->entry = PlayMobySound(0, 4, self);

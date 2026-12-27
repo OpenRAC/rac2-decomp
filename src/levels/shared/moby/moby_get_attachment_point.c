@@ -28,13 +28,13 @@ extern int g_synthenoid_slots[] __attribute__((sda));
 
 extern void STUB_printf(void *, ...);
 
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 
 extern int g_current_map_index __attribute__((sda));
 
-extern int g_player_state_shorts __attribute__((sda));
+extern int g_missed_experience __attribute__((sda));
 
-extern int g_collectible_total __attribute__((sda));
+extern int g_missed_bolts __attribute__((sda));
 
 extern int g_collectible_value_table[][3];
 
@@ -196,19 +196,19 @@ void collectible_pickup_update(Moby *object) {
     g_hero.last_area_mission = object->mission;
     if (state->is_taken)
         return;
-    if ((g_moby_group_flags[object->mission + g_current_map_index * 16] >>
+    if ((g_saved_mission_flags[object->mission + g_current_map_index * 16] >>
          (object->bolt_source * 2)) & 3)
         return;
     state->is_taken = 1;
     result = level_get_difficulty_scaled(object->mission);
     index = (object->mission & 15) + g_current_map_index * 16;
     shift = (object->bolt_source & 3) * 2;
-    entry = g_moby_group_flags + index;
+    entry = g_saved_mission_flags + index;
     if (!((*entry >> shift) & 3)) {
         *entry = (*entry & ~(3 << shift)) | (result << shift);
-        g_player_state_shorts += g_collectible_value_table[object->mission & 15]
+        g_missed_experience += g_collectible_value_table[object->mission & 15]
                                    [object->bolt_source & 3];
-        g_collectible_total += g_collectible_bonus_table[object->mission & 15]
+        g_missed_bolts += g_collectible_bonus_table[object->mission & 15]
                                    [object->bolt_source & 3];
     }
     STUB_printf(g_str_collectible_debug,

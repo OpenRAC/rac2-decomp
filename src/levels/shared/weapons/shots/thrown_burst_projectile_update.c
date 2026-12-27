@@ -56,7 +56,7 @@ void thrown_burst_projectile_update(Moby *self)
             self->state = 2;
             state->timer = 20;
             state->burst_count = 128;
-            self->flags |= 8;
+            self->flags |= MOBY_SEE_THROUGH;
             vec_clear_128(state);
             hero_check_hit_by_object(self);
             PlayMobySound(0, 0, self);

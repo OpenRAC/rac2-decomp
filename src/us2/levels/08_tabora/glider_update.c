@@ -30,7 +30,7 @@
 
 /* 128-bit copies reach lq/sq only through TImode. */
 
-extern u8 g_inventory_have_flags[] __attribute__((sda));
+extern u8 g_has_levitator[] __attribute__((sda));
 extern RequestQueue g_request_queue_l08;
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
@@ -43,7 +43,7 @@ void glider_update_us2(Moby *self) {
 
     switch (self->state) {
     case 0:
-        if (g_inventory_have_flags[13] != 0) {
+        if (g_has_levitator[13] != 0) {
             DeleteMoby(self);
             break;
         }
@@ -66,17 +66,17 @@ void glider_update_us2(Moby *self) {
         g_glider_flag_table[10] = 1;
         if (g_current_game_mode_l08[0] == 2) {
             self->in_view = 0;
-            self->flags |= 1;
+            self->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two() != 0)
             break;
         g_glider_flag_table[10] = 0;
         self->in_view = 1;
         entry = g_cuboids_l08[0];
-        self->flags &= 0xFFFE;
+        self->flags &= ~MOBY_HIDDEN;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
-        help_unlock_entry(0x15);
+        give_item(0x15);
         value_set_entry_by_index_us2(0x122B, -1);
         MemcardSave(0, -1);
         DeleteMoby(self);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "structs/impact.h"
 #include "structs/camera.h"
@@ -7,7 +8,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -17,10 +17,11 @@
 #include "game/gameplay.h"
 #include "pvars/damosel_robot.h"
 #include "game/hero.h"
+#include "enums/skill_point.h"
 
 extern u16 g_two_step_trigger_flag;
-extern u8 g_map_overlay_flag[] __attribute__((sda));
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_has_mapper[] __attribute__((sda));
+extern u8 g_skill_points[] MACRO_ADDR;
 extern u32 g_scene_trigger_flag_l18[] __attribute__((sda));
 
 extern int coll_sweep_from_object(char *, void *, float, int, float, float, int, int, int);
@@ -98,7 +99,7 @@ void two_step_hero_trigger_update(Moby *moby) {
         moby->state = 1;
     }
     if (g_two_step_trigger_flag == 0) {
-        if (g_map_overlay_flag[0] != 0) {
+        if (g_has_mapper[0] != 0) {
             if (FastDecTimer(&vars->timer) != 0)
                 subtitle_request_voice_line(0xA27, 0x7E);
         }
@@ -121,10 +122,10 @@ void two_step_hero_trigger_update(Moby *moby) {
         if ((u32)hero->state.current == HERO_STATE_GRIND_HURT) {
             vars->substate = 0;
         } else if (IsPointInCuboid(hero->motion.pos, vars->cuboid_index_04) != 0) {
-            if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
-                g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = step;
+            if (g_skill_points[SKILL_POINT_MIDTOWN_INSANITY] == 0) {
+                g_skill_points[SKILL_POINT_MIDTOWN_INSANITY] = step;
                 snd_play_from_global_bank(1, 0, 0);
-                msg_box_show_short_text_id(0x1233, -1);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag_l18[0] = step;
             }
         }
@@ -156,7 +157,7 @@ void robot_init(Moby *object) {
     DamoselRobotVars *vars = object->pvars;
     float turn_degrees, turn_speed;
 
-    vars->reaction.state = 9;
+    vars->reaction.state = DAMOSEL_ROBOT_IS_HIT;
     vars->reaction.behavior = 4;
     vars->reaction.radius = 0.8f;
     vars->reaction.height = 0.9f;
@@ -195,7 +196,7 @@ void robot_init(Moby *object) {
         protopet_reset_to_start_anim(object);
         break;
     case 2:
-        moby_set_state(object, 2, 1);
+        moby_set_state(object, DAMOSEL_ROBOT_STANDS_ALERT, 1);
         break;
     }
 }
@@ -218,7 +219,7 @@ void robot_handle_hits(Moby *moby)
     }
     old_anim = moby->prev_state;
     moby_apply_damage_to_object(moby, &vars->reaction, 0);
-    if (moby->state == 9 &&
+    if (moby->state == DAMOSEL_ROBOT_IS_HIT &&
         (moby->prev_state == 9 || moby->prev_state == 4 || moby->prev_state == 3))
         moby->prev_state = old_anim;
     if (moby->position[2] < 90.0f) {
@@ -231,5 +232,5 @@ void robot_handle_hits(Moby *moby)
     vec_copy(offset_temp, offset);
     FastVecAdd(world_pos, moby->position, offset_temp);
     coll_sweep_from_object(moby, world_pos, vars->move.radius + 0.2f, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
-    if (moby->state >= 2) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
+    if (moby->state >= DAMOSEL_ROBOT_STANDS_ALERT) gfx_add_draw_callback_third(g_robot_draw_callback, moby);
 }

@@ -27,8 +27,8 @@ void level_process_mob_list_pal(void) {
 
         if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54 /* moby class 3412 */)
-            UpdateEquipmentPieces(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && (u32)mob->pvars != 0)
             math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
     }

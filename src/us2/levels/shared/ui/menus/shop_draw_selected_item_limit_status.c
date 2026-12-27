@@ -18,7 +18,7 @@ void shop_draw_selected_item_limit_status_us2(void)
         return;
     index = g_vendor_menu_state_l00.selected;
     limit = g_vendor_menu_state_l00.rows.mods[index].price;
-    currentAmount = save_count_items_above_baseline();
+    currentAmount = count_free_platinum_bolts();
     if (currentAmount >= limit)
         text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(0x31B5), -1);
     else

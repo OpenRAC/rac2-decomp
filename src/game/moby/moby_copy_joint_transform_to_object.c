@@ -23,16 +23,16 @@ void moby_copy_joint_transform_to_object(Moby *source, Moby *dest, int jointInde
         FastVecScale((char *)&jointMatrix[2], (char *)&jointMatrix[2], -1.0f);
     }
     MobyAnimAdvance(dest);
-    if ((dest->flags & 4) == 0) {
+    if ((dest->flags & MOBY_NO_BOUNDS) == 0) {
         refresh_moby_spatial_bounds(dest);
     }
     copy_matrix3x4(dest->rot_rows, jointMatrix);
     mat_normalize_columns(dest->rot_rows);
     refresh_moby_spatial_bounds_from_basis(dest);
     if (source->flags & MOBY_HIDDEN) {
-        dest->flags |= 0x41;
+        dest->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     } else {
-        dest->flags &= 0xFFBE;
+        dest->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    dest->flags |= 6;
+    dest->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
 }

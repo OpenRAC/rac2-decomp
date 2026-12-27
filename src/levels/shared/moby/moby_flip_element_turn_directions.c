@@ -496,7 +496,7 @@ void enemy_init(Moby *obj) {
         obj->scale = obj->pclass->scale * vars->body_scale;
         vars->info.look_range = FloatToInt(15.0f);
         vars->info.look_height = FloatToInt(6.4f);
-        vars->reaction.behavior = 3;
+        vars->reaction.behavior = CHICKENBOT_WAS_HIT;
         vars->reaction.radius = 0.2f;
         vars->reaction.height = 0.2f;
         vars->reaction.bounce = 0.4f;
@@ -525,7 +525,7 @@ void enemy_init(Moby *obj) {
             moby_set_state(obj, 13, 4);
             if (obj->next_seq != 10) anim_start_blended(obj, 10, 0, 0);
         } else {
-            moby_set_state(obj, 1, 0);
+            moby_set_state(obj, CHICKENBOT_STANDS, CHICKENBOT_IS_CALM);
             if (obj->next_seq) anim_start_blended(obj, 0, 0, 0);
         }
         qcopy(vars->path_pos, obj->position);
@@ -1047,5 +1047,5 @@ void moby_clear_vars_counter(Moby *moby) {
 
 /* Calls a helper with two small numbers. */
 void moby_call_helper_two_one(void) {
-    data_set_small_value_and_refresh(2, 1);
+    level_leave_for(2, 1);
 }

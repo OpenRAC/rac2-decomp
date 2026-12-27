@@ -17,7 +17,7 @@
 
 extern int g_current_map_index MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
-extern u8 g_level_progress_flags[];
+extern u8 g_platinum_bolts[];
 extern float g_collectible_height_scale_l05 __attribute__((sda));
 extern float g_bob_base_height_l05 __attribute__((sda));
 extern float g_bob_amplitude_l05 __attribute__((sda));
@@ -44,7 +44,7 @@ void spinning_collectible_update_us2(Moby *actor)
     int i;
     switch (actor->state) {
     case 0:
-        if (state->flag_index == -1 || g_level_progress_flags[state->flag_index + (g_current_map_index_gp << 2)] != 0) {
+        if (state->flag_index == -1 || g_platinum_bolts[state->flag_index + (g_current_map_index_gp << 2)] != 0) {
             DeleteMoby(actor);
             return;
         }
@@ -76,7 +76,7 @@ void spinning_collectible_update_us2(Moby *actor)
         if (fast_vec_dist(g_pickup_first_moby->position, actor->position) < 1.5f) {
             g_collectible_spin_timer = 180;
             value_set_entry_by_index_us2(0x124B, -1);
-            g_level_progress_flags[state->flag_index + (g_current_map_index << 2)] = 1;
+            g_platinum_bolts[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             MemcardSave(0, -1);
             PlayMobySound(1, 0, actor);
@@ -101,12 +101,12 @@ void spinning_collectible_update_us2(Moby *actor)
                     part_spawn_sparkle_drift(actor);
             }
         }
-        if (g_hero.anim_flags & 2)
+        if (g_hero.anim_flags & MOBY_ANIM_ENDED)
             set_hero_animation(HERO_ANIM_IDLE, 0, 30.0f);
         if (actor->seq == 0 && fast_dec_word_timer((u8 *)state + 0x6C) != 0) {
             g_collectible_spin_timer = 180;
             value_set_entry_by_index_us2(0x1234, -1);
-            g_level_progress_flags[state->flag_index + (g_current_map_index << 2)] = 1;
+            g_platinum_bolts[state->flag_index + (g_current_map_index << 2)] = 1;
             g_collectible_update_count++;
             g_cutscene_active_flag_l05 = 0;
             hero_reset_position_and_direction(&g_hero.motion, g_hero.motion.rot, 0, 0);

@@ -33,7 +33,7 @@ extern int g_menu_panel_flag;
 extern int g_current_map_index;
 extern int g_player_bolts;
 extern int g_frame_counter_2;
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 extern SaveClock g_cd_clock_buffer;
 extern int g_save_slot_cursor;
 extern char g_page_save_at_end[];
@@ -97,7 +97,7 @@ int save_slot_menu_update_with_confirm_us2(SaveMenu *menu)
             SaveClock *stamp = &g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].clock;
             *stamp = g_cd_clock_buffer;
         }
-        g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
+        g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].challenge_mode_count = g_challenge_mode_count;
         load_data_and_setup_callback();
         g_memcard_state.save_requests = 1;
         g_menu_panel_active = 0;

@@ -17,7 +17,7 @@
 extern int IsPointInCuboid(void *point, int cuboid_index);
 extern void euler_rotation_basis(void *, void *);
 extern int fast_dec_word_timer(void *);
-extern int math_is_value_within_step(struct Moby *moby, float mark);
+extern int moby_anim_passes(struct Moby *moby, float mark);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
 
@@ -66,9 +66,9 @@ void shooting_enemy_update_pal(Moby *moby)
         return;
     switch (moby->behavior) {
     case HOVER_ENEMY_IS_CALM:
-        if (vars->waits_for_wake != 0 && flag_is_third_pending_set(moby) == 0)
+        if (vars->waits_for_wake != 0 && moby_is_switched_on(moby) == 0)
             break;
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         idle_mode = vars->aim.found;
         if (idle_mode == 1 && vars->is_alert != 0) {
@@ -85,7 +85,7 @@ void shooting_enemy_update_pal(Moby *moby)
         }
         break;
     case HOVER_ENEMY_IS_ALERT:
-        if (flag_set_second_pending(moby) != 0) {
+        if (moby_enters_behavior(moby) != 0) {
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             moby->anim_speed = 1.0f;
         }
@@ -101,7 +101,7 @@ void shooting_enemy_update_pal(Moby *moby)
         }
         break;
     case HOVER_ENEMY_WAITS_HIGH:
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->aim.found == 1 && vars->is_alert != 0) {
             if (fast_dec_word_timer(&vars->alert_delay) == 0)
@@ -116,7 +116,7 @@ void shooting_enemy_update_pal(Moby *moby)
             anim_start_blended(moby, 0x19, 0, 3);
         break;
     case HOVER_ENEMY_FIGHTS:
-        if (flag_set_second_pending(moby) != 0) {
+        if (moby_enters_behavior(moby) != 0) {
             moby_set_controller_speed_limits(moby, PAL_ACCEL(0.0033333334f), 0.120000005f, PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             moby->anim_speed = 1.0f;
         }
@@ -133,7 +133,7 @@ void shooting_enemy_update_pal(Moby *moby)
         }
         break;
     case HOVER_ENEMY_IS_HIT:
-        if (flag_set_first_pending(moby) != 0)
+        if (moby_enters_state(moby) != 0)
             vars->info.hit_timer = 0x32;
         damage_flags = moby_dispatch_action_by_kind(moby, &vars->reaction);
         if ((damage_flags & 1) || vars->info.health <= 0.0f) {
@@ -224,7 +224,7 @@ void shooting_enemy_update_pal(Moby *moby)
         }
         break;
     case HOVER_ENEMY_MOVES_UP_OR_DOWN:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             vec_copy(vars->hover_place, moby->position);
             if (vars->takes_turns != 0)
                 vars->hover_place[2] = vars->fight_height + math_random_float_range(4.0f, 7.0f);
@@ -292,7 +292,7 @@ void shooting_enemy_update_pal(Moby *moby)
             }
         }
         shot_anim_frame = moby_get_anim_value(moby);
-        if (math_is_value_within_step(moby, 17.0f) != 0) {
+        if (moby_anim_passes(moby, 17.0f) != 0) {
             moby_transform_joint_to_world(moby, 4, muzzle_pos);
             shot_target = vars->aim.moby;
             if (shot_target == g_hero.moby) {
@@ -346,7 +346,7 @@ void shooting_enemy_update_pal(Moby *moby)
             vars->claw_hits = 0;
         break;
     case HOVER_ENEMY_FLIES_IN:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             vars->path_position = 0.0f;
             vars->path_velocity = 0.0f;
         }
@@ -378,7 +378,7 @@ void shooting_enemy_update_pal(Moby *moby)
             }
         }
         volley_anim_frame = moby_get_anim_value(moby);
-        if (math_is_value_within_step(moby, 16.0f) != 0) {
+        if (moby_anim_passes(moby, 16.0f) != 0) {
             moby_transform_joint_to_world(moby, 4, muzzle_pos);
             volley_target = vars->aim.moby;
             if (volley_target == g_hero.moby) {

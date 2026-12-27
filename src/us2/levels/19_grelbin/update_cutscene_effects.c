@@ -51,8 +51,8 @@ void UpdateCutsceneEffects_us2(void)
             actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
          * empty slot. */
-        if (actor->oclass == 0xd54)
-            UpdateEquipmentPieces(actor);
+        if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(actor);
         if (actor) {
             /* Held in a local: its longer life makes the first loop pass hoist
              * it, ahead of the items pointer. The level's 51 waits for the

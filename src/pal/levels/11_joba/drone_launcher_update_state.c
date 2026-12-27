@@ -70,7 +70,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     }
     if (vars->mode == 0 && moby->state != 0xE &&
         g_hollow_world_l11 == 0) {
-        moby->flags |= 0x400;
+        moby->flags |= MOBY_HAS_SHADOW;
         if (moby->in_view != 0) {
             if (fast_vec_dist(moby->position, g_camera_l11.pos) < 24.0f) {
                 moby_update_ground_check(moby);
@@ -78,7 +78,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             }
         }
     } else {
-        moby->flags &= 0xFBFF;
+        moby->flags &= ~MOBY_HAS_SHADOW;
     }
     if (moby->behavior >= 2) {
         if (snd_is_voice_playing_for_owner(moby, vars->slot) == 0)
@@ -112,7 +112,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     moby->hit_slot = MOBY_NO_HIT;
     vars->info.health -= aim_damage;
     if (aim_damage != 0.0f) {
-        if (moby->state != 3 && moby->state != 0xE) {
+        if (moby->state != JOBA_DRONE_ENTERS && moby->state != 0xE) {
             vec_scale_to_length(vec0, slot->push, 1.2f);
             vec_random_direction(vec1, -0.2f, 0.2f);
             FastVecAdd(vec0, vec0, vec1);
@@ -138,7 +138,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             vars->spin[1] = FastAddRotations(vars->spin[1], vec1[1]);
             vars->spin[2] = FastAddRotations(vars->spin[2], vec1[2]);
             gfx_start_color_fade_pal(moby, &vars->flash);
-            moby_set_state(moby, 0xD, 4);
+            moby_set_state(moby, JOBA_DRONE_IS_HIT, JOBA_DRONE_WAS_HIT);
         }
     }
     if (vars->mode != 0) {
@@ -146,7 +146,7 @@ void drone_launcher_update_state_pal(Moby *moby)
         gravity_get_up_direction(moby->position, vars->up, 0);
         if (arena_is_point_in_inner_zone(moby->parent, moby->position) == 0) {
             vars->info.health = 0;
-            moby_set_state(moby, 0xE, 4);
+            moby_set_state(moby, 0xE, JOBA_DRONE_WAS_HIT);
         }
         if (moby->state != 0xE) {
             len = moby->position[2];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -31,9 +32,9 @@ void warp_pad_update(Moby *moby)
     }
     if (moby->state == 1) {
         if (hero_is_current_selected_id(moby)) {
-            if (vars->notice_kind == 0) TryClaimNotice(8, 0x27FA, 1);
-            else if (vars->notice_kind == 1) TryClaimNotice(8, 0x27FC, 1);
-            else TryClaimNotice(8, 0x27F9, 1);
+            if (vars->notice_kind == 0) TryClaimNotice(8, TEXT_RETURN_TO_THE_SURFACE, 1);
+            else if (vars->notice_kind == 1) TryClaimNotice(8, TEXT_ENTER_FACTORY, 1);
+            else TryClaimNotice(8, TEXT_ENTER_MINE_SHAFT, 1);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && g_notice_owner_l19 == 8 && g_hero.move_lock_timer == 0 && g_camera_l19.current->id != 5) {
                 moby->state_time = 0;
                 g_hero.move_lock_timer = 2;
@@ -50,7 +51,7 @@ void warp_pad_update(Moby *moby)
             target = &g_cuboids_l19[vars->target_index];
             g_hero.water_surface_z = 0;
             g_hero.sink_surface_z = 0;
-            load_scene_chunk(vars->chunk, vars->chunk_state);
+            level_load_chunk(vars->chunk, vars->chunk_state);
             hero_reset_position_and_direction(target->position, target->rotation, 0, 1);
             g_black_fade_l19 = 1.0f;
             moby_set_state(moby, 3, -1);

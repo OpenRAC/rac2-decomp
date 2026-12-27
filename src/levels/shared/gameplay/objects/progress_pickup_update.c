@@ -1,5 +1,7 @@
 /* Multi-stage switch: hero target clear keeps the candidate pointer a named local, read after its index. */
 #include "common.h"
+#include "enums/text_id.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "structs/music.h"
 #include "structs/hero.h"
@@ -13,7 +15,7 @@
 #include "game/gameplay.h"
 #include "structs/checkpoint.h"
 extern CheckpointState g_level_checkpoint_l02;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int currentLevel_gp SDATA(D_001A79F0);
 extern Moby *g_moby_pool_start_l02[] __attribute__((sda));
@@ -56,10 +58,10 @@ void progress_pickup_update(Moby *obj)
         d->f38=0; d->f3c=0; d->count=0;
         index=(unsigned short)obj->uid;
         if(g_level_checkpoint_l02.mobys.gone[(short)index] ||
-           ((initialPacked=g_moby_nibble_table[((short)index>>1)+(g_current_map_index[0]<<10)]),
+           ((initialPacked=KILL_COUNT_BYTE_ON(g_current_map_index[0], index)),
             (index&1) ? ((initialPacked>>4)&7) : (initialPacked&7))) {
-            moby_set_flag_bit((g_moby_pool_start_l02[0]+d->first),1);
-            moby_set_flag_bit((g_moby_pool_start_l02[0]+d->second),1);
+            moby_switch((g_moby_pool_start_l02[0]+d->first),1);
+            moby_switch((g_moby_pool_start_l02[0]+d->second),1);
             if(d->auxiliary!=-1) DeleteMoby(entityPool_gp+d->auxiliary);
             moby_set_state(obj,5,-1);
         } else moby_set_state(obj,1,-1);
@@ -96,12 +98,12 @@ void progress_pickup_update(Moby *obj)
         }
         break;
     case 2:
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             PlayMobySound(1,0,obj);
             d->color0=g_pickup_color_a;
             d->color1=g_pickup_color_a_abs[1];
             d->fade=0;d->alpha=0;
-            msg_box_show_short_text_id(0x27cb,180);
+            msg_box_show_short_text_id(TEXT_ACCESS_DENIED_ONLY_INSPECTION_PERSONNEL,180);
             if(!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
                 message0=d->message0;
                 g_music_state.queued_volume=0;
@@ -118,12 +120,12 @@ void progress_pickup_update(Moby *obj)
         ApproachValue(&d->fade,1,PER_SEC(2));
         break;
     case 3:
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             (*(int *)((u8 *)d + 0x40))++;
             d->color0=g_pickup_color_b;
             d->color1=g_pickup_color_b_abs[1];
             d->fade=0;d->alpha=0;
-            msg_box_show_short_text_id(0x27cc,180);
+            msg_box_show_short_text_id(TEXT_INSPECTOR_BOT_DETECTED_CLEARANCE_GRANTED,180);
             message1=d->message1;
             g_music_state.queued_volume=0;
             g_music_state.queued_secondary_track=(message1&0x3fff)+2000;
@@ -133,8 +135,8 @@ void progress_pickup_update(Moby *obj)
         if(ticks>180) moby_set_state(obj,4,-1);
         else if(obj->state_time>60) {
 { Moby *candidate; int i=d->other; candidate=g_moby_pool_start_l02[0]+i; if(g_hero.lock_moby==candidate) g_hero.lock_moby=0; }
-            moby_set_flag_bit((g_moby_pool_start_l02[0]+d->first),1);
-            moby_set_flag_bit((g_moby_pool_start_l02[0]+d->second),1);
+            moby_switch((g_moby_pool_start_l02[0]+d->first),1);
+            moby_switch((g_moby_pool_start_l02[0]+d->second),1);
         }
         d->angle=FastAddRotations(d->angle,g_pickup_spin_speed*DEG_PER_SEC(1));
         angle=FastAddRotations(d->angle2,g_pickup_second_spin_speed*DEG_PER_SEC(1));
@@ -150,11 +152,11 @@ void progress_pickup_update(Moby *obj)
         if(d->fade<=0) {
             completedIndex=(unsigned short)obj->uid;
             if(completedIndex&1) {
-                save=&g_moby_nibble_table[((short)completedIndex>>1)+(currentLevel_gp<<10)];
+                save=&KILL_COUNT_BYTE_ON(currentLevel_gp, completedIndex);
                 savedByte=*save;
                 if(((savedByte>>4)&7)!=7) *save=savedByte+16;
             } else {
-                save=&g_moby_nibble_table[((short)completedIndex>>1)+(currentLevel_gp<<10)];
+                save=&KILL_COUNT_BYTE_ON(currentLevel_gp, completedIndex);
                 savedByte=*save;
                 if((savedByte&7)!=7) *save=savedByte+1;
             }

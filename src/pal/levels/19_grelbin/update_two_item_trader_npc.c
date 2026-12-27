@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "pal_units.h"
@@ -56,58 +57,58 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         if (game_is_either_mode_two())
             break;
         if (g_glow_class_flags & 0x4000000) {
-            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             moby->collision = moby->pclass->collision;
             if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED]) {
                 text_sum_subtitle_lengths();
                 if (g_player_bolts[9] < 1)
-                    moby_set_state(moby, 7, -1);
+                    moby_set_state(moby, TRADER_WANTS_MOONSTONES, -1);
                 else
-                    moby_set_state(moby, 8, -1);
+                    moby_set_state(moby, TRADER_BUYS_MOONSTONES, -1);
             } else if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
-                moby_set_state(moby, 4, -1);
+                moby_set_state(moby, TRADER_WANTS_MORE_FOR_SECOND, -1);
             else
-                moby_set_state(moby, 5, -1);
+                moby_set_state(moby, TRADER_OFFERS_SECOND, -1);
             moby_reset_vars_defaults(moby);
         } else if (g_glow_class_flags & 0x1000000) {
             text_sum_subtitle_lengths();
-            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             moby->collision = moby->pclass->collision;
             if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]))
-                moby_set_state(moby, 1, -1);
+                moby_set_state(moby, TRADER_WANTS_MORE_FOR_FIRST, -1);
             else
-                moby_set_state(moby, 2, -1);
+                moby_set_state(moby, TRADER_OFFERS_FIRST, -1);
         } else {
             moby->collision = 0;
             moby->flags = (moby->flags | 0x41) & 0xEFFF;
         }
         break;
-    case 1:
+    case TRADER_WANTS_MORE_FOR_FIRST:
         if (g_player_bolts[9] >= (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]))
-            moby_set_state(moby, 2, -1);
+            moby_set_state(moby, TRADER_OFFERS_FIRST, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x132E, (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]), -1);
             level_apply_index_for_key(moby);
         }
         break;
-    case 2:
+    case TRADER_OFFERS_FIRST:
         if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]))
-            moby_set_state(moby, 1, -1);
+            moby_set_state(moby, TRADER_WANTS_MORE_FOR_FIRST, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x132F, (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]), -1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l19, 0x9A);
                 req_launch_queued(&g_request_queue_l19);
-                moby_set_state(moby, 3, -1);
+                moby_set_state(moby, TRADER_GIVES_FIRST, -1);
             }
         }
         break;
-    case 3:
+    case TRADER_GIVES_FIRST:
         g_weapon_wheel_slot_seven_l19[1] = 1;
         if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (vars->linked_moby != -1 && g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             companion = g_moby_pool_start_l19;
@@ -117,57 +118,57 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             g_player_bolts[9] -= (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]);
             if (moby->group != MOBY_NO_GROUP)
-                moby_set_byte_on_group(moby->group, 1);
+                moby_set_group_command(moby->group, 1);
             if (vars->linked_moby != -1) {
                 DeleteMoby(&g_moby_pool_start_l19[vars->linked_moby]);
                 vars->linked_moby = -1;
             }
             MemcardSave(0, -1);
             if ((u32)g_player_bolts[9] <= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
-                moby_set_state(moby, 4, -1);
+                moby_set_state(moby, TRADER_WANTS_MORE_FOR_SECOND, -1);
             else
-                moby_set_state(moby, 5, -1);
+                moby_set_state(moby, TRADER_OFFERS_SECOND, -1);
         }
         break;
-    case 4:
+    case TRADER_WANTS_MORE_FOR_SECOND:
         if (g_player_bolts[9] >= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
-            moby_set_state(moby, 5, -1);
+            moby_set_state(moby, TRADER_OFFERS_SECOND, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x1330, (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]), -1);
             level_apply_index_for_key(moby);
         }
         break;
-    case 5:
+    case TRADER_OFFERS_SECOND:
         if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))
-            moby_set_state(moby, 4, -1);
+            moby_set_state(moby, TRADER_WANTS_MORE_FOR_SECOND, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             text_print_localized_formatted(0x1331, (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]), -1);
             level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l19, 0x99);
                 req_launch_queued(&g_request_queue_l19);
-                moby_set_state(moby, 6, -1);
+                moby_set_state(moby, TRADER_GIVES_SECOND, -1);
             }
         }
         break;
-    case 6:
+    case TRADER_GIVES_SECOND:
         g_weapon_wheel_slot_seven_l19[1] = 1;
         if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_player_bolts[9] -= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]);
             g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             if (moby->group != MOBY_NO_GROUP)
-                moby_set_byte_on_group(moby->group, 1);
+                moby_set_group_command(moby->group, 1);
             g_game_flag_table[PROGRESS_MOONSTONES_TRADED] = 1;
-            msg_box_show_short_text_id(0x1294, -1);
+            msg_box_show_short_text_id(TEXT_YOU_GOT_A_HYPNOMATIC_PART_1294, -1);
             remaining = 2;
             if (g_game_flag_table[PROGRESS_DISTRIBUTION_FACILITY_SEARCHED])
                 remaining--;
@@ -179,14 +180,14 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
                 subtitle_request_voice_line(0xA10, 0x67);
             MemcardSave(0, -1);
             if (g_player_bolts[9] < 1)
-                moby_set_state(moby, 7, -1);
+                moby_set_state(moby, TRADER_WANTS_MOONSTONES, -1);
             else
-                moby_set_state(moby, 8, -1);
+                moby_set_state(moby, TRADER_BUYS_MOONSTONES, -1);
         }
         break;
-    case 7:
+    case TRADER_WANTS_MOONSTONES:
         if (g_player_bolts[9] > 0)
-            moby_set_state(moby, 8, -1);
+            moby_set_state(moby, TRADER_BUYS_MOONSTONES, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             if (!g_subtitle_total_length[0])
                 text_print_localized_formatted(0x1334, 0, -1);
@@ -195,11 +196,11 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
             level_apply_index_for_key(moby);
         }
         break;
-    case 8:
+    case TRADER_BUYS_MOONSTONES:
         if (g_player_bolts[9] < 1)
-            moby_set_state(moby, 7, -1);
+            moby_set_state(moby, TRADER_WANTS_MOONSTONES, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            if (flag_is_byte_set()) {
+            if (is_challenge_mode()) {
                 text_print_localized_formatted(0x1333, g_player_bolts[9], g_player_bolts[9] * 30000, -1);
                 level_apply_index_for_key(moby);
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -208,7 +209,7 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
                     g_player_bolts[9] = 0;
                     module_call_table_handler(PAL_FRAMES(180));
                     snd_play_from_class_bank(0, 0, moby, math_random_int_range(13, 17));
-                    moby_set_state(moby, 9, -1);
+                    moby_set_state(moby, TRADER_HAS_PAID, -1);
                 }
             } else {
                 text_print_localized_formatted(0x1333, g_player_bolts[9], g_player_bolts[9] * 3000, -1);
@@ -218,12 +219,12 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
                     g_player_bolts[0] += g_player_bolts[9] * 3000;
                     g_player_bolts[9] = 0;
                     module_call_table_handler(PAL_FRAMES(180));
-                    moby_set_state(moby, 9, -1);
+                    moby_set_state(moby, TRADER_HAS_PAID, -1);
                 }
             }
         }
         break;
-    case 9:
+    case TRADER_HAS_PAID:
         moby->state_time++;
         if (moby->state_time > 0x7FF8)
             moby->state_time = 0x7FF8;
@@ -232,7 +233,7 @@ void UpdateTwoItemTraderNpc_pal(Moby *moby)
         if (hero_is_reachable_for_count(moby, 10, 2.5f))
             text_print_localized_formatted(0x1334, g_subtitle_total_length[0], -1);
         else
-            moby_set_state(moby, 7, -1);
+            moby_set_state(moby, TRADER_WANTS_MOONSTONES, -1);
         break;
     }
     if (g_cheats[CHEAT_BIG_HEAD_NPCS])

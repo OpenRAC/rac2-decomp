@@ -71,7 +71,7 @@ void saur_beast_update(Moby *saur) {
 
     switch (saur->behavior) {
     case SAUR_BEAST_IS_CALM:
-        if (flag_set_second_pending(saur) != 0) {
+        if (moby_enters_behavior(saur) != 0) {
             moby_set_controller_speed_limits(saur, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             if (pvars->start_glow_size < 0.2f)
                 anim_play_on_self_and_owner(saur, 0, 0, 0, 0xC);
@@ -111,7 +111,7 @@ void saur_beast_update(Moby *saur) {
         }
         break;
     case SAUR_BEAST_IS_ALERT:
-        if (flag_set_second_pending(saur) != 0)
+        if (moby_enters_behavior(saur) != 0)
             moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((u16)(pvars->attack_kind - 1) < 2) {
             if (pvars->target != 0) {
@@ -131,7 +131,7 @@ void saur_beast_update(Moby *saur) {
         }
         break;
     case SAUR_BEAST_FIGHTS:
-        if (flag_set_second_pending(saur) != 0)
+        if (moby_enters_behavior(saur) != 0)
             moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (pvars->area_path == -1 ||
             point_in_path_xy(g_hero.motion.pos, g_paths_l11[pvars->area_path]->points,
@@ -242,7 +242,7 @@ void saur_beast_update(Moby *saur) {
         Moby *p;
 
         p = pvars->target;
-        if ((p->anim_flags & 2) || p == 0)
+        if ((p->anim_flags & MOBY_ANIM_ENDED) || p == 0)
             moby_set_state(saur, SAUR_BEAST_NOTICES, SAUR_BEAST_FIGHTS);
         break;
     }
@@ -543,7 +543,7 @@ void saur_beast_update(Moby *saur) {
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
                 break;
             }
-        } else if (math_is_value_within_step(saur, 3.0f) != 0 && pvars->target != 0) {
+        } else if (moby_anim_passes(saur, 3.0f) != 0 && pvars->target != 0) {
             f32 spark_pos[4] __attribute__((aligned(16)));
             f32 spark_offset[4] __attribute__((aligned(16)));
 
@@ -561,7 +561,7 @@ void saur_beast_update(Moby *saur) {
                 vec_copy(pvars->end_size, spark_pos);
                 FastVecSub(pvars->beam_velocity, g_hero.motion.near_ground_point, spark_pos);
                 pvars->beam_length = 0.0f;
-                moby_set_flag_bit(saur, 0);
+                moby_switch(saur, 0);
                 light_slot = part_alloc_effect_slot_2_l00(saur->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
@@ -591,7 +591,7 @@ void saur_beast_update(Moby *saur) {
                 FastVecAdd(spark_offset, spark_offset, saur->position);
                 FastVecSub(pvars->beam_velocity, spark_offset, spark_pos);
                 pvars->beam_length = 0.0f;
-                moby_set_flag_bit(saur, 0);
+                moby_switch(saur, 0);
                 light_slot = part_alloc_effect_slot_2_l00(saur->position, 5.0f, 0.0f, 1.0f, 0.0f, 0.0f);
                 pvars->light_slot = light_slot;
                 if (light_slot >= 0) {
@@ -646,9 +646,9 @@ void saur_beast_update(Moby *saur) {
             FastVecAdd(pvars->beam_step, pvars->end_size, pvars->beam_step);
             if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, &hit_descriptor) != 0) {
                 vec_copy(pvars->beam_step, ((u8 *)&g_collision_hit_l11 + 0x20));
-                if (flag_is_third_pending_set(saur) == 0) {
+                if (moby_is_switched_on(saur) == 0) {
                     part_spawn_paired_sparks_l04(&g_collision_hit_l11.point.q, 6);
-                    moby_set_flag_bit(saur, 1);
+                    moby_switch(saur, 1);
                 }
             }
             f = math_random_float_range(1.0f, 6.0f);
@@ -697,9 +697,9 @@ void saur_beast_update(Moby *saur) {
                 FastVecAdd(pvars->beam_step, pvars->end_size, pvars->beam_step);
                 if (CollLine(pvars->end_size, pvars->beam_step, 0, saur, &hit_descriptor) != 0) {
                     vec_copy(pvars->beam_step, ((u8 *)&g_collision_hit_l11 + 0x20));
-                    if (flag_is_third_pending_set(saur) == 0) {
+                    if (moby_is_switched_on(saur) == 0) {
                         part_spawn_paired_sparks_l04(&g_collision_hit_l11.point.q, 6);
-                        moby_set_flag_bit(saur, 1);
+                        moby_switch(saur, 1);
                     }
                 }
                 vec_scale_to_length(beam_end_pos, pvars->beam_velocity, PER_SEC(100));

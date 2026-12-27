@@ -19,7 +19,7 @@ typedef struct {
     float vel[4];
     s16 life;
     s16 steer_frames;
-    char *target;
+    Moby *target;
     s16 h18, h1A;
     float scale;
     float v20, v24, v28;
@@ -138,7 +138,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
         if (target_vars) {
             gravity_get_up_direction(rocket->position, direction, 1);
             FastVecScale(offset, direction, target_vars->aim_height);
-            FastVecAdd(rocket->position, vars->target + 0x10, offset);
+            FastVecAdd(rocket->position, vars->target->position, offset);
         }
     } else if (from_hero == 0) {
         Moby *lock = g_hero.lock_target;
@@ -150,7 +150,7 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
         vars->target = fallback_target;
     if (vars->target) {
         gravity_get_up_direction(rocket->position, direction, 1);
-        fraction = fast_vec_dist(rocket->position, vars->target + 0x10) * PER_SEC(2);
+        fraction = fast_vec_dist(rocket->position, vars->target->position) * PER_SEC(2);
         if (fraction > 1.0f)
             fraction = 1.0f;
         math_apply_axis_rotation_to_quat(vars, vars, direction, -(fraction * DEG(25)));

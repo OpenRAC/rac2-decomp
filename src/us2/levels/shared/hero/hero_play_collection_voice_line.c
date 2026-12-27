@@ -5,12 +5,12 @@
 /* hero_play_collection_voice_line_us2, the v2.00 copy of hero_play_voice_line_for_progress: the same C, where the call ids
  * move up four and the last call runs once, behind a byte at +0xAB of g_game_flag_table that it
  * sets (as in PAL's hero_play_voice_line_for_progress_pal, which also has 250 for 300). */
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 
 extern int g_scene_trigger_flag_l00;
 extern int g_voice_line_cooldown __attribute__((sda));
-extern u8 g_progress_flag;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_visited_ship_shack;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern void value_set_entry_by_index_us2(int, int);
 
@@ -25,9 +25,9 @@ void hero_play_collection_voice_line_us2(void)
         return;
     if (fast_dec_word_timer((char *)&g_voice_line_cooldown) == 0)
         return;
-    count = save_count_nonzero_flags();
+    count = count_skill_points();
     selector = level_get_resident_byte();
-    flag = g_progress_flag;
+    flag = g_visited_ship_shack;
     if (flag != 0 || selector > 0) {
         if (count == 3 || count == 10 || count == 15 || count == 19 || count == 25 || count == 29)
             value_set_entry_by_index_us2(0x1b90, -1);
@@ -38,7 +38,7 @@ void hero_play_collection_voice_line_us2(void)
         value_set_entry_by_index_us2(0x1b93, -1);
     state = g_game_flag_table;
     if (state[0xAB] == 0) {
-        if (g_item_enabled_flags[ITEM_NONE] != 0) {
+        if (g_skill_points[SKILL_POINT_THATS_IMPOSSIBLE] != 0) {
             value_set_entry_by_index_us2(0x1b93, -1);
             state[0xAB] = 1;
         }

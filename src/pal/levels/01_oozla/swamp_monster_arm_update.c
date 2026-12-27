@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/particle.h"
 #include "structs/path.h"
 #include "structs/cuboid.h"
@@ -47,7 +48,7 @@ extern s32 g_swamp_arm_anim_frame_limit __attribute__((sda));
 extern s32 g_swamp_arm_frame_limit_table[4] __attribute__((sda));
 extern LevelPath *g_paths_l01[];
 extern CameraSystem g_camera_l01;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 
 extern void SetDeathBits_pal(u8 *, s32, s32);
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
@@ -456,8 +457,8 @@ void swamp_monster_arm_update_pal(Moby *moby)
             break;
     case SWAMP_ARM_DIES:
         SetDeathBits_pal(moby, 0x200, 3);
-        if (vars->drop_index != -1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->mission);
+        if (vars->drop_index != -1 && !MISSION_IS_DONE(moby->mission)) {
+            mission_set_done(moby->mission);
             patrol_record = &g_cuboids_l01[vars->drop_index];
             level_capture_checkpoint_state(patrol_record->position, patrol_record->rotation);
         }

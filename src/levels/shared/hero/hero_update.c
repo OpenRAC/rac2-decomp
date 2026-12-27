@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/bot_command.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -85,12 +86,12 @@ void hero_update(void) {
             UpdateHeroGlowAndExtraManipulators();
             UpdateHeroJointEffect();
             hero_update_held_object();
-            if (hero->antenna_flash_request) {
-                PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, hero->moby);
+            if (hero->bot_command) {
+                PlayMobySound((char *)hero->bot_command + 0x10, 0, hero->moby);
                 hero->antenna_flash_timer = 0x39;
-                hero->antenna_flash_kind = hero->antenna_flash_request;
+                hero->antenna_flash_kind = hero->bot_command;
             }
-            hero->antenna_flash_request = 0;
+            hero->bot_command = BOT_COMMAND_NONE;
         }
     }
     {

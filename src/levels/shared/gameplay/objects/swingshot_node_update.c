@@ -18,7 +18,7 @@
 extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 extern int g_level_frame_count_l03[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern unsigned char g_moby_group_flags[] __attribute__((nosda));
+extern unsigned char g_saved_mission_flags[] __attribute__((nosda));
 extern float g_swingshot_particle_scale __attribute__((sda));
 extern int g_swingshot_particle_type __attribute__((sda));
 extern float g_swingshot_particle_size __attribute__((sda));
@@ -45,17 +45,17 @@ void swingshot_node_update(Moby *object) {
         if (state->needed_mission != -1 ||
             (state->linked_moby != -1 &&
              (related = &g_moby_pool_start_l03[state->linked_moby]) != 0 &&
-             related->state != 0xFE && related->state != 0xFD)) {
+             related->state != MOBY_FREE && related->state != MOBY_DELETED)) {
             object->update_dist = 0xFF;
             object->flags = flags | 0x41;
-            object->state = 2;
+            object->state = SWINGSHOT_NODE_IS_HIDDEN;
         } else {
             set_moby_color(object, 0xC0, 0xC0, 0xC0);
             global_record_reset(object);
-            object->state = 1;
+            object->state = SWINGSHOT_NODE_IS_READY;
         }
         break;
-    case 1:
+    case SWINGSHOT_NODE_IS_READY:
         if (object->oclass == MOBY_CLASS_SWINGSHOT_NODE_2) {
             anglePointer = &object->rot[2];
             angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
@@ -77,12 +77,12 @@ void swingshot_node_update(Moby *object) {
         if (g_hero.state.current != HERO_STATE_GRAPPLE_SWING)
             cam_update_aim_target_candidate(object);
         break;
-    case 2:
-        if (g_moby_group_flags[state->needed_mission + g_current_map_index[0] * 16] == 0) {
+    case SWINGSHOT_NODE_IS_HIDDEN:
+        if (g_saved_mission_flags[state->needed_mission + g_current_map_index[0] * 16] == 0) {
             if (state->linked_moby == -1)
                 return;
             related = &g_moby_pool_start_l03[state->linked_moby];
-            if (related && related->state != 0xFE && related->state != 0xFD)
+            if (related && related->state != MOBY_FREE && related->state != MOBY_DELETED)
                 return;
         }
         object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);

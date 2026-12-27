@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "globals/pause_cinema_controller.h"
@@ -27,10 +28,10 @@ int RebuildLevelSelectAvailability(int flags)
         menu_ring_list_step_forward((s32 *)&g_pause_cinema_controller);
     } else if (flags & 0x40) {
         result = g_pause_cinema_controller.selection;
-        if (g_menu_text_id_table[result * 2] == 0xB47 && g_mission_active_flag[0] == 0)
-            data_set_small_value_and_refresh(0x19, 1);
+        if (g_menu_text_id_table[result * 2] == TEXT_MAKTAR_NEBULA && g_mission_active_flag[0] == 0)
+            level_leave_for(0x19, 1);
         else
-            data_set_small_value_and_refresh(result, 1);
+            level_leave_for(result, 1);
     }
     return result;
 }

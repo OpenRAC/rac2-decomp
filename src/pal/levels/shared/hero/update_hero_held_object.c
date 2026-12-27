@@ -37,15 +37,15 @@ void UpdateHeroHeldObject_pal(void) {
     if (obj->oclass == MOBY_CLASS_WRENCH) {
         if (!g_hero.items[0].switch_lock && !obj->state) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         } else {
             obj->in_view = 1;
-            obj->flags &= ~1;
+            obj->flags &= ~MOBY_HIDDEN;
         }
         return;
     }
     if (hero_is_slot_item_wrench(0)) {
-        obj->flags |= 1;
+        obj->flags |= MOBY_HIDDEN;
         obj->in_view = 0;
         if (obj->update)
             obj->update(obj);
@@ -92,7 +92,7 @@ void UpdateHeroHeldObject_pal(void) {
     }
 
     obj->in_view = 1;
-    obj->flags &= ~1;
+    obj->flags &= ~MOBY_HIDDEN;
     refresh_moby_spatial_bounds(obj);
 
     if ((g_level_frame_count_l00[0] ^ 1) & 1) {

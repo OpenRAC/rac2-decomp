@@ -55,13 +55,13 @@ char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
 
 
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
 /* The level's own jump table (the label of the data blob at 0x002B5980). */
 
 
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */

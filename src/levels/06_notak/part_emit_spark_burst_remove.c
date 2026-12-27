@@ -42,7 +42,7 @@ extern void refresh_moby_spatial_bounds(char *);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 /* Keep this absolute address as one assembler macro under -G0. */
 extern Vec4 g_zero_vector_l06 __attribute__((sda));
-extern void moby_set_byte_on_group(int, int);
+extern void moby_set_group_command(int, int);
 extern void part_emit_facing(char *);
 extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
@@ -557,7 +557,7 @@ void particle_emitter_update_l06(Moby *moby)
     hit = (char *)moby_get_hit(moby, 0x4010000, 0);
     if (hit && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         if (moby->state == 1) {
-            moby_set_byte_on_group(moby->group, 0);
+            moby_set_group_command(moby->group, 0);
         }
         PlayMobySound(1, 0, moby);
         *(VecQuad *)pos = 0;
@@ -589,7 +589,7 @@ void particle_emitter_update_l06(Moby *moby)
             }
             vars->voice_index = -1;
             moby->state = 2;
-            moby_set_byte_on_group(moby->group, 0);
+            moby_set_group_command(moby->group, 0);
         }
         break;
     case 2:
@@ -601,7 +601,7 @@ void particle_emitter_update_l06(Moby *moby)
                 vars->voice_index = PlayMobySound(0, 4, moby);
             }
             moby->state = 1;
-            moby_set_byte_on_group(moby->group, 1);
+            moby_set_group_command(moby->group, 1);
         }
         break;
     }

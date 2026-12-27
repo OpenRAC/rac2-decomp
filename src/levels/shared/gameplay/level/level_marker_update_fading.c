@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "moby_classes.h"
 #include "structs/checkpoint.h"
 #include "pvars/level_marker.h"
@@ -17,8 +18,8 @@ extern CheckpointState g_level_checkpoint_l19;
  * bookkeeping on removal. -O2 -G0 -g (levels 19 and 20). */
 #define MACRO_ADDR __attribute__((section(".sdata")))
 
-extern u8 g_moby_group_flags[];
-extern u8 g_moby_nibble_table[];
+extern u8 g_saved_mission_flags[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
 extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern u8 g_mission_flags_l19[] MACRO_ADDR;
@@ -44,7 +45,7 @@ void level_marker_update_fading(Moby *actor)
         state->light = -1;
         state->glow = 1.0f;
         set_moby_color(actor, 0x80, 0x80, 0x80);
-        if (actor->mission != MISSION_NONE && (g_moby_group_flags[actor->mission + g_current_map_index * 16] & 0x80))
+        if (actor->mission != MISSION_NONE && MISSION_IS_DONE(actor->mission))
             moby_set_state(actor, 3, -1);
         break;
     case 1: {
@@ -56,7 +57,7 @@ void level_marker_update_fading(Moby *actor)
         if (index != -1) {
             Moby *entry = &g_moby_pool_start_l19[index];
             if (entry && entry->state != 0xfe && entry->state != 0xfd) {
-                flags = g_moby_nibble_table[((int)((unsigned short)entry->uid << 16) >> 17) + g_current_map_index * 0x400];
+                flags = g_moby_kill_counts[((int)((unsigned short)entry->uid << 16) >> 17) + g_current_map_index * 0x400];
                 if ((unsigned short)entry->uid & 1) {
                     if ((flags >> 4) & 7)
                         goto active;
@@ -67,7 +68,7 @@ void level_marker_update_fading(Moby *actor)
                 }
             }
         } else {
-            flags = flag_is_third_pending_set(actor);
+            flags = moby_is_switched_on(actor);
         test_active:
             if (!flags)
                 break;
@@ -97,7 +98,7 @@ void level_marker_update_fading(Moby *actor)
         }
         g_level_state_l19.mobys.gone[actor->uid] = actor->mission + 2;
         if (actor->mission == MISSION_NONE || (!(*(g_mission_flags_l19 + actor->mission) & 0x80) &&
-                (g_moby_group_flags[actor->mission + g_current_map_index * 16] & 0x80)))
+                MISSION_IS_DONE(actor->mission)))
             g_level_checkpoint_l19.mobys.gone[actor->uid] = actor->mission + 2;
         DeleteMoby(actor);
         return;

@@ -61,11 +61,11 @@ void UpdatePathFollowerAI(Moby *self) {
         self->state = 1; self->update_dist = 0x80; self->flags |= MOBY_IS_TARGET;
         break;
     case 1:
-        if (flag_set_first_pending(self) && self->next_seq != math_random_int_below(2)) anim_start_blended(self, math_random_int_below(2), 0, 10);
+        if (moby_enters_state(self) && self->next_seq != math_random_int_below(2)) anim_start_blended(self, math_random_int_below(2), 0, 10);
         if (state->wait_frames < (int)self->state_time) moby_set_state(self, 2, -1);
         break;
     case 4:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 5) anim_start_blended(self, 5, 0, 20);
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), g_controller_speed_limit_b * PER_SEC(1), DEG(0.2f), PER_SEC(DEG(720)));
         }
@@ -73,7 +73,7 @@ void UpdatePathFollowerAI(Moby *self) {
         if (state->move.target_distance < 6) moby_set_state(self, 1, -1);
         break;
     case 2:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 4) anim_start_blended(self, 4, 0, 20);
             moby_set_controller_speed_limits(self, PER_SEC_SQ(4), g_controller_speed_limit_a * PER_SEC(1), DEG_PER_SEC(3), PER_SEC(DEG(360)));
             path_enemy_pick_patrol_point(self, &state->side_x);
@@ -82,7 +82,7 @@ void UpdatePathFollowerAI(Moby *self) {
         if (((u32)state->move.result & 0x80) || self->state_time >= 300) moby_set_state(self, 1, -1);
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 5) anim_start_blended(self, 5, 0, 20);
             moby_set_controller_speed_limits(self, PER_SEC_SQ(14), g_controller_speed_limit_b * PER_SEC(1), DEG(0.2f), PER_SEC(DEG(1440)));
             path_enemy_pick_patrol_point(self, &state->side_x);
@@ -91,7 +91,7 @@ void UpdatePathFollowerAI(Moby *self) {
         if (self->state_time >= 420) moby_set_state(self, 1, -1);
         break;
     case 5:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 7) anim_start_blended(self, 7, 0, 10);
             state->refresh_delay = 0;
         }
@@ -102,14 +102,14 @@ void UpdatePathFollowerAI(Moby *self) {
         moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         pushable_moby_update(self, state->push_velocity, 0.7f, 0.5f, 0.1f, state->extent);
         path_enemy_refresh_timer(self);
-        if (flag_is_third_pending_set(self)) {
+        if (moby_is_switched_on(self)) {
             moby_set_state(self, 6, -1);
             break;
         }
         if (self != g_hero.lock_moby) moby_set_state(self, 3, 0);
         break;
     case 6:
-        if (flag_set_first_pending(self) && self->next_seq != 13) anim_start_blended(self, 13, 0, 10);
+        if (moby_enters_state(self) && self->next_seq != 13) anim_start_blended(self, 13, 0, 10);
         moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         path_enemy_refresh_timer(self);
         break;

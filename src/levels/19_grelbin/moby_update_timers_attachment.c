@@ -1,4 +1,7 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -8,7 +11,6 @@
 #include "pvars/yeti.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -19,6 +21,7 @@
 #include "game/hero.h"
 #include "game/text.h"
 #include "globals/player_stats.h"
+#include "enums/skill_point.h"
 
 extern float g_attachment_timer_param __attribute__((sda));
 
@@ -37,11 +40,11 @@ void moby_update_timers_attachment(char *moby)
 }
 
 extern int g_current_game_mode_l19 __attribute__((sda));
-extern u8 g_warp_trigger_flags[] __attribute__((sda));
+extern u8 g_visited_yeedil[] __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l19[4] __attribute__((sda));
 extern Cuboid *g_cuboids_l19[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern RequestQueue g_request_queue_l19;
 
 /* Per-frame update for a warp trigger (class 4711). When triggered it fades the screen and moves the hero to a linked spot. */
@@ -55,7 +58,7 @@ void warp_trigger_update(Moby *moby)
     case 0:
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
-        if (g_warp_trigger_flags[0] != 0) {
+        if (g_visited_yeedil[0] != 0) {
             DeleteMoby(moby);
         } else {
             moby_set_state(moby, 1, -1);
@@ -77,7 +80,7 @@ void warp_trigger_update(Moby *moby)
         g_weapon_wheel_slot_seven_l19[1] = 1;
         if (g_current_game_mode_l19 == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two() == 0) {
             g_weapon_wheel_slot_seven_l19[1] = 0;
@@ -85,12 +88,12 @@ void warp_trigger_update(Moby *moby)
             snd_play_indexed(0x14);
             hero_reset_position_and_direction(g_cuboids_l19[0][vars->cuboid_index].position,
                         g_cuboids_l19[0][vars->cuboid_index].rotation, 0, 1);
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             moby->in_view = 1;
-            if (moby->mission != 0xFF) {
+            if (moby->mission != MISSION_NONE) {
                 id = moby->mission;
-                if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
-                    moby_mark_table_entry_flagged(id);
+                if (MISSION_IS_DONE_ON(g_current_map_index[0], id) == 0)
+                    mission_set_done(id);
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 MemcardSave(0, -1);
             } else {
@@ -106,9 +109,9 @@ extern float g_warp_trigger_radius __attribute__((sda)), g_warp_trigger_speed_in
 extern float g_warp_trigger_speed_out __attribute__((sda)), g_warp_trigger_blend_rate __attribute__((sda));
 extern float g_warp_trigger_height_range __attribute__((sda)), g_warp_trigger_reset_value __attribute__((sda));
 extern float g_warp_trigger_lift_rate __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern PlayerStats g_player_stats MACRO_ADDR;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l19[] MACRO_ADDR;
 extern void EmitGrelbinGlowSprites(void *);
 
@@ -162,25 +165,25 @@ void UpdateHomingCollectible(Moby *object)
                 Moby *linked = vars->linked;
                 int flag_index = (unsigned short)linked->uid;
                 if (flag_index & 1) {
-                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    unsigned char *flag_byte = &KILL_COUNT_BYTE_ON(g_current_map_index[0], flag_index);
                     if (((*flag_byte >> 4) & 7) != 7) {
                         *flag_byte += 0x10;
                     }
                 } else {
-                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    unsigned char *flag_byte = &KILL_COUNT_BYTE_ON(g_current_map_index[0], flag_index);
                     if ((*flag_byte & 7) != 7) {
                         *flag_byte += 1;
                     }
                 }
                 DeleteMoby(vars->linked);
             }
-            g_player_stats.pending_bolts++;
+            g_player_stats.moonstones++;
             snd_play_from_class_bank(3, 0, object, 0x11C7);
             DeleteMoby(object);
-            if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[ITEM_COMMANDO_SUIT]) {
-                g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
+            if (!text_sum_subtitle_lengths() && !g_skill_points[SKILL_POINT_BE_A_MOON_CHILD]) {
+                g_skill_points[SKILL_POINT_BE_A_MOON_CHILD] = 1;
                 snd_play_from_global_bank(1, 0, 0);
-                msg_box_show_short_text_id(0x1233, -1);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                 g_scene_trigger_flag_l19[0] = 1;
             }
             DeleteMoby(object);

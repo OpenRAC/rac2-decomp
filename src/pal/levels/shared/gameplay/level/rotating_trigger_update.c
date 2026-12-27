@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "pvars/rotating_trigger.h"
@@ -15,8 +17,8 @@ extern CheckpointState g_level_checkpoint_l18;
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
 extern TriggerActor *g_moby_pool_start_l18 __attribute__((sda));
-extern u8 g_moby_nibble_table[];
-extern u8 g_moby_group_flags[];
+extern u8 g_moby_kill_counts[];
+extern u8 g_saved_mission_flags[];
 
 extern int g_current_map_index;
 
@@ -43,31 +45,31 @@ void rotating_trigger_update_pal(Moby *object)
             if (!vars->is_done) {
                 unsigned short id2 = (u16)object->uid;
                 if (id2 & 1) {
-                    u8 *h = &g_moby_nibble_table[((short)id2 >> 1) + (g_current_map_index << 10)];
+                    u8 *h = &KILL_COUNT_BYTE(id2);
                     if (((*h >> 4) & 7) != 7) *h += 16;
                 } else {
-                    u8 *h = &g_moby_nibble_table[((short)id2 >> 1) + (g_current_map_index << 10)];
+                    u8 *h = &KILL_COUNT_BYTE(id2);
                     if ((*h & 7) != 7) (*h)++;
                 }
             }
-            if (vars->marks_mission) moby_mark_table_entry_flagged(object->mission);
+            if (vars->marks_mission) mission_set_done(object->mission);
         }
         if (object->mission != MISSION_NONE && !vars->ignores_mission) {
             id = (u16)object->uid;
             if (g_level_checkpoint_l18.mobys.gone[(short)id]) goto activate;
-            { int n = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
+            { int n = KILL_COUNT_BYTE(id);
             if (id & 1) { if ((n >> 4) & 7) goto activate; }
             else if (n & 7) goto activate; }
         }
-        if ((vars->needs_mission && (g_moby_group_flags[object->mission + (g_current_map_index << 4)] & 0x80)) || touched) {
+        if ((vars->needs_mission && MISSION_IS_DONE(object->mission)) || touched) {
 activate:
             object->state = 1;
             object->command = 1;
-            if (vars->target_index != -1) moby_set_flag_bit(g_moby_pool_start_l18[vars->target_index], 1);
+            if (vars->target_index != -1) moby_switch(g_moby_pool_start_l18[vars->target_index], 1);
             if (vars->holds_hero) hero_detach_from_object(0);
             if (vars->group_id != -1) {
-                if (vars->enabled) moby_set_group_enabled(vars->group_id, vars->enabled);
-                if (vars->group_state != 255) moby_set_byte_on_group(vars->group_id, vars->group_state);
+                if (vars->enabled) moby_switch_group(vars->group_id, vars->enabled);
+                if (vars->group_state != 255) moby_set_group_command(vars->group_id, vars->group_state);
             }
             if (vars->marks_mission && touched) {
                 if ((char)g_hero.vehicle_mode) {

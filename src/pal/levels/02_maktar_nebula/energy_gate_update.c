@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
@@ -22,7 +23,7 @@
 extern Moby *g_moby_pool_start_l02;
 extern Cuboid *g_cuboids_l02;
 extern CameraSystem g_camera_l02;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern s32 g_current_map_index __attribute__((sda));
 extern CollisionHit g_collision_hit_l02;
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
@@ -41,8 +42,8 @@ void energy_gate_update_pal(Moby *object)
     case 0:
         {
         s32 i;
-        if (g_moby_group_flags[object->mission + (g_current_map_index << 4)] & 0x80) {
-            moby_set_group_enabled(state->group_id, 1);
+        if (MISSION_IS_DONE(object->mission)) {
+            moby_switch_group(state->group_id, 1);
             DeleteMoby(object);
             return;
         }
@@ -85,8 +86,8 @@ void energy_gate_update_pal(Moby *object)
             ids = (s32 *)state;
             i = 3;
             do { DeleteMoby(&g_moby_pool_start_l02[*ids++]); } while (--i >= 0);
-            moby_set_group_enabled(state->group_id, 1);
-            moby_mark_table_entry_flagged(object->mission);
+            moby_switch_group(state->group_id, 1);
+            mission_set_done(object->mission);
             {
                 Cuboid *record = &g_cuboids_l02[state->cuboid];
                 level_capture_checkpoint_state((unsigned char *)record->position, record->rotation);

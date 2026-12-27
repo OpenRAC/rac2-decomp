@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/bot_command.h"
 #include "pal_units.h"
 #include "game/hero.h"
 #include "game/audio.h"
@@ -94,12 +95,12 @@ void hero_update_pal(void) {
             UpdateHeroGlowAndExtraManipulators_pal();
             UpdateHeroJointEffect_pal();
             hero_update_held_object_pal();
-            if (hero->antenna_flash_request) {
-                PlayMobySound((char *)hero->antenna_flash_request + 0x10, 0, hero->moby);
+            if (hero->bot_command) {
+                PlayMobySound((char *)hero->bot_command + 0x10, 0, hero->moby);
                 hero->antenna_flash_timer = 0x2F;
-                hero->antenna_flash_kind = hero->antenna_flash_request;
+                hero->antenna_flash_kind = hero->bot_command;
             }
-            hero->antenna_flash_request = 0;
+            hero->bot_command = BOT_COMMAND_NONE;
         }
     }
     {

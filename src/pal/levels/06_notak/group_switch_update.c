@@ -61,7 +61,7 @@ void group_switch_update_pal(char *moby_in)
                 if (member == 0)
                     break;
                 member->in_view = 0;
-                member->flags |= 1;
+                member->flags |= MOBY_HIDDEN;
             }
             moby_set_state(s1, 4, -1);
         }
@@ -73,7 +73,7 @@ void group_switch_update_pal(char *moby_in)
             break;
         if (fast_dec_word_timer(&vars->delay)) {
             if (((Moby *)s1)->flags & MOBY_GLOWS) {
-                ((Moby *)s1)->flags &= 0xFFEF;
+                ((Moby *)s1)->flags &= ~MOBY_GLOWS;
                 vars->delay = vars->delay_length;
             } else {
                 ((Moby *)s1)->flags |= MOBY_GLOWS;
@@ -103,7 +103,7 @@ void group_switch_update_pal(char *moby_in)
                 if (member2 == 0)
                     break;
                 member2->in_view = 1;
-                member2->flags &= 0xFFFE;
+                member2->flags &= ~MOBY_HIDDEN;
             }
             moby_set_state(s1, 1, -1);
         }

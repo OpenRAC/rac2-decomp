@@ -17,7 +17,7 @@ extern float g_bolt_pickup_scale_500 SDATA(D_001AE8C4);
 extern float g_bolt_pickup_scale_1000 SDATA(D_001AE8C8);
 extern int g_bolt_pickup_light_color SDATA(D_001AE8E0);
 extern Vec4 g_bolt_spawn_cull_origin __attribute__((nosda));
-extern int g_player_state_shorts[] MACRO_ADDR;
+extern int g_missed_experience[] MACRO_ADDR;
 extern void moby_set_light_color(void *, int);
 extern void refresh_moby_spatial_bounds(void *);
 
@@ -45,7 +45,7 @@ Moby *moby_spawn_bolt_pickup(Moby *source, void *position, void *velocity, u32 f
     u32 red, green, blue;
     float scale, spin, angle;
     if (fast_vec_dist(position,&g_bolt_spawn_cull_origin)>=64.0f) {
-        g_player_state_shorts[1]+=value;
+        g_missed_experience[1]+=value;
         return 0;
     }
     switch (value) {

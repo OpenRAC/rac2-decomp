@@ -37,7 +37,7 @@ int hero_find_blue_swingshot_target(void)
             if (node->oclass != MOBY_CLASS_BLUE_SWINGSHOT_TARGET) continue;
             flags = node->flags;
             if (flags & 1) continue;
-            if (flag_is_third_pending_set(node)) continue;
+            if (moby_is_switched_on(node)) continue;
             horizontal = DEG(30);
             vertical = -1.0f;
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)

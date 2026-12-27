@@ -46,7 +46,7 @@ void rise_slam_object_update(Moby *moby)
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) moby_set_state(moby,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(moby)) PlayMobySound(0,0,moby);
+        if (moby_enters_state(moby)) PlayMobySound(0,0,moby);
         if (fast_dec_word_timer((int *)&vars->timer)) moby_set_state(moby,3,-1);
         vars->burst_amount+=(float)(60-vars->timer)*0.25f;
         break;
@@ -57,7 +57,7 @@ void rise_slam_object_update(Moby *moby)
             vars->base_z-20.0f,vars->rise_speed,99999.0f,vars->fall_acceleration);
         break;
     case 4:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             PlayMobySound(1,0,moby);
             g_camera_l19.shake[0].amplitude=1.0f;
             g_camera_l19.shake[0].frames=20;

@@ -86,7 +86,7 @@ void launcher_sequence_update(char *moby_arg)
     case 4: {
             int i;
 
-            if (flag_set_first_pending(moby))
+            if (moby_enters_state(moby))
                 pvars->next_group_timer = 0x3C;
             SteerTowardTarget(moby);
             i = pvars->group_index;
@@ -104,7 +104,7 @@ void launcher_sequence_update(char *moby_arg)
         }
     case 2:
             SteerTowardTarget(moby);
-            if (flag_is_third_pending_set(moby))
+            if (moby_is_switched_on(moby))
                 moby_set_state(moby, 3, -1);
             break;
     case 3: {

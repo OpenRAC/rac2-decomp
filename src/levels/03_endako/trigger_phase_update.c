@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -11,7 +13,7 @@ extern CheckpointState g_level_state_l03;
 extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
 
 extern u8 g_mission_flags_l03[] __attribute__((sda));
-extern u8 g_moby_nibble_table[], g_moby_group_flags[];
+extern u8 g_moby_kill_counts[], g_saved_mission_flags[];
 extern int g_current_map_index[] __attribute__((sda));
 extern int actor_is_in_states_two_to_four(void *);
 typedef struct {
@@ -32,11 +34,11 @@ void trigger_phase_update(Moby *obj)
         u16 id = (u16)obj->uid;
         int bits;
         if (g_level_checkpoint_l03.mobys.gone[(s16)id] != 0) goto enabled;
-        bits = g_moby_nibble_table[((s16)id>>1)+(g_current_map_index[0]<<10)];
-        if ((id&1) ? ((bits>>4)&7) : (bits&7)) {
+        bits = KILL_COUNT_BYTE_ON(g_current_map_index[0], id);
+        if KILL_COUNT_IN(bits, id) {
         enabled:
-            moby_set_group_enabled(state->first, 1);
-            moby_set_group_enabled(state->second, 1);
+            moby_switch_group(state->first, 1);
+            moby_switch_group(state->second, 1);
             moby_set_state(obj, 5, -1);
         } else moby_set_state(obj, 1, -1);
         break;
@@ -52,8 +54,8 @@ void trigger_phase_update(Moby *obj)
     case 2:
         if (obj->state_time >= 31) {
             moby_set_state(obj, 3, -1);
-            if (state->phase == 0) moby_set_group_enabled(state->first, 1);
-            else moby_set_group_enabled(state->second, 1);
+            if (state->phase == 0) moby_switch_group(state->first, 1);
+            else moby_switch_group(state->second, 1);
         }
         break;
     case 3: {
@@ -64,20 +66,20 @@ void trigger_phase_update(Moby *obj)
                 action_ptr = state->actions; handle_ptr = state->handles;
                 i = 3;
                 do {
-                    if (*handle_ptr != invalid) moby_set_group_enabled(*action_ptr, 1);
+                    if (*handle_ptr != invalid) moby_switch_group(*action_ptr, 1);
                     action_ptr++;
                     i--;
                     handle_ptr++;
                 } while (i >= 0);
                 g_level_state_l03.mobys.gone[obj->uid] = obj->mission + 2;
                 { u32 idx = obj->mission;
-                if (idx == 255 || (!(g_mission_flags_l03[(u8)idx]&0x80) && (g_moby_group_flags[(u8)idx+(g_current_map_index[0]<<4)]&0x80)))
+                if (idx == 255 || (!(g_mission_flags_l03[(u8)idx]&0x80) && MISSION_IS_DONE_ON(g_current_map_index[0], (u8)idx)))
                     g_level_checkpoint_l03.mobys.gone[obj->uid] = idx + 2; }
                 moby_set_state(obj, 5, -1);
             } else {
                 int *handles = state->handles;
                 int j;
-                for (j = 3;j >= 0;j--, handles++) if (*handles != -1) moby_set_group_enabled(*handles, 1);
+                for (j = 3;j >= 0;j--, handles++) if (*handles != -1) moby_switch_group(*handles, 1);
                 moby_set_state(obj, 4, -1);
             }
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/moby.h"
 #include "structs/path.h"
 #include "structs/camera.h"
@@ -59,7 +60,7 @@ extern LevelPath *g_paths_l10[];
 extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern CameraSystem g_camera_l10;
 extern int g_current_map_index;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 
 extern void cloud_destroy_leftover_objects(void);
 extern void hrugis_finish_mission_reward(void *, int), hrugis_reset_mission_state(void *);
@@ -100,7 +101,7 @@ void UpdateGateCourse(GateObject *controller)
         g_space_mission_state_l10.race_path = *(int *)(vars + 0x20);
         space_set_no_enemies(0);
         moby_list = space_get_enemy_kinds();
-        count = level_get_saved_value();
+        count = cam_is_look_skipped();
         for (i = 0; i < count; i++) {
             if (moby_list[i]->classId == MOBY_CLASS_FOLLOW_POINT_ROUTE)
                 space_spawn_enemy_group(moby_list[i], 1);
@@ -108,7 +109,7 @@ void UpdateGateCourse(GateObject *controller)
         path = (GatePath *)g_paths_l10[*(int *)(vars + 0x20)];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].v.w != -1) {
-                gate = CreateMoby(0x114a /* moby class 4426 */);
+                gate = CreateMoby(MOBY_CLASS_COURSE_GATE);
                 gate->opacity = 255;
                 gate->drawFlags = 0x1ff;
                 gate->flags |= 0x100;
@@ -155,7 +156,7 @@ void UpdateGateCourse(GateObject *controller)
         g_gate_search_flag = 1;
         if (!fast_dec_word_timer((int *)(vars + 0x50))) {
         warning:
-            ui_show_help_short_l00(GetLocalizedString(0x31de), -1);
+            ui_show_help_short_l00(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
         } else {
             g_gate_search_flag = 0;
             hrugis_reset_mission_state(controller);
@@ -194,7 +195,7 @@ void UpdateGateCourse(GateObject *controller)
         g_gate_second = 0;
         while (!g_gate_second && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].v.w != -1) {
-                gate = CreateMoby(0x114a /* moby class 4426 */);
+                gate = CreateMoby(MOBY_CLASS_COURSE_GATE);
                 gate->opacity = 255;
                 gate->drawFlags = 0x1ff;
                 gate->flags |= 0x100;
@@ -234,7 +235,7 @@ void UpdateGateCourse(GateObject *controller)
     if (g_gate_second) {
         effect_set_enabled(g_gate_second, 1);
         effect_set_color(g_gate_second, 0x40808000);
-    } else if (!g_gate_frame_counter && !g_gate_pending_moby && !g_level_progress_flags[g_current_map_index * 4]) {
+    } else if (!g_gate_frame_counter && !g_gate_pending_moby && !g_platinum_bolts[g_current_map_index * 4]) {
         g_gate_pending_moby = pickup_spawn_if_not_taken(&g_gate_first->position, 0, -1, -1);
     }
 }

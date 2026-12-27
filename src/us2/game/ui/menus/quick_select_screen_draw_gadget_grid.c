@@ -11,7 +11,7 @@ extern const QuickScreenGadgetWord g_radial_info_second_word_pair_a;
 extern const QuickScreenGadgetWord g_radial_info_second_word_pair_b;
 extern const QuickScreenGadgetWord g_radial_info_second_word_pair_c;
 extern const QuickScreenGadgetWord g_info_word_pair_page;
-extern char g_menu_item_table_second[];
+extern char g_gadgets_page_items[];
 extern UiState *g_ui __attribute__((sda));
 
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
@@ -39,7 +39,7 @@ void quick_select_screen_draw_gadget_grid_us2(UiQuickSelectScreen *menu)
     descriptor[13] = 0;
     descriptor[1] = 3;
     descriptor[2] = 2;
-    descriptor[0] = (int)g_menu_item_table_second;
+    descriptor[0] = (int)g_gadgets_page_items;
     descriptor[17] = (int)&menu->name_label;
     sprite_set_image(child, g_ui->images, 0x5D);
     descriptor[10] = (int)child;

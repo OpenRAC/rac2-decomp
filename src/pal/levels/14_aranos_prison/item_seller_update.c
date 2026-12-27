@@ -19,7 +19,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
+extern u8 g_has_armor_magnetizer MACRO_ADDR, g_has_biker_helmet[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
 extern u8 g_str_debug_message_l14[] MACRO_ADDR, g_cheats MACRO_ADDR;
 extern s32 g_weapon_wheel_slot_seven_l14[] MACRO_ADDR;
 
@@ -48,7 +48,7 @@ void item_seller_update_pal(Moby *obj) {
     switch (obj->state) {
     case 0:
         ((ItemSellerVars *)data)->existing = 0;
-        if (g_item_seller_busy || g_item_seller_flags[1] || (request_flags = (s32)g_scene_played_bits, *(s32 *)(request_flags + 0x7C) < 0)) {
+        if (g_has_armor_magnetizer || g_has_biker_helmet[1] || (request_flags = (s32)g_scene_played_bits, *(s32 *)(request_flags + 0x7C) < 0)) {
             DeleteMoby(obj);
             return;
         }
@@ -72,13 +72,13 @@ void item_seller_update_pal(Moby *obj) {
         g_weapon_wheel_slot_seven_l14[1] = 1;
         if (g_current_game_mode_l14 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             obj->rot[2] = FastAddRotations(obj->rot[2], PI);
             g_weapon_wheel_slot_seven_l14[1] = 0;
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
+            obj->flags &= ~MOBY_HIDDEN;
             if (moby_get_or_create_linked(obj)) {
                 if (obj->next_seq != 1) anim_start_blended(obj, 1, 0, 10);
                 {
@@ -132,7 +132,7 @@ void item_seller_update_pal(Moby *obj) {
         g_weapon_wheel_slot_seven_l14[1] = 1;
         if (g_current_game_mode_l14 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (((ItemSellerVars *)data)->existing && g_current_game_mode_l14 == 2) {
             *(u16 *)(((ItemSellerVars *)data)->existing + 0x34) |= 1;
@@ -141,14 +141,14 @@ void item_seller_update_pal(Moby *obj) {
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l14[1] = 0;
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
-            if (obj->group != 0xff) moby_set_byte_on_group(obj->group, 1);
+            obj->flags &= ~MOBY_HIDDEN;
+            if (obj->group != 0xff) moby_set_group_command(obj->group, 1);
             if (((ItemSellerVars *)data)->existing) {
                 DeleteMoby(((ItemSellerVars *)data)->existing);
                 ((ItemSellerVars *)data)->existing = 0;
             }
-            if (!g_item_seller_flags[1]) {
-                g_item_seller_flags[1] = 1;
+            if (!g_has_biker_helmet[1]) {
+                g_has_biker_helmet[1] = 1;
                 g_item_seller_done_flag = 1;
             }
             MemcardSave(0, -1);
@@ -162,7 +162,7 @@ void item_seller_update_pal(Moby *obj) {
     if (obj->state == 1 || obj->state == 2 || obj->state == 6) {
         if (!obj->next_seq && fast_dec_word_timer(&((ItemSellerVars *)data)->idle_delay))
             ((ItemSellerVars *)data)->idle_delay = FloatToInt((math_random_float_range(1200.f, 2400.f) * 5.0f + 2.0f) * 0.16666667f);
-        else if ((obj->anim_flags & 2) && obj->next_seq)
+        else if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 8);
     }
 

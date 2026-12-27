@@ -8,8 +8,8 @@
 #include "pvars/yeedil_switch_platform.h"
 #include "structs/moby.h"
 
-extern unsigned char g_moby_group_flags[];
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
+extern unsigned char g_saved_mission_flags[];
 
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
@@ -26,11 +26,11 @@ void switch_platform_update_pal(Moby *moby) {
         moby_set_state(moby, YEEDIL_BOSS_STANDS, -1);
         return;
     case 1:
-        if ((g_moby_group_flags[((unsigned char *)moby)[0xB0] + *(int *)0x1A7A78 * 16] & 0x80) == 0) break;
+        if ((g_saved_mission_flags[((unsigned char *)moby)[0xB0] + *(int *)0x1A7A78 * 16] & 0x80) == 0) break;
         moby_set_state(moby, YEEDIL_BOSS_HOLDS_ORB, -1);
         return;
     case 2:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->velocity = 0;
             PlayMobySound(0, 0, moby);
         }
@@ -40,11 +40,11 @@ void switch_platform_update_pal(Moby *moby) {
                       state->slide_acceleration);
         return;
     case 3:
-        if (flag_is_third_pending_set(moby) == 0) break;
+        if (moby_is_switched_on(moby) == 0) break;
         moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
         return;
     case 4:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             PlayMobySound(0, 0, moby);
             state->velocity = 0;
         }

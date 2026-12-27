@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "game/text.h"
@@ -18,7 +20,7 @@
  */
 extern MenuSystem g_menu_system;
 extern PreviewChoices g_preview_choices[];
-extern unsigned int g_equipment_bits[] __attribute__((sda));
+extern unsigned int g_ship_parts_shown[] __attribute__((sda));
 extern int g_preview_selection __attribute__((sda));
 extern int g_screen_width[] __attribute__((sda)), g_screen_height[] __attribute__((sda));
 extern float g_hud_scale[] __attribute__((sda));
@@ -29,23 +31,9 @@ extern int sprintf(char *, char *, ...);
 extern void SetupGifPaging(int);
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_hud_mode;
-/* Returns value * scale + half truncated to an integer, a screen y coordinate; the handle and
-   mode tests do not change the result. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale[0], g_hud_mode)
+HUD_LABEL_Y_WITH(g_hud_mode)
+
 /* Returns value * scale + half truncated to an integer, a screen y coordinate; the handle and
    mode tests do not change the result. */
 static __inline__ int label_y2(void *handle, float value, float scale, float half, int active)
@@ -59,23 +47,8 @@ static __inline__ int label_y2(void *handle, float value, float scale, float hal
         scaled = half;
     return result;
 }
-/* Returns value * scale + half truncated to an integer, a scaled screen coordinate; the tests
-   after it do not change the result. */
-static __inline__ int hud_coord(float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    int copy;
-    if (mode == active)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y_WITH(g_hud_mode)
+
 /* Returns value * scale + half truncated to an integer, a scaled screen coordinate; the tests
    after it do not change the result. */
 static __inline__ int hud_coord5(float value, float scale, float half, int active)
@@ -122,7 +95,7 @@ int ship_page_draw(void)
 {
     MenuCorners corners = g_options_menu_corners;
     char text[32];
-    int color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 30, 0, 0);
+    int color = color_ping_pong(0x60241700, 0x55F0C070, 30, 0, 0);
     int x, index, i;
     char *first, *second;
     int texture, hintResult, textResult;
@@ -136,39 +109,39 @@ int ship_page_draw(void)
     unsigned long cC;
     float px, py;
     SetupGifPaging(0);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD0), 0x60442D00, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD1), 0x60241700, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD2), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
-    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD3), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
-    ya = hud_coord(326.0f, g_hud_scale[0], 0.5f, one);
-    yb = hud_coord(387.0f, g_hud_scale[0], 0.5f, one);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD0), 0x60442D00, (float)(g_screen_width[0] / 2), (float)hud_scale_y((float)(g_screen_height[0] / 2)), 1.0f, 1.0f, 0.0f);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD1), 0x60241700, (float)(g_screen_width[0] / 2), (float)hud_scale_y((float)(g_screen_height[0] / 2)), 1.0f, 1.0f, 0.0f);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD2), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_scale_y((float)(g_screen_height[0] / 2)), 1.0f, 1.0f, 0.0f);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD3), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_scale_y((float)(g_screen_height[0] / 2)), 1.0f, 1.0f, 0.0f);
+    ya = hud_scale_y(326.0f);
+    yb = hud_scale_y_with(387.0f, g_hud_scale[0], 0.5f, one);
     cB = color;
     cC = cB;
     AppendScreenRectPacket(228, ya, 230, yb, cB, 0);
     AppendScreenRectPacket(286, hud_coord5(326.0f, g_hud_scale[0], 0.5f, one), 288, hud_coord5(387.0f, g_hud_scale[0], 0.5f, one), cC, 0);
-    AppendScreenRectPacket(228, hud_coord(325.0f, g_hud_scale[0], 0.5f, one), 288, hud_coord(327.0f, g_hud_scale[0], 0.5f, one), cC, 0);
-    AppendScreenRectPacket(228, hud_coord(386.0f, g_hud_scale[0], 0.5f, one2), 288, hud_coord(388.0f, g_hud_scale[0], 0.5f, one2), cB, 0);
-    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 16, label_y((void *)texture, 36.0f, g_hud_scale[0], 0.5f, one2), 192, label_y((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
-    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 400, label_y((void *)texture, 36.0f, g_hud_scale[0], 0.5f, one2), -192, label_y((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
-    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 16, label_y((void *)texture, 228.0f, g_hud_scale[0], 0.5f, one2), 192, -label_y((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
-    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 400, label_y((void *)texture, 228.0f, g_hud_scale[0], 0.5f, one2), -192, -label_y((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
-    texture = GetIconFrame(0xEAA8, 1); hud_draw_sprite(texture, 402, label_y((void *)texture, 50.0f, g_hud_scale[0], 0.5f, one2), 89, label_y((void *)texture, 115.0f, g_hud_scale[0], 0.5f, one2), 64);
-    first_line_y = hud_coord(116.0f, g_hud_scale[0], 0.5f, one2);
-    textResult = text_draw_centered_medium(445, first_line_y, 0x80F0F0F0ULL, GetLocalizedString(0x3212), -1);
-    second_line_y = hud_coord(134.0f, g_hud_scale[0], 0.5f, one2);
-    textResult = text_draw_centered_medium(445, second_line_y, 0x80F0F0F0ULL, GetLocalizedString(0x3213), -1);
-    textResult = sprintf(text, g_str_two_string_fmt, GetLocalizedString(0x3213), GetLocalizedString(0x2D55));
-    textResult = text_draw_centered_small(159, hud_coord(18.0f, g_hud_scale[0], 0.5f, on3), 0x80F0F0F0ULL, text, -1);
+    AppendScreenRectPacket(228, hud_scale_y(325.0f), 288, hud_scale_y(327.0f), cC, 0);
+    AppendScreenRectPacket(228, hud_scale_y_with(386.0f, g_hud_scale[0], 0.5f, one2), 288, hud_scale_y_with(388.0f, g_hud_scale[0], 0.5f, one2), cB, 0);
+    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 16, hud_label_y_with((void *)texture, 36.0f, g_hud_scale[0], 0.5f, one2), 192, hud_label_y_with((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
+    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 400, hud_label_y_with((void *)texture, 36.0f, g_hud_scale[0], 0.5f, one2), -192, hud_label_y_with((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
+    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 16, hud_label_y_with((void *)texture, 228.0f, g_hud_scale[0], 0.5f, one2), 192, -hud_label_y_with((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
+    texture = GetIconFrame(0xEAA8, 0); hud_draw_sprite_gradient(texture, 400, hud_label_y_with((void *)texture, 228.0f, g_hud_scale[0], 0.5f, one2), -192, -hud_label_y_with((void *)texture, 96.0f, g_hud_scale[0], 0.5f, one2), &corners);
+    texture = GetIconFrame(0xEAA8, 1); hud_draw_sprite(texture, 402, hud_label_y_with((void *)texture, 50.0f, g_hud_scale[0], 0.5f, one2), 89, hud_label_y_with((void *)texture, 115.0f, g_hud_scale[0], 0.5f, one2), 64);
+    first_line_y = hud_scale_y_with(116.0f, g_hud_scale[0], 0.5f, one2);
+    textResult = text_draw_centered_medium(445, first_line_y, 0x80F0F0F0ULL, GetLocalizedString(TEXT_ROTATE), -1);
+    second_line_y = hud_scale_y_with(134.0f, g_hud_scale[0], 0.5f, one2);
+    textResult = text_draw_centered_medium(445, second_line_y, 0x80F0F0F0ULL, GetLocalizedString(TEXT_SHIP), -1);
+    textResult = sprintf(text, g_str_two_string_fmt, GetLocalizedString(TEXT_SHIP), GetLocalizedString(TEXT_HELP));
+    textResult = text_draw_centered_small(159, hud_scale_y_with(18.0f, g_hud_scale[0], 0.5f, on3), 0x80F0F0F0ULL, text, -1);
     do {
     prompt_y = label_y3((void *)textResult, 187.0f, g_hud_scale[0], 0.5f, on3);
     } while (0);
-    hintResult = text_draw_centered_small(445, prompt_y, 0x80F0F0F0ULL, GetLocalizedString(0x2D4F), -1);
+    hintResult = text_draw_centered_small(445, prompt_y, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
     x = 235;
     for (i = 0; i < 12; i++) {
         index = g_preview_selection - i;
         if (index >= 0 && index < 12) {
             while (index >= 0) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
+                if ((g_ship_parts_shown[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index--;
                 i++;
@@ -184,7 +157,7 @@ int ship_page_draw(void)
         index = g_preview_selection + i;
         if (index >= 0 && index < 12) {
             while (index < 12) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
+                if ((g_ship_parts_shown[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index++;
                 i++;
@@ -196,7 +169,7 @@ int ship_page_draw(void)
         x += 56;
     }
     DoGifPaging();
-    VU1_setScissor(30, 385, label_y2((void *)hintResult, 50.0f, g_hud_scale[0], 0.5f, on2), label_y((void *)i, 213.0f, g_hud_scale[0], 0.5f, on3));
+    VU1_setScissor(30, 385, label_y2((void *)hintResult, 50.0f, g_hud_scale[0], 0.5f, on2), hud_label_y_with((void *)i, 213.0f, g_hud_scale[0], 0.5f, on3));
     DrawMobysSetup();
     mem_fill_scratch_area();
     mem_save_scratch_area();

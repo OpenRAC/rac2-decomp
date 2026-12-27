@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -217,7 +218,7 @@ void glow_ring_update_2_l05_pal(Moby *object)
         }
         if (distance < 0.5f) {
             ship_item_add_ammo(4, 1);
-            resident_msg_box_init_localized_pal(0x1285, 1, -1);
+            resident_msg_box_init_localized_pal(TEXT_GOT_NUKE_AMMO, 1, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);
             return;

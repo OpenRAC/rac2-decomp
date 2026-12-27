@@ -45,7 +45,7 @@ void laser_bot_update_pal(Moby *entity) {
     float angle;
     laser_bot_init_check_hit_pal(entity);
     switch (entity->behavior) {
-    case 0:
+    case LASER_BOT_IS_CALM:
         if (state->cuboid_index != -1) {
             if (!IsPointInCuboid((unsigned char *)g_camera_l03.pos,state->cuboid_index)) {
                 if (state->voice_index != -1) {
@@ -53,16 +53,16 @@ void laser_bot_update_pal(Moby *entity) {
                     state->voice_index = -1;
                 }
                 entity->in_view = 0;
-                entity->flags |= 1;
+                entity->flags |= MOBY_HIDDEN;
                 return;
             }
             entity->in_view = 1;
-            entity->flags &= 0xFFFE;
+            entity->flags &= ~MOBY_HIDDEN;
         }
         break;
-    case 3:
+    case LASER_BOT_WAS_HIT:
         flags = moby_dispatch_action_by_kind(entity,&state->reaction.fade.timer);
-        if (flag_set_first_pending(entity)) {
+        if (moby_enters_state(entity)) {
             if (state->voice_index != -1) {
                 snd_stop_voice(state->voice_index);
                 state->voice_index = -1;
@@ -83,23 +83,23 @@ void laser_bot_update_pal(Moby *entity) {
         }
         if (flags & 2) {
             if (state->is_awake) {
-                moby_set_state(entity,4,1);
+                moby_set_state(entity,LASER_BOT_WAITS_FOR_CLANK,1);
                 if (entity->next_seq) anim_start_blended_pal(entity,0,0,8);
             } else {
-                moby_set_state(entity,3,0);
+                moby_set_state(entity,LASER_BOT_FOLLOWS_PATH,LASER_BOT_IS_CALM);
                 if (entity->next_seq) anim_start_blended_pal(entity,0,0,8);
             }
         }
         break;
     }
     switch (entity->state) {
-    case 3:
+    case LASER_BOT_FOLLOWS_PATH:
         path = g_paths_l03[state->path];
-        if (flag_set_first_pending(entity)) {
+        if (moby_enters_state(entity)) {
             state->trail_slot=0;
             state->shots=0;
-        } else if (flag_is_third_pending_set(entity)) {
-            moby_set_flag_bit(entity,0);
+        } else if (moby_is_switched_on(entity)) {
+            moby_switch(entity,0);
             state->move.braking=PAL_ACCEL(PER_SEC_SQ(10));
             state->move.accel=PAL_ACCEL(PER_SEC_SQ(10));
             state->move.max_speed=0;
@@ -111,14 +111,14 @@ void laser_bot_update_pal(Moby *entity) {
             state->path_point=(state->path_point+1)%path->count;
         if (entity->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
         break;
-    case 2:
+    case LASER_BOT_GOES_TO_PATH:
         if (!state->has_noticed) {
             PlayMobySound(4,0,entity);
             state->has_noticed=1;
         }
         point.q=0; point.v.x=6.0f; point.v.w=1.0f;
         transform_vector(&point,&point,&g_cuboids_l03[state->home_cuboid]);
-        if (moby_turn_toward_target_l01_pal(entity,&point)&0x80) moby_set_state(entity,3,-1);
+        if (moby_turn_toward_target_l01_pal(entity,&point)&0x80) moby_set_state(entity,LASER_BOT_FOLLOWS_PATH,-1);
         break;
     case 6:
         point.q=0;point.v.z=0.5f;
@@ -149,27 +149,27 @@ void laser_bot_update_pal(Moby *entity) {
             return;
         }
         break;
-    case 4:
-        if (g_hero.vehicle_mode == HERO_AS_CLANK) moby_set_state(entity,5,-1);
+    case LASER_BOT_WAITS_FOR_CLANK:
+        if (g_hero.vehicle_mode == HERO_AS_CLANK) moby_set_state(entity,LASER_BOT_SHOOTS_AT_CLANK,-1);
         break;
-    case 5:
+    case LASER_BOT_SHOOTS_AT_CLANK:
         state->wobble_phase=FastAddRotations(state->wobble_phase,PAL_SPEED(PER_SEC(DEG(360))));
         angle=fast_arc_tan(g_hero.motion.pos[0]-entity->position[0],g_hero.motion.pos[1]-entity->position[1]);
         moby_step_at_own_position_factor_pal(entity,FastAddRotations(angle,FastSin(state->wobble_phase)*PAL_TO_USA_SPEED(PER_SEC(DEG(360)))));
         laser_bot_trace_beam(entity);
         if (entity->state_time>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,entity);
-        if (g_hero.vehicle_mode!=HERO_AS_CLANK) moby_set_state(entity,4,-1);
+        if (g_hero.vehicle_mode!=HERO_AS_CLANK) moby_set_state(entity,LASER_BOT_WAITS_FOR_CLANK,-1);
         break;
-    case 9:
-        if (flag_set_first_pending(entity)) {
+    case LASER_BOT_IS_OFF:
+        if (moby_enters_state(entity)) {
             if (state->voice_index!=-1) {
                 snd_stop_voice(state->voice_index);
                 state->voice_index=-1;
             }
         }
-        if (flag_is_third_pending_set(entity)) {
-            moby_set_flag_bit(entity,0);
-            moby_set_state(entity,2,0);
+        if (moby_is_switched_on(entity)) {
+            moby_switch(entity,0);
+            moby_set_state(entity,LASER_BOT_GOES_TO_PATH,LASER_BOT_IS_CALM);
             entity->flags=(entity->flags&0xFFBE)|0x1000;
             entity->collision=entity->pclass->collision;
             coll_sweep_from_object(entity,entity->position,0x10001,0.5f,2.0f,1.0f,0,1,0);

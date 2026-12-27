@@ -22,7 +22,7 @@ char *SpawnLinkedScaledObject(char *owner, VecQuad *pos, int staggered, f32 scal
         }
         /* This order also preserves the retail flag-store scheduling. */
         created->update_dist = 0xFF;
-        created->flags |= 0x108;
+        created->flags |= MOBY_SEE_THROUGH | MOBY_OWN_MATRIX;
         created->draw_dist = 0x50;
         created->in_view = 1;
         created->state = 0;

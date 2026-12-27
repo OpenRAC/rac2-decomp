@@ -38,7 +38,7 @@ void hero_set_objects_flag_bit(void)
     s32 mode;
 
     hero = g_hero.own_moby;
-    hero->flags |= 1;
+    hero->flags |= MOBY_HIDDEN;
     guard = &g_hero_moby_default;
     for (i = 0; i < 7; i++) {
         base = &g_hero;
@@ -48,7 +48,7 @@ void hero_set_objects_flag_bit(void)
         if (mode == 2) {
             found = 0;
             for (count = 0; count < g_scene_playback_state_l00.count; count++) {
-                if (((Moby *)g_scene_playback_state_l00.objects[count])->oclass == 0)
+                if (((Moby *)g_scene_playback_state_l00.objects[count])->oclass == MOBY_CLASS_RATCHET)
                     found = 1;
             }
             if (found)
@@ -66,14 +66,14 @@ void hero_set_objects_flag_bit(void)
         if (obj) obj->flags |= MOBY_HIDDEN;
     }
     tail = g_hero.items[3].glow_moby;
-    if (tail) tail->flags |= 1;
+    if (tail) tail->flags |= MOBY_HIDDEN;
     if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         tail = g_hero.antenna_moby;
-        if (tail) tail->flags |= 1;
+        if (tail) tail->flags |= MOBY_HIDDEN;
     }
     if (g_hero.items[0].item_id == ITEM_WRENCH) {
         tail = g_hero.items[0].moby;
         if (tail && g_current_game_mode_l00 == GAME_MODE_PLAY && tail->state)
-            tail->flags &= ~0x41;
+            tail->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
 }

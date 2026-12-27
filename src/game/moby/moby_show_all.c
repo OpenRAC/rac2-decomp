@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/gs_packet.h"
 #include "enums/game_mode.h"
 #include "game/save.h"
@@ -142,7 +143,7 @@ char *text_format_location_name(char *buf, int kind) {
         break;
     }
     if (flag) {
-        sprintf(buf, g_str_two_string_fmt, GetLocalizedString(0xB44), GetLocalizedString(g_menu_text_id_table[kind].text));
+        sprintf(buf, g_str_two_string_fmt, GetLocalizedString(TEXT_PLANET), GetLocalizedString(g_menu_text_id_table[kind].text));
     } else {
         sprintf(buf, g_str_localized_text_fmt, GetLocalizedString(g_menu_text_id_table[kind].text));
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/voice.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -193,11 +194,11 @@ void mining_vehicle_update(Moby *moby)
 
     if (g_current_game_mode_l08 == 2 || g_hero.state.current == HERO_STATE_CUTSCENE) {
         moby->in_view = 0;
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
         return;
     }
     moby->in_view = 1;
-    moby->flags &= 0xfffe;
+    moby->flags &= ~MOBY_HIDDEN;
     if (fast_dec_byte_timer(&p->hitCooldown))
         p->lastHit = 0;
     if (moby->state) {
@@ -280,7 +281,7 @@ void mining_vehicle_update(Moby *moby)
                                     g_hero.ground_moby->oclass != MOBY_CLASS_TELEPORTER)) &&
             moby_bounds_distance(moby, g_hero.moby) < g_mining_vehicle_player_range &&
             g_hero.state.current != HERO_STATE_RIDE) {
-            s32 ready = TryClaimNotice(7, 0x2798, 1) != 0;
+            s32 ready = TryClaimNotice(7, TEXT_ENTER_SHIP, 1) != 0;
             if ((g_pad_state.pressed & PAD_TRIANGLE) && ready) {
                 p->f190 = 0;
                 fresh = 1;
@@ -313,7 +314,7 @@ void mining_vehicle_update(Moby *moby)
                     moby->next_seq != 3) {
                     if (moby->next_seq != 1)
                         anim_start_blended(moby, 1, 0, 10);
-                } else if (moby->anim_flags & 2) {
+                } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     if (moby->seq == 1) {
                         if (moby->next_seq != 2)
                             anim_start_blended(moby, 2, 0, 10);
@@ -326,7 +327,7 @@ void mining_vehicle_update(Moby *moby)
                 if (!math_random_int_below(9) || (g_pad_state.pressed & PAD_SQUARE))
                     moby_mark_in_range(moby);
             } else {
-                if (moby->anim_flags & 2) {
+                if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     if ((moby->seq >= 1 && moby->seq <= 2) ||
                         moby->next_seq == 1 || moby->next_seq == 2) {
                         if (moby->next_seq != 3)
@@ -343,7 +344,7 @@ void mining_vehicle_update(Moby *moby)
             inputTurn *= p->power;
         } else {
             p->power -= g_mining_vehicle_power_decrease;
-            if (moby->anim_flags & 2) {
+            if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 if ((moby->seq >= 1 && moby->seq <= 2) ||
                     moby->next_seq == 1 || moby->next_seq == 2) {
                     if (moby->next_seq != 3)

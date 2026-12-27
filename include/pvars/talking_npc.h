@@ -5,6 +5,18 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum TalkingNpcState {
+    TALKING_NPC_WAITS_TO_MEET = 1,
+    TALKING_NPC_FIRST_SCENE = 2,
+    TALKING_NPC_WAITS = 3,
+    TALKING_NPC_TALKS_AFTER_LOSS = 4,
+    TALKING_NPC_LAST_SCENE = 5,
+    TALKING_NPC_WAITS_AGAIN = 6,
+    TALKING_NPC_TALKS_AGAIN = 7,
+    TALKING_NPC_IS_GONE = 8
+};
+
 /*
  * Class 3678.
  * Its update: talking_npc_update.

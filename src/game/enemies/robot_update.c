@@ -86,7 +86,7 @@ void robot_update(Moby *self)
 
     switch (self->behavior) {
     case ROBOT_IS_CALM:
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->target_near == 1 && vars->may_fight != 0 && g_current_game_mode != GAME_MODE_CUTSCENE) {
             if (fast_dec_word_timer(&vars->start_delay) != 0) {
@@ -123,7 +123,7 @@ void robot_update(Moby *self)
         break;
     case ROBOT_WAITS_TO_DROP: {
         Impact *hit;
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         self->collision = 0;
         if (vars->target_near == 1 && vars->may_fight != 0 && vars->falling == 0) {
@@ -158,7 +158,7 @@ void robot_update(Moby *self)
         break;
     }
     case ROBOT_IS_ALERT:
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((vars->target_near == 1 || vars->target_far == 1) && vars->may_fight != 0
             && g_hero.motion.pos[2] - self->position[2] < 3.25f) {
@@ -177,7 +177,7 @@ void robot_update(Moby *self)
         }
         break;
     case ROBOT_FIGHTS:
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((vars->target_near != 1 && vars->target_far != 1)
             || vars->aim.position[2] - self->position[2] >= 3.25f) {
@@ -198,7 +198,7 @@ void robot_update(Moby *self)
             PlayMobySound(0xD, 0, self);
             group_destroy_attached_parts(self, vars->blades);
             child = vars->hit_box;
-            if (child != 0 && child->oclass == 0xAB7 /* moby class 2743 */)
+            if (child != 0 && child->oclass == MOBY_CLASS_HIT_BOX)
                 DeleteMoby(child);
             *(VecQuad *)v = 0;
             v[2] = 0.75f;
@@ -342,7 +342,7 @@ void robot_update(Moby *self)
                 anim_start_blended(self, 0xF, 0, 3);
             self->collision = self->pclass->collision;
             child = vars->hit_box;
-            if (child->oclass == 0xAB7 /* moby class 2743 */)
+            if (child->oclass == MOBY_CLASS_HIT_BOX)
                 DeleteMoby(child);
             vars->info.aim_height = 0.5f;
             self->flags |= MOBY_IS_TARGET;

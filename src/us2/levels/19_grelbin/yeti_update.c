@@ -19,7 +19,7 @@ extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern void *g_moby_group_lists_l19[];
 extern int yeti_init_stats(void *);
 extern void SetDeathBits_us2(void *,int,int);
-extern int math_is_value_within_step_us2(void *,float);
+extern int moby_anim_passes_us2(void *,float);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern void moby_update_timers_attachment(void *);
 #define H(p) (((GrelbinObjectFlags *)(p))->flags)
@@ -74,7 +74,7 @@ void yeti_update_us2(Moby *obj)
         }
         break;
     case 2:
-        if(flag_set_second_pending(obj)) {
+        if(moby_enters_behavior(obj)) {
             DISABLE_COLLISION();
         }
         if(data->sees_target!=1 && data->sees_target_2!=1 && obj->state!=YETI_POUNCES && obj->state!=YETI_HITS) {
@@ -109,7 +109,7 @@ void yeti_update_us2(Moby *obj)
         if(obj->anim_flags&2) {moby_set_state(obj,YETI_WALKS_BACK,-1); if(obj->next_seq!=2) anim_start_blended(obj,2,0,13);}
         break;
     case YETI_WALKS_BACK:
-        if(flag_set_first_pending(obj)) moby_set_controller_speed_limits(obj,PER_SEC_SQ(6),PER_SEC(3),DEG(0.4f),PER_SEC(DEG(2880)));
+        if(moby_enters_state(obj)) moby_set_controller_speed_limits(obj,PER_SEC_SQ(6),PER_SEC(3),DEG(0.4f),PER_SEC(DEG(2880)));
         moby_turn_toward_target_l01(obj,data->walk_goal);
         if(vec_distance_xy(obj->position,data->walk_goal)<0.5f) {moby_set_state(obj,YETI_ENDS_WALK,-1); if(obj->next_seq!=1) anim_start_blended(obj,1,0,10);}
         break;
@@ -122,7 +122,7 @@ void yeti_update_us2(Moby *obj)
     case YETI_COMES_UP:
         entity=(char *)data->aim.moby;
         moby_start_effect_from_entry(obj,fast_arc_tan((entity->position[0])-(obj->position[0]),(entity->position[1])-(obj->position[1])));
-        if(math_is_value_within_step_us2(obj,23.0f)) {
+        if(moby_anim_passes_us2(obj,23.0f)) {
             if(obj->next_seq!=7) anim_start_blended(obj,7,1,2);
             if(math_random_int_below(2)) {if(obj->next_seq!=6) anim_start_blended(obj,6,0,2);}
             moby_set_state(obj,YETI_SHAKES_OFF_SNOW,-1);
@@ -135,7 +135,7 @@ void yeti_update_us2(Moby *obj)
         if(obj->anim_flags&2) { if(obj->next_seq!=3) anim_start_blended(obj,3,0,10);moby_set_state(obj,YETI_CHASES,-1); }
         break;
     case YETI_CHASES:
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             moby_set_controller_speed_limits(obj,0.0033333334f,PER_SEC(6),DEG(0.4f),PER_SEC(DEG(2880))); SOLID();
         }
         if(vec_distance_xy(obj->position,(data->aim.moby)->position)<7.0f && vec_distance_xy(obj->position,(data->aim.moby)->position)>4.0f &&
@@ -148,10 +148,10 @@ void yeti_update_us2(Moby *obj)
         break;
     case YETI_POUNCES: {
         float attackDistance;
-        if(flag_set_first_pending(obj)) { SOLID(); }
+        if(moby_enters_state(obj)) { SOLID(); }
         attackDistance=moby_get_anim_value(obj);
         if(attackDistance>4.0f && attackDistance<15.0f) moby_turn_toward_target_l01(obj,data->aim.position);
-        if(math_is_value_within_step_us2(obj,30.0f)) {
+        if(moby_anim_passes_us2(obj,30.0f)) {
             if(obj->next_seq!=7) anim_start_blended(obj,7,0,10);moby_set_state(obj,YETI_PAUSES,-1);
             if(math_random_int_below(3)) {if(obj->next_seq!=6) anim_start_blended(obj,6,0,10);} else if(math_random_int_below(2)) {if(obj->next_seq!=13) anim_start_blended(obj,13,41,10);}
             if(math_random_int_below(5)) { if(obj->next_seq!=5) anim_start_blended(obj,5,0,10);moby_set_state(obj,YETI_FOLLOWS_THROUGH,-1); }
@@ -162,8 +162,8 @@ void yeti_update_us2(Moby *obj)
         break;
     }
     case YETI_HITS:
-        if(flag_set_first_pending(obj)) {SOLID();}
-        if(math_is_value_within_step_us2(obj,25.0f)) {
+        if(moby_enters_state(obj)) {SOLID();}
+        if(moby_anim_passes_us2(obj,25.0f)) {
             if(obj->next_seq!=7) anim_start_blended(obj,7,0,10);moby_set_state(obj,YETI_PAUSES,-1);
             if(math_random_int_below(3)) {if(obj->next_seq!=6) anim_start_blended(obj,6,0,10);} else if(math_random_int_below(2)) {if(obj->next_seq!=13) anim_start_blended(obj,13,41,10);}
             if(math_random_int_below(3)) {if(obj->next_seq!=5) anim_start_blended(obj,5,0,10);moby_set_state(obj,YETI_FOLLOWS_THROUGH,-1);}
@@ -174,7 +174,7 @@ void yeti_update_us2(Moby *obj)
         break;
     case YETI_FOLLOWS_THROUGH: {
         char *target;
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             vec[0]=FastCos(FastAddRotations(obj->rot[2],DEG(180)))*18.0f;
             vec[1]=FastSin(FastAddRotations(obj->rot[2],DEG(180)))*18.0f;
             vec[2]=0.0f;
@@ -188,7 +188,7 @@ void yeti_update_us2(Moby *obj)
             angle=fast_arc_tan(dx,dy); }
             moby_move_to_target_temp_limits(obj,target,16,angle,-1.0f,-1.0f);
         }}
-        if(math_is_value_within_step_us2(obj,21.0f)) {
+        if(moby_anim_passes_us2(obj,21.0f)) {
             if(obj->next_seq!=7) anim_start_blended(obj,7,0,10);moby_set_state(obj,YETI_PAUSES,-1);
             if(math_random_int_below(3)) {if(obj->next_seq!=6) anim_start_blended(obj,6,0,10);} else if(math_random_int_below(2)) {if(obj->next_seq!=13) anim_start_blended(obj,13,41,10);}
         }

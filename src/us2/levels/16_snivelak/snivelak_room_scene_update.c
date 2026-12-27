@@ -43,8 +43,8 @@ void snivelak_room_scene_update_us2(void)
         Moby *entry = g_scene_playback_state_l16.objects[i];
         if (entry && entry->oclass == 0xe29)
             entry->flags |= 0x800;
-        if (entry->oclass == 0xd54)
-            UpdateEquipmentPieces(entry);
+        if (entry->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(entry);
         if (entry) {
             int wanted_class = 4000; /* MOBY_CLASS_TV_SCREENS */
             if (entry->oclass == wanted_class && g_current_map_index[0] != 0x33 && entry->pvars)

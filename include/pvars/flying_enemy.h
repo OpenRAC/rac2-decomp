@@ -3,6 +3,19 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum FlyingEnemyState {
+    FLYING_ENEMY_STARTS = 1,
+    FLYING_ENEMY_PATROLS = 2,
+    FLYING_ENEMY_FOLLOWS_HERO = 3,
+    FLYING_ENEMY_SHOOTS = 4,
+    FLYING_ENEMY_IS_HIT = 5,
+    FLYING_ENEMY_IS_OFF = 6, /* until the ship is near */
+    FLYING_ENEMY_FLIES_BESIDE_HERO = 7,
+    FLYING_ENEMY_APPEARS = 8, /* near the hero */
+    FLYING_ENEMY_COMES_BACK = 9 /* to its height above the planet */
+};
+
 /* Moby.behavior */
 enum FlyingEnemyBehavior {
     FLYING_ENEMY_IS_CALM = 0,

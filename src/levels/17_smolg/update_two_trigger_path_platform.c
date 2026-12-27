@@ -48,7 +48,7 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
 
         switch (state->needs_hero) {
         case 0:
-            if (!trigger || trigger->state == 254 || trigger->state == 253 ||
+            if (!trigger || trigger->state == MOBY_FREE || trigger->state == MOBY_DELETED ||
                 trigger->state == state->target) {
                 state->phase = 0;
                 state->needs_hero = 1;
@@ -100,7 +100,7 @@ void UpdateTwoTriggerPathPlatform(Moby *object)
 
                 if (index != -1 && g_moby_pool_start_l17[index].state != 3)
                     allow = 0;
-                if (allow && (!trigger || trigger->state == 254 || trigger->state == 253 ||
+                if (allow && (!trigger || trigger->state == MOBY_FREE || trigger->state == MOBY_DELETED ||
                               trigger->state == state->target)) {
                     state->phase = 0;
                     state->unk_BC = 1;

@@ -55,7 +55,7 @@ void dobbo_set_mode_flags(Moby *obj, s32 mode_a, s32 mode_b, s32 mode_c) {
             state_byte = 1;
             if (mode_b > 0) {
                 ((s8)obj->in_view) = state_byte;
-                new_flags2 = obj->flags & 0xFFFE;
+                new_flags2 = obj->flags & ~MOBY_HIDDEN;
             } else {
                 ((s8)obj->in_view) = 0;
                 new_flags2 = obj->flags | 1;

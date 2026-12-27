@@ -17,7 +17,7 @@ extern HudRingSlot **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_notice_owner __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
-extern int g_weapon_menu_slots[] MACRO_ADDR;
+extern int g_quick_select_items[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
 extern char g_str_ammo_format[];
 /* Draws the weapon wheel: highlights the selected slot and prints its ammo count and name. */
@@ -50,7 +50,7 @@ int weapon_wheel_draw(HudElement *element)
     }
     selected=element->shown;
     if(selected>=0 && g_radial_menu_pages[g_radial_menu_page_index][selected].icon && !g_notice_owner) {
-        int item_id=g_weapon_menu_slots[selected], value;
+        int item_id=g_quick_select_items[selected], value;
         float opacity;
         record=(WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item_id]].is_weapon;
         opacity=menu_fade*selection_fade;
@@ -85,7 +85,7 @@ int weapon_wheel_draw(HudElement *element)
                 }
             }
             text_y=y+100;
-            if(g_weapon_table_l00[g_item_slot_to_record[g_weapon_menu_slots[selected]]].round_price) text_y=y+75;
+            if(g_weapon_table_l00[g_item_slot_to_record[g_quick_select_items[selected]]].round_price) text_y=y+75;
             else { int splitY=y+85; text_y=split ? splitY : text_y; }
             if(split) {
                 text_draw_centered_small(x+105,text_y,color,text,split);

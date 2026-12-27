@@ -5,8 +5,8 @@
    through the destination register, never in a delay slot. -G0 splits the address into a
    high-part register of its own; the flag would change the other bodies of the old unit. */
 
-extern u8 g_menu_status_flag_2;
-extern u8 g_status_flag_b;
+extern u8 g_visited_boldan;
+extern u8 g_has_sheepinator;
 
-/* Returns 1 when both g_menu_status_flag_2 and g_status_flag_b are set, otherwise 0. */
-int menu_test_both_status_flags(void) { if (g_menu_status_flag_2) { if (g_status_flag_b) return 1; } return 0; }
+/* Returns 1 when both g_visited_boldan and g_has_sheepinator are set, otherwise 0. */
+int menu_test_both_status_flags(void) { if (g_visited_boldan) { if (g_has_sheepinator) return 1; } return 0; }

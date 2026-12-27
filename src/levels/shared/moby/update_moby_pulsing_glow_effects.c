@@ -37,7 +37,7 @@ void update_moby_pulsing_glow_effects(Moby *object) {
     int period = 100;
     int kind, emit;
     float wave, denominator, pulse;
-    object->flags |= 0x10;
+    object->flags |= MOBY_GLOWS;
     denominator = IntToFloat(100);
     wave = FastSin((((float)(g_level_frame_count_l00[0] % period) / denominator) * 2.0f) * PI + -PI);
     red = FloatToInt(wave * 24.0f);

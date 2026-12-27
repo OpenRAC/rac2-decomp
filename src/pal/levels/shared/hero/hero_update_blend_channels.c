@@ -58,14 +58,14 @@ slow:
         /* The channel block sits 0x250 into the runtime block; the block pointer
            is taken first and the runtime block is reached back from it. */
         u8 *channels = (unsigned char *)&g_hero.capsule_top;
-        u8 *hero_base = channels - 0x250;
+        Hero *hero_base = channels - 0x250;
         float step = PAL_SPEED(0.02f);
-        ApproachValue(channels, *(float *)(hero_base + 0x258), step);
-        ApproachValue((float *)(channels + 4), *(float *)(hero_base + 0x25C), step);
+        ApproachValue(channels, hero_base->capsule_top_target, step);
+        ApproachValue((float *)(channels + 4), hero_base->capsule_bottom_target, step);
         math_spring_float_to_goal(
             (float *)(channels + 0x14),
             (float *)(channels + 0x18),
-            *(float *)(hero_base + 0x260),
+            hero_base->capsule_radius_target,
             PAL_ACCEL(0.02f),
             PAL_ACCEL(0.3f),
             PAL_SPEED(PER_SEC(4)));

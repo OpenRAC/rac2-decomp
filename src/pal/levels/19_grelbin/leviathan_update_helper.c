@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "pvars/leviathan.h"
 #include "structs/collision.h"
 #include "pal_units.h"
@@ -17,7 +18,7 @@ extern CheckpointState g_level_checkpoint_l19;
 extern int g_current_map_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern CollisionHit g_collision_hit_l19;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern void SetDeathBits_pal(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void gfx_update_color_fade_pal(void *,void *);
@@ -62,7 +63,7 @@ int leviathan_update_helper_pal(Moby *moby)
         { u16 distance=90; moby->draw_dist=distance; moby->update_dist=distance; }
         vars->primary_radius=0.1f; vars->dive_progress=0; vars->dive_scale=1.f; vars->second_radius=0.1f;
         vars->reaction.radius=0.5f;vars->reaction.height=0.5f;vars->reaction.ignores_small=1;
-        vars->pull_speed=0.1f; vars->reaction.state=12; vars->reaction.behavior=3; vars->reaction.death_anim=5;
+        vars->pull_speed=0.1f; vars->reaction.state=12; vars->reaction.behavior=LEVIATHAN_IS_DEAD; vars->reaction.death_anim=5;
         vars->reaction.bounce=0.15f; vars->info.aim_height=16.f; vars->info.morph=1;
         if (!vars->info.max_health) {vars->info.health=1.f;vars->info.max_health=1;}
         }
@@ -70,14 +71,14 @@ int leviathan_update_helper_pal(Moby *moby)
         vars->move.max_slope=DEG(90);vars->move.walk_angle=DEG(30);
         moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         vars->move.flags|=2;
-        moby_set_state(moby,1,0);
+        moby_set_state(moby,1,LEVIATHAN_IS_CALM);
         if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,0);
     {
         u16 id=moby->uid;
         int value;
         if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto replace;
-        value=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
-        if ((id&1) ? ((value>>4)&7) : (value&7)) {
+        value=KILL_COUNT_BYTE(id);
+        if KILL_COUNT_IN(value, id) {
         replace:
         {
             Moby *replacement;
@@ -101,8 +102,8 @@ int leviathan_update_helper_pal(Moby *moby)
         spawn=CreateMoby(MOBY_CLASS_HOMING_COLLECTIBLE);
         if(!spawn) goto success;
         id=moby->uid;
-        if(id&1) { count=((s16)id>>1)+(g_current_map_index<<10)+g_moby_nibble_table; if(((*count>>4)&7)!=7) *count+=16;}
-        else { count=((s16)id>>1)+(g_current_map_index<<10)+g_moby_nibble_table; if((*count&7)!=7) *count+=1;}
+        if(id&1) { count=((s16)id>>1)+(g_current_map_index<<10)+g_moby_kill_counts; if(((*count>>4)&7)!=7) *count+=16;}
+        else { count=((s16)id>>1)+(g_current_map_index<<10)+g_moby_kill_counts; if((*count&7)!=7) *count+=1;}
         spawn->alpha=80;spawn->flags|=0x800;spawn->update_dist=255;spawn->draw_dist=255;
         spawn->state=0;spawn->command=0;spawn->in_view=1;
         qcopy(spawn->position,vars->child->position);
@@ -131,7 +132,7 @@ int leviathan_update_helper_pal(Moby *moby)
         if(vars->info.health<=0.f) {
             Moby *target;
             if(moby->next_seq!=5) anim_start_blended_pal(moby,5,0,17);
-            moby_set_state(moby,12,3);
+            moby_set_state(moby,12,LEVIATHAN_IS_DEAD);
             target=vars->aim.moby;
             if(target && target->oclass==MOBY_CLASS_YETI) {
                 g_active_yeti_count=g_active_yeti_count-1;
@@ -143,7 +144,7 @@ int leviathan_update_helper_pal(Moby *moby)
         moby->hit_slot=255;
     }
     }
-    if(moby->state!=11) {
+    if(moby->state!=LEVIATHAN_EATS) {
     vars->sees_far=weapon_select_aim_target(moby,vars->unk_210,36.f,0,10.f,0);
     if(moby->behavior) {
         vars->sees_near=weapon_select_aim_target(moby,vars->unk_2F4,vars->unk_214*1.5f,0,0.f,0);
@@ -155,10 +156,10 @@ int leviathan_update_helper_pal(Moby *moby)
     if(g_hero.state.current==HERO_STATE_RIDE) qcopy(vars->aim.position,g_hero.motion.pos);
     other_moby=g_moby_list_head_l19;
     while(other_moby) {
-        if(other_moby->oclass==MOBY_CLASS_YETI && moby->state!=4 && moby->state!=9 && moby->state!=8 && vars->info.health>0.f) {
-            if(moby->state==7 && moby->state_time>=16) break;
-            if(vec_distance_xy(moby->position,((Moby *)other_moby)->position)<16.f && vec_distance_xy(moby->position,((Moby *)other_moby)->position)>15.f && other_moby->behavior && *(int *)((other_moby->pvars) + 0x254)) {
-                vars->aim.moby=other_moby;vars->aim.found=1;qcopy(vars->aim.position,((Moby *)other_moby)->position);break;
+        if(other_moby->oclass==MOBY_CLASS_YETI && moby->state!=LEVIATHAN_SPITS && moby->state!=LEVIATHAN_COMES_OUT && moby->state!=LEVIATHAN_IS_UNDER_GROUND && vars->info.health>0.f) {
+            if(moby->state==LEVIATHAN_DIVES && moby->state_time>=16) break;
+            if(vec_distance_xy(moby->position,other_moby->position)<16.f && vec_distance_xy(moby->position,other_moby->position)>15.f && other_moby->behavior && *(int *)(other_moby->pvars + 0x254)) {
+                vars->aim.moby=other_moby;vars->aim.found=1;qcopy(vars->aim.position,other_moby->position);break;
             }
         }
         other_moby=(Moby *)other_moby->next;
@@ -166,11 +167,11 @@ int leviathan_update_helper_pal(Moby *moby)
     }
     {
     Moby *target=vars->aim.moby;
-    if(target && target->oclass==MOBY_CLASS_YETI && vec_distance_xy(moby->position,target->position)<16.f && vec_distance_xy(moby->position,vars->aim.moby->position)>15.f && moby->state!=11 && moby->behavior) {
+    if(target && target->oclass==MOBY_CLASS_YETI && vec_distance_xy(moby->position,target->position)<16.f && vec_distance_xy(moby->position,vars->aim.moby->position)>15.f && moby->state!=LEVIATHAN_EATS && moby->behavior) {
         vars->target_z=vars->surface_z;
         if(moby->next_seq!=6) anim_start_blended_pal(moby,6,0,16);
-        moby_set_state(moby,11,-1);
-        vars->aim.moby->state=23;vars->aim.moby->behavior=4;
+        moby_set_state(moby,LEVIATHAN_EATS,-1);
+        vars->aim.moby->state=23;vars->aim.moby->behavior=LEVIATHAN_WAS_HIT;
         anim_start_blended_pal(vars->aim.moby,6,0,12);
     }
     }

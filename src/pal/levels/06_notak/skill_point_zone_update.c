@@ -14,12 +14,12 @@ extern CheckpointState g_level_checkpoint_l06;
 #include "pvars/skill_point_zone.h"
 extern char g_subtitle_state_l06[];
 extern UsageStat g_progress_statistics[];
-extern unsigned char g_moby_nibble_table[][0x400];
+extern unsigned char g_moby_kill_counts[][0x400];
 typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
 
 extern UsageStat g_subtitle_history[];
 
-extern unsigned char g_skill_point_zone_flag;
+extern unsigned char g_has_thermanator;
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern char *g_moby_list_head_l06;
@@ -43,23 +43,23 @@ void skill_point_zone_update_pal(Moby *obj)
         vars->line_kind=0; vars->hero_cranked=0;
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00) && !*(int *)g_subtitle_state_l06 && *(int *)(g_subtitle_state_l06 + 0x24)==-1 && !g_skill_point_zone_flag) {
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00) && !*(int *)g_subtitle_state_l06 && *(int *)(g_subtitle_state_l06 + 0x24)==-1 && !g_has_thermanator) {
             if (PAL_FRAMES(g_frame_counter)-g_subtitle_history[54].last_time>900 || !g_subtitle_history[54].last_time) subtitle_request_voice_line_pal(0x9df,0x36);
             else if (g_subtitle_history[54].last_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[54].last_time=PAL_FRAMES(g_frame_counter);
         }
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_00)) {
             slot_index=(unsigned short)obj->uid;
             if (!g_level_checkpoint_l06.mobys.gone[(short)slot_index]) {
-                slot_bits=g_moby_nibble_table[g_current_map_index][(short)slot_index>>1];
+                slot_bits=g_moby_kill_counts[g_current_map_index][(short)slot_index>>1];
                 if (!((slot_index&1) ? (slot_bits>>4)&7 : slot_bits&7)) {
                     if(g_hero.item_anim_item_id==0x27) {
                         unsigned short slot;
                         vars->has_spoken=1;
                         slot=(unsigned short)obj->uid;
                         if(slot&1) {
-                            if(((g_moby_nibble_table[g_current_map_index][(short)slot>>1]>>4)&7)!=7) g_moby_nibble_table[g_current_map_index][(short)slot>>1]+=16;
+                            if(((g_moby_kill_counts[g_current_map_index][(short)slot>>1]>>4)&7)!=7) g_moby_kill_counts[g_current_map_index][(short)slot>>1]+=16;
                         } else {
-                            if((g_moby_nibble_table[g_current_map_index][(short)slot>>1]&7)!=7) g_moby_nibble_table[g_current_map_index][(short)slot>>1]+=1;
+                            if((g_moby_kill_counts[g_current_map_index][(short)slot>>1]&7)!=7) g_moby_kill_counts[g_current_map_index][(short)slot>>1]+=1;
                         }
                     }
                     if(!*(int *)g_subtitle_state_l06 && *(int *)(g_subtitle_state_l06 + 0x24)==-1 && !vars->has_spoken) {

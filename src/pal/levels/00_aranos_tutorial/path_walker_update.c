@@ -46,45 +46,45 @@ void path_walker_update_pal(Moby *self)
         return;
     }
     switch (self->behavior) {
-    case 0:
-        if (flag_set_second_pending(self))
+    case PATH_WALKER_IS_CALM:
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if (d->sees_target==1 && fast_dec_word_timer(&d->timer_2A4) && d->can_attack) {
             if (d->launch_path==-1) {
-                moby_set_state(self,6,2);
+                moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
                 self->position[2]=d->unk_28C;
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
-            } else moby_set_state(self,4,2);
+            } else moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
         } else if (d->was_hit) {
-            moby_set_state(self,3,1);
+            moby_set_state(self,PATH_WALKER_LOOKS_AROUND,PATH_WALKER_IS_ALERT);
             d->was_hit=0;
             if (d->call_delay<250) d->call_delay=PAL_FRAMES(math_random_int_range(480,600));
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 1:
-        if (flag_set_second_pending(self))
+    case PATH_WALKER_IS_ALERT:
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
         if ((d->sees_target==1 || d->sees_target_2==1) && d->can_attack) {
-            if (d->launch_path!=-1) moby_set_state(self,4,2);
+            if (d->launch_path!=-1) moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
             else {
-                moby_set_state(self,6,2);
+                moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
                 self->position[2]=d->unk_28C;
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             }
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 2:
-        if (flag_set_second_pending(self))
+    case PATH_WALKER_FIGHTS:
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
-        if (d->sees_target!=1 && d->sees_target_2!=1 && self->state!=4) {
-            moby_set_state(self,1,1);
+        if (d->sees_target!=1 && d->sees_target_2!=1 && self->state!=PATH_WALKER_FOLLOWS_PATH) {
+            moby_set_state(self,PATH_WALKER_GOES_TO_HEIGHT,PATH_WALKER_IS_ALERT);
             if (self->next_seq) anim_start_blended_pal(self,0,0,17);
             d->call_delay=PAL_FRAMES(math_random_int_range(580,600));
         }
         break;
-    case 3:
+    case PATH_WALKER_WAS_HIT:
         flags=moby_dispatch_action_by_kind(self,&d->reaction.fade.timer);
         if (flags&1) {
             n=d->voice;
@@ -101,21 +101,21 @@ void path_walker_update_pal(Moby *self)
         }
         if (flags&2) {
             if (d->sees_target==1 || d->sees_target_2==1) {
-                moby_set_state(self,5,2);
+                moby_set_state(self,PATH_WALKER_CHASES,PATH_WALKER_FIGHTS);
                 if (self->next_seq) anim_start_blended_pal(self,0,0,4);
-                if (d->launch_path!=-1) moby_set_state(self,4,2);
+                if (d->launch_path!=-1) moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
             } else {
-                moby_set_state(self,3,1);
+                moby_set_state(self,PATH_WALKER_LOOKS_AROUND,PATH_WALKER_IS_ALERT);
                 d->call_delay=PAL_FRAMES(math_random_int_range(580,600));
             }
         }
         break;
     }
     switch (self->state) {
-    case 1:
+    case PATH_WALKER_GOES_TO_HEIGHT:
         if (self->state_time>=26) {
             if (self->next_seq) anim_start_blended_pal(self,0,0,4);
-            moby_set_state(self,2,-1);
+            moby_set_state(self,PATH_WALKER_HOVERS,-1);
             self->position[2]=d->unk_28C;
         } else {
             f=FastSin((float)self->state_time*0.14842157f)*0.02f;
@@ -123,12 +123,12 @@ void path_walker_update_pal(Moby *self)
             else self->position[2]+=f;
         }
         break;
-    case 4:
+    case PATH_WALKER_FOLLOWS_PATH:
         path=(char *)g_paths_l00[d->launch_path];
         if (d->path_point>=path->count) {
             d->launch_path=-1;
             d->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
-            moby_set_state(self,5,-1);
+            moby_set_state(self,PATH_WALKER_CHASES,-1);
         } else {
             qcopy(target,&path->points[d->path_point]);
             FastVecSub(delta,target,self->position);
@@ -144,51 +144,51 @@ void path_walker_update_pal(Moby *self)
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 5:
+    case PATH_WALKER_CHASES:
         savedHeight=self->position[2];
         moby_turn_toward_target_and_step_pal(self,d->aim.position,d->turn_speed);
         self->position[2]=savedHeight;
-        if (vec_distance_xy(self->position,d->aim.moby->position)<1.3f) moby_set_state(self,7,-1);
+        if (vec_distance_xy(self->position,d->aim.moby->position)<1.3f) moby_set_state(self,PATH_WALKER_PREPARES,-1);
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 6:
+    case PATH_WALKER_STARTS_BLADES:
         if (self->anim_flags&2) {
             if (self->next_seq!=3) anim_start_blended_pal(self,3,0,4);
             changeMode3173Six(self,8,-1);
         }
         break;
-    case 8:
+    case PATH_WALKER_ATTACKS:
         height=1.75f;
         self->anim_speed=height;
         for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,d->hit_damage,1,1.0f,0,1,0);
-        if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
+        if (g_hero.damage_source_moby==self) moby_set_state(self,PATH_WALKER_HAS_HIT,-1);
         if (vec_distance_xy(self->position,d->aim.moby->position)>1.3f && (float)self->state_time>120.0f) {
             if (self->next_seq) anim_start_blended_pal(self,0,0,12);
-            moby_set_state(self,5,-1);
+            moby_set_state(self,PATH_WALKER_CHASES,-1);
             self->anim_speed=1.0f;
         }
         break;
-    case 9:
+    case PATH_WALKER_HAS_HIT:
         if ((float)self->state_time>20.0f) {
-            moby_set_state(self,10,-1);
+            moby_set_state(self,PATH_WALKER_ENDS_ATTACK,-1);
             if (self->next_seq!=4) anim_start_blended_pal(self,4,0,4);
             self->anim_speed=1.0f;
         }
         break;
-    case 10:
+    case PATH_WALKER_ENDS_ATTACK:
         if (self->anim_flags&2) {
             if (self->next_seq) anim_start_blended_pal(self,0,0,12);
-            moby_set_state(self,5,-1);
+            moby_set_state(self,PATH_WALKER_CHASES,-1);
         }
         break;
-    case 7:
+    case PATH_WALKER_PREPARES:
         if (self->state_time>=30) {
-            moby_set_state(self,6,-1);
+            moby_set_state(self,PATH_WALKER_STARTS_BLADES,-1);
             if (self->next_seq!=1) anim_start_blended_pal(self,1,0,2);
             self->anim_speed=1.0f;
         }
         break;
     }
-    if (self->state!=4 && self->behavior==2 && self->position[2]<d->unk_28C) self->position[2]=d->unk_28C;
+    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<d->unk_28C) self->position[2]=d->unk_28C;
     flyer_tick_timers_pal(self);
 }

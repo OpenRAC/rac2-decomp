@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "pal_frames.h"
@@ -30,7 +31,7 @@ extern UsageStat g_statistics_table[];
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern CameraSystem g_camera_l18;
 extern int g_target_lock_disabled_l18 __attribute__((sda));
 extern int g_current_map_index_gp SDATA(D_001A79F0);
@@ -87,7 +88,7 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
             int id = vars->aim.moby->oclass;
             vars->target_is_bot = id == MOBY_CLASS_RECEIVER_BOT_2 || id == 0xED4 /* moby class 3796 */ || id == MOBY_CLASS_RECEIVER_BOT;
         }
-        if (!moby->command && moby->behavior != RECEIVER_BOT_IS_TAKEN && flag_is_third_pending_set(moby)) {
+        if (!moby->command && moby->behavior != RECEIVER_BOT_IS_TAKEN && moby_is_switched_on(moby)) {
             moby->update_dist = 255;
             level_store_value_pair_pal(0,0);
             moby_apply_pending_speed_limits_pal(moby);
@@ -103,7 +104,7 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
             if (PAL_FRAMES(g_frame_counter[0]) > g_statistics_table[55].last_time)
                 g_statistics_table[55].last_time = PAL_FRAMES(g_frame_counter[0]);
             g_statistics_table[55].level_mask = (g_statistics_table[55].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
-            moby_set_flag_bit(moby,0);
+            moby_switch(moby,0);
             vars->take_over_timer = PAL_FRAMES(g_receiver_targeting_frames);
             moby_start_or_forward_anim_pal(moby,16,0,10.0f);
             g_target_lock_disabled_l18 = 1;
@@ -114,7 +115,7 @@ void receiver_bot_update_targeting_pal(Moby *moby) {
     moby->hit_slot = MOBY_NO_HIT;
     if (!vars->move.ground_material)
         moby_set_state(moby, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
-    if (vars->dies_with_mission && (g_moby_group_flags[moby->mission+(g_current_map_index_gp<<4)] & 0x80))
+    if (vars->dies_with_mission && MISSION_IS_DONE_ON(g_current_map_index_gp, moby->mission))
         moby_set_state(moby, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
     if (vars->info.morph == 2) {
         moby_apply_pending_speed_limits_pal(moby);

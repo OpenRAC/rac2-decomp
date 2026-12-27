@@ -1,21 +1,23 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
 
 /* hud_draw_feltzin_mission_reward_us2: the Feltzin System copy of the v2.00 HUD panel routine that
-   gorn_reward_panel_draw_us2 (src/us2/levels/15_gorn/gorn_reward_panel_draw.c) and menu_draw_reward_panel_us2 draw for
-   their levels: the same C, with this level's data and 0x11F5 as the zero-count text id. See
-   gorn_reward_panel_draw_us2 for the label_y idiom.
+   gorn_reward_panel_draw_us2 (src/us2/levels/15_gorn/gorn_reward_panel_draw.c) and menu_draw_reward_panel_us2
+   draw for their levels: the same C, with this level's data and 0x11F5 as the zero-count text id.
 
-   Level 05's names are its USA v1.01 addresses. g_ui_l05, g_label_mode/2D84 and g_feltzin_challenge_data
-   are read at the same places by carried level 05 code in both releases. g_feltzin_selected_entry, g_feltzin_reward_table
-   and g_feltzin_mission (v2.00 0x001B138C, 0x001B1398, 0x001B34F8) have no carried use; their names
-   follow the shift of their neighbours in level 05 (+0x60 around 0x001B1390, +0x80 around 0x001B34F0). */
+   Level 05's names are its USA v1.01 addresses. g_ui_l05, g_label_mode/2D84 and g_feltzin_challenge_data are
+   read at the same places by carried level 05 code in both releases. g_feltzin_selected_entry,
+   g_feltzin_reward_table and g_feltzin_mission (v2.00 0x001B138C, 0x001B1398, 0x001B34F8) have no carried use;
+   their names follow the shift of their neighbours in level 05 (+0x60 around 0x001B1390, +0x80 around
+   0x001B34F0). */
 
 extern s32 g_screen_width MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
+extern u8 g_challenge_mode_count MACRO_ADDR;
 extern u8 g_language MACRO_ADDR;
 extern UiState *g_ui_l05 MACRO_ADDR;
 extern f32 g_hud_scale_l05;
@@ -37,62 +39,40 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l05, g_label_mode)
 
 s32 hud_draw_feltzin_mission_reward_us2(void) {
     char line[128];
     f32 center_x = IntToFloat(g_screen_width) * 0.5f;
-    void *sprite;
     char *text;
     s32 x, y, reward, tier;
 
     if ((unsigned char *)g_ui_l05 != 0) {
-        sprite = image_table_find(g_ui_l05->images, 0x45);
-        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = image_table_find(g_ui_l05->images, 0x44);
-        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
-        sprintf(line, GetLocalizedString(0x2e08), g_feltzin_selected_entry + 1);
-        text = GetLocalizedString(0x2e29);
+        gfx_draw_scaled_object(image_table_find(g_ui_l05->images, 0x45), center_x, (f32)hud_scale_y(200.0f), 0x60442D00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui_l05->images, 0x44), center_x, (f32)hud_scale_y(200.0f), 0x55F0C070, 1.0f, 0.0f);
+        sprintf(line, GetLocalizedString(TEXT_NO_RAC1_SAVE), g_feltzin_selected_entry + 1);
+        text = GetLocalizedString(TEXT_WRENCH_NINJA_BLADE_TO_BLADE);
         x = FloatToInt(center_x);
         y = screen_coord(g_label_mode, 46.0f, -2.0f);
         text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x3061);
         {
-            s32 ty = label_y(text, 131.0f, g_hud_scale_l05, 0.5f, 1);
+            s32 ty = hud_scale_y(131.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         tier = g_feltzin_challenge_data[g_feltzin_mission] - 1;
         if (tier >= 3)
             tier = 2;
         reward = g_feltzin_reward_table[g_feltzin_mission][tier];
-        if (g_extras_unlocked_flag != 0)
+        if (g_challenge_mode_count != 0)
             reward *= 10;
         text = line;
         if (reward == 0)
-            sprintf(line, GetLocalizedString(0x11F5));
+            sprintf(line, GetLocalizedString(TEXT_COORDINATES_FOR_NOTAK));
         else
-            sprintf(line, GetLocalizedString(0x2e5c), reward);
+            sprintf(line, GetLocalizedString(TEXT_SMASH_UP_THE_CIRCULAR_CITY), reward);
         {
-            s32 ty = label_y(text, 210.0f, g_hud_scale_l05, 0.5f, 1);
+            s32 ty = hud_scale_y(210.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         y = screen_coord(g_label_mode, 294.0f, 3.0f);

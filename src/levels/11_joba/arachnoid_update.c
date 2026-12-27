@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/impact.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
@@ -44,7 +45,7 @@ extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
 
 /* Per-level flag bytes, sixteen per level. */
-extern u8 g_moby_group_flags[][16];
+extern u8 g_saved_mission_flags[];
 
 /* Per-frame update for the Joba enemy. On the first frame it sets itself up; after that it
    runs damage, its state machine, its movement and its effects. */
@@ -76,7 +77,7 @@ void joba_enemy_init(u8 *moby_arg) {
     vars->info.weight = 3;
     vars->info.aim_height = 1.5f;
     vars->info.unk_09 = 1;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     joba_enemy_reset(moby);
     vars->damage_taken = -1;
 }
@@ -184,11 +185,11 @@ void swinging_linked_moby_update(u8 *moby_arg) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_is_third_pending_set(linked)) {
+        if (moby_is_switched_on(linked)) {
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
-        if (g_moby_group_flags[g_current_map_index[0]][moby->mission] & 0x80) {
+        if (MISSION_IS_DONE_ON(g_current_map_index[0], moby->mission)) {
             moby->rot[0] = fast_subtract_rotations(moby->rot[0], DEG(90));
             moby_set_state(moby, 6, -1);
         }

@@ -62,7 +62,7 @@ char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void
         projectile->in_view = 1;
         projectile->state = 0;
         projectile->draw_dist = 255;
-        projectile->flags |= 0x100;
+        projectile->flags |= MOBY_OWN_MATRIX;
         state = projectile->pvars;
         state->sound = -1;
         if ((unsigned)g_shot_record_next_index > 32)

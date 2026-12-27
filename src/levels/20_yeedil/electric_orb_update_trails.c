@@ -46,7 +46,7 @@ void electric_orb_update_trails(Moby *object) {
     FastVecScale(&offset, object->rot_rows[2], g_electric_trail_offset_scale);
     FastVecAdd(&origin, object->position, &offset);
     for (; i < 8; ++i) {
-        if (level_is_resident_flag_clear()) {
+        if (game_is_playing()) {
             Vec4 *head;
             int historyIndex;
             ++counts[i];
@@ -78,7 +78,7 @@ void electric_orb_update_trails(Moby *object) {
         }
         FastVecAdd(&points[last], &origin, g_orb_arm_vectors[i]);
         points[last].f[3] = 0.05f;
-        if (level_is_resident_flag_clear()) {
+        if (game_is_playing()) {
             int top = counts[i] - 1;
             Vec4 *tip = &points[top];
             particle = part_spawn_bluish_fade(tip, 10, 0, 1);

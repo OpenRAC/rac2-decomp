@@ -44,7 +44,7 @@ void rotor_update(char *moby)
             speed_table++;
         }
         gfx_add_draw_callback_first(rotor_draw, self);
-        if (flag_is_third_pending_set(self) != 0) {
+        if (moby_is_switched_on(self) != 0) {
             ApproachValue(&state->fade, 0.0f, PER_SEC(2));
             if (state->fade <= 0.0f) {
                 moby_set_state(self, 2, -1);

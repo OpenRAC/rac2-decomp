@@ -91,7 +91,7 @@ interpolate:
             FastVecAdd(glow, glow, &velocity);
             if (glow->kind != 1)
                 FastVecAdd(glow, &displacement, glow);
-            moby = *(char **)(glow->owner + 0x30);
+            moby = *(char **)(((u8 *)glow->owner) + 0x30);
             data = moby->pvars;
             glow->angle = FastAddRotations(glow->angle, glow->spin);
             if (moby->state == 2 && *(int *)(data + 0x14) < 32 && glow->kind != 2) {
@@ -118,13 +118,13 @@ interpolate:
                     glow->phase = 2;
                     glow->alpha--;
                 } else {
-                    (*(int *)(glow->owner + 0x38))--;
+                    (*(int *)(((u8 *)glow->owner) + 0x38))--;
                     switch (glow->kind) {
                     case 0:
-                        (*(int *)(glow->owner + 0x40))--;
+                        (*(int *)(((u8 *)glow->owner) + 0x40))--;
                         break;
                     case 1:
-                        (*(int *)(glow->owner + 0x44))--;
+                        (*(int *)(((u8 *)glow->owner) + 0x44))--;
                         break;
                     }
                     glow->owner = 0;

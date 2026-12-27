@@ -40,7 +40,7 @@ void feltzin_mission_two_update(Moby *moby)
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         objects = space_get_enemy_kinds();
-        objectCount = level_get_saved_value();
+        objectCount = cam_is_look_skipped();
         if (objectCount > 0) {
             count = objectCount;
             do {

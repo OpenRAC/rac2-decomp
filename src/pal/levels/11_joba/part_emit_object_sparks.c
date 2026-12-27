@@ -101,20 +101,20 @@ void turret_enemy_update_pal(Moby *object)
         state->info.aim_height = 0.75f;
         state->fire_timer = 0;
         if (!math_random_int_below(2))
-            object->flags |= 0x8000;
+            object->flags |= MOBY_MIRRORED;
         state->child = 0;
         security_robot_deactivate(object);
     }
     if (state->active == 0 && object->state != 18 && !g_hollow_world_alt) {
-        object->flags |= 0x400;
+        object->flags |= MOBY_HAS_SHADOW;
         if (object->in_view && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 22;
         }
     } else {
-        object->flags &= 0xFBFF;
+        object->flags &= ~MOBY_HAS_SHADOW;
     }
-    if (object->state >= 3) {
+    if (object->state >= SECURITY_ROBOT_STANDS) {
         state->reaction.special_damage = 1.0f;
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit) {
@@ -133,7 +133,7 @@ void turret_enemy_update_pal(Moby *object)
         } else {
             moby_apply_damage_to_object_pal(object, &state->reaction.fade, 0);
         }
-        if (state->info.health <= 0.0f && object->behavior != 7 && object->behavior != 8)
+        if (state->info.health <= 0.0f && object->behavior != SECURITY_ROBOT_IS_HIT && object->behavior != 8)
             security_robot_kill_pal(object, 1, 0);
         if (state->active) {
             matrix_from_basis_rows(state->last_target, ((float *)object->rot_rows[0]));

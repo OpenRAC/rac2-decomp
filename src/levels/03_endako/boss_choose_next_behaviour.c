@@ -49,7 +49,7 @@ extern float g_particle_fire_blend_scale __attribute__((sda));
 extern f32 g_robot_speed_scale __attribute__((sda));
 extern f32 g_robot_turn_scale __attribute__((sda));
 
-extern s32 flag_is_third_pending_set();
+extern s32 moby_is_switched_on();
 
 /* What the engine builds a particle from: two words, then two floats. */
 typedef struct {
@@ -86,7 +86,7 @@ void boss_choose_next_behaviour(Moby *moby) {
 
     switch (choice) {
     case 0:
-        moby_set_state(moby, 7, 3);
+        moby_set_state(moby, ENDAKO_BOSS_PREPARES_SHOT, 3);
         if (vars->attack_choices >= 2) {
             vars->left_speed = DEG(40);
             vars->right_speed = -DEG(40);
@@ -104,7 +104,7 @@ void boss_choose_next_behaviour(Moby *moby) {
         break;
     case 2:
         vars->timer_2E4 = g_endako_boss_initial_timer;
-        moby_set_state(moby, 12, 5);
+        moby_set_state(moby, ENDAKO_BOSS_FIRES_BEAM, 5);
         vars->attack_skips = 1;
         break;
     }
@@ -234,7 +234,7 @@ void part_fire_blend_particles(Moby *moby) {
         joint_turn_set_cheat_scale(moby, (float *)(&vars->joint5_turn), 5, 1, 2.5f);
 }
 
-/* If the moby is in state 9, vars+0x284 is not -1 and flag_is_third_pending_set() is false,
+/* If the moby is in state 9, vars+0x284 is not -1 and moby_is_switched_on() is false,
    resets its movement values and collision pointer and returns 1; otherwise returns 0. */
 s32 entity_prepare_shot(Moby *moby) {
     EndakoEntityPrepareVars *vars = moby->pvars;
@@ -245,7 +245,7 @@ s32 entity_prepare_shot(Moby *moby) {
     if (vars->unk_284 == -1) return 0;
     if (moby->state != 9) return 0;
 
-    if (flag_is_third_pending_set() == 0) {
+    if (moby_is_switched_on() == 0) {
         moby->hit_slot = MOBY_NO_HIT;
         move_speed = g_robot_speed_scale * PER_SEC_SQ(1);
         turn_speed = g_robot_turn_scale * PER_SEC(1);
@@ -259,7 +259,7 @@ s32 entity_prepare_shot(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         moby->collision = moby->pclass->collision;
         moby_copy_hero_light(moby);
-        moby_set_flag_bit(moby, 1);
+        moby_switch(moby, 1);
         return 1;
     }
     return 0;

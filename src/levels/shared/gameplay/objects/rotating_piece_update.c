@@ -43,7 +43,7 @@ void rotating_piece_update(Moby *object) {
             }
             {
                 Moby *flags = data->child;
-                flags->flags |= 0x41;
+                flags->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             }
         } else {
             STUB_printf(g_str_rotating_piece_spawn_failed, object->uid);

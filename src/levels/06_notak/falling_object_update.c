@@ -49,7 +49,7 @@ void falling_object_update_l06(Moby *obj) {
         Vec4 velocity, normal, old, surface;
         struct {
             Vec4 vector;
-            char *moby;
+            Moby *moby;
             int flags;
             unsigned char kind, active;
             unsigned short class_id;
@@ -188,9 +188,9 @@ Moby *SpawnSpawnerChild(Moby *parent, VecQuad *position)
         child->draw_dist = 0xFF;
         child->in_view = 1;
         if (child->pclass->glow_color)
-            child->flags |= 0x10;
+            child->flags |= MOBY_GLOWS;
         if (child->pclass->has_shadow)
-            child->flags |= 0x400;
+            child->flags |= MOBY_HAS_SHADOW;
         child->occlusion = 0x7F80;
         child->bounds_frame = 0xFF;
         child->lod_dist = 0xFF;

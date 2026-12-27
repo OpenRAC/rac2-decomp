@@ -41,7 +41,7 @@ void endako_boss_update_attachment(Moby *entity) {
     }
     {
         Moby *last = state->eased_child;
-        if ((last->anim_flags & 2) && last->next_seq == 1) {
+        if ((last->anim_flags & MOBY_ANIM_ENDED) && last->next_seq == 1) {
             anim_start_blended(last, 0, 0, 10);
         }
     }

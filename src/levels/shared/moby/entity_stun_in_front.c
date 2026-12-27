@@ -45,9 +45,9 @@ void entity_stun_in_front(Moby *obj, float value) {
         entity = &D_L03_001B2A1C_1[0][*idPtr & 0x7FFF];
         if (entity == 0)
             break;
-        if (entity->state == 1)
+        if (entity->state == BOT_WAITS_TO_BE_FOUND)
             continue;
-        if (entity->behavior < 2) {
+        if (entity->behavior < BOT_ATTACKS) {
             FastVecSub(offset, entity->position, obj->position);
             vec_transform_by_object_or_given(obj, offset, offset, 0);
             if (offset[0] > 0.0f && offset[0] < 1.0f && math_fabs(offset[1]) < 0.7f &&

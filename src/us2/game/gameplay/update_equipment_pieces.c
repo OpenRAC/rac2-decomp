@@ -7,7 +7,7 @@
 #include "game/collision.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
-/* UpdateEquipmentPieces_us2, the USA v2.00 copy of UpdateEquipmentPieces: the same C, where each piece's render
+/* ship_update_parts_us2, the USA v2.00 copy of ship_update_parts: the same C, where each piece's render
  * field is also set in the flags test (cleared with its flags raised, else the model's value).
  * In its own unit (flags in config/cflags.txt: -O2 -G32 -Wa,-G32 -ffunction-sections): the 16-byte
  * vectors below are reached through $gp. The third copy's source stays a block-scoped pointer: its
@@ -21,7 +21,7 @@
 
 
 
-extern Moby *g_equipment_pieces[];
+extern Moby *g_ship_parts[];
 extern char g_moby_sway_params[], g_moby_sway_state[];
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_current_game_mode_gp SDATA(D_001A8BB0);
@@ -34,15 +34,15 @@ extern char g_controller_params_g[16] __attribute__((sda));
 
 
 /* Spawns the equipment pieces if needed, then makes each piece follow the base object. */
-void UpdateEquipmentPieces_us2(Moby *object)
+void ship_update_parts_us2(Moby *object)
 {
     float p[4], old[4], matrix[16], previous[4], delta[4], offset[4];
     char *target;
     int i, j;
     unsigned char blocked;
 
-    if (!g_equipment_pieces[0]) {
-        SpawnEquipmentPieces(object);
+    if (!g_ship_parts[0]) {
+        ship_spawn_parts(object);
         if (!g_current_game_mode[0]) {
             float height = coll_probe_ground_height_below(object->position, 0, 0.5f);
             if (height != 0.0f)
@@ -88,16 +88,16 @@ void UpdateEquipmentPieces_us2(Moby *object)
     }
     moby_transform_joint_point(object, 1, matrix);
     moby_transform_joint_to_world(object, 1, p);
-    for (i = 0; g_equipment_pieces[i]; i++) {
-        if (object->flags & 1) {
-            g_equipment_pieces[i]->collision = 0;
-            g_equipment_pieces[i]->flags |= 0x41;
+    for (i = 0; g_ship_parts[i]; i++) {
+        if (object->flags & MOBY_HIDDEN) {
+            g_ship_parts[i]->collision = 0;
+            g_ship_parts[i]->flags |= 0x41;
         } else {
-            g_equipment_pieces[i]->flags &= 0xFFBE;
-            g_equipment_pieces[i]->collision = g_equipment_pieces[i]->pclass->collision;
+            g_ship_parts[i]->flags &= 0xFFBE;
+            g_ship_parts[i]->collision = g_ship_parts[i]->pclass->collision;
         }
         {
-            Moby *part = g_equipment_pieces[i];
+            Moby *part = g_ship_parts[i];
             qcopy(old, part->position);
             qcopy(previous, part->rot);
             {
@@ -106,33 +106,33 @@ void UpdateEquipmentPieces_us2(Moby *object)
             }
         }
         for (j = 0; j < 3; j++) {
-            g_equipment_pieces[i]->rot_rows[j][0] = matrix[j * 4];
-            g_equipment_pieces[i]->rot_rows[j][1] = matrix[j * 4 + 1];
-            g_equipment_pieces[i]->rot_rows[j][2] = matrix[j * 4 + 2];
+            g_ship_parts[i]->rot_rows[j][0] = matrix[j * 4];
+            g_ship_parts[i]->rot_rows[j][1] = matrix[j * 4 + 1];
+            g_ship_parts[i]->rot_rows[j][2] = matrix[j * 4 + 2];
         }
         if (g_current_game_mode[0] == GAME_MODE_CUTSCENE && g_current_map_index[0] == LEVEL_FELTZIN_SYSTEM) {
             *(VecQuad *)offset = 0;
             offset[0] = -0.3372f;
             offset[1] = -0.5364f;
             offset[2] = -1.79489f;
-            matrix_mul_vec3(offset, offset, g_equipment_pieces[i]->rot_rows);
+            matrix_mul_vec3(offset, offset, g_ship_parts[i]->rot_rows);
             FastVecAdd(delta, p, offset);
-            qcopy(g_equipment_pieces[i]->position, delta);
+            qcopy(g_ship_parts[i]->position, delta);
         }
-        mat_get_euler_angles(g_equipment_pieces[i]->rot_rows, g_equipment_pieces[i]->rot);
-        refresh_moby_spatial_bounds_from_basis(g_equipment_pieces[i]);
+        mat_get_euler_angles(g_ship_parts[i]->rot_rows, g_ship_parts[i]->rot);
+        refresh_moby_spatial_bounds_from_basis(g_ship_parts[i]);
         {
-            char *state = g_equipment_pieces[i]->pvars;
-            FastVecSub(delta, g_equipment_pieces[i]->position, old);
-            moby_ride_from_poses(state + 0x20, delta, previous, g_equipment_pieces[i]->rot);
+            char *state = g_ship_parts[i]->pvars;
+            FastVecSub(delta, g_ship_parts[i]->position, old);
+            moby_ride_from_poses(state + 0x20, delta, previous, g_ship_parts[i]->rot);
         }
-        if (g_hero.grounded_frames >= 2 && g_hero.ground_moby == g_equipment_pieces[i])
+        if (g_hero.grounded_frames >= 2 && g_hero.ground_moby == g_ship_parts[i])
             target = ((char *)(Hero *)g_hero.motion.pos);
         if (g_current_game_mode[0]) {
-            g_equipment_pieces[i]->collision = 0;
+            g_ship_parts[i]->collision = 0;
             object->collision = 0;
         } else if ((int)object->collision)
-            g_equipment_pieces[i]->collision = g_equipment_pieces[i]->pclass->collision;
+            g_ship_parts[i]->collision = g_ship_parts[i]->pclass->collision;
     }
     if (!g_current_game_mode[0])
         moby_update_sway(object, g_moby_sway_params, target);

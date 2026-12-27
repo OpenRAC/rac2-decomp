@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/space_ship_ammo.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -75,24 +77,9 @@ extern int g_space_hud_pickup_icon_spacing __attribute__((sda));
 extern int sprintf(char *, char *, ...);
 
 extern int g_hud_label_mode;
-/* Returns value times scale plus half, truncated to an integer. The handle and mode arguments
-   only change a temporary that is then thrown away. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_label_mode;
-    float scaled = value * scale + half;
-    int coord = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return coord;
-}
+HUD_SCALE_Y(g_hud_scale_l22, g_hud_label_mode)
+HUD_LABEL_Y(g_hud_scale_l22, g_hud_label_mode)
+HUD_LABEL_Y_WITH(g_hud_label_mode)
 
 /* Converts a HUD coordinate to screen units: multiplies by the HUD scale and adds 0.5 before
    truncating, and in mode 1 also adds the given offset. */
@@ -114,7 +101,7 @@ int DrawSpaceCombatHud(void) {
     Moby *ship = g_space_hud_ship_moby;
     SpaceShipVars *pvars = ship->pvars;
     int bar_y;
-    int frame_one, icon_frame_one;
+
     int text_color;
     char *label, *hint;
 
@@ -148,11 +135,10 @@ int DrawSpaceCombatHud(void) {
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_space_hud_frame_x, sy, -1.0f, 1.0f, 0.0f);
     }
-    frame_one = 1;
-    { void *sprite = (void *)(u32)GetIconFrame(0xEAA4, frame_one);
-    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_a_x, label_y(sprite, (float)g_space_hud_gauge_icon_a_y, g_hud_scale_l22, 0.5f, 1), g_space_hud_gauge_icon_a_width, g_space_hud_gauge_icon_a_height, g_hud_sprite_gradient); }
+    { void *sprite = (void *)(u32)GetIconFrame(0xEAA4, 1);
+    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_a_x, hud_scale_y((float)g_space_hud_gauge_icon_a_y), g_space_hud_gauge_icon_a_width, g_space_hud_gauge_icon_a_height, g_hud_sprite_gradient); }
     { void *sprite = (void *)(u32)GetIconFrame(0xEAA4, 0);
-    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_b_x, label_y(sprite, (float)g_space_hud_gauge_icon_b_y, g_hud_scale_l22, 0.5f, 1), g_space_hud_gauge_icon_b_width, g_space_hud_gauge_icon_b_height, g_hud_sprite_gradient); }
+    hud_draw_sprite_gradient(sprite, g_space_hud_gauge_icon_b_x, hud_scale_y((float)g_space_hud_gauge_icon_b_y), g_space_hud_gauge_icon_b_width, g_space_hud_gauge_icon_b_height, g_hud_sprite_gradient); }
 
     {
         float ratio = (float)g_hero.vehicle_hud_time / (float)pvars->hud_time_max;
@@ -186,22 +172,21 @@ int DrawSpaceCombatHud(void) {
         void *sprite = (void *)(u32)GetIconFrame(0xEAA5, 0);
         hud_draw_sprite_gradient(sprite, g_space_hud_counter_icon_b_x, screen_coord(g_hud_label_mode, (float)g_space_hud_counter_icon_b_y, 1.0f), g_space_hud_counter_icon_b_width, g_space_hud_counter_icon_b_height, g_hud_sprite_gradient);
     }
-    icon_frame_one = 1;
     sprintf(text_buffer, g_str_hud_count_format, g_space_ship_ammo_table[1].ammo);
     text = text_buffer;
     {
-    int value = label_y(ship, (float)g_space_hud_left_count_y, g_hud_scale_l22, 0.5f, 1);
+    int value = hud_label_y(ship, (float)g_space_hud_left_count_y);
     text_color = g_space_hud_count_color;
     text_draw_centered_medium(g_space_hud_left_count_x, value, text_color, text, strlen(text));
     }
     sprintf(text, g_str_hud_count_format, g_space_ship_ammo_table[0].ammo);
     {
-    int value = label_y((void *)text_color, (float)g_space_hud_right_count_y, g_hud_scale_l22, 0.5f, 1);
+    int value = hud_label_y((void *)text_color, (float)g_space_hud_right_count_y);
     text_color = g_space_hud_count_color;
     text_draw_centered_medium(g_space_hud_right_count_x, value, text_color, text, strlen(text));
     }
     if (g_space_ship_ammo_table[1].second_ammo) {
-        void *sprite = (void *)(u32)GetIconFrame(0xEAA5, icon_frame_one);
+        void *sprite = (void *)(u32)GetIconFrame(0xEAA5, 1);
         hud_draw_sprite_gradient(sprite, g_space_hud_left_pickup_icon_x, screen_coord(g_hud_label_mode, (float)g_space_hud_left_pickup_icon_y, 1.0f), g_space_hud_pickup_icon_width, g_space_hud_pickup_icon_height, g_hud_sprite_gradient);
     }
     if (g_space_ship_ammo_table[1].second_ammo >= 2) {
@@ -220,18 +205,18 @@ int DrawSpaceCombatHud(void) {
     }
     if (g_pickup_message_kind != -1 && ship->behavior != 10) {
         switch (g_pickup_message_kind) {
-        case 0: ui_show_help_short_l00(GetLocalizedString(0x2FA3), -1); break;
-        case 2: GetLocalizedString(0x1241); resident_msg_box_init_localized(0x1241, pvars->second_ammo_step, -1); break;
-        case 1: GetLocalizedString(0x1240); resident_msg_box_init_localized(0x1240, g_pickup_message_amount, -1); break;
+        case 0: ui_show_help_short_l00(GetLocalizedString(TEXT_HEALTH_ACQUIRED), -1); break;
+        case 2: GetLocalizedString(TEXT_GOT_BOMB_AMMO); resident_msg_box_init_localized(TEXT_GOT_BOMB_AMMO, pvars->second_ammo_step, -1); break;
+        case 1: GetLocalizedString(TEXT_GOT_MISSILE_AMMO); resident_msg_box_init_localized(TEXT_GOT_MISSILE_AMMO, g_pickup_message_amount, -1); break;
         }
         g_pickup_message_timer = 0;
         fast_dec_word_timer(&g_pickup_message_timer);
         if (g_pickup_message_timer <= 0) g_pickup_message_kind = -1;
     }
     if (g_space_hud_show_hint) {
-        FontSetWindow(text_window, 240, 480, 44, 468, 256, label_y(pvars, 320.0f, g_space_hud_hint_y_scale, 0.5f, 1), 16, 3);
-        label = GetLocalizedString(0x9FC);
-        hint = GetLocalizedString(0x2F2C);
+        FontSetWindow(text_window, 240, 480, 44, 468, 256, hud_label_y_with(pvars, 320.0f, g_space_hud_hint_y_scale, 0.5f, 1), 16, 3);
+        label = GetLocalizedString(TEXT_GIANT_CLANK_CONTROLS);
+        hint = GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START);
         level_forward_draw_args(text_window, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
     }
     ui_draw_help_box_l00();

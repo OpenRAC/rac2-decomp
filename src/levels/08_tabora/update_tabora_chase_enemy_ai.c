@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "structs/vector.h"
 #include "units.h"
@@ -28,7 +30,7 @@ extern LevelPath *g_paths_l08[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
 extern Vec4 g_zero_vector_l08 MACRO_ADDR;
 extern u8 g_mission_flags_l08[] MACRO_ADDR;
-extern u8 g_moby_group_flags[],g_moby_nibble_table[];
+extern u8 g_saved_mission_flags[],g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
 /* Per-frame state machine of the Spitting Dune Crawler (moby class 2502): waits for its trigger, pops up, walks and chases the hero, spits, gets hurt and dies. */
 void UpdateTaboraChaseEnemyAI(Moby *object)
@@ -316,13 +318,13 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         SetDeathBits(object,0,3);
         g_level_state_l08.mobys.gone[object->uid]=object->mission+2;
         index=object->mission;
-        if(index==0xFF || (idx=index, !(g_mission_flags_l08[idx]&0x80) && (g_moby_group_flags[idx+(g_current_map_index<<4)]&0x80)))
+        if(index==0xFF || (idx=index, !(g_mission_flags_l08[idx]&0x80) && MISSION_IS_DONE(idx)))
             g_level_checkpoint_l08.mobys.gone[object->uid]=object->mission+2;
         if((u16)object->uid&1) {
-            u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));
+            u8 *flag=&KILL_COUNT_BYTE(object->uid);
             if(((*flag>>4)&7)!=7)*flag+=0x10;
         } else {
-            u8 *flag=g_moby_nibble_table+((object->uid>>1)+(g_current_map_index<<10));
+            u8 *flag=&KILL_COUNT_BYTE(object->uid);
             if((*flag&7)!=7)++*flag;
         }
         DeleteMoby(object);

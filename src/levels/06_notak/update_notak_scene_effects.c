@@ -42,8 +42,8 @@ void UpdateNotakSceneEffects(void)
 
         if (obj && obj->oclass == 0xE29 /* moby class 3625 */)
             obj->flags |= 0x800;
-        if (obj->oclass == 0xD54 /* moby class 3412 */)
-            UpdateEquipmentPieces(obj);
+        if (obj->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(obj);
         if (obj && obj->oclass == MOBY_CLASS_TV_SCREENS) {
             char *state = obj->pvars;
 

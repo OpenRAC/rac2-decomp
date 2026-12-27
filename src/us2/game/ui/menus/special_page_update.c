@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
@@ -54,7 +55,7 @@ typedef struct {
 extern int g_extras_unlock_flag_a __attribute__((sda));
 extern int g_extras_unlock_flag_b __attribute__((sda));
 extern int g_special_items_unlock_flag __attribute__((sda));
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern Menu g_special_rows;
@@ -107,7 +108,7 @@ int special_page_enter_us2(void)
                 }
             }
         }
-        if (!g_extras_unlocked_flag) {
+        if (!g_challenge_mode_count) {
             g_special_rows.entries[0].text_id = 0x2C56;
             g_special_rows.entries[0].data = 0;
             g_special_rows.entries[1].text_id = 0x2C56;
@@ -119,7 +120,7 @@ int special_page_enter_us2(void)
             g_special_rows.entries[0].data = g_page_short_cuts;
             g_special_rows.entries[1].text_id = 0x30A2;
             g_special_rows.entries[1].data = g_page_random_stuff;
-            g_special_rows.entries[2].text_id = 0x30D5;
+            g_special_rows.entries[2].text_id = TEXT_PREPSTER;
             g_special_rows.entries[2].data = g_page_first_person;
         }
         tab_screen_set_tables_us2(&g_ui->tab_screen, g_help_rows, g_options_rows, (char *)&g_special_rows);

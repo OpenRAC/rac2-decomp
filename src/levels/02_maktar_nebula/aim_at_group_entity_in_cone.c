@@ -41,7 +41,7 @@ int AimAtGroupEntityInConeL02(Moby *self) {
             return 0;
         if (moby_get_busy_flag(entity) == 0)
             continue;
-        if (!(vec_distance_xy(((Moby *)self)->position, entity->position) < g_enemy_aim_range))
+        if (!(vec_distance_xy(self->position, entity->position) < g_enemy_aim_range))
             continue;
         if (!(FastDiffRots(self->rot[2], fast_arc_tan(entity->position[0] - self->position[0], entity->position[1] - self->position[1])) < g_enemy_aim_cone_degrees_l02 * DEG(1)))
             continue;

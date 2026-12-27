@@ -20,7 +20,7 @@ void gorn_path_mover_wait_init_pal(Moby *moby) {
     vars->fire_delay = 0x190;
     moby->alpha = 0x20;
     moby->state = 2;
-    moby->flags |= 8;
+    moby->flags |= MOBY_SEE_THROUGH;
     vars->info.health = 450.0f;
     moby->collision = 0;
 }

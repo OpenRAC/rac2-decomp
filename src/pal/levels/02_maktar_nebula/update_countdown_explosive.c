@@ -40,7 +40,7 @@ void UpdateCountdownExplosive_pal(Moby *self) {
     state = self->pvars;
     switch (self->state) {
     case 0:
-        self->update_dist = 0xFF; self->flags |= 0x1000;
+        self->update_dist = 0xFF; self->flags |= MOBY_IS_TARGET;
         state->talk_distance = 2.75f; state->radius = 0.333f;
         state->unk_70 |= 6; self->state = 1;
         self->position[2] = coll_probe_ground_height_below((self->position), 0, 0.5f) + 0.7f;
@@ -56,13 +56,13 @@ void UpdateCountdownExplosive_pal(Moby *self) {
         state->timer = FloatToInt((state->unk_C0 * 300.0f + 2.0f) * 0.16666667f);
         break;
     case 2:
-        if (flag_set_first_pending(self)) state->is_lit = 0;
+        if (moby_enters_state(self)) state->is_lit = 0;
         pushable_moby_update_pal(self, (char *)state + 0x50, -1, 0.5f, 0.5f, 0.1f);
         if (state->cuboid_index != -1 && g_hero.lock_moby == self) grab_target_update_highlight_pal(self);
         timer = state->timer;
         if (timer % 50 == 8 || (timer < 100 && timer % 25 == 8)) snd_play_from_class_bank(1, 0, self, 0x1F9);
         if (fast_dec_word_timer(&state->timer)) { moby_set_state(self, 5, -1); break; }
-        if (flag_is_third_pending_set(self)) moby_set_state(self, 3, -1);
+        if (moby_is_switched_on(self)) moby_set_state(self, 3, -1);
         break;
     case 4:
         FastVecAdd(self->position, self->position, state->velocity);
@@ -79,7 +79,7 @@ void UpdateCountdownExplosive_pal(Moby *self) {
             moby_set_state(self, 6, -1);
         break;
     case 5:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             SpawnExplosion_pal(self->position, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, g_explosion_scale, 20.0f);
             self->in_view = 0; self->flags = (self->flags | 1) & 0xEFFF;
             PlayMobySound(1, 0, self);

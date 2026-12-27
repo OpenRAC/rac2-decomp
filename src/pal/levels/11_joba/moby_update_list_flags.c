@@ -25,7 +25,7 @@ void moby_update_list_flags_pal(void) {
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54)
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
             update_equipment_pieces_pal(mob);
         if (mob != 0) {
             int kind = 0xFA0;

@@ -15,7 +15,7 @@
    register different numbers of rows, so a running counter indexes them, and the rows after the
    arms take their frame numbers from it. */
 
-/* Rows registered by table_set_slot_values, ten words each, and the number in use. */
+/* Rows registered by text_set_fading_layout, ten words each, and the number in use. */
 typedef struct {
     int key, first, last, frame, w4, w5, kind, count, w8, delay;
 } SeqRow;
@@ -55,68 +55,68 @@ void seq_update_disc_player_us2(void)
         /* The running index `i` numbers the rows; most rows' frame (the fourth argument) is the
            next index, which after the language arms depends on the arm taken. */
         i = 0;
-        table_set_slot_values(0x3478, 0x3479, 0x34A2, 1, 40, 120, 1, 9, 32, 100, i++);
-        table_set_slot_values(0x3478, 0x34A3, 0x34C5, 2, 40, 120, 1, 9, 32, 100, i++);
-        table_set_slot_values(0x34C6, 0x34C7, 0x34C7, 3, 100, 160, 0, 1, 54, 200, i++);
-        table_set_slot_values(0x3540, 0x3541, 0x3541, 4, 100, 160, 0, 1, 36, 200, i++);
-        table_set_slot_values(0x34C8, 0x34CA, 0x34D6, 5, 40, 120, 0, 5, 56, 300, i++);
-        table_set_slot_values(0x34C8, 0x34D8, 0x34DA, 6, 40, 120, 0, 5, 56, 300, i++);
-        table_set_slot_values(0x34C8, 0x34DC, 0x34DE, 7, 40, 120, 0, 5, 56, 300, i++);
-        table_set_slot_values(0x34C8, 0x34E5, 0x34E6, 8, 40, 120, 0, 5, 56, 300, i++);
-        table_set_slot_values(0x34E7, 0x34E8, 0x350B, 9, 60, 120, 1, 9, 32, 100, i++);
-        table_set_slot_values(0x3571, 0x3571, 0x3571, 10, 200, 512, 0, 0, 36, 200, i++);
+        text_set_fading_layout(0x3478, 0x3479, 0x34A2, 1, 40, 120, 1, 9, 32, 100, i++);
+        text_set_fading_layout(0x3478, 0x34A3, 0x34C5, 2, 40, 120, 1, 9, 32, 100, i++);
+        text_set_fading_layout(0x34C6, 0x34C7, 0x34C7, 3, 100, 160, 0, 1, 54, 200, i++);
+        text_set_fading_layout(0x3540, 0x3541, 0x3541, 4, 100, 160, 0, 1, 36, 200, i++);
+        text_set_fading_layout(0x34C8, 0x34CA, 0x34D6, 5, 40, 120, 0, 5, 56, 300, i++);
+        text_set_fading_layout(0x34C8, 0x34D8, 0x34DA, 6, 40, 120, 0, 5, 56, 300, i++);
+        text_set_fading_layout(0x34C8, 0x34DC, 0x34DE, 7, 40, 120, 0, 5, 56, 300, i++);
+        text_set_fading_layout(0x34C8, 0x34E5, 0x34E6, 8, 40, 120, 0, 5, 56, 300, i++);
+        text_set_fading_layout(0x34E7, 0x34E8, 0x350B, 9, 60, 120, 1, 9, 32, 100, i++);
+        text_set_fading_layout(0x3571, 0x3571, 0x3571, 10, 200, 512, 0, 0, 36, 200, i++);
         switch (g_language) {
         case 0:
         case 1:
-            table_set_slot_values(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3548, 0x354B, 14, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x354C, 0x354C, 15, 60, 120, 0, 3, 100, 200, i++);
-            table_set_slot_values(0x3542, 0x354D, 0x3552, 16, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3548, 0x354B, 14, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x354C, 0x354C, 15, 60, 120, 0, 3, 100, 200, i++);
+            text_set_fading_layout(0x3542, 0x354D, 0x3552, 16, 60, 120, 0, 2, 130, 200, i++);
             break;
         case 2:
-            table_set_slot_values(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x3546, 0x3546, 13, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x3547, 0x3548, 14, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3549, 0x3549, 15, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x354A, 0x354B, 16, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x354C, 0x354C, 17, 60, 120, 0, 3, 100, 200, i++);
+            text_set_fading_layout(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3546, 0x3546, 13, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3547, 0x3548, 14, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3549, 0x3549, 15, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x354A, 0x354B, 16, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x354C, 0x354C, 17, 60, 120, 0, 3, 100, 200, i++);
             break;
         case 3:
-            table_set_slot_values(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3548, 0x354B, 14, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x354C, 0x354C, 15, 60, 120, 0, 3, 100, 200, i++);
-            table_set_slot_values(0x3542, 0x354D, 0x3551, 16, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3548, 0x354B, 14, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x354C, 0x354C, 15, 60, 120, 0, 3, 100, 200, i++);
+            text_set_fading_layout(0x3542, 0x354D, 0x3551, 16, 60, 120, 0, 2, 130, 200, i++);
             break;
         case 4:
-            table_set_slot_values(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3548, 0x3549, 14, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x354A, 0x354C, 15, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3548, 0x3549, 14, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x354A, 0x354C, 15, 60, 120, 0, 1, 260, 200, i++);
             break;
         case 5:
-            table_set_slot_values(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
-            table_set_slot_values(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x3548, 0x354B, 14, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x354C, 0x354D, 15, 60, 120, 0, 2, 130, 200, i++);
-            table_set_slot_values(0x3542, 0x354E, 0x354E, 16, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3543, 0x3544, 11, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3545, 0x3545, 12, 60, 120, 0, 1, 260, 200, i++);
+            text_set_fading_layout(0x3542, 0x3546, 0x3547, 13, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x3548, 0x354B, 14, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x354C, 0x354D, 15, 60, 120, 0, 2, 130, 200, i++);
+            text_set_fading_layout(0x3542, 0x354E, 0x354E, 16, 60, 120, 0, 1, 260, 200, i++);
             break;
         }
         frame = i + 1;
-        table_set_slot_values(0x3553, 0x34CA, 0x34CA, frame, 200, 512, 0, 1, 36, 200, i++);
+        text_set_fading_layout(0x3553, 0x34CA, 0x34CA, frame, 200, 512, 0, 1, 36, 200, i++);
         frame = i + 1;
-        table_set_slot_values(0x356F, 0x34CA, 0x34CA, frame, 80, 512, 0, 1, 36, 550, i++);
+        text_set_fading_layout(0x356F, 0x34CA, 0x34CA, frame, 80, 512, 0, 1, 36, 550, i++);
         frame = i + 1;
-        table_set_slot_values(0x3555, 0x3556, 0x356D, frame, 60, 120, 1, 8, 32, 100, i++);
+        text_set_fading_layout(0x3555, 0x3556, 0x356D, frame, 60, 120, 1, 8, 32, 100, i++);
         frame = i + 1;
-        table_set_slot_values(0x3555, 0x356E, 0x356E, frame, 60, 120, 0, 1, 128, 350, i++);
-        table_set_slot_values(0x3588, 0x3588, 0x3588, 0, 200, 512, 0, 1, 128, 350, i++);
+        text_set_fading_layout(0x3555, 0x356E, 0x356E, frame, 60, 120, 0, 1, 128, 350, i++);
+        text_set_fading_layout(0x3588, 0x3588, 0x3588, 0, 200, 512, 0, 1, 128, 350, i++);
         g_fading_text_layouts.count = i;
         g_fading_text_style.frame = 0;
         g_fading_text_style.buffer_index = 0;

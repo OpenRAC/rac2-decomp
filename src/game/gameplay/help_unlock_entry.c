@@ -1,36 +1,12 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/weapon_row.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
 
-/* help_unlock_entry: the two per-class flag tables are sda arrays, which -G0 addresses with
- * the la macro (lui/addiu together) as retail does; menu_seek_chain_entry returns a value (it
- * ends with daddu $v0,$s2), which keeps the final store's high half out of $v0. */
-/* help_unlock_entry (near miss, boot 0x00288308, 220 bytes, 28 places).
- *
- * The activate arm of the class-record updaters in game/help_is_id_in_fixed_list.c.  Retail:
- *   - if the byte at 0x1A7AF8[a0] is already set, return (void function);
- *   - set 0x1A7B30[a0] and 0x1A7AF8[a0] to 1, in that order;
- *   - when the record's halfword at +0x88 is non-zero and the count word at
- *     0x139688[a0] is zero, copy the halfword at +0x92 into the count (note the
- *     direction: the non-zero halfword gates the store, it is not tested as a
- *     cleared flag);
- *   - call help_store_id_in_slot_list and then help_queue_pending_id with the same id;
- *   - for id 0x10 only: when flag_is_byte_set() is non-zero call
- *     menu_seek_chain_entry(0x10, 2) and then clear 0x1398A8, which is inside that
- *     inner if.
- *
- * Measured: -O2 -G0 -ffunction-sections, 220 bytes, exact size, 0 of 28
- * places.  Instruction at +0x8 is the first difference: retail keeps the
- * `lui`/`addiu` pair of g_item_owned_flags together before the two `sd` prologue
- * stores, this cc1 puts `sd $s0` between them, and the same hoisting
- * difference moves the two address additions (`$s0 + g_item_slot_to_record` and
- * `$s0 + 0x1A7B30`) four instructions earlier in retail.  Every instruction
- * and operand otherwise agrees (including the shared `$v0 = 1` for both
- * byte stores).  `-fno-schedule-insns` reproduced the same difference.
- * Reopen only with evidence for the original statement order, e.g. a sibling
- * whose prologue has the same hoist.
- */
+/* give_item: g_item_owned_flags and g_help_unlocked_flags are sda arrays, which -G0 addresses with the la
+ * macro (lui/addiu together) as retail does. weapon_set_level returns a value, which keeps the final
+ * store's high half out of $v0. */
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 
@@ -38,26 +14,27 @@ extern unsigned char g_help_unlocked_flags[] __attribute__((sda));
 
 extern int g_item_ammo_counts[];
 
-extern int g_help_unlock_word;
+extern int g_sheepinator_experience;
 
-/* Marks a help id as unlocked and makes its record ready to be shown. */
-void help_unlock_entry(int helpId)
+/* Gives the player an item: marks it as owned, fills its first ammo and adds it to the vendor list and the
+ * quick select. In the challenge mode the Sheepinator comes at its last level. */
+void give_item(int item)
 {
     WeaponRow *record;
 
-    if (g_item_owned_flags[helpId] != 0)
+    if (g_item_owned_flags[item] != 0)
         return;
-    g_item_owned_flags[helpId] = 1;
-    g_help_unlocked_flags[helpId] = 1;
-    record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[helpId]].is_weapon;
-    if (record->round_price != 0 && g_item_ammo_counts[helpId] == 0)
-        g_item_ammo_counts[helpId] = record->start_ammo;
-    help_store_id_in_slot_list(helpId);
-    help_queue_pending_id(helpId);
-    if (helpId == 0x10) {
-        if (flag_is_byte_set() != 0) {
-            menu_seek_chain_entry(0x10, 2);
-            g_help_unlock_word = 0;
+    g_item_owned_flags[item] = 1;
+    g_help_unlocked_flags[item] = 1;
+    record = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
+    if (record->round_price != 0 && g_item_ammo_counts[item] == 0)
+        g_item_ammo_counts[item] = record->start_ammo;
+    vendor_list_add_item(item);
+    quick_select_add_item(item);
+    if (item == ITEM_SHEEPINATOR) {
+        if (is_challenge_mode() != 0) {
+            weapon_set_level(ITEM_SHEEPINATOR, 2);
+            g_sheepinator_experience = 0;
         }
     }
 }

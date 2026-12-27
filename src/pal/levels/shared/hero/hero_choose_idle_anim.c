@@ -31,7 +31,7 @@ int hero_choose_idle_anim_pal(int *selected)
     if (g_hero.health.hp == 1) {
         *selected = 3;
         if (g_hero_idle_block_flag != 0) return 0;
-        if ((g_hero.anim_flags & 2) == 0) return 0;
+        if ((g_hero.anim_flags & MOBY_ANIM_ENDED) == 0) return 0;
         return math_random_float_range(0.0f, 1.0f) < 0.33f;
     }
     entry = g_hero_idle_choice_table;

@@ -131,6 +131,6 @@ void meter_init(UiMeter *object,UiState *data,UiPool *context)
     object->direction=-1;
     object->flash_timer=0;
     /* +4 before +0xC: swapped, sw $zero,0xC issues before the g_player_stats load, retail's after. */
-    object->max_health=*(int *)g_player_stats.unk_000;
+    object->max_health=g_player_stats.max_health;
     object->shown=0;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/menu.h"
 #include "structs/weapon_row.h"
 #include "structs/ui.h"
@@ -116,7 +117,7 @@ typedef struct { char pad[0x48C]; int column, row, selected, state; } SelectionO
 
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
 extern int g_selected_item_material __attribute__((sda));
-extern SelectionEntry g_menu_item_table_second[];
+extern SelectionEntry g_gadgets_page_items[];
 
 /* Moves the cursor on a small selection grid with the pad and lets the player pick an item they own. */
 void gadget_screen_move_grid(SelectionOwner *owner, int buttons)
@@ -158,7 +159,7 @@ void gadget_screen_move_grid(SelectionOwner *owner, int buttons)
         else
             owner->column = owner->column > 2 ? 1 : owner->column;
     } else if (buttons & 0x40) {
-        int id = g_menu_item_table_second[owner->column + owner->row * 3].v[3];
+        int id = g_gadgets_page_items[owner->column + owner->row * 3].v[3];
         if (id && g_item_owned_flags[id]) {
             snd_play_from_global_bank(4, 0, 0);
             g_menu_system.equipped[0] = id;
@@ -167,16 +168,15 @@ void gadget_screen_move_grid(SelectionOwner *owner, int buttons)
             snd_play_from_global_bank(5, 0, 0);
     }
     {
-        int id = g_menu_item_table_second[owner->column + owner->row * 3].v[3];
+        int id = g_gadgets_page_items[owner->column + owner->row * 3].v[3];
         owner->selected = id;
         if (id && g_item_owned_flags[id])
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[id]].unk_06;
     }
 }
 
-/* choice_list_draw: draws the list menu's rows centred on the screen. The row spacing is rounded with
-   label_y after the row count is read; that block end is what gives retail's count, spacing and
-   0.5 registers. Standalone declarations, the boot's addresses. */
+/* choice_list_draw: draws the list menu's rows centred on the screen. Standalone declarations, the boot's
+   addresses. */
 
 extern float g_list_menu_label_y __attribute__((sda));
 extern float g_hud_scale[] MACRO_ADDR;
@@ -206,31 +206,12 @@ typedef struct {
 
 extern int g_hud_mode;
 
-/* label_y, the HUD label idiom (the shared definition in src/levels/15_gorn/gorn_hud_draw_sprites.c, its
-   mode word the boot's g_hud_mode). Its tests do not change the result: flow deletes their stores
-   and jump2 their jumps, but only after allocation and both scheduling passes, which see the block
-   they end. Here it rounds the list row spacing. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale[0], g_hud_mode)
 
 /* Draws the list menu rows centred on the screen and highlights the selected row. */
 void choice_list_draw(UiChoiceList *rawMenu)
 {
-    int color = math_ping_pong_blend_values(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
+    int color = color_ping_pong(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
     int startY, i, spacing, halfHeight, rowCount;
     float half, spacingF;
     UiChoiceList *menu = rawMenu;
@@ -243,7 +224,7 @@ void choice_list_draw(UiChoiceList *rawMenu)
         sprite_draw(&rawMenu->highlight);
         rowCount = menu->count;
         half = (float)rowCount * 0.5f;
-        spacing = label_y(rawMenu, g_list_menu_label_y, g_hud_scale[0], 0.5f, 1);
+        spacing = hud_scale_y(g_list_menu_label_y);
         spacingF = (float)spacing;
         halfHeight = g_screen_height[0] >> 1;
         startY = (int)((float)halfHeight - spacingF * half);

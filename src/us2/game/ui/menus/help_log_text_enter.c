@@ -145,7 +145,7 @@ int help_log_text_update_us2(char *menu)
 
 typedef struct { short fields[12]; } MenuTextRectangle;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern int g_initial_field_value SDATA(D_US2_001ABB3C);
 extern void SetupGifPaging(int);
 extern unsigned long tex_get_effect_descriptor_us2(int);
@@ -212,7 +212,7 @@ int menu_list_draw_us2(char *menu)
         FontPrintWindow_us2(rectangle.fields, colour, text, -1, texture_word, font, 1.0f);
         if (selected) gfx_enable_screen_flag();
         if (*(int *)(menu + 0x30) & 0x200)
-            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_item_enabled_flags[index] != 0);
+            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_skill_points[index] != 0);
         if (*(int *)(menu + 0x30) & 0x800)
             DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_language == *(int *)(*(short **)(menu + 0x34) + index * 6 + 2));
         rectangle.fields[5] += rectangle.fields[7];

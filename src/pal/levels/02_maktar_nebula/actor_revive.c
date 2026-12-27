@@ -17,7 +17,7 @@ void actor_revive_pal(Moby *actor, int value) {
     state->reaction.flags = 0;
     moby_set_controller_speed_limits(actor, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-    moby_set_state(actor, 3, 0);
+    moby_set_state(actor, COMBAT_ACTOR_STANDS, 0);
     actor->collision = actor->pclass->collision;
     state->reaction.phase = 0;
     actor->in_view = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
@@ -14,7 +15,7 @@ extern CheckpointState g_level_checkpoint_l12;
 #include "structs/voice.h"
 #include "structs/moby.h"
 
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern s32 g_current_map_index;
 extern s32 g_debris_sound_handle MACRO_ADDR;
 extern s32 g_debris_sound_owner MACRO_ADDR;
@@ -35,7 +36,7 @@ void UpdateTodanoPathMover_pal(Moby *self) {
     u16 flag = (u16)self->uid;
     s32 saved_bits;
     if (g_level_checkpoint_l12.mobys.gone[(s16)flag] ||
-        ((saved_bits = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
+        ((saved_bits = KILL_COUNT_BYTE(flag)),
          (flag & 1) ? ((saved_bits >> 4) & 7) : (saved_bits & 7))) {
         DeleteMoby(self);
         return;
@@ -71,7 +72,7 @@ void UpdateTodanoPathMover_pal(Moby *self) {
         break;
     }
     case 3:
-        if (flag_set_first_pending(self)) snd_play_from_class_bank(2, 0, self, 0x10e9);
+        if (moby_enters_state(self)) snd_play_from_class_bank(2, 0, self, 0x10e9);
         break;
     }
     if (self->in_view && self->state != 3 && self->state != 4) {
@@ -79,21 +80,21 @@ void UpdateTodanoPathMover_pal(Moby *self) {
         f32 period = IntToFloat(50);
         phase *= (2 * PI);
         phase /= period;
-        ((Moby *)self)->glow_color = PulseColor(g_pulse_color_a0_gp, g_pulse_color_a1, phase - PI);
+        self->glow_color = PulseColor(g_pulse_color_a0_gp, g_pulse_color_a1, phase - PI);
     }
     if (self->in_view && self->state == 3) {
         f32 phase = IntToFloat(g_level_frame_count_l12 % 50);
         f32 period = IntToFloat(50);
         phase *= (2 * PI);
         phase /= period;
-        ((Moby *)self)->glow_color = PulseColor(g_pulse_color_b0_gp, g_pulse_color_b1, phase - PI);
+        self->glow_color = PulseColor(g_pulse_color_b0_gp, g_pulse_color_b1, phase - PI);
     }
     if (self->in_view && self->state == 4) {
         f32 phase = IntToFloat(g_level_frame_count_l12 % 50);
         f32 period = IntToFloat(50);
         phase *= (2 * PI);
         phase /= period;
-        ((Moby *)self)->glow_color = PulseColor(g_pulse_color_c0_gp, g_pulse_color_c1, phase - PI);
+        self->glow_color = PulseColor(g_pulse_color_c0_gp, g_pulse_color_c1, phase - PI);
         {
         VoicePoolRow *sound = VOICE_ROW(g_debris_sound_handle);
         if ((s32)sound->voice.moby != g_debris_sound_owner || !sound->voice.state) {

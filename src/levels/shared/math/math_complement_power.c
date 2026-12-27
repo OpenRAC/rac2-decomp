@@ -424,25 +424,23 @@ void part_reset_effects(void)
 
 /* SpawnTintedEffects is in spawn_tinted_effects.c: its qcopy needs common.h. */
 
-/* Adds to a counter if enough room is left, and tells if it worked. */
-int level_try_spend_counter(int amount) {
+/* Spends platinum bolts. Returns 1 if there were enough of them. */
+int spend_platinum_bolts(int amount) {
     unsigned char *counters;
 
-    if (save_count_filled_slots() < amount)
+    if (count_platinum_bolts() < amount)
         return 0;
     counters = g_game_flag_table;
     counters[0x90] = counters[0x90] + amount;
     return 1;
 }
 
-/* One fixed ordinary scalar source hypothesis. Byte offset and mask are
-   measured; no original object/class/field name or allocation claim. The
-   observed callers pass scalar one and ignore the result. */
-void moby_set_flag_bit(Moby *object, int enable) {
+/* Switches a moby on or off; it asks with moby_is_switched_on. */
+void moby_switch(Moby *object, int enable) {
     if (enable)
-        object->pending_flags |= 4;
+        object->state_flags |= MOBY_SWITCHED_ON;
     else
-        object->pending_flags &= 0xFB;
+        object->state_flags &= ~MOBY_SWITCHED_ON;
 }
 
 /* Clears every entry in a big table of slots so each one is empty. */

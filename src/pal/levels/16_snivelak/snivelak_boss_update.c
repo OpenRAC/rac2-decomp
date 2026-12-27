@@ -60,7 +60,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
         vars->move.max_slope = DEG(90);
         vars->move.walk_angle = DEG(89);
         moby_set_controller_speed_limits(moby, speed_rate_a, speedB, PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(720))));
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, 1, SNIVELAK_CRAFT_IS_CALM);
         if (moby->next_seq != 0)
             anim_start_blended_pal(moby, 0, 0, 0);
         vars->info.look_range = FloatToInt(17.0f);
@@ -93,7 +93,7 @@ s32 snivelak_boss_update_pal(Moby *moby)
     if ((float)vars->info.max_health * 0.33f <= damage || vars->info.health <= 0.0f) {
         if (moby->next_seq != 4)
             anim_start_blended_pal(moby, 4, 0, 2);
-        moby_set_state(moby, 9, 3);
+        moby_set_state(moby, 9, SNIVELAK_CRAFT_WAS_HIT);
     }
     if (vars->info.morph == 2) {
         DeleteMoby(vars->created);

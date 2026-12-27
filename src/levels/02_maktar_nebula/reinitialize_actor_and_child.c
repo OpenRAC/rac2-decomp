@@ -21,9 +21,9 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
     int hit_points;
     state->info.health = (float)state->info.max_health;
     actor->in_view = 1;
-    ((Moby *)actor)->flags &= 0xFFFE;
+    actor->flags &= ~MOBY_HIDDEN;
     hit_points = actor->pclass->collision;
-    ((Moby *)actor)->flags = (((Moby *)actor)->flags | 0x1000) & 0xFFFD;
+    actor->flags = (actor->flags | 0x1000) & 0xFFFD;
     actor->collision = hit_points;
     actor->ray_collision = 0;
     actor->unk_7F = 0;
@@ -37,8 +37,8 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
         *(long long *)(ATTACHMENT + 0x38) = actor->light;
         refresh_moby_spatial_bounds(ATTACHMENT);
         *(int *)(ATTACHMENT + 0x98) = 0;
-        ((Moby *)ATTACHMENT)->flags |= 2;
-        ((Moby *)ATTACHMENT)->flags &= 0xFFFE;
+        ((Moby *)ATTACHMENT)->flags |= MOBY_NO_UPDATE;
+        ((Moby *)ATTACHMENT)->flags &= ~MOBY_HIDDEN;
         *(unsigned char *)(ATTACHMENT + 0x31) = 1;
     }
     moby_transform_joint_point(actor, 0, joint_matrix);
@@ -48,7 +48,7 @@ void ReinitializeActorAndChild(Moby *actor, int use_alt_state) {
     MobyAnimAdvance(CHILD);
     refresh_moby_spatial_bounds(CHILD);
     refresh_moby_spatial_bounds_from_basis(CHILD);
-    ((Moby *)CHILD)->flags &= 0xFFFE;
+    ((Moby *)CHILD)->flags &= ~MOBY_HIDDEN;
     *(unsigned char *)(CHILD + 0x31) = 1;
     *(int *)(CHILD + 0x98) = ((Moby *)CHILD)->pclass->collision;
     if (state->part_170.attached == 0) {

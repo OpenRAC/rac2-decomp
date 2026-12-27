@@ -25,7 +25,7 @@ void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
     int health;
     state->info.health = (float)state->info.max_health;
     ((Moby *)actor)->in_view = 1;
-    ((Moby *)actor)->flags &= 0xFFFE;
+    ((Moby *)actor)->flags &= ~MOBY_HIDDEN;
     health = (((Moby *)actor)->pclass)->collision;
     ((Moby *)actor)->flags = (((Moby *)actor)->flags | 0x1000) & 0xFFFD;
     ((Moby *)actor)->collision = health;
@@ -41,8 +41,8 @@ void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
         *(long long *)(ATTACHMENT + 0x38) = (long long)((Moby *)actor)->light;
         refresh_moby_spatial_bounds(ATTACHMENT);
         *(int *)(ATTACHMENT + 0x98) = 0;
-        ((Moby *)ATTACHMENT)->flags |= 2;
-        ((Moby *)ATTACHMENT)->flags &= 0xFFFE;
+        ((Moby *)ATTACHMENT)->flags |= MOBY_NO_UPDATE;
+        ((Moby *)ATTACHMENT)->flags &= ~MOBY_HIDDEN;
         *(unsigned char *)(ATTACHMENT + 0x31) = 1;
     }
     moby_transform_joint_point(actor, 0, joint_matrix);
@@ -52,7 +52,7 @@ void ReinitializeActorAndChild_pal(char *actor, int use_alt_state) {
     func_PAL_002A0F68(CHILD);
     refresh_moby_spatial_bounds(CHILD);
     refresh_moby_spatial_bounds_from_basis(CHILD);
-    ((Moby *)CHILD)->flags &= 0xFFFE;
+    ((Moby *)CHILD)->flags &= ~MOBY_HIDDEN;
     *(unsigned char *)(CHILD + 0x31) = 1;
     *(int *)(CHILD + 0x98) = ((Moby *)CHILD)->pclass->collision;
     if (state->part_170.attached == 0) {

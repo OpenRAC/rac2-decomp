@@ -55,7 +55,7 @@ void spider_bot_update(Moby *object)
     SpiderBotVars *data = object->pvars;
     int i, result;
     float (*randoms)[2];
-    if ((unsigned char)(char)object->state >= 2) {
+    if ((unsigned char)(char)object->state >= SPIDER_BOT_LANDS) {
         moby_forward_position_call(object, g_gravity_direction_l00, 1);
     } else {
         char *p = object->position;
@@ -84,7 +84,7 @@ void spider_bot_update(Moby *object)
      * switch ends, and the attachment block below reuses that space. */
     switch ((unsigned char)(char)object->state) {
     case 0: {
-        object->state = 1;
+        object->state = SPIDER_BOT_IS_THROWN;
         data->step_length = 0;
         object->scale = 0.00025f;
         g_spider_bot_timer = 1800;
@@ -104,7 +104,7 @@ void spider_bot_update(Moby *object)
         if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_AT_TARGET_POSE || g_hero.state.current == HERO_STATE_BRAKE_AT_TARGET_POSITION ||
             g_hero.state.current == HERO_STATE_LEDGE_HANG_ENTRY || g_hero.state.current == HERO_STATE_LEDGE_HANG || g_hero.state.current == HERO_STATE_BOUNCE_JUMP || g_hero.state.current == HERO_STATE_GRIND) {
             lancer_call_setup_any();
-            object->state = 7;
+            object->state = SPIDER_BOT_IS_STOPPED;
             helper_set_active_flag();
             data->spider_bot_state = 0;
             break;
@@ -127,7 +127,7 @@ void spider_bot_update(Moby *object)
             ForceClaimNotice(6, 0, 1);
             stub_empty_8(28, 1);
             cam_switch_to_camera_27(object->position, object->rot, object);
-            object->state = 2;
+            object->state = SPIDER_BOT_LANDS;
             anim_start_blended(object, 1, 0, 10);
             object->anim_speed = 0;
             return;
@@ -135,11 +135,11 @@ void spider_bot_update(Moby *object)
         break;
     }
     case 2: {
-        object->state = 3;
+        object->state = SPIDER_BOT_WALKS;
         PlayMobySound(2, 0, object);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any();
-            object->state = 9;
+            object->state = SPIDER_BOT_STARTS_TO_EXPLODE;
             data->spider_bot_state = 0;
         }
         break;
@@ -151,16 +151,16 @@ void spider_bot_update(Moby *object)
         moby_find_nearby_same_kind(object);
         snd_play_on_threshold_cross();
         if (fast_dec_word_timer((char *)&g_spider_bot_timer)) {
-            object->state = 9;
+            object->state = SPIDER_BOT_STARTS_TO_EXPLODE;
             data->spider_bot_state = 10;
         }
         if (g_pad_state.pressed & PAD_CIRCLE) {
-            object->state = 9;
+            object->state = SPIDER_BOT_STARTS_TO_EXPLODE;
             data->spider_bot_state = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any();
-            object->state = 9;
+            object->state = SPIDER_BOT_STARTS_TO_EXPLODE;
             data->spider_bot_state = 0;
         }
         break;
@@ -196,20 +196,20 @@ void spider_bot_update(Moby *object)
         qcopy(data, collision.velocity);
         if (result == 2) {
             if (weapon_get_group(collision.surface) || collision.surface == 12) {
-                object->state = 9;
+                object->state = SPIDER_BOT_STARTS_TO_EXPLODE;
                 data->spider_bot_state = 10;
             } else {
                 object->state = result;
                 vec_clear_128(data);
             }
         } else if (FastVecLength(data) > 0.4f) {
-            object->state = 9;
+            object->state = SPIDER_BOT_STARTS_TO_EXPLODE;
             data->spider_bot_state = 10;
         }
         break;
     }
     case 9: {
-        object->state = 5;
+        object->state = SPIDER_BOT_EXPLODES;
         helper_set_active_flag();
     }
         /* fall through */
@@ -219,7 +219,7 @@ void spider_bot_update(Moby *object)
             vec_scale_to_length(direction, object->rot_rows, 1.0f);
             part_spawn_blast_effect_moby(object, object->position, direction, object->position[2]);
             PlayMobySound(1, 0, object);
-            object->state = 6;
+            object->state = SPIDER_BOT_HAS_EXPLODED;
             object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 lancer_call_setup_any();
@@ -232,11 +232,11 @@ void spider_bot_update(Moby *object)
     case 6: {
         DamageNearbyMobys(object);
         data->body_radius += g_spider_bot_timer_rate * (1.0f / 60.0f);
-        if (fast_dec_word_timer(&data->spider_bot_state) && !data->is_silent) object->state = 8;
+        if (fast_dec_word_timer(&data->spider_bot_state) && !data->is_silent) object->state = SPIDER_BOT_IS_REMOVED;
         break;
     }
     case 7: {
-        if (fast_dec_word_timer(&data->spider_bot_state)) object->state = 8;
+        if (fast_dec_word_timer(&data->spider_bot_state)) object->state = SPIDER_BOT_IS_REMOVED;
         break;
     }
     case 8: {
@@ -250,7 +250,7 @@ void spider_bot_update(Moby *object)
     }
     }
     gfx_register_final_draw_callback(ring_update_if_below_threshold, object);
-    if ((unsigned char)(char)object->state >= 2 && g_turret_target_moby_l00[0]) {
+    if ((unsigned char)(char)object->state >= SPIDER_BOT_LANDS && g_turret_target_moby_l00[0]) {
         char angles[16], adjusted[16], matrix[64];
         copy_matrix_rotation(matrix, object->rot_rows);
         mat_get_euler_angles(matrix, angles);

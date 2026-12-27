@@ -130,7 +130,7 @@ restore_collision:
         }
         break;
     case GRULCH_WAS_HIT:
-        if(flag_set_second_pending(object) && object->anim_speed<0.0f) object->anim_speed=1.0f;
+        if(moby_enters_behavior(object) && object->anim_speed<0.0f) object->anim_speed=1.0f;
         if(object->state!=GRULCH_RIDES) {
             flags=moby_dispatch_action_by_kind(object,&vars->reaction.fade.timer);
             if(flags&1) {
@@ -215,7 +215,7 @@ restore_collision:
         StepAngleTowardTarget(&object->rot[2],0,fast_arc_tan(g_hero.motion.pos[0]-object->position[0],g_hero.motion.pos[1]-object->position[1]),PER_SEC(DEG(360)));
         break;
     case GRULCH_WATCHES:
-        if(flag_set_first_pending(object)) vars->timer_418=math_random_int_range(80,100);
+        if(moby_enters_state(object)) vars->timer_418=math_random_int_range(80,100);
         object->anim_speed=1.0f;
         if(vec_distance_xy(object->position,vars->target_408->position)<=g_grulch_near_distance) {
             moby_set_state(object,GRULCH_RUSHES,GRULCH_FIGHTS);
@@ -238,12 +238,12 @@ restore_collision:
         break;
     case GRULCH_RUSHES:
         if(object->seq==6) {
-            if(math_is_value_within_step(object,8.0f)) PlayMobySound(3,0,object);
+            if(moby_anim_passes(object,8.0f)) PlayMobySound(3,0,object);
             if(object->seq==6) {
-                if(math_is_value_within_step(object,10.0f)) {
+                if(moby_anim_passes(object,10.0f)) {
                     if(coll_sweep_from_object(object,1.0f,object->position,0x4000001,vars->damage,1.0f,0,1,0)>0) vars->has_hit=1;
                     else vars->has_hit=0;
-                } else if(object->seq==6 && ((object->anim_flags&MOBY_ANIM_ENDED) || math_is_value_within_step(object,11.0f))) {
+                } else if(object->seq==6 && ((object->anim_flags&MOBY_ANIM_ENDED) || moby_anim_passes(object,11.0f))) {
                     if(vec_distance_xy(object->position,vars->target_408->position)>g_grulch_near_distance) {
                         if((vec_distance_xy(object->position,vars->target_408->position)==0.0f ? 1.0f : 0.0f)>g_grulch_near_distance) {
                             if(math_random_int_range(0,7)>0) {
@@ -267,7 +267,7 @@ restore_collision:
         break;
     case GRULCH_BACKS_AWAY:
         moby_set_controller_speed_limits(object,0.005f,PER_SEC(6),DEG(1),DEG(60));
-        if(flag_set_first_pending(object)) {
+        if(moby_enters_state(object)) {
             FastVecSub(vars->target_3E0,object->position,vars->target_408->position);
             vars->target_3E0[2]=0;
             vec_scale_to_length(vars->target_3E0,vars->target_3E0,10.0f);

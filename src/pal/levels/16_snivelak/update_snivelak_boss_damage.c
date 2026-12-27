@@ -79,21 +79,21 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
         state->voice_delay = 0;
         state->last_voice_line = -1;
         snivelak_copy_position_pair_after_setup(moby);
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, SNIVELAK_WAITS, SNIVELAK_IS_NOT_STARTED);
         anim_play_on_self_or_child(moby, 0, 0, 0.0f);
         if (g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] == 1) {
             snivelak_clean_up_arena_mobys(moby);
             SetMobyAndGroupsEnabled(moby, 1);
         } else SetMobyAndGroupsEnabled(moby, 0);
     }
-    if (!moby->behavior || moby->behavior == 5) return;
+    if (!moby->behavior || moby->behavior == SNIVELAK_IS_DEFEATED) return;
     damage = moby_get_hit(moby, 0x10000, 0);
     if (!damage) damage = moby_get_hit(state->body, 0x10000, 0);
     if (!damage) damage = moby_get_hit(state->first_light, 0x10000, 0);
     if (!damage) damage = moby_get_hit(state->second_light, 0x10000, 0);
     if (damage) {
         damage->damage *= math_interpolate_between_limits(0, 20, 0.5f, 1.5f);
-        if (moby->behavior == 3) damage->damage *= 0.333f;
+        if (moby->behavior == SNIVELAK_WAS_HIT) damage->damage *= 0.333f;
         attacker = damage->source;
         if (attacker && attacker->oclass != MOBY_CLASS_FLYING_PROJECTILE) {
             damage->damage *= 0.2f;
@@ -102,14 +102,14 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
         else gfx_start_color_fade_pal(moby, (char *)(&state->fade));
         amount = moby_update_aim_target_strength_pal(moby, damage);
         ApproachValue(&state->info.health, 0.0f, amount);
-        if (g_snivelak_target && moby->behavior != 3 && state->info.health < state->next_health) {
+        if (g_snivelak_target && moby->behavior != SNIVELAK_WAS_HIT && state->info.health < state->next_health) {
             divisor = IntToFloat(g_snivelak_divisor);
             quantum = (float)state->info.max_health;
             quantum /= divisor;
             threshold = FloatToInt((state->info.health - 1.0f) / quantum);
             state->frames++;
             state->next_health = (float)threshold * quantum;
-            moby_set_state(moby, 9, 3);
+            moby_set_state(moby, SNIVELAK_IS_HURT, SNIVELAK_WAS_HIT);
             sound = state->sound;
             if (sound != -1) {
                 VoicePoolRow *soundRecord = VOICE_ROW(sound);
@@ -127,7 +127,7 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
                 if ((u8 *)soundRecord->voice.moby == state->body && soundRecord->voice.state) snd_stop_voice(sound);
             }
             state->sound = -1;
-            moby_set_state(moby, 17, 5);
+            moby_set_state(moby, SNIVELAK_EXPLODES, SNIVELAK_IS_DEFEATED);
         }
     }
     snivelak_play_voice_cues_pal(moby);

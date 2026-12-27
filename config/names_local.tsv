@@ -21,13 +21,13 @@ D_001A7340	g_screen_width	clamp bound x (was gScreenWidth)
 D_001A7344	g_screen_height	clamp bound y (was gScreenHeight)	
 D_001A7350	g_screen_offset_x	added to screen x (was gScreenOffsetX)	
 D_001A7354	g_screen_offset_y	added to screen y (was gScreenOffsetY)	
-D_001A73B8	g_weapon_menu_slots	eight weapon slot ids (was gWeaponMenuSlots)	
+D_001A73B8	g_quick_select_items	the 8 places of the quick select, 0 free	
 D_001A7420	g_save_menu_screen	next menu screen id (was gSaveMenuScreen)	
 D_001A7424	g_save_menu_flags	menu flag bits (was gSaveMenuFlags)	
 D_001A79F0	g_current_map_index	compared with level numbers (was gCurrentMapIndex)	
 D_001A79F8	g_player_bolts	spent as ten bolts (was gPlayerBolts)	
 D_001A7A32	g_bolt_multiplier	drawn as x%d bolt multiplier (was gBoltMultiplier)	
-D_001A7AF0	g_equipment_bits	equipment bit flags (was gEquipmentBits)	
+D_001A7AF0	g_ship_parts_shown	a bit for each part and look of the ship	
 D_001A7AF8	g_item_owned_flags	nonzero if entry owned (was gItemOwnedFlags)	
 D_001A7B90	g_is_pal_video	selects 0.14 vs 0.1167 fade step (7/50 vs 7/60) (was gIsPalVideo)	
 D_001A7BB8	g_widescreen_flag	selects 640 vs 512 wide (was gWidescreenFlag)	
@@ -68,7 +68,7 @@ D_001C4FA0	g_map_overlay_state	map page and textures (was gMapOverlayState)
 D_001F1700	g_paths	table of path pointers (was gPathTable_001F1700)	
 D_001F2340	g_particle_update_table	filled by InitParticleUpdateTable (was gParticleUpdateTable)	
 D_001F2840	g_menu_system	pause state block per docs (was gPauseMenuState)	
-D_00214920	g_equipment_pieces	list of equipment mobys (was gEquipmentPieces)	
+D_00214920	g_ship_parts	the mobys of the ship parts	
 D_0021F240	g_vendor_menu_state	vendor menu state block (was gVendorMenuState)	
 D_0022B0A0	g_spark_records	100 x 0x40 spark records (was gSparkRecords_0022B0A0)	
 D_0022C9A0	g_object_particles	300 particles (was gObjectParticles)	
@@ -884,11 +884,11 @@ func_00278CE0	coll_test_segment_hit	VU0 macro collision test (was TestSegmentAga
 func_00278EB0	cam_init_scene_state	fills camera block (was InitSceneCameraState)	
 func_00278F80	gfx_restore_draw_position	resets gs and restores (was RestoreGraphicsDrawPosition)	
 func_00278FC0	seq_update_disc_player	state machine streaming rows from disc (was UpdateDiscSequencePlayer)	
-func_00279790	table_set_slot_values	stores ten ints in slot (was SetTableSlotValues)	
+func_00279790	text_set_fading_layout	stores ten ints in slot (was SetTableSlotValues)	
 func_00279828	load_relocate_data_table_offsets	offsets to addresses (was RelocateDataTableOffsets)	
 func_00279988	data_query_shared_block	wraps func_00282948 (was QuerySharedDataBlock)	
 func_002799A8	data_advance_to_next_item_group	moves item index on (was AdvanceToNextItemGroup)	
-func_00279B70	stat_scale_by_nibble_lookup	table lookup times percent (was ScaleStatByNibbleLookup)	
+func_00279B70	scale_by_kill_count	a percentage from a table, by how often the moby was destroyed before	
 func_00279BD8	gfx_project_world_point_to_screen	world to screen coordinates (was ProjectWorldPointToScreen)	
 func_00279D18	update_camera_view_matrices	builds view matrices and clip data (was gfx_build_view_matrices)	
 func_00279FF0	UpdateFog	copies one of two configs (was gfx_update_fog)	
@@ -1033,19 +1033,19 @@ func_00287E90	menu_is_confirm_pending	returns pending flag (was IsConfirmPending
 func_00287E98	menu_set_confirm_pending	sets pending flag (was SetConfirmPending)	
 func_00287EA8	menu_clear_confirm_pending	clears pending flag (was ClearConfirmPending)	
 func_00287EB0	menu_advance_chain_entry	moves index to next chained entry (was AdvanceChainEntry)	
-func_00287F60	menu_count_chain_entries_after_head	walks prev then next links (was CountChainEntriesAfterHead)	
-func_00287FF8	menu_seek_chain_entry	moves slot n steps along chain (was SeekChainEntry)	
-func_002880E0	help_is_id_in_fixed_list	scans fixed id list (was IsHelpIdInFixedList)	
-func_00288188	help_is_id_in_either_table	checks two id tables (was IsHelpIdInEitherTable)	
-func_00288208	help_queue_pending_id	adds id to 8-entry list (was QueuePendingHelpId)	
-func_00288308	help_unlock_entry	sets seen flags and queues (was UnlockHelpEntry)	
-func_002883E8	help_store_id_in_slot_list	puts id in 32-slot list (was StoreHelpIdInSlotList)	
-func_002884B0	help_find_record_marker_by_class	searches 56 records (was FindHelpRecordMarkerByClassCode)	
-func_00288508	help_show_message_for_id	picks message and sends it (was ShowHelpMessageForId)	
-func_002886C8	help_is_id_value_in_mapping_range	table lookup with bound (was IsHelpIdValueInMappingRange)	
-func_00288768	help_is_id_in_mapping_table	table lookup (was IsHelpIdInMappingTable)	
-func_002887B0	help_start_entry	short or long variant (was StartHelpEntry)	
-func_00288870	help_copy_record_at_depth	walks chain and copies record (was CopyHelpRecordAtDepth)	
+func_00287F60	weapon_count_levels	how many levels come after the first one	
+func_00287FF8	weapon_set_level	sets the row of g_weapon_table that the item uses	
+func_002880E0	item_never_in_quick_select	g_items_not_in_quick_select	
+func_00288188	item_is_on_menu_page	the weapons page or the gadgets page has it	
+func_00288208	quick_select_add_item	puts it on the first free place	
+func_00288308	give_item	the item is owned now, with its first ammo; fills the vendor list and the quick select	
+func_002883E8	vendor_list_add_item	g_vendor_item_list; bit 0x40: the player owns it	
+func_002884B0	icon_is_of_weapon	is_weapon of the item with this icon	
+func_00288508	item_show_message	the message when the player gets an item or a weapon gets better	
+func_002886C8	item_is_sold_on_level	g_vendor_items_by_level	
+func_00288768	item_is_sold	g_vendor_items_by_level has it	
+func_002887B0	weapon_upgrade	RAC1 weapons go up one level and the others two when a new level is bought	
+func_00288870	weapon_copy_row_of_level	the row of g_weapon_table for a level of the weapon	
 func_00288970	mem_compute_sized_offset	size limit 0x40000 (was ComputeSizedOffset)	
 func_002889B8	req_reset_queue	clears ring and fills slots (was ResetRequestQueue)	
 func_00288A00	req_pop_queue	takes oldest ring entry (was PopRequestQueue)	
@@ -1054,9 +1054,9 @@ func_00288B18	req_reset_owner_queue	wraps queue reset (was ResetOwnerRequestQueu
 func_00288B38	req_mark_queued_in_flag_table	sets flag bits per request (was MarkQueuedRequestsInFlagTable)	
 func_00288BB8	req_flush_queue	marks then resets queue (was FlushRequestQueue)	
 func_00288BE8	req_launch_queued	pops and submits request (was LaunchQueuedRequest)	
-func_00288CB0	data_set_small_value_and_refresh	stores value, optional reset (was SetSmallDataValueAndRefresh)	
+func_00288CB0	level_leave_for	stores value, optional reset (was SetSmallDataValueAndRefresh)	
 func_00288D30	flag_is_word_set	returns word nonzero (was IsFlagWordSet)	
-func_00288D58	flag_is_byte_set	returns byte nonzero (was IsFlagByteSet)	
+func_00288D58	is_challenge_mode	g_challenge_mode_count is not 0	
 func_00288D68	flag_clear_word	stores zero (was ClearFlagWord)	
 func_00288D70	flag_set_word	stores one (was SetFlagWord)	
 func_00288D80	flag_get_word	returns flag word (was GetFlagWord)	
@@ -1238,7 +1238,7 @@ func_0029BA58	update_ship_weapon_menu_enable	switches the wheel on or off
 func_0029BCD8	level_run_callbacks	per-frame callback tables (was RunLevelCallbacks)	
 func_0029BF08	level_run_callbacks_and_draw	callbacks plus camera scale draw (was RunLevelCallbacksAndDraw)	
 func_0029CD48	level_init_callbacks	clears block, picks callback pair (was InitLevelObjectCallbacks)	
-func_0029CE80	level_set_dependent_value	switch on level id then call (was SetLevelDependentValue)	
+func_0029CE80	level_leave_orbit	switch on level id then call (was SetLevelDependentValue)	
 func_0029D830	menu_update_entry_states	updates entry state list (was UpdateEntryStates)	
 func_0029D9D0	progress_condition_met	Tests one kind of progress flag; menu_update_entry_states uses it to set each entry's state.	
 func_0029DB28	menu_list_active_entries	collects live entries ids/mask/values (was ListActiveMenuEntries)	
@@ -1270,7 +1270,7 @@ func_002A0220	mem_restore_scratch_area	copies backup to scratch (was RestoreScra
 func_002A0300	tex_upload_object_textures	upload around buffer swap (was UploadObjectTextures)	
 func_002A0380	tex_run_upload_and_setup	calls dma then setup (was RunTextureUploadAndSetup)	
 func_002A03C0	DrawMobys	draws the mobys, RAC1's name (was tex_upload_main_textures)	
-func_002A0430	moby_mark_table_entry_flagged	sets 0x80 bit in table (was MarkTableEntryFlagged)	
+func_002A0430	mission_set_done	sets bit 0x80 of g_moby_group_flags: what belongs to the mission stays gone	
 func_002A0468	gfx_pack_render_command_fields	comment names it (was PackRenderCommandFields)	
 func_002A6AE0	moby_count_kill_or_event	counts in table capped 9999 (was CountObjectKillOrEvent)	
 func_002A7398	anim_start_immediate	no blend (was StartAnimationImmediate)	
@@ -1292,7 +1292,7 @@ func_002A7E08	moby_turn_toward_position	from observed behaviour (was TurnTowardP
 func_002A7EA0	moby_move_over_ground	from observed behaviour (was MoveOverGround)	
 func_002A8240	moby_move_and_collide	from observed behaviour (was MoveAndCollideObject)	
 func_002A8508	moby_count_group_not_in_state	from observed behaviour (was CountMobysInGroupNotInState)	
-func_002A8598	moby_set_byte_on_group	from observed behaviour (was SetByteOnGroupMobys)	
+func_002A8598	moby_set_group_command	from observed behaviour (was SetByteOnGroupMobys)	
 func_002A8860	color_decrease_alpha	takes an amount off the top byte, true at 0 (was moby_decrement_top_byte)	
 func_002A88A0	math_solve_quadratic	quadratic roots (was SolveQuadratic)	
 func_002A89A8	coll_probe_ground_height_below	collision probe below object (was ProbeGroundHeightBelow)	
@@ -1309,7 +1309,7 @@ func_002A9288	part_queue_ground_shadow	shadow blob queue (was QueueGroundShadow)
 func_002A93B0	moby_update_ground_check	from observed behaviour (was UpdateMobyGroundCheck)	
 func_002A9548	moby_run_ground_check	from observed behaviour (was RunMobyGroundCheck)	
 func_002A9568	color_tween	calls FastTweenColor (was moby_forward_two_values_and_amount)	
-func_002A9588	math_ping_pong_blend_values	counter triangle wave (was PingPongBlendValues)	
+func_002A9588	color_ping_pong	counter triangle wave (was PingPongBlendValues)	
 func_002A9640	moby_get_hit	the hit that waits for a moby (was part_find_owned_effect_slot)	
 func_002A96A0	moby_update_aim_target_strength	from observed behaviour (was UpdateAimTargetStrength)	
 func_002A9850	moby_queue_knockback_for_nodes	from observed behaviour (was QueueKnockbackForNodes)	
@@ -1366,7 +1366,7 @@ func_002AE730	vec_pack_to_word	three signed bytes and a shared scale (was vec_pa
 func_002AE838	vec_unpack_from_word	the inverse of vec_pack_to_word (was vec_decode_byte_color)	
 func_002AE8C0	moby_wander_around_home_point	random heading, returns home when far (was WanderAroundHomePoint)	
 func_002AEAE0	math_round_to_decimal_places	scale, round, unscale (was RoundToDecimalPlaces)	
-func_002AEB60	math_is_value_within_step	compare with step (was IsValueWithinStepOfThreshold)	
+func_002AEB60	moby_anim_passes	compare with step (was IsValueWithinStepOfThreshold)	
 func_002AEC18	moby_set_light_color	unpacks rgb to helper (was SetMobyLightColor)	
 func_002AEC48	joint_turn_update	eases position and scale (was moby_update_eased_node)	
 func_002AEE70	moby_bob	angle wrap and offset (was math_update_wrapped_angle_offset)	
@@ -1399,11 +1399,11 @@ func_002B0990	joint_turn_set_cheat_scale	stores float then approaches (was value
 func_002B0A18	msg_box_show_short_text_id	lookup then forward (was SetEntryValueByIndex)	
 func_002B0A48	msg_box_show_localized	pure wrapper (was ForwardThreeArgumentCall)	
 func_002B0A68	part_spawn_masked_debris	loop over mask bits spawning (was SpawnDebrisForMaskedParts)	
-func_002B0D60	save_get_baseline_count	returns byte global (was GetSavedBaselineCount)	
-func_002B0D70	save_count_items_above_baseline	count minus baseline clamped (was CountItemsAboveBaseline)	
-func_002B0DB8	save_count_filled_slots	counts nonzero in 28x4 table (was CountFilledSlotsInTable)	
+func_002B0D60	count_spent_platinum_bolts	returns byte global (was GetSavedBaselineCount)	
+func_002B0D70	count_free_platinum_bolts	count minus baseline clamped (was CountItemsAboveBaseline)	
+func_002B0DB8	count_platinum_bolts	counts nonzero in 28x4 table (was CountFilledSlotsInTable)	
 func_002B0E28	save_count_entries_above_threshold	counts entries with value >=2 (was CountEntriesAboveThreshold)	
-func_002B0E90	save_count_nonzero_flags	counts nonzero bytes of 32 (was CountNonZeroFlags)	
+func_002B0E90	count_skill_points	RAC1 name; counts g_skill_points	
 func_002B0ED8	moby_apply_damage_to_object	subtracts health and picks reaction (was ApplyDamageToObject)	
 func_002B1A80	moby_pick_random_matching	random pick of kind in list (was PickRandomMatchingEntry)	
 func_002B1C20	moby_dispatch_action_by_kind	switch on kind then run (was DispatchActionByKind)	
@@ -1413,9 +1413,9 @@ func_002B2A10	moby_update_positional_gravity_motion	gravity direction by positio
 func_002B3380	part_spawn_damage_debris	parts break at health thresholds (was SpawnDamageDebrisOnHealthLoss)	
 func_002B3670	hero_check_distance_zones	returns 2/1/0 by distance (was CheckHeroDistanceZones)	
 func_002B37E8	moby_init_child_from_parent	copies pos and rot from parent (was InitChildObjectFromParent)	
-func_002B3868	flag_set_first_pending	sets bit 0 of byte 0xBE, returns if new (was SetFirstPendingFlag)	
-func_002B3890	flag_set_second_pending	sets bit 1 of byte 0xBE, returns if new (was SetSecondPendingFlag)	
-func_002B38B8	flag_is_third_pending_set	tests bit 2 of byte 0xBE (was IsThirdPendingFlagSet)	
+func_002B3868	moby_enters_state	sets bit 0 of byte 0xBE, returns if new (was SetFirstPendingFlag)	
+func_002B3890	moby_enters_behavior	sets bit 1 of byte 0xBE, returns if new (was SetSecondPendingFlag)	
+func_002B38B8	moby_is_switched_on	tests bit 2 of byte 0xBE (was IsThirdPendingFlagSet)	
 func_002B38C8	weapon_rate_aim_target	distance plus angle penalty, player penalized (was RateAimTarget)	
 func_002B39A0	weapon_pick_best_linked_target	lowest rated candidate from per-slot list (was PickBestLinkedTarget)	
 func_002B3B20	weapon_is_target_in_range	flat distance and height checks (was IsTargetWithinRangeAndHeight)	
@@ -1965,7 +1965,7 @@ func_002F52B8	game_update_idle_frame_counters	counts frames without controller i
 func_002F53C8	cutscene_start	starts cutscene n (was StartCutscene)	
 func_002F57A8	cutscene_end	restores state after cutscene (was EndCutscene)	
 func_002F5AF8	cutscene_apply_camera_key	sets camera from cutscene key (was ApplyCutsceneCameraKey)	
-func_002F5CB8	game_set_stored_value_pair	stores two ints (was SetStoredValuePair)	
+func_002F5CB8	cutscene_set_end_callback	stores two ints (was SetStoredValuePair)	
 func_002F5CC8	game_set_slowdown_factor	sets 1.2 factor, fades if fps low (was SetSlowdownFactorAndLowFpsFade)	
 func_002F5D10	game_is_either_mode_two	checks two vars equal 2 (was IsEitherModeTwo)	
 func_002F5D40	mpeg_start_movie_from_toc	hands TOC entry to movie start (was StartMovieFromTocEntry)	
@@ -2735,7 +2735,7 @@ func_00351F38	mpeg_get_ring_buffer_position	modular offset scaled and added to b
 func_L00_002A3B80	level_get_setting_value	returns a stored int (was GetLevelSettingValue)	
 func_L00_002A4D18	hero_reset_to_idle	sets hero start constants (was hero_reset_start_aim_speed)	
 func_L00_002A4DB0	anim_copy_entry_data	copies list entry into dest (was CopyAnimationEntryData)	
-func_L00_002A4E48	hero_get_weapon_or_form_id	returns weapon id by state (was GetHeroWeaponOrFormId)	
+func_L00_002A4E48	hero_get_idle_anim	returns weapon id by state (was GetHeroWeaponOrFormId)	
 func_L00_002A4EF0	math_return_argument_l00	identity function (was ReturnArgument_L00)	
 func_L00_002A4FE8	attachment_get_owner_by_kind	picks pointer slot by kind (was GetAttachmentOwnerByKind)	
 func_L00_002A5048	hero_ease_update	updates or retires record (was attachment_update_record)	
@@ -2804,7 +2804,7 @@ func_L00_002B2BD0	hero_reset_speeds_and_vectors	clears speeds and vectors (was R
 func_L00_002B2C58	hero_flatten_push_vector	two-way vector flatten (was FlattenPushVectorAndSetStrength)	
 func_L00_002B2CC8	hero_try_grab_object	checks and starts a grab (was TryHeroGrabObject)	
 func_L00_002B30E8	hero_record_play_counters	bumps per-level counters (was RecordHeroPlayCounters)	
-func_L00_002B3248	moby_is_class_71	compares class id with 71 (was IsMobyClass71)	
+func_L00_002B3248	moby_is_wrench	compares class id with 71 (was IsMobyClass71)	
 func_L00_002B3268	hero_is_turned_past_angle	angle compare with button held (was IsHeroTurnedPastAngle)	
 func_L00_002B32F8	hero_update_collision_capsule	eases capsule size (was UpdateHeroCollisionCapsule)	
 func_L00_002B35A0	hero_update_turn_from_anim	copies turn values and eases (was UpdateHeroTurnFromAnimation)	
@@ -2890,7 +2890,7 @@ func_L00_002D2E68	hero_set_objects_flag_bit	sets flag bit on hero objects (was S
 func_L00_002D3068	hero_clear_objects_flag_bit	clears flag bit on hero objects (was ClearHeroObjectsFlagBit)	
 func_L00_002D31D0	hero_set_pair_flag_bit	sets bit0 on two objects (was SetHeroPairFlagBit)	
 func_L00_002D3208	hero_clear_pair_flag_bit	clears bit0 on two objects (was ClearHeroPairFlagBit)	
-func_L00_002D3248	hero_set_level_clock_and_bytes	writes clock pair and bytes (was SetHeroLevelClockAndBytes)	
+func_L00_002D3248	hero_set_dust	writes clock pair and bytes (was SetHeroLevelClockAndBytes)	
 func_L00_002D3290	hero_compute_aim_angle	rotates aim vector, returns angle (was ComputeHeroAimAngle)	
 func_L00_002D3400	hero_get_movement_mode	returns mode 0,1,2 (was GetHeroMovementMode)	
 func_L00_002D34C0	hero_apply_mode_transform	shifts or composes transforms by mode (was ApplyHeroModeTransform)	
@@ -3040,7 +3040,7 @@ func_L00_002FC980	anim_start_startup_animations	startup anim for objects (was St
 func_L00_002FCBE8	tutorial_scene_objects_update	per-frame scene object setup (was UpdateTutorialSceneObjects)	
 func_L00_002FCF18	part_alloc_effect_slot_2_l00	finds free of 8 slots (was AllocateEffectSlot_L00_2)	
 func_L00_002FD308	level_send_value_to_two_helpers	calls two helpers (was SendValueToTwoHelpers)	
-func_L00_002FD400	level_flush_table_entry_offsets	processes 8 entries, clears offsets (was FlushTableEntryOffsets)	
+func_L00_002FD400	level_remove_point_lights	processes 8 entries, clears offsets (was FlushTableEntryOffsets)	
 func_L00_002FD480	level_load_quadword_block	copies 4 quadwords (was LoadQuadwordBlockToGlobals)	
 func_L00_002FE268	gfx_send_gs_register_packet	builds and sends packet (was SendGsRegisterPacket)	
 func_L00_00300378	level_relocate_header_blocks	adds base to offsets (was RelocateLevelHeaderBlocks)	
@@ -3048,7 +3048,7 @@ func_L00_00300610	level_do_nothing_stub_b	empty body (was DoNothingStub2)
 func_L00_003032F0	level_reset_tfrag_occlusion	gives each piece of the ground its occlusion bit again	
 func_L00_00303388	level_find_first_accepted_entry	scans table, returns index (was FindFirstAcceptedTableEntry)	
 func_L00_00303418	level_update_object_visibility	toggles flags by match (was UpdateObjectVisibilityForSelection)	
-func_L00_00303530	load_scene_chunk	loads chunk and inits tfrag (was LoadSceneChunk)	
+func_L00_00303530	level_load_chunk	loads chunk and inits tfrag (was LoadSceneChunk)	
 func_L00_003046D0	load_queue_level_data_chunk	calls two helpers with entry (was QueueLevelDataChunk)	
 func_L00_00304AE8	load_release_slot	frees slot, level copy (was ReleaseLoadSlot)	
 func_L00_00305600	menu_try_start_toc_entry	lookup entry then call (was TryStartTocEntryAction)	
@@ -3177,8 +3177,8 @@ func_L00_00326200	part_reset_effects	forwards to engine call (was ResetEffects)
 func_L00_00326620	moby_spawn_child_l00	copies parent pos/rot/scale (was SpawnChildMoby_L00)	
 func_L00_003266D8	hero_update_hit_streak_effect	timers and effect handle (was UpdateHitStreakEffect)	
 func_L00_003268E8	level_release_matching_resource	resets state if value matches (was ReleaseMatchingResource)	
-func_L00_00326950	level_try_spend_counter	adds to counter if room (was TrySpendCounter)	
-func_L00_003294F0	moby_set_flag_bit	toggles bit 4 at 0xBE (was SetObjectFlagBit)	
+func_L00_00326950	spend_platinum_bolts	adds to counter if room (was TrySpendCounter)	
+func_L00_003294F0	moby_switch	toggles bit 4 at 0xBE (was SetObjectFlagBit)	
 func_L00_00329520	coll_point_inside_region	bounds then shape tests (was IsPointInsideRegion)	
 func_L00_00329FF0	mem_round_up_to_16	rounds up to next 16 (was RoundUpToMultipleOf16_L00)	
 func_L00_0032A088	level_get_slot_body	returns slot body if key matches (was GetSlotBody)	
@@ -3292,7 +3292,7 @@ func_L00_00358E50	level_apply_data_blocks	calls copy on level table (was ApplyLe
 func_L00_0035F5A0	snd_start_in_slot	fills free slot record (was StartEffectInSlot)	
 func_L00_0035F640	snd_start_from_table_entry	fills slot from given entry (was StartEffectFromTableEntry)	
 func_L00_0035F6D8	snd_start_from_weights	index from three values (was StartEffectFromWeights)	
-func_L00_0035F8D0	gfx_configure_screen_effect	sets values and dirty bits (was ConfigureScreenEffect)	
+func_L00_0035F8D0	snd_set_reverb	sets values and dirty bits (was ConfigureScreenEffect)	
 func_L00_0035F9F0	mem_store_int_if_not_null	null-checked store (was StoreIntIfNotNull)	
 func_L00_003603C0	pickup_update_interactive	glow, proximity and use check (was UpdateInteractivePickup)	
 func_L00_003618D8	gfx_draw_object_multi_pass	draws once or three times (was DrawObjectMultiPass)	
@@ -3998,8 +3998,8 @@ func_L00_00426C78	cam_check_trigger_hit	counts hero hits on trigger (was CheckCa
 func_L00_00427008	cam_aligned_start	sets phase and blend values (was StartAlignedCameraMode)	
 func_L00_00427078	cam_flag_entry_for_hero_mode	sets entry flag on hero mode 4 or 0x51 (was FlagCameraEntryForHeroMode)	
 func_L00_004270C0	cam_choose_state_from_hero_angle	compares angle with threshold (was ChooseCameraStateFromHeroAngle)	
-func_L00_00427290	level_set_flag	writes 1 to a global (was SetLevelFlag)	
-func_L00_004272A0	level_get_saved_value	returns a global (was GetLevelSavedValue)	
+func_L00_00427290	cam_skip_look_once	writes 1 to a global (was SetLevelFlag)	
+func_L00_004272A0	cam_is_look_skipped	returns a global (was GetLevelSavedValue)	
 func_L00_00427620	cam_init_blend_settings	sets blend speeds and clears state (was InitCameraBlendSettings)	
 func_L00_00427AD8	cam_hook_return_zero	returns 0 (was CameraHookReturnZero)	
 func_L00_00427AE0	cam_pose_update	calls transition update then fades (was cam_update_transition_and_fade)	
@@ -4350,7 +4350,7 @@ func_L02_002DCEA0	timer_start_countdown	sets timer fields once (was StartTimedCo
 func_L02_002ED7B0	sky_shift_records_by_period	wraps record x by period (was ShiftRecordsByPeriod)	
 func_L02_002EF388	moby_fuse_linked_objects	records links and resets pose (was FuseObjectWithLinkedObjects)	
 func_L02_002EFB60	part_spawn_spark_burst_line	random sparks between two points (was SpawnSparkBurstAlongLine)	
-func_L02_002F1658	level_is_resident_flag_clear	returns flag word == 0 (was IsResidentFlagClear)	
+func_L02_002F1658	game_is_playing	returns flag word == 0 (was IsResidentFlagClear)	
 func_L02_002F1FB8	vec_subtract_vec4	out=a-b four lanes (was SubtractVec4)	
 func_L02_002F21C0	vec_distance_squared_xy	squared xy distance (was DistanceSquaredXY)	
 func_L02_002F2B88	mat_multiply_rotation	3x3 matrix product (was MultiplyRotationMatrices)	
@@ -4359,7 +4359,7 @@ func_L02_003007D8	cutscene_draw_intro_overlays	timed fading overlays (was DrawIn
 func_L02_00300CE8	level_update_moby_list_effects	walks moby list by type (was UpdateLevelMobyListEffects)	
 func_L02_0031E918	math_random_curved_scale	random 1-r^2 times scale (was RandomCurvedScale)	
 func_L02_0031E9E8	math_random_planar_offset	random angle and length (was RandomPlanarOffset)	
-func_L02_0031F858	moby_set_group_enabled	walks group list (was SetGroupObjectsEnabled)	
+func_L02_0031F858	moby_switch_group	walks group list (was SetGroupObjectsEnabled)	
 func_L02_00321C30	vec_step_toward_target_limited	clamped step toward target (was StepPositionTowardTargetLimited)	
 func_L02_003272D8	moby_pack_handle	packs three words (was PackObjectHandle)	
 func_L02_00327350	part_start_record_effect_by_index	index -1 means none (was StartRecordEffectByIndex)	
@@ -4728,7 +4728,7 @@ func_L02_0043FA98	moby_pick_evasive_anim_state	timer based anim pick (was PickEv
 func_L02_00445200	breakable_update_l02	destroyed by player attack (was UpdateBreakableMoby_L02)	
 func_L02_00456258	return_minus_one	returns -1 (was ReturnMinusOne)	
 func_L02_00456AC0	engine_call_wrapper	single wrapper call (was CallEngineRoutine00335870)	
-func_L03_002AB5C8	hero_get_gadget_value	weapon table lookup (was GetHeroGadgetValue)	
+func_L03_002AB5C8	hero_get_idle_anim_off_ice	weapon table lookup (was GetHeroGadgetValue)	
 func_L03_002AD540	level_update_frame	runs all per-frame systems (was UpdateLevelFrame)	
 func_L03_002ADC00	hero_place_held_object_in_front	offsets held object from hero (was PlaceHeldObjectInFrontOfHero)	
 func_L03_002ADCA0	hero_copy_value_to_held_object	copies float to held object (was CopyHeroValueToHeldObject)	
@@ -5690,7 +5690,7 @@ func_L08_003D9038	crawler_move_toward_goal	turn and move with wobble (was MoveCr
 func_L08_003D9208	crawler_tick_timers	counts down timers (was TickCrawlerTimers)	
 func_L08_003D92D8	crawler_update_hits_aim	hit check and joint aim (was UpdateCrawlerHitsAndAim)	
 func_L08_003D9798	crawler_spawn_spit_effect	beam and particles (was SpawnCrawlerSpitEffect)	
-func_L08_003DB4A0	mode_get_setting	mode dependent setting (was GetModeSetting)	
+func_L08_003DB4A0	count_crystals_or_moonstones	g_crystals on Tabora, g_moonstones on Grelbin	
 func_L08_003DB4E8	mode_get_selector	returns 2 or 1 by mode (was GetModeSelector)	
 func_L08_003DB518	counter_meter_draw	draws counter meter HUD (was DrawCounterMeter)	
 func_L08_003DB8E8	counter_meter_update	steps shown count to live count (was UpdateCounterMeter)	
@@ -7470,7 +7470,7 @@ func_L30_004191E0	museum_draw_countdown_effect	screen flash and light fade (was 
 func_L30_0041A848	museum_run_follow_up_step	runs next step or deletes self (was RunMuseumFollowUpStep)	
 func_L30_0041B848	gfx_draw_screen_quad	camera-facing quad with screen UVs (was DrawMuseumScreenQuad)	
 D_L00_001FEAF0	g_accelerated_puff_byte	particle[2] from pointer (medium)	
-D_001A7B2E	g_action_flag	action checks (medium)	
+D_001A7B2E	g_has_charge_boots	g_item_owned_flags[54]	
 D_L01_002637A0	g_weapon_table_l01	the same variable as D_00239BA0 (one address in every level)	
 D_L05_001AFAA0	g_active_effect_moby	pointer set when null (medium)	
 D_001F2854	g_active_menu_object	focus object menu pointer	
@@ -7847,8 +7847,8 @@ D_L04_001B1820	g_barlow_emitter_pieces_c	explode pieces arg (medium)
 D_L04_001B1850	g_barlow_emitter_pieces_param	explode int arg (medium)	
 D_L04_001B1880	g_barlow_enemy_data_block	assigned to vars p200 (medium)	
 D_L04_001B1870	g_barlow_enemy_move_time	steps and time (medium)	
-D_001A7AFA	g_barlow_hint_inside_flag	hint trigger flag (medium)	
-D_001A7B05	g_barlow_hint_seen_flag	hint trigger flag (medium)	
+D_001A7AFA	g_has_heli_pack	g_item_owned_flags[2]	
+D_001A7B05	g_has_swingshot	g_item_owned_flags[13]	
 D_L04_00296748	g_subtitle_state_l04	the same variable as D_00254E78 (one address in every level)	
 D_L04_001B0CF8	g_barlow_hit_countdown	countdown 60	
 D_L04_001B1C2C	g_barlow_mode_flag	set by enable fn (medium)	
@@ -8511,8 +8511,8 @@ D_001B1958	g_bolt_counter_timer	reset to zero (medium)
 D_001A8DE0	g_bolt_counter_widths	CounterWidths (medium)	
 D_001A8C70	g_bolt_pickup_enabled	pickup table bit (medium)	
 D_77FCB227	g_bolt_pickup_limit_marker	fake address used as limit macro (medium)	
-D_001A8678	g_bolt_scale_table_a	nibble lookup bolts (medium)	
-D_001A8680	g_bolt_scale_table_b	nibble lookup bolts (medium)	
+D_001A8678	g_bolt_percent_by_kills	100, 50, 40, 30, 25, 20, 15, 10; by g_moby_kill_counts	
+D_001A8680	g_bolt_percent_by_kills_2	for a moby with bit 8 in g_moby_kill_counts	
 D_L01_001AF51C	g_bolt_spin_speed_a	times radians constant (medium)	
 D_L01_001AF520	g_bolt_spin_speed_b	times radians constant (medium)	
 D_L01_001AF524	g_bolt_spin_speed_c	times radians constant (medium)	
@@ -9262,7 +9262,7 @@ D_L15_001A904C	g_ui_l15	the same variable as D_001A8CFC (one address in every le
 D_L15_001B1578	g_feltzin_intro_done_l15	the same variable as D_L05_001B13A8 (one address in every level)	
 D_L15_001A8F00	g_current_game_mode_l15	the same variable as D_001A8BB0 (one address in every level)	
 D_001A7C8F	g_challenge_mode_flag	challenge door selection	
-D_001A7B1E	g_challenge_nearby_flag	challenge controller (medium)	
+D_001A7B1E	g_has_electrolyzer	g_item_owned_flags[38]	
 D_L02_002004A4	g_challenge_pad_flags	pad condition (medium)	
 D_L02_001B3680	g_arena_result_frame	copied from table (medium)	
 D_L02_001AFD20	g_challenge_row_vector	qcopy to transform row (medium)	
@@ -9486,7 +9486,7 @@ D_L05_001B1750	g_collectible_spin_z	rotation speed z (medium)
 D_L05_001B1F68	g_cutscene_active_flag_l05	the same variable as D_001B15A8 (one address in every level)	
 D_L12_001B12B8	g_collectible_tilt_x	rx degrees (medium)	
 D_L12_001B12BC	g_collectible_tilt_y	ry degrees (medium)	
-D_001A7A14	g_collectible_total	pickup adds (medium)	
+D_001A7A14	g_missed_bolts	bolts that were too far away to drop; a part comes with each kill	
 D_L05_001B1744	g_collectible_unused_float	declared only (medium)	
 D_L05_001B177C	g_collectible_update_count	incremented in update (medium)	
 D_L00_001C5480	g_collectible_value_table	int[][3] collectible pickup (medium)	
@@ -9582,7 +9582,7 @@ D_001AC1C0	g_companion_attach_offset	companion position matrix mul (medium)
 D_L06_001AC000	g_scene_switch_moby_l06	the same variable as D_001ABD80 (one address in every level)	
 D_L18_001FB320	g_moby_group_lists_l18	the same variable as D_001EE5A0 (one address in every level)	
 D_00138152	g_console_region	console_get_region	
-D_001A7A33	g_contact_hit_flag	cleared on contact (medium)	
+D_001A7A33	g_multiplier_kills	kills since the bolt multiplier went up; a hit sets it to 0	
 D_L01_001C3980	g_nearby_mobys_l01	the same variable as D_001BF000 (one address in every level)	
 D_L03_001C4040	g_impact_queue_l03	the same variable as D_001BF200 (one address in every level)	
 D_L12_001C44C0	g_impact_queue_l12	the same variable as D_001BF200 (one address in every level)	
@@ -9662,7 +9662,7 @@ D_001A7A04	g_current_item_slot	index into weapon table (medium)
 D_PAL_001A7A78	g_current_level	level index compared with 0x33	
 D_PAL_001A7988	g_current_level_set	assigned level, used in data set (medium)	
 D_001A63F0	g_current_music_id	compared with music fields (medium)	
-D_001A7A18	g_current_texture_pack	compared to loaded pack (medium)	
+D_001A7A18	g_armor	0 to 4; the kind of armor (load_level_archive_resources loads its textures)	
 D_001A72C0	g_current_weapon_channel	compared to weapon channel (medium)	
 D_L10_001B2614	g_spheres_l10	the same variable as D_001B1C54 (one address in every level)	
 D_L02_002415C0	g_curve_point_rows	point rows (medium)	
@@ -9889,7 +9889,7 @@ D_00261998	g_dialog_style_table	indexed by dialog image (medium)
 D_001AA2B8	g_dialogue_hud_key	hud element key, -1 none (medium)	
 D_001B178C	g_dialogue_talk_state	DialogTalk struct in dialogue node	
 D_L00_001B03E4	g_direction_step_scale	scaled by 1/3600 add direction (medium)	
-D_L08_00221AE0	g_equipment_pieces_l08	the same variable as D_00214920 (one address in every level)	
+D_L08_00221AE0	g_ship_parts_l08	the same variable as D_00214920 (one address in every level)	
 D_001B7F80	g_fading_text_style	SeqState row frame ready	
 D_001B8308	g_fading_text_layouts	SeqTable rows count 21	
 D_001BAF30	g_disc_table_handles	handle in load disc entry (medium)	
@@ -9984,7 +9984,7 @@ D_L09_001B13C0	g_dobbo_timer_value	u16 timer init (medium)
 D_L09_001B1400	g_dobbo_tint_colors	ColorPair pulsing tint	
 D_L09_001B1428	g_dobbo_wander_disabled	early return flag (medium)	
 D_L09_001B13F8	g_dobbo_wander_range	distance and random range (medium)	
-D_001A7BCF	g_door_destroy_flag	coin gated door destroy (medium)	
+D_001A7BCF	g_visited_siberius	g_map_visited_flags[7]	
 D_L13_001FB420	g_moby_group_lists_l13	the same variable as D_001EE5A0 (one address in every level)	
 D_L09_001B15AC	g_door_slide_accel	scaled to accel (medium)	
 D_L09_001B15A8	g_door_slide_speed	scaled to speed (medium)	
@@ -10450,8 +10450,8 @@ D_L09_001B0F18	g_enemy_anim_limit_turn_b	controller speed limit (medium)
 D_L23_001AFA4C	g_enemy_arrive_distance	distance threshold (medium)	
 D_L23_001AFA80	g_enemy_attack_time_limit	float compared to state timer (medium)	
 D_L23_001AFA88	g_enemy_chase_time_limit	float compared to state timer (medium)	
-D_001A7A75	g_enemy_count_trigger_high_done	enemy count trigger (medium)	
-D_001A7A6E	g_enemy_count_trigger_low_done	enemy count trigger (medium)	
+D_001A7A75	g_skill_point_destroy_all_breakables	g_skill_points[21]	
+D_001A7A6E	g_skill_point_vandalize	g_skill_points[14]	
 D_L11_001FFA78	g_enemy_damage_accum	damage times 32 (medium)	
 D_L23_001B36F0	g_enemy_effect_param	int used as effect arg (medium)	
 D_L23_001AFA78	g_enemy_facing_limit	compared to f27C (medium)	
@@ -10719,7 +10719,7 @@ D_0025C5E8	g_page_random_stuff	menu entries[1] data (medium)
 D_0025CCF8	g_page_first_person	menu entries[2] data (medium)	
 D_001AA430	g_extras_unlock_flag_a	set in extras unlocks (medium)	
 D_001AA434	g_extras_unlock_flag_b	set in extras unlocks (medium)	
-D_001A7A0A	g_extras_unlocked_flag	extras menu gate (medium)	
+D_001A7A0A	g_challenge_mode_count	0 in the first game, then how often it was started again	
 D_L26_0029B3D0	g_face_vertex_indices	short rows of 12	
 D_L26_0029ABD0	g_face_vertices	Vector per vertex	
 D_L06_001B1AE0	g_facing_effect_kind_a	spinning effect record arg (medium)	
@@ -11123,7 +11123,7 @@ D_L23_001B1A24	g_flying_shot_vel_step_d	vel increment (medium)
 D_L01_001AF860	g_flying_target_damping	multiplies object field (medium)	
 D_L01_001AF85C	g_flying_target_speed_scale	path flying target speed (medium)	
 D_L01_001AF864	g_flying_target_tick_count	counter incremented, compared >3 (medium)	
-D_001A7B2B	g_focus_lock_flag	focus check in locks (medium)	
+D_001A7B2B	g_has_infiltrator	g_item_owned_flags[51]	
 D_001B1640	g_fog_color_red	FogPresetView with rgb written	
 D_L00_001B1982	g_fog_color_blue_l00	the same variable as D_001B1642 (one address in every level)	
 D_001B1642	g_fog_color_blue	byte saved into checkpoint (medium)	
@@ -11958,9 +11958,9 @@ D_L03_001B0F2C	g_help_effect_mode_c	mode shifted 4 (medium)
 D_L03_001B0F30	g_help_effect_mode_d	mode shifted 6 (medium)	
 D_L03_001B0F34	g_help_effect_mode_e	mode shifted 32 (medium)	
 D_L03_001B0F38	g_help_effect_texture_id	GetEffectTextureDescriptor arg	
-D_00139868	g_help_entry_state	indexed by help id cleared (medium)	
-D_L00_001A8E60	g_help_fixed_id_list	table in help id check	
-D_002403C0	g_help_mapping_table	id value mapping entries	
+D_00139868	g_weapon_experience	by ItemId; goes back to 0 with an upgrade	
+D_L00_001A8E60	g_items_not_in_quick_select	0 ends the list	
+D_002403C0	g_vendor_items_by_level	item and the first level whose vendor sells it, up to -2	
 D_0018C964	g_help_message_flag	help message branch (medium)	
 D_0025E328	g_help_pending_entries	help queue pending id (medium)	
 D_L02_001B128C	g_help_prompt_alt_color	color on other button (medium)	
@@ -11988,11 +11988,11 @@ D_L02_001B1260	g_help_prompt_scale	draw scaled object arg (medium)
 D_L11_001A904C	g_ui_l11	the same variable as D_001A8CFC (one address in every level)	
 D_L02_001B1264	g_help_prompt_x	x coordinate (medium)	
 D_L02_001B1268	g_help_prompt_y	label y coordinate (medium)	
-D_001398A8	g_help_unlock_word	cleared in help_unlock_entry (medium)	
+D_001398A8	g_sheepinator_experience	g_weapon_experience[ITEM_SHEEPINATOR]	
 D_001A7B30	g_help_unlocked_flags	help_unlock_entry sets	
 D_L03_001B0F20	g_help_voice_draw_flag	gates draw callback (medium)	
 D_L03_00282078	g_subtitle_state_l03	the same variable as D_00254E78 (one address in every level)	
-D_001A7BED	g_help_voice_suppress_flags	help voice gate (medium)	
+D_001A7BED	g_unlocked_feltzin_system	g_map_unlocked_flags[5]	
 D_L00_001AFBC8	g_helper_hit_position	V2 hit test (medium)	
 D_L02_001B1234	g_maktar_arena_cam_a_dist	assigned to obj x (medium)	
 D_L02_001B1238	g_maktar_arena_cam_a_height	assigned to y (medium)	
@@ -12178,7 +12178,7 @@ D_L00_0025DE00	g_hero_blink_scales	Manipulator.scale of a blink
 D_L00_0025DE70	g_hero_blink_translations	Manipulator.offset of a blink	
 D_L04_001A7CD8	g_hero_enter_state_float_a	REAL stores (medium)	
 D_L04_001A7CDC	g_hero_enter_state_float_b	REAL stores (medium)	
-D_001A7A70	g_hero_event_flags	byte flags set once (medium)	
+D_001A7A70	g_skill_points_from_16	g_skill_points + 16	
 D_L07_001A7DDC	g_hero_extra_animation_id_l07	set_hero_animation arg (medium)	
 D_L22_001A7DDC	g_hero_extra_animation_id_l22	set_hero_animation arg	
 D_L08_001B99C0	g_camera_l08	the same variable as D_001B5200 (one address in every level)	
@@ -12223,7 +12223,7 @@ D_L20_001A8FB4	g_notice_owner_l20	the same variable as D_001A8C64 (one address i
 D_L22_001A8FB4	g_hero_input_block_flag_l22	checked before pad action (medium)	
 D_L08_001A8FF0	g_spherical_world_l08	the same variable as D_001A8CA0 (one address in every level)	
 D_L11_001A8FF4	g_hollow_world_l11	the same variable as D_001A8CA4 (one address in every level)	
-D_001A7B0B	g_hero_input_enabled	gates jump input (medium)	
+D_001A7B0B	g_has_gravity_boots	g_item_owned_flags[19]	
 D_L01_001A9030	g_spherical_world_l01	the same variable as D_001A8CA0 (one address in every level)	
 D_L01_001A9034	g_hollow_world_l01	the same variable as D_001A8CA4 (one address in every level)	
 D_L20_001B2AC4	g_level_loop_count_l20	the same variable as D_001B1684 (one address in every level)	
@@ -12294,11 +12294,11 @@ D_L01_00189F90	g_hero_move_speed_threshold	compared in move state by speed (medi
 D_L07_0025C000	g_hero_move_table	0x70 byte records (medium)	
 D_L00_001B4A00	g_hero_next_anim_buffer	set_hero_animation	
 D_L24_001B8580	g_camera_l24	the same variable as D_001B5200 (one address in every level)	
-D_001A7B0C	g_hero_option_flag	single check (medium)	
+D_001A7B0C	g_has_grindboots	g_item_owned_flags[20]	
 D_L25_001B9200	g_camera_eye_l25	the same variable as D_001B5340 (one address in every level)	
 D_L26_001B8B80	g_camera_eye_l26	the same variable as D_001B5340 (one address in every level)	
 D_L19_001B9A40	g_camera_eye_l19	the same variable as D_001B5340 (one address in every level)	
-D_001A7B2A	g_hero_override_flag	hero state machine gate (medium)	
+D_001A7B2A	g_has_box_breaker	g_item_owned_flags[50]	
 D_L06_001A8A48	g_underwater_tint_default_l06	the same variable as D_L00_001A8A48 (one address in every level)	
 D_L13_001B2444	g_level_loop_count_l13	the same variable as D_001B1684 (one address in every level)	
 D_L18_001B2344	g_level_loop_count_l18	the same variable as D_001B1684 (one address in every level)	
@@ -13160,10 +13160,10 @@ D_L00_001A8F04	g_previous_game_mode_l00	the mode before (was g_input_reset_value
 D_L02_001A9460	g_intro_frame_table	frame table (medium)	
 D_L02_001A9420	g_intro_overlay_quad	DrawQuad arg (medium)	
 D_L02_001B2FE4	g_white_fade_l02	the same variable as D_001B15A4 (one address in every level)	
-D_001A7B00	g_inventory_have_flags	have-flag table comment	
+D_001A7B00	g_has_levitator	g_item_owned_flags[8]	
 D_L25_0029C320	g_ship_items_l25	level 25's copy of g_ship_items	
 D_001A7BA4	g_invert_aim_option	negates rate (medium)	
-D_001A7290	g_iop_block_table	iop_send_block fills (medium)	
+D_001A7290	g_loaded_armor	the armor whose textures are loaded	
 D_0013474C	g_iop_loadfile_magic	memcmp 4 bytes (medium)	
 D_00134684	g_iop_loadfile_reference	compared buffer (medium)	
 D_00134748	g_iop_loadfile_state	reset to -1 (medium)	
@@ -13174,7 +13174,7 @@ D_00140140	g_iop_remote_rpc_client	sceSifBindRpc client
 D_00140180	g_iop_remote_rpc_result	rpc receive buffer	
 D_0010E9E0	g_iop_send_dma_block	iop_send_block dma (medium)	
 D_0018AA58	g_item_aim_angle	compared to 25 (medium)	
-D_001A7A60	g_item_enabled_flags	byte per item id (medium)	
+D_001A7A60	g_skill_points	by SkillPoint, 1 for one that the player has	
 D_001AE4D0	g_item_grid_array_init_a	use in menu code (medium)	
 D_001AE4D8	g_item_grid_array_init_b	use in menu code (medium)	
 D_001AE470	g_item_grid_build_fourth_desc_a	use in menu code (medium)	
@@ -13282,10 +13282,10 @@ D_L19_00265870	g_weapon_table_l19	the same variable as D_00239BA0 (one address i
 D_L20_0026D970	g_weapon_table_l20	the same variable as D_00239BA0 (one address in every level)	
 D_L14_001BF700	g_request_queue_l14	the same variable as D_001BAD40 (one address in every level)	
 D_0026C320	g_item_reward_tables	per map reward id lists (medium)	
-D_001A7B29	g_item_seller_bought_flag	define of seller [1] (medium)	
-D_001A7AFF	g_item_seller_busy	item seller check (medium)	
+D_001A7B29	g_has_qwark_statuette	g_item_owned_flags[49]	
+D_001A7AFF	g_has_armor_magnetizer	g_item_owned_flags[7]	
 D_001A7B61	g_item_seller_done_flag	set in seller update (medium)	
-D_001A7B28	g_item_seller_flags	array, [1] bought (medium)	
+D_001A7B28	g_has_biker_helmet	g_item_owned_flags[48]	
 D_L05_00278A70	g_weapon_table_l05	the same variable as D_00239BA0 (one address in every level)	
 D_L15_00276FF0	g_weapon_table_l15	the same variable as D_00239BA0 (one address in every level)	
 D_L25_002735F0	g_weapon_table_l25	the same variable as D_00239BA0 (one address in every level)	
@@ -13413,7 +13413,7 @@ D_L00_00239020	g_joint_beam_points	BeamPoint xyz glint
 D_L00_00290E00	g_joint_beam_ribbon_points	ribbon vectors scaled	
 D_L00_00291A40	g_joint_beam_scroll_uvs	uv scrolled each frame	
 D_L00_001AF0B0	g_joint_beam_uv_table	BeamUV array	
-D_001A7BDA	g_joint_destroy_flag	update_joint destroy (medium)	
+D_001A7BDA	g_visited_damosel	g_map_visited_flags[18]	
 D_L02_001B0310	g_joint_flare_color	use in function (medium)	
 D_L02_001B0314	g_joint_flare_facing_threshold	use in function (medium)	
 D_L02_001B02E0	g_joint_flare_offset_a	use in function (medium)	
@@ -13611,7 +13611,7 @@ D_US2_001AB9D0	g_last_window_value	use in source (medium)
 D_001BA540	g_late_draw_callback_args	arg per late callback	
 D_001B1614	g_late_draw_callback_count	count in late callback loop	
 D_001BA440	g_late_draw_callbacks	fn array run in late callbacks	
-D_L00_00220DA0	g_equipment_pieces_l00	the same variable as D_00214920 (one address in every level)	
+D_L00_00220DA0	g_ship_parts_l00	the same variable as D_00214920 (one address in every level)	
 D_L00_001FDA80	g_paths_l00	the same variable as D_001F1700 (one address in every level)	
 D_L20_001B22A0	g_launch_platform_direction	vec_scale_to_length dir (medium)	
 D_L20_001B227C	g_launch_platform_gravity	verticalSpeed decrement (medium)	
@@ -13711,15 +13711,15 @@ D_L07_002A4100	g_level_entry_table	declared only (medium)
 D_0013958F	g_level_event_byte	declared only (medium)	
 D_001395C9	g_level_event_flag	set to 1 (medium)	
 D_0019B3D2	g_level_event_flag_2	checked for map 14 (medium)	
-D_001A7BCD	g_level_event_flag_3	single byte test (medium)	
+D_001A7BCD	g_visited_feltzin_system	g_map_visited_flags[5]	
 D_L04_001B0BBC	g_level_event_flag_l04	set 0 tested (medium)	
 D_001395DA	g_level_event_flag_b	set to 1 (medium)	
 D_0013960F	g_level_event_flag_c	condition flag (medium)	
 D_US2_001A9050	g_level_event_state	use in source (medium)	
 D_L00_001B1E80	g_moby_class_count_l00	the same variable as D_001B1B40 (one address in every level)	
 D_0013978C	g_level_flag_byte	read into flag (medium)	
-D_001A7B0D	g_level_flag_byte_2	single check (medium)	
-D_001A7BD8	g_level_flag_bytes	byte array macros (medium)	
+D_001A7B0D	g_has_glider	g_item_owned_flags[21]	
+D_001A7BD8	g_visited_snivelak	g_map_visited_flags[16]	
 D_L01_001395B8	g_level_flag_table	bits set per slot	
 D_00194158	g_level_flag_word	zero check (medium)	
 D_L00_001A8A48	g_underwater_tint_default	zeroed in decider (medium)	
@@ -13812,9 +13812,9 @@ D_L00_001ACE90	g_level_pointer_table_l00	int array slot assigned pointer (medium
 D_L01_002A4420	g_level_pointer_table_l01	declared only void* array (medium)	
 D_L12_001B2EA8	g_level_pointer_unused	declared only (medium)	
 D_L11_001A903C	g_scene_trigger_flag_l11	the same variable as D_001A8CEC (one address in every level)	
-D_001A7A72	g_level_progress_flag_a	level progress flag (medium)	
-D_001A7A74	g_level_progress_flag_b	level progress flag (medium)	
-D_0019B278	g_level_progress_flags	bytes per map index	
+D_001A7A72	g_skill_point_wrench_ninja_2	g_skill_points[18]	
+D_001A7A74	g_skill_point_bye_bye_birdies	g_skill_points[20]	
+D_0019B278	g_platinum_bolts	bytes per map index	
 D_L13_001B2938	g_moby_group_count_l13	the same variable as D_001B1B78 (one address in every level)	
 D_L20_001BDCF0	g_level_progress_stage_l20	compared to 5 (medium)	
 D_L13_001A8F00	g_current_game_mode_l13	the same variable as D_001A8BB0 (one address in every level)	
@@ -13842,7 +13842,7 @@ D_L01_0021D840	g_level_state_l01	rac1's current_level_state (was g_level_l01_sav
 D_L17_0021EBB0	g_level_checkpoint_l17	rac1's checkpoint_level_state (was g_level_l17_save_state)	
 D_L01_0021E4B0	g_level_checkpoint_l01	rac1's checkpoint_level_state (was g_level_save_state_backup)	
 D_L02_001B3FD0	g_level_saved_fov_scale	copied to/from fovScale (medium)	
-D_L00_001B15DC	g_level_saved_value_l00	returned by getter (medium)	
+D_L00_001B15DC	g_cam_skip_look_l00	returned by getter (medium)	
 D_L05_001A9CD8	g_level_saved_value_l05	saved value released	
 D_L26_0027E310	g_level_scratch_buffer	output buffer bytes (medium)	
 D_L02_001A9010	g_arena_active_l02	the same variable as D_001A8CC0 (one address in every level)	
@@ -14257,7 +14257,7 @@ D_001A7B80	g_map_mode_flags	byte[5] picks map toc file list (medium)
 D_0018D2F8	g_map_occlusion_buffer	passed to map_decode_occlusion (medium)	
 D_0018D278	g_map_occlusion_data	2K per level map data	
 D_L00_001C93C8	g_map_occlusion_flag	tested in map_decode_occlusion (medium)	
-D_001A7AFD	g_map_overlay_flag	adds 0x100 to id (medium)	
+D_001A7AFD	g_has_mapper	g_item_owned_flags[5]	
 D_00256028	g_map_overlay_pairs	int pairs copied to overlay (medium)	
 D_001A95C0	g_map_pan_origin_x	pan zoom min x (medium)	
 D_001A95C4	g_map_pan_origin_y	pan zoom min y (medium)	
@@ -14475,8 +14475,8 @@ D_L00_001AA830	g_map_id_list_l00	the same variable as D_001AA4F0 (one address in
 D_L05_001AA770	g_map_id_list_l05	the same variable as D_001AA4F0 (one address in every level)	
 D_L05_0021D7F0	g_menu_item_list_2_l05	InitEntry12 array	
 D_L11_0029E610	g_menu_item_payload	assigned to menu row payload (medium)	
-D_00259F58	g_menu_item_table_first	s16 item table used by help and radial menu (medium)	
-D_00259CE0	g_menu_item_table_second	s16 item table used by help and item menus (medium)	
+D_00259F58	g_weapons_page_items	the cells of the weapons page	
+D_00259CE0	g_gadgets_page_items	the cells of the gadgets page	
 D_001AE1E8	g_menu_list_alternate_colour	use in menu code	
 D_001F2974	g_menu_list_busy_flag	menu list update checks zero (medium)	
 D_L12_002881D0	g_menu_list_callback	callback assign (medium)	
@@ -14575,7 +14575,7 @@ D_L00_001AC598	g_menu_state_word_a	zeroed in menu_reset_state (medium)
 D_L00_001AC59C	g_level_random_object_index	zeroed in menu_reset_state (medium)	
 D_001395C1	g_menu_status_bytes	all-set check (medium)	
 D_001395D5	g_menu_status_flag	checked nonzero (medium)	
-D_001A7BD5	g_menu_status_flag_2	menu status select (medium)	
+D_001A7BD5	g_visited_boldan	g_map_visited_flags[13]	
 D_L24_001B1B74	g_menu_chunk_flags_l24	the same variable as D_001B1F54 (one address in every level)	
 D_L24_001B1B70	g_menu_chunk_table_l24	the same variable as D_001B1F50 (one address in every level)	
 D_001ABBA0	g_menu_text_a	menu->text (medium)	
@@ -14804,7 +14804,7 @@ D_L12_001B2EB8	g_moby_group_count_l12	the same variable as D_001B1B78 (one addre
 D_001B1D40	g_moby_group_current	current moby in group (medium)	
 D_001B1D38	g_moby_group_cursor	group iteration pointer (medium)	
 D_001B359C	g_moby_pool_start_alt3	the same variable as D_001B1B5C (one address in every level)	
-D_0019B2E8	g_moby_group_flags	group plus map times 16	
+D_0019B2E8	g_saved_mission_flags	group plus map times 16	
 D_001B1D3C	g_moby_group_index	group moby index (medium)	
 D_001EE5A0	g_moby_group_lists	list per group	
 D_L08_001FB660	g_moby_group_lists_l08	the same variable as D_001EE5A0 (one address in every level)	
@@ -14838,7 +14838,7 @@ D_L00_001B18DC	g_moby_spare_start_l00	the same variable as D_001B159C (one addre
 D_001A8630	g_moby_marker_max_alpha	marker color alpha cap (medium)	
 D_001B1B74	g_moby_draw_distance	set to constant at load (medium)	
 D_00214F90	g_space_mission_state	int words follower hazards (medium)	
-D_0019B4A8	g_moby_nibble_table	per map nibble lookup (medium)	
+D_0019B4A8	g_moby_kill_counts	4 bits for each moby of each level: how often it was destroyed, up to 7	
 D_L00_001B1E40	g_moby_blend_slot_ages_l00	the same variable as D_001B1B00 (one address in every level)	
 D_L00_001B1E00	g_moby_blend_slots_l00	the same variable as D_001B1AC0 (one address in every level)	
 D_L00_001B0BE0	g_moby_offset_point_vec	vector arg for world point (medium)	
@@ -14892,7 +14892,7 @@ D_L20_001FBEE0	g_target_list_l20	the same variable as D_L00_001FACE0 (one addres
 D_L02_001B0FB0	g_moby_turn_angle_deg	turn angle degrees	
 D_L02_001B0FAC	g_moby_turn_max_angle_deg	angle diff limit degrees	
 D_L02_001B0FA8	g_moby_turn_max_distance	distance compare to enemy	
-D_001A7BD0	g_moby_update_inhibit_flag	skips moby update (medium)	
+D_001A7BD0	g_visited_tabora	g_map_visited_flags[8]	
 D_001A8A48	g_modal_clear_flag	set to zero (medium)	
 D_001A8A40	g_modal_counter	decremented counter (medium)	
 D_001A8A78	g_modal_distance	step toward target (medium)	
@@ -14902,7 +14902,7 @@ D_001A8A60	g_modal_timer	decremented to zero (medium)
 D_001B1694	g_mode_change_flag	set on mode change (medium)	
 D_001A8C7C	g_mode_fade_scale	approach 1.2 (medium)	
 D_001ADE28	g_mode_option_text	OptionTriple modeText	
-D_001A7A1C	g_mode_setting_value	returned by mode_get_setting (medium)	
+D_001A7A1C	g_moonstones	moonstones that the player carries	
 D_001AA100	g_game_mode_stack_depth	index into mode stack (was g_mode_stack_depth)	
 D_L06_001AC790	g_model_compare_value	model field compare (medium)	
 D_L00_001B0648	g_model_trail_params	int[3] to trails spawn (medium)	
@@ -14974,7 +14974,7 @@ D_L17_001B0254	g_motion_sway_period	360 over value (medium)
 D_L17_001B0258	g_motion_tilt_period	360 over value (medium)	
 D_L00_001B0464	g_move_friction_step	step in moby_move_with_friction (medium)	
 D_L19_001B2628	g_death_height_l19	the same variable as D_L00_001B1AE8 (one address in every level)	
-D_001A7B2F	g_mover_trigger_flag	mover update (medium)	
+D_001A7B2F	g_has_hypnomatic	g_item_owned_flags[55]	
 D_L19_001C9FC0	g_level_chunks_l19	the same variable as D_001C4F40 (one address in every level)	
 D_001B23D4	g_movie_audio_buffer	audio blocks	
 D_0026185A	g_movie_availability_table	entry table for availability (medium)	
@@ -15221,7 +15221,7 @@ D_001A9720	g_nibble_weights_table	copied to nibble_weights (medium)
 D_L10_001B1444	g_no_first_completion_flag	from uses	
 D_L08_001AC5E0	g_normalize_length_vec	vector normalize arg (medium)	
 D_L18_001BFC40	g_coll_hit_normal_l18	the same variable as D_001BAFC0 (one address in every level)	
-D_001A7BD3	g_npc_talk_flag	talking npc update (medium)	
+D_001A7BD3	g_visited_joba	g_map_visited_flags[11]	
 D_L00_001AFED0	g_nuke_aim_query_config_l00	AimQueryConfig copied (medium)	
 D_L04_001B01B0	g_nuke_aim_query_config_l04	copied config struct	
 D_L00_001AFECC	g_nuke_fall_speed	scaled by 1/60 (medium)	
@@ -15323,9 +15323,9 @@ D_L06_001B0070	g_ocean_uv_speeds	uv scroll velocity
 D_001ADE20	g_on_off_option_text	OptionPair onOffText	
 D_001ADDD0	g_on_off_text_ids	pair toggleText	
 D_L02_001A903C	g_scene_trigger_flag_l02	the same variable as D_001A8CEC (one address in every level)	
-D_001A7A6B	g_one_shot_trigger_done	set once (medium)	
+D_001A7A6B	g_skill_point_moving_violation	g_skill_points[11]	
 D_001ADDE0	g_widescreen_screen_prompt_ids	prompt_bar_init arg	
-D_001A7A6F	g_oozla_intro_done	intro trigger once (medium)	
+D_001A7A6F	g_skill_point_smash_and_grab	g_skill_points[15]	
 D_L01_001A9464	g_oozla_intro_frame_end	compared with intro frame (medium)	
 D_L01_001A9460	g_oozla_intro_frame_start	compared with intro frame (medium)	
 D_L01_001B2088	g_level_frame_count_l01	the same variable as D_001B1688 (one address in every level)	
@@ -15335,7 +15335,7 @@ D_L01_001B1D7C	g_open_air_blend	sound blend fraction
 D_001A7B9E	g_option_flag_a	sda byte flag pointer (medium)	
 D_001A7BBA	g_option_flag_b	sda byte flag pointer (medium)	
 D_001A7C1E	g_option_flag_c	sda byte flag pointer (medium)	
-D_001A7BB2	g_option_toggle_b	two_toggle_b_draw index (medium)	
+D_001A7BB2	g_vibration_option	two_toggle_b_draw index (medium)	
 D_US2_001A7BB8	g_option_toggles	use in source (medium)	
 D_001ABA78	g_options_menu_corners	MenuCorners	
 D_L20_001B3904	g_orb_alpha_scale	multiplied into alpha (medium)	
@@ -15344,7 +15344,7 @@ D_L20_001B38E0	g_orb_arm_denominators	arm denominators (medium)
 D_L20_001B38B0	g_orb_arm_numerators	arm draw values (medium)	
 D_L20_00234880	g_orb_arm_vectors	Vector 8x25 filled by spawn (medium)	
 D_L00_001AF8F0	g_orb_burst_pending	flag cleared (medium)	
-D_001A7A1A	g_orb_counter	incremented in orb_update (medium)	
+D_001A7A1A	g_crystals	crystals or moonstones that the player carries	
 D_L00_001AF8F4	g_orb_delay_time	time int (medium)	
 D_L00_001AF8CC	g_orb_duration_frames	duration ushort (medium)	
 D_L08_001AFEDC	g_orb_ease_rate	ease toward 1 (medium)	
@@ -15486,7 +15486,7 @@ D_L30_0025CEB0	g_palette_copy	memcpy 0x400 (medium)
 D_L30_001BE9C0	g_palette_row_table	PaletteRow	
 D_001B15FC	g_palette_upload_count	index into upload slots below 64 (medium)	
 D_L03_001B0160	g_panel_line_coords	coordinate table	
-D_001A7A7C	g_panel_line_flag	two line panel (medium)	
+D_001A7A7C	g_skill_point_operate_heavy_machinery	g_skill_points[28]	
 D_L03_001B0154	g_panel_param_c	panel float (medium)	
 D_L03_001B0158	g_panel_param_d	panel float (medium)	
 D_L03_001B014C	g_panel_text_x	x position (medium)	
@@ -15852,7 +15852,7 @@ D_L22_001AFA08	g_player_slot_flag_hero	slot pointer (medium)
 D_L22_001AFA0C	g_player_slot_flag_other	slot pointer (medium)	
 D_0018BDD0	g_player_state	PlayerState struct	
 D_L18_00189E20	g_player_state_l18	guard and mode fields	
-D_001A7A10	g_player_state_shorts	short array, element 4 tex index (medium)	
+D_001A7A10	g_missed_experience	experience that comes in small parts with each kill	
 D_001A7A00	g_player_stats	stats word array	
 D_L23_001B36C0	g_player_target_point	vector from player pos (medium)	
 D_L05_00221D3C	g_player_view_mode	compared to 1 (medium)	
@@ -15920,7 +15920,7 @@ D_001AD800	g_preview_start_frames_b	assigned to frames (medium)
 D_001AD804	g_preview_start_frames_c	assigned to frames (medium)	
 D_001AD7E8	g_preview_timer	counts up to 181 (medium)	
 D_00139629	g_previous_map_index	set to map index (medium)	
-D_L00_001B19C0	g_last_map_index_l00	the same variable as D_001B1680 (one address in every level)	
+D_L00_001B19C0	g_next_level_l00	the same variable as D_001B1680 (one address in every level)	
 D_L00_001B25A4	g_previous_pad_pressed	prev pad pressed bits	
 D_L17_001A7C88	g_str_debug_message_l17	the same variable as D_L00_001A7C88 (one address in every level)	
 D_L19_001A7C80	g_price_flags	indexed 0xF price choice (medium)	
@@ -15934,7 +15934,7 @@ D_L04_001BFAC0	g_collision_hit_l04	the same variable as D_001BAF80 (one address 
 D_L10_001BFB00	g_coll_hit_normal_l10	the same variable as D_001BAFC0 (one address in every level)	
 D_L18_001B1C4C	g_probe_threshold	compared to state field (medium)	
 D_001AD9E8	g_progress_bar_context	hud progress bar context (medium)	
-D_001A7BE0	g_progress_flag	voice line progress (medium)	
+D_001A7BE0	g_visited_ship_shack	g_map_visited_flags[24]	
 D_0013977C	g_progress_flags_a	bit mask check (medium)	
 D_00139780	g_progress_flags_b	bit mask check (medium)	
 D_00139788	g_progress_flags_c	bit 2 check (medium)	
@@ -16320,7 +16320,7 @@ D_L03_001B0144	g_remote_view_angle	angle degrees (medium)
 D_001395C0	g_remote_view_done_flag	set at cleanup (medium)	
 D_L03_001B0148	g_remote_view_fov	stored in camera (medium)	
 D_L03_001B0140	g_remote_view_index	current view	
-D_001A7B26	g_removal_trigger_flag	triggered removal (medium)	
+D_001A7B26	g_has_tractor_beam	g_item_owned_flags[46]	
 D_L00_001B2510	g_render_class_slot_count	capped at 0x7F (medium)	
 D_001B19A0	g_mission_flags	flag bytes by command key (medium)	
 D_001B1F10	g_render_flag_byte	set 0 or 1 (medium)	
@@ -16385,9 +16385,9 @@ D_001A8698	g_reward_cap_table	scales reward per map (medium)
 D_00188610	g_reward_counts	per reward slot counter (medium)	
 D_L10_001B355C	g_reward_kind	indexes completion counts, set to kind	
 D_L10_001B1F64	g_white_fade_l10	the same variable as D_001B15A4 (one address in every level)	
-D_001B1D30	g_reward_moby_slots	RewardMoby pointer pair (medium)	
-D_001A8688	g_reward_scale_table_a	nibble lookup reward (medium)	
-D_001A8690	g_reward_scale_table_b	nibble lookup reward (medium)	
+D_001B1D30	g_shared_reward_bosses	mobys whose experience goes to all weapons that hit them	
+D_001A8688	g_experience_percent_by_kills	by g_moby_kill_counts	
+D_001A8690	g_experience_percent_by_kills_2	for a moby with bit 8 in g_moby_kill_counts	
 D_001A9E70	g_arena_challenge_index	index into slot tables, -1 none (medium)	
 D_L10_002A3C70	g_ship_items_l10	level 10's copy of g_ship_items	
 D_L13_002AA9F0	g_reward_switch_links	per map per idx lists (medium)	
@@ -16395,7 +16395,7 @@ D_L10_001B1448	g_reward_table_first	from uses (medium)
 D_L10_001B146C	g_reward_table_fourth	from uses (medium)	
 D_L10_001B1454	g_reward_table_second	from uses (medium)	
 D_L10_001B1460	g_reward_table_third	from uses (medium)	
-D_001F1B78	g_reward_weight_table	56 weights per slot (medium)	
+D_001F1B78	g_boss_damage_by_item	for the two bosses of g_reward_moby_slots: which item did how much damage	
 D_L01_001B04F4	g_ribbon_alpha_scale	multiplies angle for alpha (medium)	
 D_L08_001FF680	g_particle_texture_table_l08	the same variable as D_001F2540 (one address in every level)	
 D_L01_001B04E0	g_ribbon_blend_a_l01	blend bits 0 (medium)	
@@ -16838,7 +16838,7 @@ D_L04_001B2E84	g_running_total	add to total
 D_L00_001B0430	g_same_kind_min_distance	distance compare	
 D_L11_001B1138	g_saur_beast_beam_uv_u	uv u table (medium)	
 D_L11_001B113C	g_saur_beast_beam_uv_v	uv v table (medium)	
-D_00139648	g_save_baseline_count	returned count (medium)	
+D_00139648	g_spent_platinum_bolts	returned count (medium)	
 D_001393F0	g_save_card_result	save menu result (medium)	
 D_00261108	g_page_title_save_question	SaveScreen compared to screen (medium)	
 D_002613B8	g_page_save_at_end_question	SaveScreen alt confirm (medium)	
@@ -17573,7 +17573,7 @@ D_0025C024	g_skill_menu_flag_targets	skill points list input (medium)
 D_0025C094	g_skill_menu_text_slot	text from skill table (medium)	
 D_L06_00287AC8	g_subtitle_state_l06	the same variable as D_00254E78 (one address in every level)	
 D_L06_001B0BB8	g_skill_point_zone_entered	set in cuboid (medium)	
-D_001A7B1F	g_skill_point_zone_flag	skill point zone (medium)	
+D_001A7B1F	g_has_thermanator	g_item_owned_flags[39]	
 D_001AB9FC	g_skill_points_cursor	wraps 0..29	
 D_0026CF18	g_skill_text_entries	text ids per skill entry (medium)	
 D_L02_001B3B20	g_sky_data_l02	the same variable as D_001B20C0 (one address in every level)	
@@ -17623,7 +17623,7 @@ D_PAL_001B09F0	g_slot_u_increment	added to slot u (medium)
 D_002A1800	g_ship_items_alt	the same variable as D_00262940 (one address in every level)	
 D_L04_001BCE48	g_fading_text_layouts_l04	the same variable as D_001B8308 (one address in every level)	
 D_001AA3D8	g_slow_fade_scale	FastVecScale factor (medium)	
-D_001B1680	g_last_map_index	set by small value refresh (medium)	
+D_001B1680	g_next_level	set by small value refresh (medium)	
 D_L00_002A2870	g_small_effect_template	small template in effect spawn (medium)	
 D_001AE138	g_small_list_menu_data	use in menu code (medium)	
 D_001AE130	g_small_list_row_spacing	use in menu code (medium)	
@@ -18327,12 +18327,12 @@ D_L23_002A6390	g_star_quad_vertices	TI16 vertex table (medium)
 D_L23_001B1BD4	g_star_size_max	random range high (medium)	
 D_L23_001B1BD0	g_star_size_min	random range low (medium)	
 D_L23_001B1BCC	g_star_spin_speed	scaled into spin angle (medium)	
-D_001A7B16	g_start_grant_flag_a	checked in grant items (medium)	
-D_001A7B22	g_start_grant_flag_b	checked in grant items (medium)	
-D_001A7B27	g_start_grant_flag_c	checked in grant items (medium)	
+D_001A7B16	g_has_lancer	g_item_owned_flags[30]	
+D_001A7B22	g_has_gravity_bomb	g_item_owned_flags[42]	
+D_001A7B27	g_has_megacorp_helmet	g_item_owned_flags[47]	
 D_001A7B36	g_start_grant_value	set in grant items (medium)	
 D_001A7B69	g_start_grant_value_next	set in grant items (medium)	
-D_001A7AFE	g_starting_items_granted	set in grant starting items (medium)	
+D_001A7AFE	g_has_commando_suit	g_item_owned_flags[6]	
 D_L00_001A8FC8	g_startup_anim_param	set -0.25 at startup (medium)	
 D_L00_0022F600	g_startup_anim_slots_l00	the same variable as D_0021F080 (one address in every level)	
 D_L00_002A0E60	g_startup_table	StartupTable in startup anims	
@@ -18348,7 +18348,7 @@ D_L00_00238DF0	g_state_reset_words_b	139 words reset (medium)
 D_0018CC7C	g_state_update_id	set 65535 (medium)	
 D_0018C360	g_statistics_table	Statistics array	
 D_001397E0	g_status_bit_words	bit mask check (medium)	
-D_001A7B08	g_status_flag_b	paired with status byte (medium)	
+D_001A7B08	g_has_sheepinator	g_item_owned_flags[16]	
 D_00134674	g_stderr_buffer_cursor	tty buffer pointer	
 D_00134670	g_stderr_buffer_len	tty buffer count	
 D_0013466C	g_stdout_buffer_cursor	tty buffer pointer	
@@ -19055,7 +19055,7 @@ D_L01_001AFDD0	g_swamp_beast_angular_step_param	angular step (medium)
 D_L01_001AFDB0	g_swamp_beast_anim_blend_frames	anim_start_blended arg (medium)	
 D_L01_001AFDC0	g_swamp_beast_move_step_param	movement step (medium)	
 D_L01_001AFDB8	g_swamp_beast_speed_param	velocity scale (medium)	
-D_001A7B1C	g_swamp_cutscene_flag	swamp monster cutscene (medium)	
+D_001A7B1C	g_has_dynamo	g_item_owned_flags[36]	
 D_L01_001AFEB4	g_swamp_monster_aim_angle_a	turn angle degrees (medium)	
 D_L01_001AFEB8	g_swamp_monster_aim_angle_b	turn angle degrees (medium)	
 D_L01_001AFEB0	g_swamp_monster_aim_angle_mid	turn angle degrees (medium)	
@@ -20772,7 +20772,7 @@ D_L02_001AFEA0	g_trigger_boxes	L02Boxes cast (medium)
 D_L11_002B7800	g_trigger_entry_lists_by_map	lists per map and index (medium)	
 D_L17_002A0E60	g_trigger_entry_table	indexed by map and idx	
 D_L22_001A903C	g_trigger_event_flag	set to 1 (medium)	
-D_001A7A78	g_trigger_event_flags	trigger event bytes (medium)	
+D_001A7A78	g_skill_points_from_24	g_skill_points + 24	
 D_L22_001B2128	g_trigger_event_list_head	linked list head (medium)	
 D_L07_001B1540	g_trigger_explode_part_bytes_a	arg to explode_into_pieces (medium)	
 D_L07_001B1538	g_trigger_explode_part_bytes_b	arg to explode_into_pieces (medium)	
@@ -20781,7 +20781,7 @@ D_L07_001B1560	g_trigger_explode_sound_slot	signed slot shifted into mask (mediu
 D_L18_0021DB40	g_level_state_l18	rac1's current_level_state (was g_trigger_flag_tables)	
 D_L03_0021EA30	g_level_checkpoint_l03	rac1's checkpoint_level_state (was g_trigger_l03_flags)	
 D_L18_0021E7B0	g_level_checkpoint_l18	rac1's checkpoint_level_state (was g_trigger_l18_flags)	
-D_001A7A7B	g_trigger_group_byte	group id reread comment (medium)	
+D_001A7A7B	g_skill_point_safety_deposit	g_skill_points[27]	
 D_0018CCD0	g_trigger_id_word	set 0xFFFF (medium)	
 D_L22_001B220C	g_trigger_link_table_l22	indexed by link<<7 (medium)	
 D_L23_001B288C	g_trigger_link_table_l23	entries of 128 bytes (medium)	
@@ -20946,11 +20946,11 @@ D_001B2028	g_unlock_code_input	unlock code directions
 D_001ABCA0	g_unlock_code_length	count to 20	
 D_00261C08	g_unlock_code_table	unlock code compare (medium)	
 D_0025EBD0	g_unlock_entry_slots	slot fields set by unlock progress (medium)	
-D_001A7BC9	g_unlock_flag_a	ResidentFlag value menu icons (medium)	
-D_001A7BCA	g_unlock_flag_b	ResidentFlag value menu icons (medium)	
-D_001A7BCB	g_unlock_flag_c	ResidentFlag value menu icons (medium)	
-D_001A7BCC	g_unlock_flag_d	ResidentFlag value menu icons (medium)	
-D_001A7BCE	g_unlock_flag_e	ResidentFlag value menu icons (medium)	
+D_001A7BC9	g_visited_oozla	g_map_visited_flags[1]	
+D_001A7BCA	g_visited_maktar_nebula	g_map_visited_flags[2]	
+D_001A7BCB	g_visited_endako	g_map_visited_flags[3]	
+D_001A7BCC	g_visited_barlow	g_map_visited_flags[4]	
+D_001A7BCE	g_visited_notak	g_map_visited_flags[6]	
 D_L00_001AA8C2	g_unlock_icon_state_a	set 3 or 0 by unlock flag (medium)	
 D_L00_001AA8DA	g_unlock_icon_state_b	set 3 or 0 by unlock flag (medium)	
 D_L00_001AA8F2	g_unlock_icon_state_c	set 3 or 0 by unlock flag (medium)	
@@ -20960,8 +20960,8 @@ D_001AB29C	g_unlock_text_ids	text ids by unlock
 D_001AB9EC	g_unlockable_options_cursor	wraps 0..11	
 D_001ABCD0	g_unlockable_shop_table	ShopEntry	
 D_001A7A40	g_cheats	indexed by shop item (medium) (was g_unlocked_item_flags)	
-D_001A7AFB	g_unused_byte_a	declared only (medium)	
-D_001A7AFC	g_unused_byte_b	declared only (medium)	
+D_001A7AFB	g_has_thruster_pack	g_item_owned_flags[3]	
+D_001A7AFC	g_has_hydro_pack	g_item_owned_flags[4]	
 D_001B3620	g_unused_byte_buffer	declared only char array (medium)	
 D_001A7B32	g_unused_byte_c	declared only (medium)	
 D_001A7B33	g_unused_byte_d	declared only (medium)	
@@ -21346,7 +21346,7 @@ D_L13_001A8FB4	g_notice_owner_l13	the same variable as D_001A8C64 (one address i
 D_L19_001B0A60	g_warp_sequence_state	0 1 2 state (medium)	
 D_L19_001A8FB4	g_notice_owner_l19	the same variable as D_001A8C64 (one address in every level)	
 D_L19_001B1EBC	g_warp_trigger_blend_rate	approach 1.0 (medium)	
-D_001A7BDC	g_warp_trigger_flags	warp trigger update (medium)	
+D_001A7BDC	g_visited_yeedil	g_map_visited_flags[20]	
 D_L19_001B1EC0	g_warp_trigger_height_range	fabs z compare (medium)	
 D_L19_001B1EC8	g_warp_trigger_lift_rate	object z decrement (medium)	
 D_L19_001B1EB0	g_warp_trigger_radius	distance compare (medium)	
@@ -21669,7 +21669,7 @@ D_001B17C0	g_areas	record table for target pick (medium)
 D_L00_001B14F8	g_weapon_view_reset_param_a	reset call arg (medium)	
 D_L00_001B14FC	g_weapon_view_reset_param_b	reset call arg (medium)	
 D_L00_001BB040	g_weapon_view_state	State with motion and view (medium)	
-D_001A7BB3	g_weapon_wheel_enabled	gates wheel update (medium)	
+D_001A7BB3	g_quick_select_pauses	gates wheel update (medium)	
 D_001B18F8	g_weapon_wheel_open_frame	frame counter stored (medium)	
 D_001B1900	g_weapon_wheel_selected	selected weapon stored	
 D_001B18A2	g_weapon_wheel_slot_five	checked for choice 5 (medium)	
@@ -22518,8 +22518,8 @@ func_US2_L14_00428BC0	guard_update_l14_us2	US2 version of guard_l14_update (func
 func_PAL_L12_00417C90	guard_switch_animation_pal	PAL version of guard_switch_animation (func_L12_00412E50; carry: changed)	
 func_PAL_L03_003CBB00	held_platform_move_by_input_pal	PAL version of held_platform_move_by_input (func_L03_003C7AC0; carry: changed)	
 func_PAL_L00_003A0730	helipack_update_pal	PAL version of helipack_update (func_L00_0039D378; carry: changed)	
-func_PAL_00288E20	help_show_message_for_id_pal	PAL version of help_show_message_for_id (func_00288508; carry: changed)	
-func_US2_00288F30	help_show_message_for_id_us2	US2 version of help_show_message_for_id (func_00288508; carry: changed)	
+func_PAL_00288E20	item_show_message_pal	PAL version of help_show_message_for_id (func_00288508; carry: changed)	
+func_US2_00288F30	item_show_message_us2	US2 version of help_show_message_for_id (func_00288508; carry: changed)	
 func_PAL_L00_003BBD00	helper_update_hit_test_pal	PAL version of helper_update_hit_test (func_L00_003B8158; carry: changed)	
 func_PAL_L07_00324F58	hero_adjust_jump_speed_to_target_pal	PAL version of hero_adjust_jump_speed_to_target (func_L07_00323038; carry: changed)	
 func_PAL_L05_0037D3D0	hero_apply_damage_pal	PAL version of hero_apply_damage (func_L05_0037AC80; carry: changed)	
@@ -22849,7 +22849,7 @@ func_PAL_00292F00	load_disc_table_entry_for_draw_pal	PAL version of load_disc_ta
 func_PAL_002948A8	load_parts_set_from_disc_pal	PAL version of load_parts_set_from_disc (func_00293F98; carry: changed)	
 func_PAL_L00_003062B0	load_queue_level_data_chunk_pal	PAL version of load_queue_level_data_chunk (func_L00_003046D0; carry: changed)	
 func_PAL_002B8838	load_read_disc_with_pause_pal	PAL version of load_read_disc_with_pause (func_002B7C80; carry: changed)	
-func_PAL_L00_00305110	load_scene_chunk_pal	PAL version of load_scene_chunk (func_L00_00303530; carry: changed)	
+func_PAL_L00_00305110	level_load_chunk_pal	PAL version of load_scene_chunk (func_L00_00303530; carry: changed)	
 func_PAL_L08_003D7A28	lock_on_target_tracker_update_pal	PAL version of lock_on_target_tracker_update (func_L08_003D39F0; carry: changed)	
 func_PAL_L26_00411C98	looping_effect_update_pal	PAL version of looping_effect_update (func_L26_0040C8A8; carry: changed)	
 func_PAL_00295DD0	map_reset_cache_and_reload_pal	PAL version of map_reset_cache_and_reload (func_002954C0; carry: changed)	
@@ -22867,7 +22867,7 @@ func_US2_0033C588	map_screen_update_layout_us2	US2 version of map_screen_update_
 func_PAL_00295820	map_setup_screen_pal	PAL version of map_setup_screen (func_00294F10; carry: changed)	
 func_US2_002957C0	map_setup_screen_us2	US2 version of map_setup_screen (func_00294F10; carry: changed)	
 func_PAL_L06_00448CF0	marker_update_pulse_pal	PAL version of marker_update_pulse (func_L06_00444168; carry: changed)	
-func_US2_002AF9C8	math_is_value_within_step_us2	US2 version of math_is_value_within_step (func_002AEB60; carry: changed)	
+func_US2_002AF9C8	moby_anim_passes_us2	US2 version of math_is_value_within_step (func_002AEB60; carry: changed)	
 func_PAL_00299898	mc_update_state_pal	PAL version of mc_update_state (func_00298F00; carry: changed)	
 func_US2_00299CF0	mc_update_state_us2	US2 version of mc_update_state (func_00298F00; carry: changed)	
 func_PAL_L01_0039C590	megacorp_vendor_logo_update_pal	PAL version of megacorp_vendor_logo_update (func_L01_00399170; carry: changed)	
@@ -23999,7 +23999,7 @@ func_US2_L18_00317D10	UpdateDamoselTimedExplosions_us2	copy of func_L18_003170F8
 func_PAL_L03_00422624	UpdateEndakoPathActor_pal	counterpart func_L03_0041D258	
 func_US2_L03_0041E914	UpdateEndakoPathActor_us2	counterpart func_L03_0041D258 same body (rivet bot)	
 func_PAL_L03_004211B8	UpdateEndakoRespawningEnemy_pal	counterpart func_L03_0041BE50	
-func_US2_002E72D8	UpdateEquipmentPieces_us2	copy of func_002E64A0	
+func_US2_002E72D8	ship_update_parts_us2	copy of func_002E64A0	
 func_PAL_L00_003EBF24	UpdateFadingMobyList_pal	file comment says copy of 003E7C88	
 func_PAL_L05_0041E5C8	UpdateFeltzinProjectile_pal	v1.01 00419888 named	
 func_PAL_L19_0043054C	UpdateGrelbinCharacterLookAt_pal	file header: PAL copy of UpdateGrelbinCharacterLookAt	
@@ -25070,8 +25070,8 @@ func_US2_00298AA8	map_draw_class_markers_us2	pulsing map markers per moby class 
 func_US2_0029D1A8	map_screen_draw_call_us2	forwards to map_screen_draw	
 func_US2_0029D1D8	map_screen_update_layout_call_us2	forwards to map_screen_update_layout	
 func_US2_L08_003326F0	math_is_value_within_half_step_us2	v2.00 copy of func_002AEB60, scaled step 0.5	
-func_PAL_002AF6C0	math_is_value_within_step_pal	PAL copy of math_is_value_within_step	
-func_PAL_002A9FA0	math_ping_pong_blend_values_pal	PAL copy of math_ping_pong_blend_values	
+func_PAL_002AF6C0	moby_anim_passes_pal	PAL copy of math_is_value_within_step	
+func_PAL_002A9FA0	color_ping_pong_pal	PAL copy of math_ping_pong_blend_values	
 func_PAL_002EE490	math_split_time_into_parts_pal	PAL copy of func_002ED578	
 func_PAL_L01_003D2900	math_step_damped_spring_pal	PAL copy of math_step_damped_spring	
 func_PAL_00308AB0	megaturret_fire_shot_pal	PAL copy of func_00307808	
@@ -25914,7 +25914,7 @@ func_PAL_L11_0042F390	saur_beast_walk_to_target_pal	called by tribe_fighter_upda
 func_PAL_L00_0030BA80	save_build_file_names_pal	copy of func_00298BB8	
 func_US2_00299998	save_build_file_names_us2	copy of func_00298BB8	
 func_US2_002B1C90	save_count_entries_above_threshold_us2	v2.00 copy of func_002B0E28 (medium)	
-func_US2_002B1C20	save_count_filled_slots_us2	v2.00 copy of func_002B0DB8	
+func_US2_002B1C20	count_platinum_bolts_us2	v2.00 copy of func_002B0DB8	
 func_PAL_002DE710	save_slot_list_draw_pal	counterpart func_002DDA10	
 func_US2_002DE768	save_slot_list_draw_us2	copy of func_002DDA10	
 func_PAL_002DD5F8	save_slot_location_text_draw_pal	counterpart func_002DC900	
@@ -26180,7 +26180,7 @@ func_PAL_003437C8	tab_screen_update_cursor_pal	positions cursor widget at 0x130 
 func_PAL_00343838	tab_screen_update_list_pal	PAL copy of tab_menu_update_list	
 func_PAL_00343928	tab_screen_update_pal	PAL copy of tab_menu_update	
 func_PAL_L05_0037FEB0	table_reset_working_values_pal	PAL copy of func_L05_0037D6E8	
-func_PAL_00279B50	table_set_slot_values_pal	same as table_set_slot_values	
+func_PAL_00279B50	text_set_fading_layout_pal	same as table_set_slot_values	
 func_US2_L08_003DB3BC	tabora_chase_enemy_update_us2	v2.00 copy of UpdateTaboraChaseEnemyAI	
 func_PAL_L08_0030A2B8	tabora_cutscene_update_effects_pal	g_tabora_scene phases, explosions (medium)	
 func_US2_L08_003093B8	tabora_cutscene_update_effects_us2	v2.00 copy of tabora_cutscene_update_effects	
@@ -26754,3 +26754,5 @@ func_L05_00442A58	ship_read_steering	fits what the code does (was UpdateSteering
 func_L05_00443D08	ship_update_weapons	fits what the code does (was UpdateShipWeapons)	override
 func_L05_0037B440	space_spawn_enemy	was SpawnFreeLevelObjectById	override
 func_L05_00379968	ship_items_set_from_equipment	was InitSlotFlagsFromEquipment	override
+func_002E6178	ship_spawn_parts	creates the mobys of the ship parts	override
+func_002E64A0	ship_update_parts	puts the ship parts on the ship	override

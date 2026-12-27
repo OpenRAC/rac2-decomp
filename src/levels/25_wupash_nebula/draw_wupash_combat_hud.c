@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -82,11 +83,11 @@ int DrawWupashCombatHud(void)
     char *fmt;
     int textX, textX2;
     hud_draw_fading_icon_pairs(0,selection,selection,selection);
-    message=GetLocalizedString(0x31d1);
+    message=GetLocalizedString(TEXT_ENEMY_SHIPS);
     sprintf(text,fmt=g_str_hud_message_format,message,hud->enemies);
     textX=g_hud_text_x_left-60;
     text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
-    message=GetLocalizedString(0x31d2);
+    message=GetLocalizedString(TEXT_WAVE);
     sprintf(text,fmt,message,hud->wave+1);
     textX2=g_hud_text_x_right-60;
     text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);

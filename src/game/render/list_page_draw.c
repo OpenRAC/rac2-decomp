@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -37,8 +38,8 @@ void help_log_screen_init(UiHelpLogScreen *object, UiPool *argument)
     object->position[1] = 208.0f;
     child = &object->prompts;
     prompt_bar_init(child, argument, g_simple_page_prompt_ids);
-    text = GetLocalizedString(0x2E21);
-    prompt_bar_set_texts(child, text, 0, GetLocalizedString(0x2D4F));
+    text = GetLocalizedString(TEXT_HELP_LOG);
+    prompt_bar_set_texts(child, text, 0, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets(child, -128.0f, -183.0f, 112.0f, 110.0f, 102.0f, 110.0f);
     help_log_screen_update(object, 0);
 }

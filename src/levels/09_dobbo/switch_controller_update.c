@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "structs/music.h"
@@ -25,7 +26,7 @@ extern s32 g_level_frame_count_l09;
 extern s32 g_current_map_index MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern s32 g_subtitle_pending_word __attribute__((nosda));
-extern u8 g_moby_nibble_table[][0x400];
+extern u8 g_moby_kill_counts[][0x400];
 extern s32 dobbo_check_hero_trigger(s32, s32);
 extern void dobbo_set_linked_state(s32, u8);
 extern void dobbo_activate_linked_if_valid(s32, s32, s32, s32);
@@ -81,8 +82,8 @@ void switch_controller_update(Moby *obj)
             {
                 id = *(u16 *)((index5<<8) + (u32)g_moby_pool_start_l09 + 0xB2);
                 if (!g_level_checkpoint_l09.mobys.gone[(s16)id]) {
-                    bits = g_moby_nibble_table[g_current_map_index][(s16)id>>1];
-                    if (!((id & 1) ? ((bits>>4)&7) : (bits&7))) goto inactive;
+                    bits = g_moby_kill_counts[g_current_map_index][(s16)id>>1];
+                    if (!KILL_COUNT_IN(bits, id)) goto inactive;
                 }
     moby_set_flags_by_index(data->first_group,1,1,1);
                 dobbo_release_linked(obj);
@@ -147,7 +148,7 @@ after_active:
         dobbo_update_item_indicator(obj);
         break;
     case 1:
-        if (flag_set_first_pending(obj) && g_music_state.primary.track != data->request_key_78)
+        if (moby_enters_state(obj) && g_music_state.primary.track != data->request_key_78)
             script_queue_keyed_request(data->request_key_78,data->request);
         if (!dobbo_check_hero_trigger(data->trigger_id_04,data->moby_index_24)) break;
         dobbo_set_linked_state(data->slot,2);
@@ -164,7 +165,7 @@ after_active:
         moby_set_state(obj,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(obj) && g_music_state.primary.track != data->request_key_70)
+        if (moby_enters_state(obj) && g_music_state.primary.track != data->request_key_70)
             script_queue_keyed_request(data->request_key_70,data->request);
         index8 = data->linked_moby;
         if (index8 == -1) goto after_release;

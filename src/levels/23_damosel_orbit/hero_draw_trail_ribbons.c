@@ -119,7 +119,7 @@ void hero_draw_trail_ribbons(Moby *moby) {
         g_effect_sound_handle_a = part_alloc_effect_slot_2_l00(light_position, 20.0f, 0.0f, light_red, light_green, light_blue);
         g_trail_uv_scroll_l23 = g_trail_uv_scroll_l23 - g_trail_uv_scroll_speed;
         g_star_quad_scale = g_mothership_scale_factor * 0.94f;
-        pvars = ((Moby *)moby)->pvars;
+        pvars = moby->pvars;
         if (g_trail_uv_scroll_l23 <= -6.0f) {
             g_trail_uv_scroll_l23 = g_trail_uv_scroll_l23 + 6.0f;
         }

@@ -65,16 +65,16 @@ void moby_init_instance(void *object, int classId)
     m->grid_bounds[3] = 0x80;
     if (g_moby_class_ids[m->class_slot] != classId) {
         m->pclass = 0;
-        m->flags |= 5;
+        m->flags |= MOBY_HIDDEN | MOBY_NO_BOUNDS;
         m->collision = 0;
         m->update = g_moby_class_updates_second[m->class_slot];
         if (m->update == 0)
-            m->flags |= 2;
+            m->flags |= MOBY_NO_UPDATE;
         return;
     }
     m->update = g_moby_class_updates[m->class_slot];
     if (m->update == 0)
-        m->flags |= 2;
+        m->flags |= MOBY_NO_UPDATE;
     resource = g_moby_classes[m->class_slot];
     m->pclass = resource;
     m->lod_dist = resource->lod_dist;
@@ -84,12 +84,12 @@ void moby_init_instance(void *object, int classId)
     m->anim_speed = 1.0f;
     m->blend_rate = 1.0f;
     if ((void *)resource->glow_color != 0) {
-        m->flags |= 0x10;
+        m->flags |= MOBY_GLOWS;
         m->glow_color = (void *)resource->glow_color;
     }
     if (m->pclass->has_shadow != 0) {
         m->shadow_range = 0x18;
-        m->flags |= 0x400;
+        m->flags |= MOBY_HAS_SHADOW;
         m->height_min = 0;
         m->height_max = 0;
         m->shadow_light = 0;
@@ -100,13 +100,13 @@ void moby_init_instance(void *object, int classId)
         return;
     update_moby_animation_state(m);
     if (((InitialSequence *)m->pclass->seqs[0])->frameCount >= 2)
-        m->flags &= 0xFFFD;
+        m->flags &= ~MOBY_NO_UPDATE;
     {
         MobyClass *p = m->pclass;
         if (p->seq_count == 1 && ((InitialSequence *)p->seqs[0])->frameCount < 2) {
             m->anim_speed = 0.0f;
             if (((InitialSequence *)p->seqs[0])->flags < 0)
-                m->flags |= 0x40;
+                m->flags |= MOBY_NO_ANIM;
         }
     }
 }

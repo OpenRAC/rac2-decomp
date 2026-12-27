@@ -21,7 +21,7 @@ extern float g_bolt_pickup_scale_500 SDATA(D_001AE8C4);
 extern float g_bolt_pickup_scale_1000 SDATA(D_001AE8C8);
 extern int g_bolt_pickup_light_color SDATA(D_001AE8E0);
 extern Vec4 g_bolt_spawn_cull_origin __attribute__((nosda));
-extern int g_player_state_shorts[] MACRO_ADDR;
+extern int g_missed_experience[] MACRO_ADDR;
 extern int pickup_start_fly_to_target_pal(char *, char *, float, float);
 
 typedef struct BoltVars {
@@ -48,7 +48,7 @@ Moby *moby_spawn_bolt_pickup_pal(Moby *source, void *position, void *velocity, u
     u32 red, green, blue;
     float scale, spin, angle;
     if (fast_vec_dist(position,&g_bolt_spawn_cull_origin)>=64.0f) {
-        g_player_state_shorts[1]+=value;
+        g_missed_experience[1]+=value;
         return 0;
     }
     switch (value) {

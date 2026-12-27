@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "pvars/levitator_pad.h"
 #include "structs/moby.h"
@@ -29,7 +30,7 @@ void levitator_pad_update_l11(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             word = rig->cam_lock;
             if (word != -1) {
                 cam_lock_entry(word);
@@ -38,7 +39,7 @@ void levitator_pad_update_l11(Moby *obj)
         }
         if (g_hero.ground_moby == obj && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
-                ForceClaimNotice(0xC, 0x27F7, 1);
+                ForceClaimNotice(0xC, TEXT_PRESS_AND_HOLD_TO_LAUNCH_THE_LEVITATOR, 1);
                 g_hero.levitator_timer = 0xA;
                 turn = rig->turn;
                 if (turn != 0.0f)

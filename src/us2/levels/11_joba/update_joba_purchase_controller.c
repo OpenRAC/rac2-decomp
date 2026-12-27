@@ -21,7 +21,7 @@
 #include "enums/item_id.h"
 
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
-extern u8 g_inventory_have_flags, g_cheats;
+extern u8 g_has_levitator, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern RequestQueue g_request_queue_l11;
@@ -43,7 +43,7 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
     moby_reset_matching_effects_alt(object);
     switch (object->state) {
     case 0:
-        if (g_inventory_have_flags) { DeleteMoby(object); return; }
+        if (g_has_levitator) { DeleteMoby(object); return; }
         if (g_object_state_flags_d & 0x800) moby_set_state(object, 2, -1);
         else moby_set_state(object, 1, -1);
         moby_reset_vars_defaults(object);
@@ -105,11 +105,11 @@ void UpdateJobaPurchaseController_us2(Moby *object) {
             g_cinematic_phase_flag_l11[0] = 0;
             object->in_view = 1;
             object->flags &= ~MOBY_HIDDEN;
-            if (object->group != MOBY_NO_GROUP) moby_set_byte_on_group(object->group, 1);
-            if (!g_inventory_have_flags) {
+            if (object->group != MOBY_NO_GROUP) moby_set_group_command(object->group, 1);
+            if (!g_has_levitator) {
                 g_player_bolts = g_player_bolts - (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price;
                 module_call_table_handler(180);
-                help_unlock_entry(8);
+                give_item(8);
             }
             index = vars->linked_moby;
             if (index != -1) {

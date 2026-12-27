@@ -27,7 +27,7 @@ static __inline__ int menu6608Special(int id)
    the special items); the chain is probably its upgrade levels. */
 static __inline__ int menu6608TypeOk(int id)
 {
-    int chain_length = menu_count_chain_entries_after_head(id);
+    int chain_length = weapon_count_levels(id);
     if (MENU6608_TYPE_OK(chain_length, id)) return 1;
     return 0;
 }
@@ -59,11 +59,11 @@ void shop_build_vendor_weapon_list(int hideUnowned)
 {
     int list_len, id;
 
-    if (flag_is_byte_set()) {
+    if (is_challenge_mode()) {
         int i;
         for (i = 0; i < 56; i++) {
             if (i != 10 && (&g_weapon_table[g_item_slot_to_record[i]])->is_weapon)
-                help_store_id_in_slot_list(i);
+                vendor_list_add_item(i);
         }
     }
     for (list_len = 0; list_len < 32; list_len++) {
@@ -75,7 +75,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
         for (i = 0; i < list_len; i++) {
             if (g_vendor_item_list[i] == 255) continue;
             id = g_vendor_item_list[i] & 63;
-            if (g_item_owned_flags[id] && menu6608CanUpgrade(id) && !menu6608HasType(id) && (&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && flag_is_byte_set()) {
+            if (g_item_owned_flags[id] && menu6608CanUpgrade(id) && !menu6608HasType(id) && (&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && is_challenge_mode()) {
                 int classId = (&g_weapon_table[g_item_slot_to_record[id]])->moby_class[0];
                 g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].item = id;
                 g_vendor_menu_state.rows.items[g_vendor_menu_state.row_count].is_ammo = 0;
@@ -116,7 +116,7 @@ void shop_build_vendor_weapon_list(int hideUnowned)
                 if (menu6608TypeOk(id)) eligible = id != 16;
                 if (eligible) {
                     if (!menu6608HasType(id)) {
-                        if ((&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && flag_is_byte_set()) {
+                        if ((&g_weapon_table[g_item_slot_to_record[id]])->xp_next <= 0 && is_challenge_mode()) {
                             int j;
                             for (j = 0; j < g_vendor_menu_state.row_count; j++)
                                 if (g_vendor_menu_state.rows.items[j].item == id) break;

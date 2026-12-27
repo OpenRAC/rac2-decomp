@@ -46,7 +46,7 @@ void turret_start_swinging(Moby *moby)
     SiberiusBossVars *pvars;
     f32 side;
 
-    moby_set_state(moby, 2, -1);
+    moby_set_state(moby, SIBERIUS_BOSS_STARTS_FIGHT, -1);
     pvars = moby->pvars;
     moby->unk_7F = 0;
     pvars->info.health = (f32)pvars->info.max_health;
@@ -173,13 +173,13 @@ void boss_select_attack_anim(Moby *moby)
     }
 }
 
-extern u8 g_moby_update_inhibit_flag __attribute__((sda));
+extern u8 g_visited_tabora __attribute__((sda));
 
 /* Updates the object with the standard code, unless a global flag is set, in which case it only marks the object. */
 void moby_update_unless_paused(Moby *moby)
 {
-    if (g_moby_update_inhibit_flag != 0) {
-        moby->flags |= 0x2;
+    if (g_visited_tabora != 0) {
+        moby->flags |= MOBY_NO_UPDATE;
         return;
     }
     UpdateCuboidTriggeredMoby(moby);

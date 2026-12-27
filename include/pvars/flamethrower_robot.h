@@ -5,6 +5,22 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum FlamethrowerRobotBehavior {
+    FLAMETHROWER_ROBOT_WAITS = 2,
+    FLAMETHROWER_ROBOT_FIGHTS = 3,
+    FLAMETHROWER_ROBOT_WAS_HIT = 4
+};
+
+/* Moby.state */
+enum FlamethrowerRobotState {
+    FLAMETHROWER_ROBOT_IS_OFF = 1,
+    FLAMETHROWER_ROBOT_ENTERS = 3,
+    FLAMETHROWER_ROBOT_WALKS_ABOUT = 4,
+    FLAMETHROWER_ROBOT_NOTICES = 5,
+    FLAMETHROWER_ROBOT_ATTACKS = 7
+};
+
 /*
  * Class 3131 (MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER).
  * Its update: flamethrower_robot_update_l02.

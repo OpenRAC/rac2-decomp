@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "enums/level.h"
@@ -34,9 +36,9 @@ typedef struct {
     char pad34[0x34]; CamVars *vars; char pad6C[0x3E]; s16 id; u16 group;
     char padAE[2]; u8 index; char padB1; u16 saveIndex; char padB4[8]; u8 active;
 } CamMoby;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index_word MACRO_ADDR;
 extern int g_cutscene_active_flag_l01[] __attribute__((sda));
 extern struct {
@@ -56,7 +58,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
     cutscene_scale_big_heads(moby);
     switch (moby->state) {
     case 0:
-        if (vars->requireEnabled && (g_moby_group_flags[moby->index + (g_current_map_index_word << 4)] & 0x80)) {
+        if (vars->requireEnabled && MISSION_IS_DONE_ON(g_current_map_index_word, moby->index)) {
             DeleteMoby(moby);
         } else if (vars->camera == -1) {
             STUB_printf(g_str_moby_debug_format, moby->id, moby->group);
@@ -68,7 +70,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         break;
     case 1:
         if (g_level_checkpoint_l01.mobys.gone[(s16)moby->saveIndex]) goto saved_state;
-        save_nibble = g_moby_nibble_table[((s16)moby->saveIndex >> 1) + (g_current_map_index[0] << 10)];
+        save_nibble = KILL_COUNT_BYTE_ON(g_current_map_index[0], moby->saveIndex);
         if (moby->saveIndex & 1) {
             if ((save_nibble >> 4) & 7) goto saved_state;
         } else {
@@ -97,7 +99,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
             qcopy(&vars->rotation, base[camera].rotation); }
         }
         if (g_current_map_index[0] == LEVEL_GRELBIN &&
-            (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
+            (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || moby_is_switched_on(moby)) &&
             (!vars->requireHero || g_hero.grounded_frames)) {
             qcopy(&position, g_camera_l01.pos);
             qcopy(&rotation, g_camera_l01.rot);
@@ -116,11 +118,11 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
             moby->active = 1;
             moby->state = 2;
             if (saveIndex & 1) {
-                p = &g_moby_nibble_table[((s16)saveIndex >> 1) + (g_current_map_index[0] << 10)];
+                p = &KILL_COUNT_BYTE_ON(g_current_map_index[0], saveIndex);
                 b = *p;
                 if (((b >> 4) & 7) != 7) *p = b + 16;
             } else {
-                p = &g_moby_nibble_table[((s16)saveIndex >> 1) + (g_current_map_index[0] << 10)];
+                p = &KILL_COUNT_BYTE_ON(g_current_map_index[0], saveIndex);
                 b = *p;
                 if ((b & 7) != 7) *p = b + 1;
             } }
@@ -147,8 +149,8 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         }
         break;
     case 3:
-        if (vars->reset && !(g_moby_group_flags[moby->index + (g_current_map_index_word << 4)] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->index);
+        if (vars->reset && !MISSION_IS_DONE_ON(g_current_map_index_word, moby->index)) {
+            mission_set_done(moby->index);
             level_capture_checkpoint_state((char *)moby + 0x10, (char *)moby + 0xF0);
         }
         if (moby->active == 1) moby->state = 1;

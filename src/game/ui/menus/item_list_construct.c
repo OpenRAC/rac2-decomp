@@ -46,7 +46,7 @@ void item_list_init(UiItemList *object, UiPool *argument)
 
 /* Returns the id of the entry the menu list has selected, or 0 when the list is empty. */
 s32 item_list_get_selected(UiItemList *list) {
- if(((UiItemList *)list)->count!=0) return ((UiItemList *)list)->ids[list->selected];
+ if(list->count!=0) return list->ids[list->selected];
  return 0;
 }
 

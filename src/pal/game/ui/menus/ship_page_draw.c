@@ -24,7 +24,7 @@ typedef struct { unsigned char bytes[16]; } MenuCorners;
 
 extern MenuSystem g_menu_system;
 extern PreviewChoices g_preview_choices[];
-extern unsigned int g_equipment_bits[] __attribute__((sda));
+extern unsigned int g_ship_parts_shown[] __attribute__((sda));
 extern int g_preview_selection __attribute__((sda));
 extern int g_ui_screen_height_param __attribute__((sda));
 extern int g_screen_width[] __attribute__((sda)), g_screen_height[] __attribute__((sda));
@@ -45,7 +45,7 @@ int ship_page_draw_pal(void)
 {
     MenuCorners corners = g_options_menu_corners;
     char text[32];
-    int color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 30, 0, 0);
+    int color = color_ping_pong(0x60241700, 0x55F0C070, 30, 0, 0);
     int x, index, i;
     char *fmt;
     float z;
@@ -76,7 +76,7 @@ int ship_page_draw_pal(void)
         index = g_preview_selection - i;
         if (index >= 0 && index < 12) {
             while (index >= 0) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
+                if ((g_ship_parts_shown[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index--;
                 i++;
@@ -92,7 +92,7 @@ int ship_page_draw_pal(void)
         index = g_preview_selection + i;
         if (index >= 0 && index < 12) {
             while (index < 12) {
-                if ((g_equipment_bits[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
+                if ((g_ship_parts_shown[0] & g_preview_choices[index].selection_mask) == g_preview_choices[index].required_bits)
                     break;
                 index++;
                 i++;

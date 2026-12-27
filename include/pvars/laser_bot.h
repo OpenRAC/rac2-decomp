@@ -3,6 +3,21 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum LaserBotBehavior {
+    LASER_BOT_IS_CALM = 0,
+    LASER_BOT_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum LaserBotState {
+    LASER_BOT_GOES_TO_PATH = 2,
+    LASER_BOT_FOLLOWS_PATH = 3, /* with its beam on */
+    LASER_BOT_WAITS_FOR_CLANK = 4,
+    LASER_BOT_SHOOTS_AT_CLANK = 5,
+    LASER_BOT_IS_OFF = 9
+};
+
 /*
  * Class 4093 (MOBY_CLASS_MEGACORP_LASER_BOT).
  * Its update: laser_bot_update.

@@ -47,10 +47,10 @@ void guard_creature_update_pal(Moby *creature) {
         vars->move.gravity=PAL_ACCEL(PER_SEC_SQ(20));
         if(vars->jump_path!=-1) moby_set_state(creature,14,5);
         else if(vars->start_path==-1) {
-            moby_set_state(creature,1,0);
+            moby_set_state(creature,SQUIRREL_STANDS,0);
             if(creature->next_seq) anim_start_blended_pal(creature,0,0,0);
         } else {
-            moby_set_state(creature,9,4);
+            moby_set_state(creature,SQUIRREL_WAITS,4);
             if(creature->next_seq!=14) anim_start_blended_pal(creature,14,0,0);
             creature->position[2]+=4;creature->collision=0;
             creature->flags=(creature->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;

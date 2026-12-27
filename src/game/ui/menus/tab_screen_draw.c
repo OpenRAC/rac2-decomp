@@ -122,10 +122,10 @@ void list_menu_draw_cursor(char *object)
 {
     int *slot;
     if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
     object += 0xE4;
     slot = widget_get_colors(object);
-    *slot = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *slot = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
     sprite_draw(object);
 }
 

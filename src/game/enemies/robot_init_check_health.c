@@ -55,8 +55,8 @@ int robot_init_check_health(Moby *object)
         data->reaction.radius=0.5f;
         data->reaction.height=0.5f;
         data->move.clearance=0.5f;
-        data->reaction.state=15;
-        data->reaction.behavior=5;
+        data->reaction.state=ROBOT_KNOCKED;
+        data->reaction.behavior=ROBOT_IS_HIT;
         data->reaction.small_anim=19;
         data->reaction.big_anim=21;
         data->reaction.death_anim=23;
@@ -92,13 +92,13 @@ int robot_init_check_health(Moby *object)
         if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_collision_hit.point.f);
         if(!data->starts_high && data->drop_point==-1) {
             object->position[2]=coll_probe_ground_height_below(object->position,0,0.5f);
-            moby_set_state(object,1,0);
+            moby_set_state(object,ROBOT_STANDS,ROBOT_IS_CALM);
             if(object->next_seq) anim_start_blended(object,0,0,0);
         } else {
-            moby_set_state(object,3,2);
+            moby_set_state(object,ROBOT_HANGS,ROBOT_WAITS_TO_DROP);
             if(object->next_seq!=11) anim_start_blended(object,11,0,0);
             object->collision=0;data->info.aim_height=2.5f;
-            child=CreateMoby(0xab7 /* moby class 2743 */);
+            child=CreateMoby(MOBY_CLASS_HIT_BOX);
             data->hit_box=child;
             if(!child) return 1;
             child->update_dist=object->update_dist;
@@ -110,7 +110,7 @@ int robot_init_check_health(Moby *object)
             refresh_moby_spatial_bounds(data->hit_box);
         }
         if(data->drop_point!=-1) {
-            moby_set_state(object,2,0);
+            moby_set_state(object,ROBOT_STROLLS,ROBOT_IS_CALM);
             qcopy(data->drop_position,g_cuboids+(data->drop_point<<7)+0x30);
             object->update_dist=0x80;
         }
@@ -166,7 +166,7 @@ void robot_destroy_child_cleanup(Moby *object)
 {
     HoveringRobotVars *data = object->pvars;
     Moby *child = data->hit_box;
-    if (child != 0 && child->oclass == 0xAB7 /* moby class 2743 */) {
+    if (child != 0 && child->oclass == MOBY_CLASS_HIT_BOX) {
         DeleteMoby(child);
         data->hit_box = 0;
     }
@@ -374,7 +374,7 @@ void enemy_destroy_child_cleanup_b(Moby *object)
     Moby *child;
     group_destroy_attached_parts(object, data->blades);
     child = data->hit_box;
-    if (child != 0 && child->oclass == 0xAB7 /* moby class 2743 */) {
+    if (child != 0 && child->oclass == MOBY_CLASS_HIT_BOX) {
         DeleteMoby(child);
         data->hit_box = 0;
     }

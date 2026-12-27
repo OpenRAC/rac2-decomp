@@ -3,6 +3,16 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum TeleporterState {
+    TELEPORTER_WAITS = 1,
+    TELEPORTER_OPENS = 2, /* and asks where to */
+    TELEPORTER_STARTS = 3,
+    TELEPORTER_CLOSES = 4,
+    TELEPORTER_FADES_OUT = 5, /* the hero */
+    TELEPORTER_FADES_IN = 6 /* the hero arrives */
+};
+
 /*
  * Class 3168 (MOBY_CLASS_TELEPORTER_2).
  * Its update: teleporter_update_l02.

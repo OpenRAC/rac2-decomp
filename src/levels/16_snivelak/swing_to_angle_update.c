@@ -47,7 +47,7 @@ void swing_to_angle_update(Moby *moby) {
     state = moby->state;
     switch (state) {
     case 0:
-        if (flag_is_third_pending_set(moby) != 0) {
+        if (moby_is_switched_on(moby) != 0) {
             g_snivelak_swing_angle = 0.0f;
             g_snivelak_swing_speed = 0.0f;
             moby_set_state(moby, 1, -1);

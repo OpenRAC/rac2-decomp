@@ -1,24 +1,22 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
 
 /* gorn_reward_panel_draw_us2, the v2.00 copy of gorn_reward_panel_draw: draws a Gorn HUD panel: two sprites,
-   the counter line, a wrapped text box, the count line (its own text when the count is zero) and two
-   option labels. The same C as menu_draw_reward_panel_us2, with this level's data: v2.00's text ids (0x2E08,
-   0x2E29, 0x3061, 0x2E5C, 0x3062, 0x3063, 0x11FF when the count is zero), and the second option
-   label's x depends on the language byte g_language (260 for 5, 268 for 4, 256 for 2, 274 otherwise),
-   each arm drawing the label itself.
+   the counter line, a wrapped text box, the count line (its own text when the count is zero) and two option
+   labels. The same C as menu_draw_reward_panel_us2, with this level's data: v2.00's text ids (0x2E08, 0x2E29,
+   0x3061, 0x2E5C, 0x3062, 0x3063, 0x11FF when the count is zero), and the second option label's x depends on
+   the language byte g_language (260 for 5, 268 for 4, 256 for 2, 274 otherwise), each arm drawing the label
+   itself.
 
-   Every sprite and box label y goes through label_y, the HUD label idiom (see its comment). Its
-   tests have no effect on the result and leave no instruction, but retail shows them: after each y
-   conversion retail ends a block, and the display-mode compare holds the 1 that the next real
-   screen_coord mode test reads. The box text goes to text_print_wrapped_default, which returns the height
-   used. */
+   The box text goes to text_print_wrapped_default, which returns the height used. */
 
 extern s32 g_screen_width MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
+extern u8 g_challenge_mode_count MACRO_ADDR;
 extern u8 g_language MACRO_ADDR;
 extern UiState *g_ui_l15 MACRO_ADDR;
 extern f32 g_hud_scale_l15;
@@ -40,64 +38,42 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l15;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l15, g_hud_mode_l15)
 
 /* Draws the Gorn reward panel after a stage (USA v2.00): the title, text box and the bolts won
    (or the no-reward text). Always returns 1. */
 s32 gorn_reward_panel_draw_us2(void) {
     char buf[128];
     f32 center = IntToFloat(g_screen_width) * 0.5f;
-    void *sprite;
     char *text;
     s32 x, y, count, index;
 
     if ((unsigned char *)g_ui_l15 != 0) {
-        sprite = image_table_find(g_ui_l15->images, 0x45);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l15, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = image_table_find(g_ui_l15->images, 0x44);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l15, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
-        sprintf(buf, GetLocalizedString(0x2e08), g_feltzin_selected_entry_l15 + 1);
-        text = GetLocalizedString(0x2e29);
+        gfx_draw_scaled_object(image_table_find(g_ui_l15->images, 0x45), center, (f32)hud_scale_y(200.0f), 0x60442D00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui_l15->images, 0x44), center, (f32)hud_scale_y(200.0f), 0x55F0C070, 1.0f, 0.0f);
+        sprintf(buf, GetLocalizedString(TEXT_NO_RAC1_SAVE), g_feltzin_selected_entry_l15 + 1);
+        text = GetLocalizedString(TEXT_WRENCH_NINJA_BLADE_TO_BLADE);
         x = FloatToInt(center);
         y = screen_coord(g_hud_mode_l15, 46.0f, -2.0f);
         text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x3061);
         {
-            s32 ty = label_y(text, 131.0f, g_hud_scale_l15, 0.5f, 1);
+            s32 ty = hud_scale_y(131.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         index = g_feltzin_challenge_data_l15[g_gorn_finished_stage_num] - 1;
         if (index >= 3)
             index = 2;
         count = g_gorn_reward_table[g_gorn_finished_stage_num][index];
-        if (g_extras_unlocked_flag != 0)
+        if (g_challenge_mode_count != 0)
             count *= 10;
         text = buf;
         if (count == 0)
-            sprintf(buf, GetLocalizedString(0x11FF));
+            sprintf(buf, GetLocalizedString(TEXT_COORDINATES_FOR_SNIVELAK));
         else
-            sprintf(buf, GetLocalizedString(0x2e5c), count);
+            sprintf(buf, GetLocalizedString(TEXT_SMASH_UP_THE_CIRCULAR_CITY), count);
         {
-            s32 ty = label_y(text, 210.0f, g_hud_scale_l15, 0.5f, 1);
+            s32 ty = hud_scale_y(210.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         y = screen_coord(g_hud_mode_l15, 294.0f, 3.0f);

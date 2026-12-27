@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -11,16 +12,16 @@
 #include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern float g_warp_trigger_radius __attribute__((sda)), g_warp_trigger_speed_in __attribute__((sda));
 extern float g_warp_trigger_speed_out __attribute__((sda)), g_warp_trigger_blend_rate __attribute__((sda));
 extern float g_warp_trigger_height_range __attribute__((sda)), g_warp_trigger_reset_value __attribute__((sda));
 extern float g_warp_trigger_lift_rate __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern PlayerStats g_player_stats MACRO_ADDR;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l19[] MACRO_ADDR;
 extern void EmitGrelbinGlowSprites(void *);
 extern void value_set_entry_by_index_us2(int, int);
@@ -75,23 +76,23 @@ void UpdateHomingCollectible_us2(Moby *object)
                 Moby *linked = vars->linked;
                 int flag_index = (unsigned short)linked->uid;
                 if (flag_index & 1) {
-                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    unsigned char *flag_byte = &KILL_COUNT_BYTE_ON(g_current_map_index[0], flag_index);
                     if (((*flag_byte >> 4) & 7) != 7) {
                         *flag_byte += 0x10;
                     }
                 } else {
-                    unsigned char *flag_byte = &g_moby_nibble_table[((short)flag_index >> 1) + (g_current_map_index[0] << 10)];
+                    unsigned char *flag_byte = &KILL_COUNT_BYTE_ON(g_current_map_index[0], flag_index);
                     if ((*flag_byte & 7) != 7) {
                         *flag_byte += 1;
                     }
                 }
                 DeleteMoby(vars->linked);
             }
-            g_player_stats.pending_bolts++;
+            g_player_stats.moonstones++;
             snd_play_from_class_bank(3, 0, object, 0x11C7);
             DeleteMoby(object);
-            if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[ITEM_COMMANDO_SUIT]) {
-                g_item_enabled_flags[ITEM_COMMANDO_SUIT] = 1;
+            if (!text_sum_subtitle_lengths() && !g_skill_points[SKILL_POINT_BE_A_MOON_CHILD]) {
+                g_skill_points[SKILL_POINT_BE_A_MOON_CHILD] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_us2(0x1233, -1);
                 g_scene_trigger_flag_l19[0] = 1;

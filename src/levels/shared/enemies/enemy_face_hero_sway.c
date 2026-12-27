@@ -56,7 +56,7 @@ void enemy_face_hero_sway(Moby *object)
         else if (angle < -DEG(20)) angle = -DEG(20);
         state->joint1_turn.goal[1] = angle;
     }
-    if (object->state == 4) {
+    if (object->state == HOVER_TANK_MOVES_TO_NEAREST_POINT) {
         if ((*(u64 *)((u8 *)state + 0x368) & 0xFFFF00FFULL) == 0) {
             if (object->seq != 1 && object->next_seq != 1)
                 anim_start_blended(object, 1, 0, 0);
@@ -80,7 +80,7 @@ void enemy_face_hero_sway(Moby *object)
         blend = IntToFloat(object->state_time) / g_enemy_sway_blend_divisor;
         if (blend > 1.0f) blend = 1.0f;
         else if (blend < 0.0f) blend = 0.0f;
-    } else if (object->state < 3) {
+    } else if (object->state < HOVER_TANK_FOLLOWS_PATH) {
         if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
         blend = 0.1f;
         state->joint1_turn.goal[1] = FastSin(math_wrap_angle_to_pi(

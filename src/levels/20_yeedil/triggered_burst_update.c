@@ -81,7 +81,7 @@ void triggered_burst_update_l20(char *moby_arg) {
         moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             moby->flags |= MOBY_HIDDEN;
             moby->collision = 0;
             moby->in_view = 0;

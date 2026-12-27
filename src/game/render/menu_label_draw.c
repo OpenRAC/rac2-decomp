@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -15,7 +16,7 @@
 #include "structs/weapon_row.h"
 extern char g_str_label_text_a[], g_str_label_text_b[], g_str_two_string_fmt[], g_str_label_text_c[];
 extern unsigned char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[], g_item_slot_to_record[];
-extern unsigned char g_item_owned_flags[] MACRO_ADDR, g_game_flag_table[] MACRO_ADDR, g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_item_owned_flags[] MACRO_ADDR, g_game_flag_table[] MACRO_ADDR, g_skill_points[] MACRO_ADDR;
 extern int g_selected_map_index NOT_SDA;
 extern int g_is_pal_video[] MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
@@ -180,12 +181,12 @@ int menu_label_draw(MenuLabel *label) {
     layout_flags = label->flags;
     center_x = label->screen.x + label->screen.width / 2;
     center_y = label->screen.y + label->screen.height / 2;
-    if ((layout_flags & (LABEL_TEXT | LABEL_CENTER_WHEN_DONE)) == (LABEL_TEXT | LABEL_CENTER_WHEN_DONE) && label->text_id == 0x112D) {
+    if ((layout_flags & (LABEL_TEXT | LABEL_CENTER_WHEN_DONE)) == (LABEL_TEXT | LABEL_CENTER_WHEN_DONE) && label->text_id == TEXT_MISSION_COMPLETED) {
         menu_list_active_entries((int *)0x70000000, (unsigned int *)&helpResult, 0, 0);
         if (helpResult < 0) text = TEXT(0x112C);
         center_y += 8;
     }
-    if (label->flags & LABEL_SKILL_POINT) if (g_item_enabled_flags[content] == 0) {
+    if (label->flags & LABEL_SKILL_POINT) if (g_skill_points[content] == 0) {
         text = TEXT(0x2DC0);
         layout_flags |= LABEL_CENTER_X | LABEL_CENTER_Y;
     }

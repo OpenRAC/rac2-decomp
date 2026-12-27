@@ -70,7 +70,7 @@ void searchlight_update_pal(PrisonLight *object)
             break;
         if (object->update)
             part_spawn_spark_side_pal(object);
-        if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
+        if (moby_get_hit(object, 0x10000, 0) || moby_is_switched_on(object)) {
             ui_show_help_short_l00_pal(GetLocalizedString(0xFE0), 200);
             moby_set_state(object, 2, -1);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/moby.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -22,7 +23,7 @@ typedef struct {
     int enabled, busy, locked;              /* 0x38 */
 } RingState_L13;
 extern int g_current_map_index;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern int g_notice_owner_l13;
 extern Moby *g_moby_pool_start_l13;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
@@ -44,7 +45,7 @@ void warp_ring_update(Moby *object)
         object->state = 1;
         return;
     case 1:
-        if (state->flagA >= 0 && !(g_moby_group_flags[state->flagA + g_current_map_index * 16] & 0x80))
+        if (state->flagA >= 0 && !MISSION_IS_DONE(state->flagA))
             return;
         if (state->primary == -1 && state->locked == 0 && state->busy == 0)
             return;
@@ -75,7 +76,7 @@ void warp_ring_update(Moby *object)
         if (state->timer == 0.0f) {
             if (state->busy == 0 && state->locked == 0) {
                 destination = &g_moby_pool_start_l13[state->primary];
-                if (state->secondary != -1 && (g_moby_group_flags[state->flagB + g_current_map_index * 16] & 0x80))
+                if (state->secondary != -1 && MISSION_IS_DONE(state->flagB))
                     destination = &g_moby_pool_start_l13[state->secondary];
                 target_state = destination->pvars;
                 qcopy(position, destination->position);
@@ -97,9 +98,9 @@ void warp_ring_update(Moby *object)
                 state->f20 = 0;
             } else {
                 if (state->locked)
-                    data_set_small_value_and_refresh(13, 1);
+                    level_leave_for(13, 1);
                 else
-                    data_set_small_value_and_refresh(21, 1);
+                    level_leave_for(21, 1);
             }
             return;
         }

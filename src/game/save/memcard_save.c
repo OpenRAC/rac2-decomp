@@ -9,7 +9,7 @@ extern char g_cd_clock_buffer[] MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts MACRO_ADDR;
 extern int g_frame_counter_2 MACRO_ADDR;
-extern unsigned char g_extras_unlocked_flag MACRO_ADDR;
+extern unsigned char g_challenge_mode_count MACRO_ADDR;
 extern int g_save_menu_flags MACRO_ADDR;
 extern unsigned char g_map_unlocked_flags[] MACRO_ADDR;
 extern char g_map_occlusion_data[], g_memcard_save_buffer[], g_memcard_slot_buffer[];
@@ -53,7 +53,7 @@ int MemcardSave(int request, int level) {
   memcard->card[0].slots[memcard->card[0].save_index].level = g_current_map_index;
   memcard->card[0].slots[memcard->card[0].save_index].time = g_frame_counter_2;
   memcpy((char *)slot_dates + memcard->card[0].save_index * sizeof(McSaveSlot), g_cd_clock_buffer, 8);
-  memcard->card[0].slots[memcard->card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
+  memcard->card[0].slots[memcard->card[0].save_index].challenge_mode_count = g_challenge_mode_count;
   save_pack_records(g_memcard_save_buffer, 0, g_save_record_layout_main);
   save_pack_records(g_memcard_slot_buffer, memcard->level_index, g_save_record_layout_slot);
   if (level >= 0) {

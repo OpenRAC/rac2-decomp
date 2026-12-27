@@ -1,4 +1,5 @@
 #include "names.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 /* lift_update_l02_pal, the PAL copy of lift_update_l02: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename hero_set_move_state_l00 becomes hero_set_move_state_l00_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename lift_apply_wobble becomes lift_apply_wobble_pal. */
 #include "common.h"
@@ -17,12 +18,12 @@
 #include "game/hero.h"
 #include "game/moby.h"
 
-extern int flag_set_first_pending(struct Moby *moby);
+extern int moby_enters_state(struct Moby *moby);
 extern void raise_kernel_trap(void);
 extern void scale_vector(void *, void *, float);
 
-extern u8 g_moby_group_flags[];
-extern u8 g_inventory_have_flags[] __attribute__((sda));
+extern u8 g_saved_mission_flags[];
+extern u8 g_has_levitator[] __attribute__((sda));
 extern s32 g_current_map_index[] MACRO_ADDR;
 extern Cuboid *g_cuboids_l02 MACRO_ADDR;
 extern s32 g_level_frame_count_l02[] MACRO_ADDR;
@@ -79,7 +80,7 @@ void lift_update_l02_pal(Moby *object)
         if (state->cameras[0] == -1 || state->cameras[1] == -1)
             raise_kernel_trap();
         if (state->unk_78 != -1) {
-            if (g_inventory_have_flags[0x1E]) {
+            if (g_has_levitator[0x1E]) {
                 DeleteMoby(object);
                 return;
             }
@@ -99,7 +100,7 @@ void lift_update_l02_pal(Moby *object)
         break;
     }
     case 4:
-        if (g_moby_group_flags[state->unk_78 + (g_current_map_index[0] << 4)] & 0x80) {
+        if (MISSION_IS_DONE_ON(g_current_map_index[0], state->unk_78)) {
             scale_vector(&delta, object, 0.0009765625f);
             if (fast_bsphere_check(&delta, 64.0f) == -1) {
                 s16 flags = (object->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
@@ -111,7 +112,7 @@ void lift_update_l02_pal(Moby *object)
         break;
     case 1: {
         Cuboid *record;
-        if (state->unk_78 != -1 && g_inventory_have_flags[0x1E]) {
+        if (state->unk_78 != -1 && g_has_levitator[0x1E]) {
             DeleteMoby(object);
             return;
         }
@@ -157,7 +158,7 @@ void lift_update_l02_pal(Moby *object)
             cam_set_mode_state(0);
             break;
         }
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             SetCamera5Pose((unsigned char *)g_camera_l02.pos, g_camera_l02.rot, 1, 0, 0);
             delta.q = 0;
             delta.f[0] = -1.2f;

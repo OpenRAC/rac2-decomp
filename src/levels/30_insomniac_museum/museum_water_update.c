@@ -159,7 +159,7 @@ void museum_info_stand_update(Moby *object) {
     case 1:
         break;
     case 2:
-        if (object->anim_flags & 2) {
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
             object->state = 5;
             if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);

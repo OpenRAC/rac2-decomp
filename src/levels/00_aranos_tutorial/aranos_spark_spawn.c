@@ -159,14 +159,14 @@ void aranos_spark_update(Particle *part) {
     }
 }
 
-extern unsigned int g_equipment_bits __attribute__((sda));
+extern unsigned int g_ship_parts_shown __attribute__((sda));
 
 /* Draws the object once, or three times when a special display mode is on. */
 void gfx_draw_object_multi_pass(void *obj) {
     int count;
     int i;
     count = 1;
-    if (((g_equipment_bits >> 4) & 1) != 0) count = 3;
+    if (((g_ship_parts_shown >> 4) & 1) != 0) count = 3;
     i = 0;
     while (i < count) {
         ship_spawn_engine_flame(obj, i, 1);
@@ -178,7 +178,7 @@ void gfx_draw_object_multi_pass(void *obj) {
 /* AranosMoby.matrix as the three rows it holds. */
 typedef struct { char pad[0xC0]; float matrix[3][4]; } AranosMatrixView;
 
-extern AranosMoby *g_equipment_pieces_l00[];
+extern AranosMoby *g_ship_parts_l00[];
 extern int g_current_game_mode_l00 __attribute__((sda));
 
 /* Moves every attached object of the null-terminated list onto obj, taking its orientation. */
@@ -189,42 +189,42 @@ void SnapMobyListToParent(AranosMoby *obj) {
     int i = 0, j;
     Vec4 *source;
 
-    if (g_equipment_pieces_l00[0]) {
+    if (g_ship_parts_l00[0]) {
         do {
-            g_equipment_pieces_l00[i]->flags &= 0xFFBE;
-            g_equipment_pieces_l00[i]->flags |= 0x1000;
-            g_equipment_pieces_l00[i]->f98 = *(int *)((char *)g_equipment_pieces_l00[i]->model + 0x10);
+            g_ship_parts_l00[i]->flags &= 0xFFBE;
+            g_ship_parts_l00[i]->flags |= 0x1000;
+            g_ship_parts_l00[i]->f98 = *(int *)((char *)g_ship_parts_l00[i]->model + 0x10);
             /* Retail stores these two saves and never reads them back. */
-            qcopy_nc(&position, &g_equipment_pieces_l00[i]->position);
-            qcopy_nc(&rotation, &g_equipment_pieces_l00[i]->rotation);
+            qcopy_nc(&position, &g_ship_parts_l00[i]->position);
+            qcopy_nc(&rotation, &g_ship_parts_l00[i]->rotation);
             /* A statement of its own: the longer life lets loop hoist it on its first pass. */
             source = &obj->position;
-            qcopy(&g_equipment_pieces_l00[i]->position, source);
+            qcopy(&g_ship_parts_l00[i]->position, source);
             moby_transform_joint_point(obj, 0, matrix);
             for (j = 0; j < 3; j++) {
                 float *row = matrix[j];
-                ((AranosMatrixView *)g_equipment_pieces_l00[i])->matrix[j][0] = row[0];
-                ((AranosMatrixView *)g_equipment_pieces_l00[i])->matrix[j][1] = row[1];
-                ((AranosMatrixView *)g_equipment_pieces_l00[i])->matrix[j][2] = row[2];
+                ((AranosMatrixView *)g_ship_parts_l00[i])->matrix[j][0] = row[0];
+                ((AranosMatrixView *)g_ship_parts_l00[i])->matrix[j][1] = row[1];
+                ((AranosMatrixView *)g_ship_parts_l00[i])->matrix[j][2] = row[2];
             }
             if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 offset.q = 0;
                 offset.f[0] = -4.1919f;
                 offset.f[2] = -1.355f;
                 moby_transform_joint_to_world(obj, 1, &transformed);
-                matrix_mul_vec3(&offset, &offset, g_equipment_pieces_l00[i]->matrix);
+                matrix_mul_vec3(&offset, &offset, g_ship_parts_l00[i]->matrix);
                 FastVecAdd(&transformed, &transformed, &offset);
-                qcopy(&g_equipment_pieces_l00[i]->position, &transformed);
+                qcopy(&g_ship_parts_l00[i]->position, &transformed);
             }
-            mat_get_euler_angles(g_equipment_pieces_l00[i]->matrix, &g_equipment_pieces_l00[i]->rotation);
-            refresh_moby_spatial_bounds_from_basis(g_equipment_pieces_l00[i]);
+            mat_get_euler_angles(g_ship_parts_l00[i]->matrix, &g_ship_parts_l00[i]->rotation);
+            refresh_moby_spatial_bounds_from_basis(g_ship_parts_l00[i]);
             if (g_current_game_mode_l00 != GAME_MODE_PLAY) {
-                g_equipment_pieces_l00[i]->f98 = 0;
+                g_ship_parts_l00[i]->f98 = 0;
             } else if (obj->f98) {
-                g_equipment_pieces_l00[i]->f98 = *(int *)((char *)g_equipment_pieces_l00[i]->model + 0x10);
+                g_ship_parts_l00[i]->f98 = *(int *)((char *)g_ship_parts_l00[i]->model + 0x10);
             }
             i++;
-        } while (g_equipment_pieces_l00[i]);
+        } while (g_ship_parts_l00[i]);
     }
 }
 
@@ -428,45 +428,45 @@ void path_walker_update(Moby *self)
         return;
     }
     switch (self->behavior) {
-    case 0:
-        if (flag_set_second_pending(self))
+    case PATH_WALKER_IS_CALM:
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if (d->sees_target==1 && fast_dec_word_timer(&d->timer_2A4) && d->can_attack) {
             if (d->launch_path==-1) {
-                moby_set_state(self,6,2);
+                moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
                 self->position[2]=d->unk_28C;
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
-            } else moby_set_state(self,4,2);
+            } else moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
         } else if (d->was_hit) {
-            moby_set_state(self,3,1);
+            moby_set_state(self,PATH_WALKER_LOOKS_AROUND,PATH_WALKER_IS_ALERT);
             d->was_hit=0;
             if (d->call_delay<300) d->call_delay=math_random_int_range(480,600);
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 1:
-        if (flag_set_second_pending(self))
+    case PATH_WALKER_IS_ALERT:
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
         if ((d->sees_target==1 || d->sees_target_2==1) && d->can_attack) {
-            if (d->launch_path!=-1) moby_set_state(self,4,2);
+            if (d->launch_path!=-1) moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
             else {
-                moby_set_state(self,6,2);
+                moby_set_state(self,PATH_WALKER_STARTS_BLADES,PATH_WALKER_FIGHTS);
                 self->position[2]=d->unk_28C;
                 if (self->next_seq!=2) anim_start_blended(self,2,0,5);
             }
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 2:
-        if (flag_set_second_pending(self))
+    case PATH_WALKER_FIGHTS:
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self,0.006666667f,PER_SEC(4),PER_SEC(DEG(2880)),PER_SEC(DEG(2880)));
-        if (d->sees_target!=1 && d->sees_target_2!=1 && self->state!=4) {
-            moby_set_state(self,1,1);
+        if (d->sees_target!=1 && d->sees_target_2!=1 && self->state!=PATH_WALKER_FOLLOWS_PATH) {
+            moby_set_state(self,PATH_WALKER_GOES_TO_HEIGHT,PATH_WALKER_IS_ALERT);
             if (self->next_seq) anim_start_blended(self,0,0,20);
             d->call_delay=math_random_int_range(580,600);
         }
         break;
-    case 3:
+    case PATH_WALKER_WAS_HIT:
         flags=moby_dispatch_action_by_kind(self,&d->reaction.fade.timer);
         if (flags&1) {
             n=d->voice;
@@ -483,21 +483,21 @@ void path_walker_update(Moby *self)
         }
         if (flags&2) {
             if (d->sees_target==1 || d->sees_target_2==1) {
-                moby_set_state(self,5,2);
+                moby_set_state(self,PATH_WALKER_CHASES,PATH_WALKER_FIGHTS);
                 if (self->next_seq) anim_start_blended(self,0,0,5);
-                if (d->launch_path!=-1) moby_set_state(self,4,2);
+                if (d->launch_path!=-1) moby_set_state(self,PATH_WALKER_FOLLOWS_PATH,PATH_WALKER_FIGHTS);
             } else {
-                moby_set_state(self,3,1);
+                moby_set_state(self,PATH_WALKER_LOOKS_AROUND,PATH_WALKER_IS_ALERT);
                 d->call_delay=math_random_int_range(580,600);
             }
         }
         break;
     }
     switch (self->state) {
-    case 1:
+    case PATH_WALKER_GOES_TO_HEIGHT:
         if (self->state_time>=26) {
             if (self->next_seq) anim_start_blended(self,0,0,5);
-            moby_set_state(self,2,-1);
+            moby_set_state(self,PATH_WALKER_HOVERS,-1);
             self->position[2]=d->unk_28C;
         } else {
             f=FastSin((float)self->state_time*0.12566361f)*0.02f;
@@ -505,12 +505,12 @@ void path_walker_update(Moby *self)
             else self->position[2]+=f;
         }
         break;
-    case 4:
+    case PATH_WALKER_FOLLOWS_PATH:
         path=(char *)g_paths_l00[d->launch_path];
         if (d->path_point>=path->count) {
             d->launch_path=-1;
             d->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
-            moby_set_state(self,5,-1);
+            moby_set_state(self,PATH_WALKER_CHASES,-1);
         } else {
             qcopy(target,&path->points[d->path_point]);
             FastVecSub(delta,target,self->position);
@@ -526,52 +526,52 @@ void path_walker_update(Moby *self)
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 5:
+    case PATH_WALKER_CHASES:
         savedHeight=self->position[2];
         moby_turn_toward_target_and_step(self,d->aim.position,d->turn_speed);
         self->position[2]=savedHeight;
-        if (vec_distance_xy(self->position,d->aim.moby->position)<1.3f) moby_set_state(self,7,-1);
+        if (vec_distance_xy(self->position,d->aim.moby->position)<1.3f) moby_set_state(self,PATH_WALKER_PREPARES,-1);
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
-    case 6:
+    case PATH_WALKER_STARTS_BLADES:
         if (self->anim_flags&2) {
             if (self->next_seq!=3) anim_start_blended(self,3,0,5);
             changeMode3173Six(self,8,-1);
         }
         break;
-    case 8:
+    case PATH_WALKER_ATTACKS:
         height=1.75f;
         self->anim_speed=height;
         for (i=0;i<4;i++) coll_test_hit_at_bone(self, i, 0.17f, d->hit_damage, 1, 1.0f, 0, 1, 0);
-        if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
+        if (g_hero.damage_source_moby==self) moby_set_state(self,PATH_WALKER_HAS_HIT,-1);
         if (vec_distance_xy(self->position,d->aim.moby->position)>1.3f && (float)self->state_time>120.0f) {
             if (self->next_seq) anim_start_blended(self,0,0,15);
-            moby_set_state(self,5,-1);
+            moby_set_state(self,PATH_WALKER_CHASES,-1);
             self->anim_speed=1.0f;
         }
         break;
-    case 9:
+    case PATH_WALKER_HAS_HIT:
         if ((float)self->state_time>20.0f) {
-            moby_set_state(self,10,-1);
+            moby_set_state(self,PATH_WALKER_ENDS_ATTACK,-1);
             if (self->next_seq!=4) anim_start_blended(self,4,0,5);
             self->anim_speed=1.0f;
         }
         break;
-    case 10:
+    case PATH_WALKER_ENDS_ATTACK:
         if (self->anim_flags&2) {
             if (self->next_seq) anim_start_blended(self,0,0,15);
-            moby_set_state(self,5,-1);
+            moby_set_state(self,PATH_WALKER_CHASES,-1);
         }
         break;
-    case 7:
+    case PATH_WALKER_PREPARES:
         if (self->state_time>=30) {
-            moby_set_state(self,6,-1);
+            moby_set_state(self,PATH_WALKER_STARTS_BLADES,-1);
             if (self->next_seq!=1) anim_start_blended(self,1,0,2);
             self->anim_speed=1.0f;
         }
         break;
     }
-    if (self->state!=4 && self->behavior==2 && self->position[2]<d->unk_28C) self->position[2]=d->unk_28C;
+    if (self->state!=PATH_WALKER_FOLLOWS_PATH && self->behavior==PATH_WALKER_FIGHTS && self->position[2]<d->unk_28C) self->position[2]=d->unk_28C;
     flyer_tick_timers(self);
 }
 
@@ -738,7 +738,7 @@ void aranos_spark_burst_update(AranosMoby *obj) {
         break;
     }
     case 3:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             if (!(obj->f7C & 0x8000)) {
                 obj->f31 = 0;
                 obj->flags |= 1;

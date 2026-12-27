@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/vector.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
@@ -14,7 +15,7 @@
 #include "structs/moby.h"
 
 extern CheckpointState g_level_checkpoint_l00;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern Moby *g_moby_pool_start_l00 __attribute__((sda));
@@ -39,7 +40,7 @@ void aranos_controller_update_pal(Moby *object)
         object->update_dist = 255;
         object->state = 1;
         if (!g_level_checkpoint_l00.mobys.gone[(short)(u16)object->uid]) {
-            int count_byte = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
+            int count_byte = KILL_COUNT_BYTE(object->uid);
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
             if (!(((u16)object->uid & 1) ? (count_byte >> 4) & 7 : count_byte & 7)) {
                 return;
@@ -55,7 +56,7 @@ void aranos_controller_update_pal(Moby *object)
     case 1:
         if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE && vars->second_moby != -1) {
             Moby *other = &g_moby_pool_start_l00[vars->second_moby];
-            other->flags = (other->flags & 0xffbe) | 0x1000;
+            other->flags = (other->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             other->collision = other->pclass->collision;
         }
         if (g_scene_playback_state_l00.selected == 1 && g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
@@ -70,12 +71,12 @@ void aranos_controller_update_pal(Moby *object)
                     DeleteMoby(&g_moby_pool_start_l00[vars->extra_moby]);
                 }
                 if ((u16)object->uid & 1) {
-                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
+                    counter = &KILL_COUNT_BYTE(object->uid);
                     if (((*counter >> 4) & 7) != 7) {
                         *counter += 16;
                     }
                 } else {
-                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
+                    counter = &KILL_COUNT_BYTE(object->uid);
                     if ((*counter & 7) != 7) {
                         ++*counter;
                     }

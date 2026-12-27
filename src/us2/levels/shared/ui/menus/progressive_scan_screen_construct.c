@@ -108,8 +108,8 @@ char *controls_screen_construct_l00_us2(char *object)
     return object;
 }
 
-extern volatile unsigned char g_option_toggle_b __attribute__((sda));
-extern volatile unsigned char g_weapon_wheel_enabled __attribute__((sda));
+extern volatile unsigned char g_vibration_option __attribute__((sda));
+extern volatile unsigned char g_quick_select_pauses __attribute__((sda));
 
 /* Updates the option page, handles left/right and cross presses, and toggles one of two option bytes; returns bit 6 of the buttons. */
 int controls_screen_update_l00_us2(char *page, int buttons)
@@ -133,10 +133,10 @@ int controls_screen_update_l00_us2(char *page, int buttons)
         snd_play_from_global_bank(4, 0, 0);
         switch (*(int *)(page + 0x2D8)) {
         case 0:
-            g_option_toggle_b = g_option_toggle_b == 0;
+            g_vibration_option = g_vibration_option == 0;
             break;
         case 1:
-            g_weapon_wheel_enabled = g_weapon_wheel_enabled == 0;
+            g_quick_select_pauses = g_quick_select_pauses == 0;
             break;
         }
     }

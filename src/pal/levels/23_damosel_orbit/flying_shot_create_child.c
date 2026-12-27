@@ -38,7 +38,7 @@ u8 *flying_shot_create_child_pal(Moby *parent, VecQuad *direction, VecQuad *star
         payload->parent = parent;
         payload->radius = shot_damage;
         payload->size = 0.15f;
-        obj->flags |= 0x208;
+        obj->flags |= MOBY_SEE_THROUGH | MOBY_BLENDS_ADD;
         obj->rot[2] = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), DEG(90));
         obj->rot[0] = -fast_arc_tan(vec_length_xy(direction), ((float *)direction)[2]);
         rotationRandom = math_random_angle();

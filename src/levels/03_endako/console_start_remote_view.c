@@ -51,7 +51,7 @@ void console_start_remote_view(Moby *moby)
 
     vars->unk_106 = 0;
     vars->unk_100 = 0;
-    moby->flags |= 0x400;
+    moby->flags |= MOBY_HAS_SHADOW;
     moby_set_state(moby, 2, -1);
     moby->ray_collision = 0;
 }
@@ -147,7 +147,7 @@ void break_on_hit_update(Moby *moby)
         Impact *hit = moby_get_hit(moby, 0x10000, 0);
         Moby *hit_moby;
 
-        if (flag_is_third_pending_set(moby) != 0
+        if (moby_is_switched_on(moby) != 0
             || ((char *)hit != 0 && (hit_moby = (s32)hit->source) != 0
                 && hit_moby->oclass == MOBY_CLASS_PROJECTILE)) {
             part_emit_debris_burst(moby);
@@ -168,10 +168,10 @@ void object_restore_linked_after_scene(Moby *moby)
 
     part_start_record_effect_by_index(vars->unk_18, vars->unk_1C);
     MemcardSave(0, -1);
-    *(u16 *)(vars->unk_2C + 0x34) |= 0x41;
-    *(u16 *)(vars->unk_2C + 0x34) &= ~0x1000;
-    *(s32 *)(vars->unk_2C + 0x98) = 0;
-    *(u16 *)(vars->unk_2C + 0x96) = 0;
+    ((Moby *)vars->unk_2C)->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+    ((Moby *)vars->unk_2C)->flags &= ~MOBY_IS_TARGET;
+    ((Moby *)vars->unk_2C)->collision = 0;
+    ((Moby *)vars->unk_2C)->state_time = 0;
 }
 
 extern u8 *g_moby_pool_start_l03[] __attribute__((sda));
@@ -185,7 +185,7 @@ void console_remote_view_cleanup(char *moby)
 
     hero_reset_carried_objects(0);
     g_hero.pack_disabled = 0;
-    moby_mark_table_entry_flagged(self->mission);
+    mission_set_done(self->mission);
     g_remote_view_done_flag = 1;
     /* Resident bytes shared by all programs, written at their constant addresses
        (retail's lui $at,0x1A; sb form), as in two_toggle_a_update.c. */

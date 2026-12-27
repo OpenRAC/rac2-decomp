@@ -12,7 +12,7 @@
 #include "enums/level.h"
 #include "structs/hero.h"
 
-extern u8 g_hero_input_enabled __attribute__((sda));
+extern u8 g_has_gravity_boots __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 
 /* Clears the hero's 16-byte trigger block at +0x1490 but keeps the current action code and the
@@ -40,7 +40,7 @@ void hero_refresh_action_triggers(void)
     if (action == GROUND_MAGNET) {
         if (g_hero.grab_lockout == 0 && (g_hero.frames_off_ground == 0 || g_hero.ground_distance < 2.5f)) {
             g_hero.on_magnet_ground = 1;
-            if (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero_input_enabled != 0)
+            if (g_hero.vehicle_mode == HERO_AS_RATCHET && g_has_gravity_boots != 0)
                 g_hero.magnet_mode = 1;
         }
     }

@@ -44,12 +44,12 @@ void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
         g_race_select_initialized = 1;
     }
     if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_set_move_state_l04(HERO_STATE_RIDE,1);
-    controller->flags |= 0x41;
+    controller->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     if (vars->linked_moby != -1) {
         obj = &g_moby_pool_start_l04[vars->linked_moby];
         extra = g_race_bike_child_moby;
         U16_AT(obj,0x34) |= 0x41;
-        if (extra) extra->flags |= 0x41;
+        if (extra) extra->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
     base=g_moby_pool_start_l04;
     slot=(int *)vars->slots_1E4;

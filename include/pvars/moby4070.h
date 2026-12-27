@@ -3,6 +3,25 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum Moby4070State {
+    MOBY4070_FLOATS = 1,
+    MOBY4070_SWIMS = 2,
+    MOBY4070_CHASES = 4,
+    MOBY4070_EATS_HERO = 5,
+    MOBY4070_SWIMS_AWAY = 6,
+    MOBY4070_STANDS = 7,
+    MOBY4070_WALKS = 8,
+    MOBY4070_CHASES_ON_LAND = 9,
+    MOBY4070_ATTACKS_ON_LAND = 10,
+    MOBY4070_ENDS_ATTACK = 11,
+    MOBY4070_IS_KNOCKED_BACK = 12,
+    MOBY4070_IS_HIT = 13,
+    MOBY4070_DIES = 14,
+    MOBY4070_IS_HELD = 20,
+    MOBY4070_IS_LET_GO = 21
+};
+
 /*
  * Class 4070.
  * Its update: UpdateMoby4070.

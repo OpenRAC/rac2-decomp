@@ -97,7 +97,7 @@ void InitRailGroupMembers(Moby *owner, int group) {
         object = &g_moby_pool_start_l02[*cursor & 0x7FFF];
         data = object->pvars;
         if (object != owner)
-            object->flags |= 2;
+            object->flags |= MOBY_NO_UPDATE;
         numerator = IntToFloat(index);
         data->position = numerator / IntToFloat(total) * railCount;
         data->spacing = spacing;

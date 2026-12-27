@@ -73,11 +73,11 @@ void security_robot_finish_frame(Moby *object)
 void security_robot_play_idle(Moby *object)
 {
     if (((SecurityRobotVars *)object->pvars)->child != 0) {
-        moby_set_state(object, 4, 2);
+        moby_set_state(object, 4, SECURITY_ROBOT_WANDERS);
         if (object->next_seq != 0)
             anim_start_blended(object, 0, 0, 0xA);
     } else {
-        moby_set_state(object, 5, 2);
+        moby_set_state(object, 5, SECURITY_ROBOT_WANDERS);
         if (object->next_seq != 1)
             anim_start_blended(object, 1, 0, 0xA);
     }
@@ -91,7 +91,7 @@ s32 security_robot_is_holding_item_attacking(Moby *object)
 
     if (((SecurityRobotVars *)object->pvars)->child != 0) {
         state_byte = object->state;
-        if (state_byte == 0xF || state_byte == 4 || object->behavior == 4 || state_byte == 0xE)
+        if (state_byte == 0xF || state_byte == 4 || object->behavior == SECURITY_ROBOT_FIGHTS || state_byte == 0xE)
             result = 1;
     }
     return result;
@@ -277,17 +277,17 @@ void security_robot_init(Moby *object, int mode, int active) {
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
-        moby_set_state(object, 4, 2);
-        object->flags |= 0x100;
+        moby_set_state(object, 4, SECURITY_ROBOT_WANDERS);
+        object->flags |= MOBY_OWN_MATRIX;
         anim_start_blended(object, 0, 0, 0);
         MobyAnimAdvance(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         if (object->next_seq != 0)
             anim_start_blended(object, 0, 0, 10);
-        moby_set_state(object, 3, 1);
+        moby_set_state(object, SECURITY_ROBOT_STANDS, 1);
         object->in_view = 1;
-        object->flags &= 0xFEFE;
+        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     security_robot_spawn_held_item(object);
     state->mode = mode;
@@ -317,7 +317,7 @@ void security_robot_deactivate(char *object_arg)
     moby_set_state(object_arg, 1, 0);
     anim_start_blended(object_arg, 0, 0, 3);
     MobyAnimAdvance(object_arg);
-    object->flags = (object->flags & 0xEFFF) | 0x47;
+    object->flags = (object->flags & ~MOBY_IS_TARGET) | 0x47;
     object->in_view = 0;
     object->collision = 0;
     state = object->pvars;
@@ -446,14 +446,14 @@ void smasher_robot_init(Moby *object, int mode, int active) {
     object->collision = object->pclass->collision;
     if (state->active != 0) {
         moby_set_state(object, 4, 2);
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         anim_start_blended(object, 2, 0, 0);
         MobyAnimAdvance(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         moby_set_state(object, 3, 0);
         object->in_view = 1;
-        object->flags &= 0xFEFE;
+        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     state->unk_6A = 0;
     collision = (char *)state + 0x1F0;
@@ -513,7 +513,7 @@ void smasher_robot_deactivate(Moby *object) {
     moby_set_state(object, 1, 0);
     object->in_view = 0;
     object->collision = 0;
-    object->flags = (object->flags & 0xEFFF) | 0x47;
+    object->flags = (object->flags & ~MOBY_IS_TARGET) | 0x47;
 }
 
 /* Remembers what the smasher robot was doing and makes it turn around. */
@@ -523,7 +523,7 @@ void smasher_robot_start_turn_around(Moby *object)
 
     state->last_state = object->state;
     state->sub_state = object->behavior;
-    moby_set_state(object, 6, 4);
+    moby_set_state(object, SMASHER_IS_PUSHED, 4);
 }
 
 /* Spawns a small flying bit from the robot with the given speed, spin and position. */
@@ -552,7 +552,7 @@ char *robot_spawn_debris(Moby *owner, VecQuad *velocity, VecQuad *position, floa
         projectile->flags |= MOBY_OWN_MATRIX;
         projectile->scale = math_random_float_range(0.005f, 0.00625f);
         vars->frames = 0;
-        projectile->flags |= 0x200;
+        projectile->flags |= MOBY_BLENDS_ADD;
         size = math_random_float_range(2.0f, 4.0f);
         projectile->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         part_spawn_ground_effect(projectile->position, 4, size * 0.3f, size, 0x801060E0, 0, 10, &g_zero_vector_l11, 0.0f, 0);
@@ -613,14 +613,14 @@ void flamethrower_robot_init(Moby *object, int mode, int active) {
     object->collision = object->pclass->collision;
     if (state->active != 0) {
         moby_set_state(object, 4, 2);
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         anim_start_blended(object, 2, 0, 0);
         MobyAnimAdvance(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
-        moby_set_state(object, 3, 0);
+        moby_set_state(object, FLAMETHROWER_ROBOT_STANDS, 0);
         object->in_view = 1;
-        object->flags &= 0xFEFE;
+        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     state->mode = mode;
     state->reaction.phase = 0;
@@ -653,7 +653,7 @@ void flamethrower_robot_deactivate(Moby *object) {
     moby_set_state(object, 1, 0);
     object->in_view = 0;
     object->collision = 0;
-    object->flags = (object->flags & 0xEFFF) | 0x47;
+    object->flags = (object->flags & ~MOBY_IS_TARGET) | 0x47;
 }
 
 /* Makes the flamethrower robot turn around. */

@@ -219,7 +219,7 @@ void mothership_boss_part_update(Moby *object)
     }
     mothership_disable_part_flags((char *)object);
     g_hero.move_lock_timer = 10;
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         mothership_free_effect_handles();
         FadeToBlack(g_boss_fade_duration_frames);
     } else {
@@ -262,7 +262,7 @@ void mothership_boss_part_update(Moby *object)
     ++object->state_time;
     return;
 state2:
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_b);
         mothership_relatch_second_measure((char *)object, &g_boss_surface_height);
         if (!state->joint27_part.attached)
@@ -280,7 +280,7 @@ state3:
     goto state_default;
 state1:
     mothership_mark_held((char *)object);
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         state->clear_target = g_boss_target_pos_a;
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_b);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_a);
@@ -293,7 +293,7 @@ state1:
 state7:
     mothership_mark_held((char *)object);
     fast_dec_word_timer(&state->part_cooldown);
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_a);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_a);
         mothership_set_timer_value(g_boss_timer_base_value + math_random_float_range(5.0f, 45.0f));
@@ -321,14 +321,14 @@ state7:
     goto state_default;
 state8:
     mothership_mark_held((char *)object);
-    flag_set_first_pending(object);
+    moby_enters_state(object);
     if (g_boss_timer_value - 6.0f <= state->target_distance && state->target_distance <= g_boss_timer_value + 6.0f)
         moby_set_state(object, 9, 1);
     else
         boss_drift_along_path((char *)object);
     goto state_default;
 state9:
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         boss_drift_along_path((char *)object);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_b);
         state->timer_598 = g_boss_part_phase_value;
@@ -374,7 +374,7 @@ state9:
 state10:
     if (state->hatch_index == -1)
         mothership_mark_held((char *)object);
-    if (flag_set_first_pending(object))
+    if (moby_enters_state(object))
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_a);
     if (state->height_offset > g_boss_second_measure_limit) {
         int enable;
@@ -404,7 +404,7 @@ state10:
     }
     goto state_default;
 state11:
-    if (flag_set_first_pending(object))
+    if (moby_enters_state(object))
         mothership_set_timer_value(g_boss_timer_base_value);
     if (state->hatch_index == -1)
         mothership_mark_held((char *)object);
@@ -444,7 +444,7 @@ state14:
     goto state_default;
 state15:
     mothership_mark_held((char *)object);
-    flag_set_first_pending(object);
+    moby_enters_state(object);
     if (object->state_time >= 40) {
         if (g_boss_part_sound_voice != -1) {
             snd_stop_voice(g_boss_part_sound_voice);
@@ -462,7 +462,7 @@ state12:
     }
     goto state_default;
 state19:
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_c);
     } else if (g_boss_part_age_limit < object->state_time) {
         moby_set_state(object, 7, 0);
@@ -471,7 +471,7 @@ state19:
         boss_drift_along_path((char *)object);
     goto state_default;
 state5:
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         state->clear_target = g_boss_target_pos_b;
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_a);
     } else if (fast_vec_dist(state->aim_start, g_boss_target_pos_b) > 1.0f) {
@@ -482,7 +482,7 @@ state5:
     goto state_default;
 state6:
     mothership_mark_held((char *)object);
-    if (flag_set_first_pending(object)) {
+    if (moby_enters_state(object)) {
         state->clear_target = g_boss_target_pos_a;
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_a);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_a);
@@ -493,7 +493,7 @@ state6:
     }
     goto state_default;
 state16:
-    if (flag_set_first_pending(object))
+    if (moby_enters_state(object))
         mothership_relatch_second_measure((char *)object, &g_boss_surface_height);
     if (g_boss_arena_radius + g_boss_arena_radius * 0.62f < state->target_distance) {
         mothership_release_effect_handles((char *)object);
@@ -552,8 +552,8 @@ state_default:
         for (i = 0; i < 5; ++i) {
             if (links->entry[i]) {
                 moby_copy_joint_transform_to_object(object, links->entry[i], i + 1, 0);
-                (*(unsigned short *)((links->entry[i]) + 0x34)) &= 0xfff9;
-                (*(unsigned short *)((links->entry[i]) + 0x34)) |= 0x4000;
+                (((Moby *)links->entry[i])->flags) &= 0xfff9;
+                (((Moby *)links->entry[i])->flags) |= 0x4000;
             }
         }
     }
@@ -566,7 +566,7 @@ state_default:
         else
             (*(unsigned short *)(((*(char **)(&state->held))) + 0x34)) &= 0xbfff;
     } else {
-        object->flags |= 0x4000;
+        object->flags |= MOBY_TAKES_HITS;
     }
     if (state->held_child) {
         moby_copy_joint_transform_to_object(object, state->held_child, 0x22, 0);

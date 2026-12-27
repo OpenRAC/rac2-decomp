@@ -49,7 +49,7 @@ void dobbo_update_release_record_pal(char *moby) {
             dobbo_destroy_with_debris(self);
         }
     }
-    if (self->behavior != 3 && self->behavior != 4) {
+    if (self->behavior != WANDERING_WAS_HIT && self->behavior != 4) {
         vars->sees_target = weapon_select_aim_target(self, vars->aim_target, 0, 0, 16.0f, 0.0f);
     }
 }
@@ -144,7 +144,7 @@ void dobbo_wandering_init_vars_pal(Moby *obj)
     rec->f_1D4 = 1.75f;
     rec->f_1D0 = g_dobbo_slow_move_speed * PAL_SPEED(PER_SEC(1));
     rec->f_348 = math_random_angle();
-    moby_set_state(obj, 1, 0);
+    moby_set_state(obj, WANDERING_STANDS, WANDERING_IS_CALM);
     if (obj->next_seq != 0)
         anim_start_blended_pal(obj, 0, 0, 0);
     obj->ray_collision = 0xC;

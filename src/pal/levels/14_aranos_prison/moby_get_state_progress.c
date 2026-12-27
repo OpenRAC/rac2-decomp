@@ -96,7 +96,7 @@ extern void moby_set_child_fade_colors(char *self);
    instead leaves nothing to hoist and the walk stays in the `b test` form. */
 /* Steps the object by its state byte: 0 copies the six halfwords at +0x40 of its state into the
    state of every class-0xB19 entity of its group and calls moby_store_pos_lookup_links; 1 and 2 test
-   flag_set_first_pending and call their handlers (the cases are in retail's block order, 0, 2, 1). Then,
+   moby_enters_state and call their handlers (the cases are in retail's block order, 0, 2, 1). Then,
    while the key word (+0x34) is set: when FastDecTimer has run down the key counter (+0x14)
    the current key is reloaded from the key word and the key index of every class-0xB19 entity
    of the group is cleared; finally the current key is copied into each of them. Two pointers:

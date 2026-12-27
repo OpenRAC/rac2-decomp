@@ -161,7 +161,7 @@ void train_update_l18(Moby *moby)
         break;
     /* Waits until the hero enters the start cuboid. */
     case 4:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             moby->flags |= MOBY_HIDDEN;
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->start_cuboid) != 0) {
@@ -175,7 +175,7 @@ void train_update_l18(Moby *moby)
         }
         break;
     case 1:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             vec_scale_to_length(vars->velocity, moby->rot_rows, vars->speed * PER_SEC(1));
         }
         if (vars->path_id != -1) {
@@ -230,7 +230,7 @@ void train_update_l18(Moby *moby)
                         vm[1][2] = g_train_push_speed_back * 4.0f;
                         vm[1][3] = HIT_PUSH_MARK;
                         hero_set_move_state_l18(HERO_STATE_IDLE, 1);
-                        hit_strength = (f32)*(int *)g_player_stats.unk_000 * 30.0f;
+                        hit_strength = (f32)g_player_stats.max_health * 30.0f;
                         moby_queue_hit(target, moby, 0x10001, g_hero.motion.pos, vm[1], hit_strength > 100.0f ? hit_strength : 100.0f);
                         vars->hero_hit_timer = g_train_timer_start;
                         SpawnExplosion(g_hero.motion.pos, 1.0f, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 20.0f);
@@ -258,7 +258,7 @@ void train_update_l18(Moby *moby)
         break;
     /* Released: turns and falls away. */
     case 5:
-        flag_set_first_pending(moby);
+        moby_enters_state(moby);
         r = g_train_turn_angle * DEG_PER_SEC(1);
         vars->velocity[2] = vars->velocity[2] - g_train_sink_rate * PER_SEC_SQ(1);
         moby->rot[1] = FastAddRotations(moby->rot[1], r);
@@ -267,7 +267,7 @@ void train_update_l18(Moby *moby)
     /* End of the line: speeds up while fading out, then either goes back to the start or is
        removed. */
     case 6:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             moby->command = 0;
             moby->state_time = 0;
             *(u16 *)((u8 *)moby + 0x34) |= 0x100;
@@ -275,7 +275,7 @@ void train_update_l18(Moby *moby)
             matrix_mul_vec3(vars->v90, g_train_offset_vector_c, moby->rot_rows);
             FastVecAdd(vars->v90, moby->position, vars->v90);
             vec_scale_to_length(vars->velocity, moby->rot_rows, g_train_speed_a * PER_SEC(1));
-            moby->flags |= 8;
+            moby->flags |= MOBY_SEE_THROUGH;
             snd_play_from_class_bank(1, 0, moby, 0xD5C);
             if (moby->in_view != 0) {
                 part_spawn_spray(moby);
@@ -315,7 +315,7 @@ void train_update_l18(Moby *moby)
         break;
     /* Reappears, fading in while it slows to its normal speed. */
     case 7:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             moby->command = 1;
             moby->state_time = 0;
             *(u16 *)((u8 *)moby + 0x34) = (moby->flags & ~MOBY_HIDDEN) | MOBY_OWN_MATRIX;
@@ -328,7 +328,7 @@ void train_update_l18(Moby *moby)
             FastVecScale(vars->v90, vars->v90, IntToFloat(vars->iCC) + 1.0f);
             FastVecAdd(vars->v90, moby->position, vars->v90);
             vec_scale_to_length(vars->velocity, moby->rot_rows, (IntToFloat(vars->iCC) + 1.0f) * (PER_SEC(1) * g_train_speed_by_video[g_is_pal_video[0] != 0]));
-            moby->flags |= 8;
+            moby->flags |= MOBY_SEE_THROUGH;
             if (moby->in_view != 0) {
                 part_spawn_spray(moby);
             }
@@ -341,7 +341,7 @@ void train_update_l18(Moby *moby)
             if (g_train_phase_two_frames < (f32)moby_timer(moby) || moby->rot_rows[2][2] < 0.0f) {
                 moby->alpha = 0x80;
                 moby->command = 0;
-                moby->flags &= ~8;
+                moby->flags &= ~MOBY_SEE_THROUGH;
                 vec_scale_to_length(vars->velocity, moby->rot_rows, vars->speed * PER_SEC(1));
                 moby->state_time = 0;
             }

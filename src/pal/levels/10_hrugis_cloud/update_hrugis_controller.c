@@ -134,7 +134,7 @@ void UpdateHrugisController_pal(Moby *moby)
         else
             g_no_first_completion_flag = 0;
         if (g_hero.moby != 0)
-            g_hero.moby->flags |= 0x41;
+            g_hero.moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         /* fall through */
     case 1: {
         /* One 1 for the stores and the test below: literal 1s compile differently. */
@@ -147,7 +147,7 @@ void UpdateHrugisController_pal(Moby *moby)
             g_space_mission_state_l10.crashes = 0;
         }
         if (!g_moby_enabled_flag) {
-            moby_set_flag_bit(&g_moby_pool_start_l10[vars->moby], 1);
+            moby_switch(&g_moby_pool_start_l10[vars->moby], 1);
             g_moby_enabled_flag = on;
             g_state_frame_count = 0;
         }

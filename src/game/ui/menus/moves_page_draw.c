@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
 #include "structs/pad.h"
@@ -27,9 +28,9 @@ int moves_page_draw(void)
         gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x97), (float)g_popup_box_x, (float)g_popup_box_y, 0x60241700, g_menu_alpha_scale, 0.0f);
         gfx_draw_scaled_object(image_table_find(g_ui[0]->images, 0x98), (float)g_popup_box_x, (float)g_popup_box_y, 0x55F0C070, g_menu_alpha_scale, 0.0f);
         text_draw_centered_small(g_popup_box_x + g_popup_text_offset_x, g_popup_box_y + g_popup_text_offset_y, 0x80F0F0F0,
-                      GetLocalizedString(0x2D62), -1);
+                      GetLocalizedString(TEXT_MOVES), -1);
         text_draw_right_aligned_small(g_popup_box_x + g_popup_right_text_offset_x, g_popup_box_y + g_popup_right_text_offset_y, 0x80F0F0F0,
-                      GetLocalizedString(0x2D4F), -1);
+                      GetLocalizedString(TEXT_EXIT), -1);
     }
     DoGifPaging();
     return 0;
@@ -44,7 +45,7 @@ int options_page_update(void)
     int flags;
     if (menu_get_counter() == 2 && menu_get_mode() == 9) {
         menu_clear_counter();
-        data_set_small_value_and_refresh(-1, 0);
+        level_leave_for(-1, 0);
         return 1;
     }
     menu_clear_counter();

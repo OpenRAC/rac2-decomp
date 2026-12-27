@@ -31,7 +31,7 @@ extern void multiply_matrix3x3(void *, void *, void *);
 
 extern int D_L00_001A8FF0_1 __attribute__((sda));
 
-extern u8 g_save_baseline_count;
+extern u8 g_spent_platinum_bolts;
 
 extern unsigned char D_19B278[];
 
@@ -201,10 +201,10 @@ void part_spawn_masked_debris(Moby *moby, int partMask, float *baseVelocity,
 }
 
 /* Returns a saved count byte used as a starting value. */
-s32 save_get_baseline_count(void) { return g_save_baseline_count; }
+s32 count_spent_platinum_bolts(void) { return g_spent_platinum_bolts; }
 
-/* Counts the filled slots in a 28 by 4 table, keeping the result between 0 and 40. */
-int save_count_filled_slots(void)
+/* Counts the platinum bolts that were found: up to four on a level, 40 in all. */
+int count_platinum_bolts(void)
 {
     int filled = 0;
     int i;
@@ -249,16 +249,16 @@ int save_count_entries_above_threshold(void)
     return count;
 }
 
-extern u8 g_item_enabled_flags[] __attribute__((sda));
+extern u8 g_skill_points[] __attribute__((sda));
 
 /* Counts the non-zero bytes of a 32-byte table, and clamps the count to 0..30. */
-int save_count_nonzero_flags(void)
+int count_skill_points(void)
 {
     int count = 0;
     int i;
 
     for (i = 0; i < 32; i++) {
-        if (g_item_enabled_flags[i] != 0) {
+        if (g_skill_points[i] != 0) {
             count++;
         }
     }

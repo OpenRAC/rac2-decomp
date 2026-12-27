@@ -52,7 +52,7 @@ typedef struct FerryUpdateVars {
 } FerryUpdateVars;
 
 struct RumbleWave;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern LevelPath *g_paths_l01[];
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
@@ -104,8 +104,8 @@ void ferry_update_pal(Moby *moby)
             context->unk_8C |= 0x10;
             if (context->unk_2D8 != 0) {
                 moby->in_view = 0;
-                ((Moby *)moby)->collision = 0;
-                ((Moby *)moby)->flags |= 1;
+                moby->collision = 0;
+                moby->flags |= MOBY_HIDDEN;
                 moby_set_state(moby, 1, -1);
             } else {
                 moby_set_state(moby, 2, -1);
@@ -115,18 +115,18 @@ void ferry_update_pal(Moby *moby)
     case 1: {
         int i, index, ready, bank;
         moby->in_view = 0;
-        ((Moby *)moby)->collision = 0;
-        ((Moby *)moby)->flags |= 1;
+        moby->collision = 0;
+        moby->flags |= MOBY_HIDDEN;
         bank = g_current_map_index*16;
         ready = 1;
         for (i = 0; i < 5; ++i) {
             index = *(int *)((char *)context + (0x2DC + 4*i));
-            if (index != -1 && !(g_moby_group_flags[index + bank] & 0x80)) ready = 0;
+            if (index != -1 && !(g_saved_mission_flags[index + bank] & 0x80)) ready = 0;
         }
         if (ready) {
             moby->in_view = 1;
-            ((Moby *)moby)->flags &= ~1;
-            ((Moby *)moby)->collision = moby->pclass->collision;
+            moby->flags &= ~MOBY_HIDDEN;
+            moby->collision = moby->pclass->collision;
             moby_set_state(moby, 2, -1);
         }
         break;

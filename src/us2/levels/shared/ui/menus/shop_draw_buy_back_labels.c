@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/text.h"
 #include "structs/vendor.h"
 
@@ -23,11 +24,11 @@ void shop_draw_buy_back_labels_us2(void)
                               0x80F0F0F0ULL, GetLocalizedString(0x31C4), -1);
         } else {
             text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
-                              0x80F0F0F0ULL, GetLocalizedString(0x31B0), -1);
+                              0x80F0F0F0ULL, GetLocalizedString(TEXT_QWARK_STARTS_A_NEW_JOB), -1);
         }
     } else {
         text_draw_centered_medium(g_buy_back_label_x, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
-                          0x80F0F0F0ULL, GetLocalizedString(0x31B1), -1);
+                          0x80F0F0F0ULL, GetLocalizedString(TEXT_QWARK_GETS_TO_TEST_THE_CROTCHITIZER_OUCH), -1);
         text_draw_centered_medium(g_buy_back_label_x + g_buy_back_label_x_step, (int)((float)g_buy_back_label_y * g_pal_aspect_scale_l00[0] + 0.5f),
                           0x80F0F0F0ULL, GetLocalizedString(0x2BE5), -1);
     }

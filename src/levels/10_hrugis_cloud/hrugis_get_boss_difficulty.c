@@ -38,7 +38,7 @@ extern CameraSystem g_camera_l10;
 extern void SpawnSpaceProjectile(u8 *arg0, u32 flags, s32 a, f32 f0, s32 b, f32 f1, f32 f2, f32 f3, s32 c, s32 d, s32 e);
 extern void UpdateAttachedObjectTransform(u8 *arg0);
 extern void hanging_object_aim_joints(u8 *moby);
-extern void cloud_puff_init(u8 *moby);
+extern void cloud_puff_init(Moby *moby);
 extern void part_spawn_large_tail_trail(u8 *arg0);
 extern void hrugis_init_flying_piece(Moby *moby);
 extern void hrugis_start_timed_effect(u8 *moby);
@@ -66,10 +66,10 @@ void hrugis_beam_init(Moby *moby) {
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    moby->flags = moby->flags | 0x100;
+    moby->flags = moby->flags | MOBY_OWN_MATRIX;
     moby->scale = moby->pclass->scale * 4.1f;
     hero_info->shows_marker = 0;
-    moby->flags = moby->flags & 0xEFFF;
+    moby->flags = moby->flags & ~MOBY_IS_TARGET;
 }
 
 /* Sets up the Hrugis boss: starts it in state 1, always drawn, and resets its bobbing
@@ -161,7 +161,7 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
         vars = moby->pvars;
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         vars->parent = parent;
         vars->side = side;
         mclass = moby->pclass;
@@ -341,19 +341,19 @@ void cloud_puff_update(u8 *moby) {
 /* Sets the cloud puff up: the builder's record gets state 2, the effect is
    started, the object's own state and flags are written and its timer is set. */
 /* Sets up the cloud puff: starts it in state 1, always drawn, and gives it a small size. */
-void cloud_puff_init(u8 *moby) {
-    u8 *vars = ((Moby *)moby)->pvars;
+void cloud_puff_init(Moby *moby) {
+    u8 *vars = moby->pvars;
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 2;
     space_enemy_spawn(moby, 1);
     *(s32 *)(vars + 0x268) = -1;
     *(f32 *)(vars + 0x180) = 2.0f;
-    moby[0x20] = 1;
-    moby[0x30] = 0xFF;
-    ((Moby *)moby)->draw_dist = 0x1FF;
-    ((Moby *)moby)->flags |= 0x100;
-    ((Moby *)moby)->scale = 0.16f;
+    ((u8 *)moby)[0x20] = 1;
+    ((u8 *)moby)[0x30] = 0xFF;
+    moby->draw_dist = 0x1FF;
+    moby->flags |= MOBY_OWN_MATRIX;
+    moby->scale = 0.16f;
 }
 
 /* Stops the object's sound effect if it is still playing, and forgets it. */
@@ -378,7 +378,7 @@ void hrugis_init_flying_piece(Moby *moby) {
     f32 distance, angle_a, angle_b;
 
     moby->state = 1;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     moby_get_motion_data(moby)->max_health = 10;
     space_enemy_spawn(moby, 1);
     spot = &g_spheres_alt[g_space_mission_state_l10.arena_sphere];
@@ -433,14 +433,14 @@ void hrugis_empty_func(void)
 {
 }
 
-extern void pulsing_light_init(u8 *moby);
+extern void pulsing_light_init(Moby *moby);
 extern void pulsing_light_draw_group_glows(u8 *moby);
 
 /* State 0 waits for state_get_stored_pointer_value, then sets the object up (with an optional
    callback pair); state 1 sets flag 0x1000 only in level 10 while
    level_get_pending_value is 2, advances the phase at +0x268 by pi/30 and pulses the
    colour at +0x78 with it.  g_current_map_index is the current level number. */
-extern void pulsing_light_init(u8 *moby);
+extern void pulsing_light_init(Moby *moby);
 extern void pulsing_light_draw_group_glows(u8 *moby);
 extern s32 g_current_map_index[] __attribute__((sda));
 
@@ -468,9 +468,9 @@ void pulsing_light_update_l10(Moby *moby) {
         level = g_current_map_index[0];
         moby_data->shows_marker = 0;
         if (level == LEVEL_HRUGIS_CLOUD && level_get_pending_value() == 2) {
-            moby->flags |= 0x1000;
+            moby->flags |= MOBY_IS_TARGET;
         } else {
-            moby->flags &= 0xEFFF;
+            moby->flags &= ~MOBY_IS_TARGET;
         }
         moby_process_collision_hit(moby, 0, 0, 0);
         phase = FastAddRotations(pvars->phase, PER_SEC(DEG(360)));
@@ -481,17 +481,17 @@ void pulsing_light_update_l10(Moby *moby) {
 }
 
 /* Sets up the pulsing light: starts it in state 1, always drawn, and scaled from its class. */
-void pulsing_light_init(u8 *moby) {
-    u8 *vars = ((Moby *)moby)->pvars;
+void pulsing_light_init(Moby *moby) {
+    u8 *vars = moby->pvars;
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 1;
     space_enemy_spawn(moby, 1);
     hero_info->shows_marker = 0;
     *(f32 *)(vars + 0x180) = 1.0f;
-    moby[0x30] = 0xFF;
-    moby[0x20] = 1;
-    ((Moby *)moby)->draw_dist = 0x1FF;
-    ((Moby *)moby)->flags |= 0x100;
-    ((Moby *)moby)->scale = ((Moby *)moby)->pclass->scale * 4.1f;
+    ((u8 *)moby)[0x30] = 0xFF;
+    ((u8 *)moby)[0x20] = 1;
+    moby->draw_dist = 0x1FF;
+    moby->flags |= MOBY_OWN_MATRIX;
+    moby->scale = moby->pclass->scale * 4.1f;
 }

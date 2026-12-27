@@ -12,7 +12,7 @@ void DoGifPaging(void);
 void text_draw_right_aligned_small(s32, s32, u64, s32, s32);
 s32 text_draw_centered_small(s32, s32, u64, s32, s32);
 char *GetLocalizedString(s32);
-s32 math_ping_pong_blend_values(s32, s32, s32, s32, s32);
+s32 color_ping_pong(s32, s32, s32, s32, s32);
 void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);
 void *image_table_find(s32, s32);
 void text_draw_small(s32, s32, u64, s32, s32);
@@ -27,7 +27,7 @@ s32 endorsements_page_draw_pal(void) {
     depth = 0.0f;
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xE5), 0x60442D00, (f32) (g_screen_width / 2), (f32) g_paged_screen_title_y, 1.0f, g_menu_alpha_scale, depth);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xE4), 0x55F0C070, (f32) (g_screen_width / 2), (f32) g_paged_screen_title_y, 1.0f, g_menu_alpha_scale, depth);
-    highlight_color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 0x19, 0, 0);
+    highlight_color = color_ping_pong(0x60241700, 0x55F0C070, 0x19, 0, 0);
     if (g_scroll_list_repeat_timer > 0) {
         arrow_color = 0x80F0F0F0;
         if (!(g_pad_state.held_unmasked & PAD_LEFT)) {

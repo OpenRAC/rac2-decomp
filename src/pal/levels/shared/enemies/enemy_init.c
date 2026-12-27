@@ -80,7 +80,7 @@ void enemy_init_pal(Moby *obj) {
             moby_set_state(obj, 13, 4);
             if (obj->next_seq != 10) anim_start_blended_pal(obj, 10, 0, 0);
         } else {
-            moby_set_state(obj, 1, 0);
+            moby_set_state(obj, CHICKENBOT_STANDS, CHICKENBOT_IS_CALM);
             if (obj->next_seq) anim_start_blended_pal(obj, 0, 0, 0);
         }
         qcopy(vars->path_pos, obj->position);

@@ -1,6 +1,6 @@
 /* DrawMapOverlay_us2: USA v2.00's map overlay renderer, the C of DrawMapOverlay
  * (src/game/render/draw_map_overlay.c, same flags) where the no-map message becomes
- * localized text (GetLocalizedString(0x3163)) printed in a font window, the label box
+ * localized text (GetLocalizedString(TEXT_SHIP_HYPERSPACE)) printed in a font window, the label box
  * is padded and its window flags gain 0x10, and the player marker also calls
  * map_draw_class_markers_us2 when g_item_owned_flags[5] is set.
  *
@@ -12,6 +12,7 @@
  */
 
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/map_overlay.h"
 #include "structs/hud.h"
 #include "structs/level_chunks.h"
@@ -124,7 +125,7 @@ void DrawMapOverlay_us2(s32 paging, s32 set_clip) {
         {
             FontWindow text_window;
             s16 window_fields[12];
-            char *text = GetLocalizedString(0x3163);
+            char *text = GetLocalizedString(TEXT_SHIP_HYPERSPACE);
 
             if (paging) SetupGifPaging(0);
             memset(window_fields, 0, sizeof(window_fields));

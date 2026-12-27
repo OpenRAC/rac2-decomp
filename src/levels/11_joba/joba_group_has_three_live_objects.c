@@ -165,7 +165,7 @@ void turret_enemy_update(Moby *object)
         state->move.clearance = 0.5f;
         state->move.max_step_up = 0.5f;
         state->reaction.state = 16;
-        state->reaction.behavior = 7;
+        state->reaction.behavior = SECURITY_ROBOT_IS_HIT;
         state->reaction.bounce = 0.4f;
         state->move.turn_left_anim = 5;
         state->move.walk_anim = 2;
@@ -180,20 +180,20 @@ void turret_enemy_update(Moby *object)
         state->info.aim_height = 0.75f;
         state->fire_timer = 0;
         if (!math_random_int_below(2))
-            object->flags |= 0x8000;
+            object->flags |= MOBY_MIRRORED;
         state->child = 0;
         security_robot_deactivate(object);
     }
     if (state->active == 0 && object->state != 18 && !g_hollow_world_alt) {
-        object->flags |= 0x400;
+        object->flags |= MOBY_HAS_SHADOW;
         if (object->in_view && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 22;
         }
     } else {
-        object->flags &= 0xFBFF;
+        object->flags &= ~MOBY_HAS_SHADOW;
     }
-    if (object->state >= 3) {
+    if (object->state >= SECURITY_ROBOT_STANDS) {
         state->reaction.special_damage = 1.0f;
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit) {
@@ -212,7 +212,7 @@ void turret_enemy_update(Moby *object)
         } else {
             moby_apply_damage_to_object(object, &state->reaction.fade, 0);
         }
-        if (state->info.health <= 0.0f && object->behavior != 7 && object->behavior != 8)
+        if (state->info.health <= 0.0f && object->behavior != SECURITY_ROBOT_IS_HIT && object->behavior != 8)
             security_robot_kill(object, 1, 0);
         if (state->active) {
             matrix_from_basis_rows(state->last_target, ((float *)object->rot_rows[0]));
@@ -252,10 +252,10 @@ void turret_enemy_update_b(Moby *object)
             turnRate = -turnRate;
         state->turn_direction = turnRate;
         if (math_random_int_below(2) == 1)
-            object->flags |= 0x8000;
+            object->flags |= MOBY_MIRRORED;
         state->info.look_range = FloatToInt(15.0f);
         state->info.look_height = FloatToInt(12.0f);
-        state->reaction.state = 0xB;
+        state->reaction.state = FLAMETHROWER_ROBOT_IS_HIT;
         state->reaction.behavior = 4;
         state->move.radius = 0.8f;
         state->move.clearance = state->reaction.height = state->reaction.radius = 0.5f;
@@ -269,14 +269,14 @@ void turret_enemy_update_b(Moby *object)
         state->info.weight = 3;
         flamethrower_robot_deactivate(object);
     }
-    if (state->active == 0 && object->state != 0xC && g_hollow_world_alt == 0) {
-        object->flags |= 0x400;
+    if (state->active == 0 && object->state != FLAMETHROWER_ROBOT_IS_THROWN_OUT && g_hollow_world_alt == 0) {
+        object->flags |= MOBY_HAS_SHADOW;
         if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
             object->shadow_range = 0x16;
         }
     } else {
-        object->flags &= 0xFBFF;
+        object->flags &= ~MOBY_HAS_SHADOW;
     }
     aim = &state->glow_size;
     moby_transform_joint_to_world(object, 1, state->joint1_pos);
@@ -287,7 +287,7 @@ void turret_enemy_update_b(Moby *object)
     state->glow_size = 0.25f;
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
-    if (object->state >= 3) {
+    if (object->state >= FLAMETHROWER_ROBOT_STANDS) {
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit != 0) {
             source = *(char **)(&hit->source);
@@ -308,7 +308,7 @@ void turret_enemy_update_b(Moby *object)
             gravity_get_up_direction(pos, state->up, 0);
             if (arena_is_point_in_inner_zone(object->parent, pos) == 0) {
                 state->info.health = 0;
-                moby_set_state(object, 0xC, 4);
+                moby_set_state(object, FLAMETHROWER_ROBOT_IS_THROWN_OUT, 4);
             }
         }
         if (object->state >= 2 && state->info.morph == 2)

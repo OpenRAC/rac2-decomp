@@ -91,7 +91,7 @@ void megarocket_cannon_update(Moby *moby)
     if (g_hero.lock_target != 0)
         g_hero.aim_target = g_hero.lock_target;
 
-    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & 1)) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & MOBY_HIDDEN)) {
         unsigned int color;
         if (vars->aiming == 0) {
             vars->target = 0;
@@ -119,7 +119,7 @@ void megarocket_cannon_update(Moby *moby)
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     }
     fast_dec_float_timer(&vars->cooldown);
-    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
+    if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     candidate = moby_get_or_find_target(&origin, &direction, spread, spread, 75.0f, spread, spread, 1);
 

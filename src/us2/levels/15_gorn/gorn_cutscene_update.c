@@ -70,7 +70,7 @@ void gorn_cutscene_update_us2(Moby *moby)
         space_set_no_enemies(0);
         vars->timer_6C = 30;
         list = space_get_enemy_kinds();
-        count = level_get_saved_value();
+        count = cam_is_look_skipped();
         for (i = 0; i < count; i++) {
             if (((Moby *)list[i])->oclass == MOBY_CLASS_GORN_SHIP)
                 space_spawn_enemy_group(list[i], 1);
@@ -130,7 +130,7 @@ void gorn_cutscene_update_us2(Moby *moby)
             return;
         vars->timer_6C = 10;
         moby_mark_flag_and_append_to_list(0x10);
-        moby_set_flag_bit(&g_moby_pool_start_l15[vars->unk_28], 1);
+        moby_switch(&g_moby_pool_start_l15[vars->unk_28], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         space_set_ship_stopped(1);

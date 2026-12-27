@@ -45,7 +45,7 @@ void entity_launch_member_a_pal(Moby *moby, int from_pos, int to_pos, int owner,
 {
     int random_value;
 
-    moby_set_state(moby, 10, -1);
+    moby_set_state(moby, SIBERIUS_ENTITY_GETS_UP, -1);
     moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     moby->collision = moby->pclass->collision;
     random_value = PAL_FRAMES(math_random_int_range(0x2D, 0x4B));

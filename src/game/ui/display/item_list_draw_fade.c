@@ -32,7 +32,7 @@ void item_list_draw_fade(Vec2f **positionPtr)
     right = (int)((float)g_menu_panel_frame_right + position->x + (float)g_menu_panel_frame_margin_x);
     bottom = (int)((float)g_menu_panel_frame_bottom + position->y + (float)g_menu_panel_frame_margin_y);
 
-    colour = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 20, 0, 0);
+    colour = color_ping_pong(0x60241700, 0x55F0C070, 20, 0, 0);
     DrawFramebufferRect(left, top, right, bottom, g_screen_width, g_screen_height, colour);
 
     position = *positionPtr;

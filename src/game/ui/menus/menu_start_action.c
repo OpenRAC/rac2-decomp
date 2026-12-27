@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/save_screen.h"
 #include "structs/map_overlay.h"
 #include "structs/gs.h"
@@ -350,7 +351,7 @@ int help_log_text_update(HelpLogText *loader)
 }
 
 extern UiState *g_ui[] __attribute__((sda));
-extern int g_help_entry_state[];
+extern int g_weapon_experience[];
 extern void *menu_return_object_unchanged(void *);
 extern void widget_set_visible(unsigned char *, int);
 extern void radial_menu_place_item(char *, int, int, int, int);
@@ -362,7 +363,7 @@ void menu_row_icon_draw(char *source, short *row, int first, int second, int x, 
     widget_set_visible(widget, 0);
     if ((&g_weapon_table[g_item_slot_to_record[row[3]]])->xp_next != 0) {
         widget_set_visible(widget, 1);
-        bar_set_value(widget, g_help_entry_state[row[3]] >> 5);
+        bar_set_value(widget, g_weapon_experience[row[3]] >> 5);
         bar_set_max(widget, (&g_weapon_table[g_item_slot_to_record[row[3]]])->xp_next);
     }
     radial_menu_place_item(&g_ui[0]->hud, index, x, y, 0x80);
@@ -425,7 +426,7 @@ int part_update_effect_slots(EffectSlots *effects)
         if (g_effect_slot_flags[i] == 0)
             continue;
         if (i == 7
-            && ((Moby *)(effects->entries[7]))->oclass == 0x4A
+            && ((Moby *)(effects->entries[7]))->oclass == MOBY_CLASS_MINE
             && *(unsigned char *)(effects->entries[0] + 0x42)
                    != *(unsigned char *)(effects->entries[0] + 0x43))
             continue;
@@ -465,22 +466,22 @@ int map_page_buttons_draw(int *object)
     VU1_addGSregister(66, 68);
     VU1_addGSregister(71, 11);
     SetupGifPaging(0);
-    maxWidth = text_measure_width_medium(GetLocalizedString(11613), -1);
-    width = text_measure_width_medium(GetLocalizedString(11625), -1);
+    maxWidth = text_measure_width_medium(GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
     if (width >= maxWidth)
         maxWidth = width;
     if (*(int *)0x1A79F0 != 0) {
-        width = text_measure_width_medium(GetLocalizedString(11614), -1);
+        width = text_measure_width_medium(GetLocalizedString(TEXT_PLAY_INFOBOT), -1);
         if (width >= maxWidth)
             maxWidth = width;
     }
-    width = text_measure_width_medium(GetLocalizedString(11626), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_NEXT_MAP), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = text_measure_width_medium(GetLocalizedString(11627), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_TRACK_ZOOM), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = text_measure_width_medium(GetLocalizedString(11599), -1);
+    width = text_measure_width_medium(GetLocalizedString(TEXT_EXIT), -1);
     if (width >= maxWidth)
         maxWidth = width;
     xPos = (object[8] - maxWidth) >> 1;
@@ -489,15 +490,15 @@ int map_page_buttons_draw(int *object)
     rowStep = object[9] / (*(int *)0x1A79F0 != 0 ? 7 : 6);
     gfx_disable_screen_flag();
     yPos = rowStep - 6;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11613), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11625), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11626), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_NEXT_MAP), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11627), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_TRACK_ZOOM), -1);
     yPos += rowStep;
-    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(11599), -1);
+    text_draw_medium(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_EXIT), -1);
     gfx_enable_screen_flag();
     DoGifPaging();
     return 2;

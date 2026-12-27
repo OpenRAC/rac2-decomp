@@ -40,17 +40,17 @@ void rotating_effect_update(Moby *m) {
     vec_copy((((unsigned char *)s->second_child) + 0xF0), m->rot);
     vec_copy((((unsigned char *)s->third_child) + 0xF0), m->rot);
     switch((mode%60)/15) {
-    case 0: *(int *)(((unsigned char *)s->first_child) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->second_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->third_child) + 0x78)=0x80000040;break;
-    case 1: *(int *)(((unsigned char *)s->first_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->second_child) + 0x78)=0x804040FF;*(int *)(((unsigned char *)s->third_child) + 0x78)=0x80000040;break;
-    case 2: *(int *)(((unsigned char *)s->first_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->second_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->third_child) + 0x78)=0x804040FF;break;
-    case 3: *(int *)(((unsigned char *)s->first_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->second_child) + 0x78)=0x80000040;*(int *)(((unsigned char *)s->third_child) + 0x78)=0x80000040;break;
+    case 0: s->first_child->glow_color=0x804040FF;s->second_child->glow_color=0x80000040;s->third_child->glow_color=0x80000040;break;
+    case 1: s->first_child->glow_color=0x80000040;s->second_child->glow_color=0x804040FF;s->third_child->glow_color=0x80000040;break;
+    case 2: s->first_child->glow_color=0x80000040;s->second_child->glow_color=0x80000040;s->third_child->glow_color=0x804040FF;break;
+    case 3: s->first_child->glow_color=0x80000040;s->second_child->glow_color=0x80000040;s->third_child->glow_color=0x80000040;break;
     }
     if(fast_dec_word_timer(s)) {
-        m->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM); *(unsigned short *)(((unsigned char *)s->first_child) + 0x34)&=0xFFBE;
-        *(unsigned short *)(((unsigned char *)s->second_child) + 0x34)&=0xFFBE; *(unsigned short *)(((unsigned char *)s->third_child) + 0x34)&=0xFFBE;
+        m->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM); s->first_child->flags&=0xFFBE;
+        s->second_child->flags&=0xFFBE; s->third_child->flags&=0xFFBE;
         glow_ring_update(m);
     }else{
-        m->flags|=MOBY_HIDDEN | MOBY_NO_ANIM; *(unsigned short *)(((unsigned char *)s->first_child) + 0x34)|=0x41;
-        *(unsigned short *)(((unsigned char *)s->second_child) + 0x34)|=0x41; *(unsigned short *)(((unsigned char *)s->third_child) + 0x34)|=0x41;
+        m->flags|=MOBY_HIDDEN | MOBY_NO_ANIM; s->first_child->flags|=0x41;
+        s->second_child->flags|=0x41; s->third_child->flags|=0x41;
     }
 }

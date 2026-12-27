@@ -60,8 +60,8 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
             if (partner) {
                 partner->draw_dist = (u16)self->draw_dist;
                 vars->partner[0x30] = self->update_dist;
-                *(u64 *)(vars->partner+0x38) = self->light;
-                *(u32 *)(vars->partner+0x78) = self->glow_color;
+                ((Moby *)vars->partner)->light = self->light;
+                ((Moby *)vars->partner)->glow_color = self->glow_color;
                 vars->partner[0x31] = 1;
                 refresh_moby_spatial_bounds(vars->partner);
                 if (g_object_state_flags_f & 0x200000) moby_set_state(self,2,-1);
@@ -91,7 +91,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
                 int partnerMode = g_partner_mode_words[1];
                 self->flags = flags;
                 if (partnerMode == 2) {
-                    *(u16 *)(vars->partner+0x34) |= 1;
+                    ((Moby *)vars->partner)->flags |= MOBY_HIDDEN;
                     vars->partner[0x31] = 0;
                 }
             }
@@ -99,8 +99,8 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
-            self->flags &= ~1;
-            *(u16 *)(vars->partner+0x34) &= ~1;
+            self->flags &= ~MOBY_HIDDEN;
+            ((Moby *)vars->partner)->flags &= ~MOBY_HIDDEN;
             vars->partner[0x31] = 1;
             if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(self,4,-1);
             else moby_set_state(self,3,-1);
@@ -133,7 +133,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
                 int partnerMode = g_partner_mode_words[1];
                 self->flags = flags;
                 if (partnerMode == 2) {
-                    *(u16 *)(vars->partner+0x34) |= 1;
+                    ((Moby *)vars->partner)->flags |= MOBY_HIDDEN;
                     vars->partner[0x31] = 0;
                 }
             }
@@ -141,14 +141,14 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
-            self->flags &= ~1;
+            self->flags &= ~MOBY_HIDDEN;
             DeleteMoby(vars->partner);
             vars->partner = 0;
-            if (self->group != 0xFF) moby_set_byte_on_group(self->group,1);
+            if (self->group != 0xFF) moby_set_group_command(self->group,1);
             if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
                 g_item_owned_flags[ITEM_QWARK_STATUETTE] = 0;
                 g_item_owned_flags[0x69] = 0;
-                help_unlock_entry(7);
+                give_item(7);
                 value_set_entry_by_index_us2(0x1245,-1);
                 MemcardSave(0,-1);
                 DeleteMoby(self);
@@ -162,7 +162,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
             vars->timer11C = FloatToInt(math_random_float_range(1200.0f,2400.0f));
             if (self->next_seq != 2) anim_start_blended(self,2,0,10);
         }
-        else if ((self->anim_flags & 2) && self->next_seq == math_random_int_below(2))
+        else if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq == math_random_int_below(2))
             anim_start_blended(self,math_random_int_below(2)==0,0,10);
     }
     rate = 0.02f;

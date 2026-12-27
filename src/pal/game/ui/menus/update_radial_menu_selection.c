@@ -1,22 +1,23 @@
 #include "common.h"
+#include "enums/bot_command.h"
 #include "structs/hud.h"
 #include "units.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/ui.h"
-/* UpdateRadialMenuSelection_pal, the PAL copy of UpdateRadialMenuSelection: the same C, where rename math_ping_pong_blend_values becomes math_ping_pong_blend_values_pal. */
+/* UpdateRadialMenuSelection_pal, the PAL copy of UpdateRadialMenuSelection: the same C, where rename color_ping_pong becomes color_ping_pong_pal. */
 #include "structs/hero.h"
 #include "structs/pad.h"
 
-extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
+extern int color_ping_pong_pal(int, int, int, int, int);
 extern void menu_advance_state_in_mode_seven(void);
 extern short g_weapon_wheel_slot_state, g_weapon_wheel_slot_six, g_weapon_wheel_slot_five, g_weapon_wheel_slot_seven;
 extern int g_radial_slot_count __attribute__((sda));
 extern int g_radial_menu_page_index;
 extern HudRingSlot **g_radial_menu_pages;
 extern int g_radial_default_choices[] __attribute__((sda));
-extern unsigned char g_weapon_wheel_enabled;
+extern unsigned char g_quick_select_pauses;
 extern int g_weapon_wheel_state, g_weapon_wheel_open_frame, g_play_frame_count;
 extern int g_weapon_wheel_selected __attribute__((sda));
 
@@ -74,25 +75,25 @@ reset_selection:
         }
     }
     if (element->shown != old) {
-        math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
+        color_ping_pong_pal(0, 0, 1, 0, 1);
         fade[1] = 0;
         snd_play_from_global_bank(3, 0, 0);
     } else if (fade[1] < 8) ++fade[1];
     if (!(g_pad_state.held_unmasked & PAD_TRIANGLE)) {
         if (g_pad_state.released_unmasked & PAD_TRIANGLE) {
             int current = element->shown;
-            if (current == -1) g_hero.antenna_flash_request = 0;
-            else g_hero.antenna_flash_request = g_radial_menu_pages[g_radial_menu_page_index][current].choice;
+            if (current == -1) g_hero.bot_command = BOT_COMMAND_NONE;
+            else g_hero.bot_command = g_radial_menu_pages[g_radial_menu_page_index][current].choice;
         }
-        if (g_weapon_wheel_enabled) menu_advance_state_in_mode_seven();
+        if (g_quick_select_pauses) menu_advance_state_in_mode_seven();
         if (*fade) --*fade;
     } else if (*fade < 8) ++*fade;
-    if (g_hero.antenna_flash_request == 6 && !g_weapon_wheel_slot_six)
-        g_hero.antenna_flash_request = 0;
-    if (g_hero.antenna_flash_request == 7 && !g_weapon_wheel_slot_seven)
-        g_hero.antenna_flash_request = 0;
-    if (g_hero.antenna_flash_request == 5 && !g_weapon_wheel_slot_five)
-        g_hero.antenna_flash_request = 0;
+    if (g_hero.bot_command == BOT_COMMAND_BRIDGE && !g_weapon_wheel_slot_six)
+        g_hero.bot_command = BOT_COMMAND_NONE;
+    if (g_hero.bot_command == BOT_COMMAND_LIFT && !g_weapon_wheel_slot_seven)
+        g_hero.bot_command = BOT_COMMAND_NONE;
+    if (g_hero.bot_command == BOT_COMMAND_HAMMER && !g_weapon_wheel_slot_five)
+        g_hero.bot_command = BOT_COMMAND_NONE;
     if (!*fade) {
         g_weapon_wheel_selected = element->shown;
         g_weapon_wheel_state = element->target;

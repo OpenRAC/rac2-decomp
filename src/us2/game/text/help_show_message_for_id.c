@@ -9,15 +9,15 @@ extern HelpMessageIdTables g_help_message_id_tables;
 extern unsigned short g_help_message_flag;
 
 /* Pick the action of the mapped class of PARAM, then hand it to the game. */
-void help_show_message_for_id_us2(int helpId)
+void item_show_message_us2(int item)
 {
     HelpMessageIdTables table;
     int messageId;
     int i;
 
-    if (helpId == 10) {
+    if (item == 10) {
         subtitle_request_voice_line(0x9F8, 0x4F);
-    } else if (helpId == 27) {
+    } else if (item == 27) {
         subtitle_request_voice_line(0x9F7, 0x4E);
     } else if (g_help_message_flag == 0) {
         subtitle_request_voice_line(0x9AA, 1);
@@ -26,18 +26,18 @@ void help_show_message_for_id_us2(int helpId)
     messageId = -1;
     table = g_help_message_id_tables;
     {
-        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[helpId]].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]].is_weapon;
         int *actionList = 0;
         if (entry->level < 6) {
             actionList = (int *)table.lists[((u8 *)entry)[4]];
         }
         if (actionList) {
             for (i = 0; actionList[i] != -1; i += 2) {
-                if (actionList[i] == helpId) { messageId = actionList[i + 1]; break; }
+                if (actionList[i] == item) { messageId = actionList[i + 1]; break; }
             }
         }
     }
-    if (helpId == 10) {
+    if (item == 10) {
         u8 *levelEntry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int kind2 = levelEntry[4];
         if (kind2 >= 2) messageId = 0x1296;

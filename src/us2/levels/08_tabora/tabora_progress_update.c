@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "structs/level_chunks.h"
@@ -32,7 +34,7 @@ extern u8 g_game_flag_table[], D_00139568_1[];
 extern ScenePlayedBits g_scene_played_bits;
 extern LevelChunks g_level_chunks_l08;
 extern WeaponRow g_weapon_table_l08[];
-extern u8 g_moby_group_flags[], g_moby_nibble_table[], g_level_progress_flags[];
+extern u8 g_saved_mission_flags[], g_moby_kill_counts[], g_platinum_bolts[];
 extern u8 g_mission_flags_l08[] MACRO_ADDR;
 extern int g_current_map_index, g_tabora_seen_mask NOT_SDA;
 extern u8 g_item_owned_flags[] __attribute__((sda));
@@ -52,7 +54,7 @@ extern float g_hud_scale_l08;
 static __inline__ int TaboraStageComplete(void)
 {
     int threshold;
-    if (flag_is_byte_set()) threshold = 4;
+    if (is_challenge_mode()) threshold = 4;
     else threshold = 1;
     if (g_weapon_table_l08[D_00139568_1[ITEM_WRENCH]].level >= threshold) return 1;
     return 0;
@@ -73,10 +75,10 @@ void tabora_progress_update_us2(Moby *moby)
         if (!g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) state_set_flag_one();
         if (vars->second_index!=-1 && g_hero.motion.pos[2] < g_level_chunks_l08.plane_points[0][2]) {
             other=(g_moby_pool_start_l08+vars->second_index);
-            if (other->state || (g_moby_group_flags[other->mission+(g_current_map_index<<4)]&128) ||
+            if (other->state || MISSION_IS_DONE(other->mission) ||
                 g_level_checkpoint_l08.mobys.gone[other->uid])
                 goto relocate_child;
-            bits = g_moby_nibble_table[(other->uid>>1)+(g_current_map_index<<10)];
+            bits = KILL_COUNT_BYTE(other->uid);
             if (((u16)other->uid & 1) ? ((bits >> 4) & 7) : (bits & 7)) {
 relocate_child:
                 STUB_printf(g_str_tabora_debug);
@@ -132,7 +134,7 @@ relocate_child:
             (g_moby_pool_start_l08+vars->bolt_index)->state!=MOBY_FREE &&
             (g_moby_pool_start_l08+vars->bolt_index)->state!=MOBY_DELETED) {
             STUB_printf(g_str_tabora_progress_sixth);
-            if (!g_level_progress_flags[*(int *)g_moby_pool_start_l08[vars->bolt_index].pvars+(g_current_map_index<<2)]) {
+            if (!g_platinum_bolts[*(int *)g_moby_pool_start_l08[vars->bolt_index].pvars+(g_current_map_index<<2)]) {
                 mode=1;
                 g_tabora_progress_mode=mode;
                 STUB_printf(g_str_tabora_progress_seventh);
@@ -143,14 +145,14 @@ relocate_child:
                 state_set_flag_one();
             }
             if (TaboraStageComplete()) {
-                if (flag_is_byte_set()) menu_seek_chain_entry(10,4);
-                else menu_seek_chain_entry(10,1);
+                if (is_challenge_mode()) weapon_set_level(10,4);
+                else weapon_set_level(10,1);
                 gfx_run_screen_update_steps(1);
             }
             moby_set_state(moby,5,-1);
         }
         STUB_printf(g_str_tabora_progress_mode,mode);
-        load_scene_chunk(mode,0);
+        level_load_chunk(mode,0);
         moby_set_far_target_point(moby);
         lens_flare_init(moby);
         break;
@@ -165,7 +167,7 @@ relocate_child:
                 g_mode_change_flag_l08=1;
                 g_black_fade_l08=1.2f;
                 moby_disable_object_list_flags();
-                load_scene_chunk(0,0);
+                level_load_chunk(0,0);
                 moby_set_state(moby,2,-1);
             }
         }
@@ -193,10 +195,10 @@ relocate_child:
             vars->extra_index=-1;
         }
         if (!game_is_either_mode_two() && moby->state_time>=6) {
-            if (flag_is_byte_set()) menu_seek_chain_entry(10,4);
-            else menu_seek_chain_entry(10,1);
+            if (is_challenge_mode()) weapon_set_level(10,4);
+            else weapon_set_level(10,1);
             gfx_run_screen_update_steps(1);
-            help_show_message_for_id(10);
+            item_show_message(10);
             moby_replace_tracked(moby);
             if (vars->first_index!=-1) {
                 other=g_moby_pool_start_l08 + vars->first_index;
@@ -205,7 +207,7 @@ relocate_child:
                 {
                     int id = other->mission;
                     if (id == 255 || (!(g_mission_flags_l08[(u8)id] & 128) &&
-                        (g_moby_group_flags[(u8)id + (g_current_map_index << 4)] & 128)))
+                        MISSION_IS_DONE((u8)id)))
                         g_level_checkpoint_l08.mobys.gone[other->uid]=id+2;
                 }
             }

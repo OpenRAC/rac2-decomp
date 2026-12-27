@@ -50,9 +50,9 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
     }
     if (!((unsigned short)g_hero.dust_flags & 0x80)) {
         if (g_hero.state.current == HERO_STATE_STOP)
-            hero_set_level_clock_and_bytes(1, 2, 1, 0, 0.021f, 0.002f);
+            hero_set_dust(1, 2, 1, 0, 0.021f, 0.002f);
         if (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing && g_hero.frames_since_landing < 10)
-            hero_set_level_clock_and_bytes(1, 2, 0, 1, 0.016f, 0.002f);
+            hero_set_dust(1, 2, 0, 1, 0.016f, 0.002f);
         if (g_hero.dust_frames > 0 && g_hero.dust_count) {
             matrix = 0;
             if ((unsigned short)g_hero.dust_flags & 1)

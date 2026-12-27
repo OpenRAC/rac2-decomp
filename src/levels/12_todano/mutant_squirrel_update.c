@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/mutant_squirrel.h"
@@ -11,7 +12,7 @@
 #include "game/particles.h"
 
 extern int g_current_map_index MACRO_ADDR;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern float g_squirrel_speed_limit_a __attribute__((sda));
 extern float g_squirrel_speed_limit_b __attribute__((sda));
 extern float g_squirrel_vec[4] __attribute__((sda));
@@ -30,13 +31,13 @@ void mutant_squirrel_update(Moby *moby) {
     switch(moby->behavior) {
     case 5: {
 
-        if(flag_set_second_pending(moby)) {
+        if(moby_enters_behavior(moby)) {
             moby->flags|=MOBY_HIDDEN;
             moby->collision=0;
             moby->in_view=0;
 
         }
-        if(g_moby_group_flags[moby->mission+(g_current_map_index<<4)]&0x80) {
+        if (MISSION_IS_DONE(moby->mission)) {
             if(vars->start_path==-1) {
                 moby_set_state(moby,SQUIRREL_STANDS,0);
                 if(moby->next_seq) anim_start_blended(moby,0,0,0);
@@ -53,7 +54,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break; }
     case 0:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(4),g_squirrel_speed_limit_a*PER_SEC(1),DEG_PER_SEC(3),PER_SEC(DEG(360)));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(4),g_squirrel_speed_limit_a*PER_SEC(1),DEG_PER_SEC(3),PER_SEC(DEG(360)));
         if(vars->sees_target==1) {
             moby_set_state(moby,SQUIRREL_NOTICES,2);
             if(moby->next_seq!=2) anim_start_blended(moby,2,0,10);
@@ -65,7 +66,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break;
     case 1:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.0033333334f,g_squirrel_speed_limit_b*PER_SEC(1),DEG_PER_SEC(6),PER_SEC(DEG(720)));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,0.0033333334f,g_squirrel_speed_limit_b*PER_SEC(1),DEG_PER_SEC(6),PER_SEC(DEG(720)));
         if(vars->sees_target==1) {
             moby_set_state(moby,SQUIRREL_CHASES,2);
             if(moby->next_seq!=7) anim_start_blended(moby,7,0,10);
@@ -75,7 +76,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break;
     case 2:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,0.0033333334f,g_squirrel_speed_limit_b*PER_SEC(1),DEG_PER_SEC(6),PER_SEC(DEG(720)));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,0.0033333334f,g_squirrel_speed_limit_b*PER_SEC(1),DEG_PER_SEC(6),PER_SEC(DEG(720)));
         if(vars->sees_target!=1) {
             moby_set_state(moby,SQUIRREL_LISTENS,1);
             if(moby->next_seq!=3) anim_start_blended(moby,3,0,20);
@@ -111,7 +112,7 @@ void mutant_squirrel_update(Moby *moby) {
         }
         break; }
     case 4:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(16),g_squirrel_speed_limit_b*PER_SEC(1),DEG(0.2f),PER_SEC(DEG(720)));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(16),g_squirrel_speed_limit_b*PER_SEC(1),DEG(0.2f),PER_SEC(DEG(720)));
         break;
     }
     switch(moby->state) {

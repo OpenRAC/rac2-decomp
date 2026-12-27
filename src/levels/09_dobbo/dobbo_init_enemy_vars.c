@@ -64,6 +64,6 @@ void dobbo_init_enemy_vars(Moby *obj) {
     if (data->path != -1) {
         qcopy(obj->position, (char *)g_paths_l09[data->path]->points);
         moby_set_state(obj, 1, 0);
-    } else moby_set_state(obj, 2, 2);
+    } else moby_set_state(obj, DOBBO_PATH_ENEMY_WANDERS, 2);
     if (obj->next_seq) anim_start_blended(obj, 0, 0, 1);
 }

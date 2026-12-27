@@ -7,6 +7,14 @@
 
 struct Moby;
 
+/* Moby.state */
+enum MegacorpVendor11State {
+    VENDOR_IS_FAR = 1,
+    VENDOR_IS_NEAR = 2,
+    VENDOR_IS_OPEN = 3,
+    VENDOR_OPENS = 4
+};
+
 /*
  * Class 11 (MOBY_CLASS_MEGACORP_VENDOR).
  * Its update: megacorp_vendor_update.

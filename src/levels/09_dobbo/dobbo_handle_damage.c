@@ -58,14 +58,14 @@ void dobbo_handle_damage(Moby *moby) {
                 new_health = vars->info.health - damage;
                 vars->info.health = new_health;
                 if (new_health <= 0.0f) {
-                    moby_set_state(moby, 6, 4);
+                    moby_set_state(moby, BEAM_EMITTER_EXPLODES, 4);
                 } else {
                     vars->unk_77 = (s8)(FloatToInt(damage * 20.0f) + 0x64);
                     gfx_start_color_fade(moby, vars70);
                     if (moby->next_seq != 4) {
                         anim_start_blended(moby, 4, 0, 1);
                     }
-                    moby_set_state(moby, 5, -1);
+                    moby_set_state(moby, BEAM_EMITTER_IS_HIT, -1);
                 }
             }
         }

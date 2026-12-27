@@ -37,7 +37,7 @@ struct PickupMoby {
 };
 extern CollisionHit g_collision_hit;
 extern char g_mission_flags[] __attribute__((sda));
-extern char g_moby_group_flags[];
+extern char g_saved_mission_flags[];
 /* Only the prefix is fixed here; collection entries continue after it. */
 
 extern PlayerBolts g_player_bolts __attribute__((sda));
@@ -99,19 +99,19 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
         gfx_pack_render_command_fields(moby,0,13,0,0);
         set_moby_color(moby,x,y,z);
         switch((s16)(moby->classId-13)) {
-        case 0:moby->scale=*(float *)((u8 *)moby->pClass + 0x24)*g_moby_scale_mult_a;
+        case 0:moby->scale=((MobyClass *)moby->pClass)->scale*g_moby_scale_mult_a;
             break;
-        case 1:moby->scale=*(float *)((u8 *)moby->pClass + 0x24)*g_moby_scale_mult_b;
+        case 1:moby->scale=((MobyClass *)moby->pClass)->scale*g_moby_scale_mult_b;
             break;
-        case 2:moby->scale=*(float *)((u8 *)moby->pClass + 0x24)*g_moby_scale_mult_c;
+        case 2:moby->scale=((MobyClass *)moby->pClass)->scale*g_moby_scale_mult_c;
             break;
-        case 3:moby->scale=*(float *)((u8 *)moby->pClass + 0x24)*g_moby_scale_mult_d;
+        case 3:moby->scale=((MobyClass *)moby->pClass)->scale*g_moby_scale_mult_d;
             break;
-        case 4:moby->scale=*(float *)((u8 *)moby->pClass + 0x24)*g_moby_scale_mult_e;
+        case 4:moby->scale=((MobyClass *)moby->pClass)->scale*g_moby_scale_mult_e;
             break;
-        case 5:moby->scale=*(float *)((u8 *)moby->pClass + 0x24)*g_moby_scale_mult_f;
+        case 5:moby->scale=((MobyClass *)moby->pClass)->scale*g_moby_scale_mult_f;
             break;
-        case 6:moby->scale=*(float *)((u8 *)moby->pClass + 0x24)*g_moby_scale_mult_g;
+        case 6:moby->scale=((MobyClass *)moby->pClass)->scale*g_moby_scale_mult_g;
             break;
         }
         break;
@@ -204,7 +204,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
             case 6:v=1000;
                 break;
             }
-            g_player_bolts.pending_bolts+=v;
+            g_player_bolts.missed_bolts+=v;
             DeleteMoby(moby);
             return;
         }
@@ -287,7 +287,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
                             goto delete_pickup;
                         {
                             int row = 16 * g_current_map_index;
-                            if (!(*(u8 *)((u8 *)g_moby_group_flags + (index + row)) & 128))
+                            if (!(*(u8 *)((u8 *)g_saved_mission_flags + (index + row)) & 128))
                                 goto delete_pickup;
                         }
                     }

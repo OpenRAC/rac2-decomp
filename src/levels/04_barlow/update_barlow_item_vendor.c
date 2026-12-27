@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -22,11 +23,11 @@
 extern CheckpointState g_level_state_l04;
 extern CheckpointState g_level_checkpoint_l04;
 
-extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
+extern u8 g_has_thermanator, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
 extern u32 g_scene_played_bits[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern WeaponRow g_weapon_table_l04[];
 extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
 extern int g_level_frame_count_l04, g_current_game_mode_l04;
@@ -51,7 +52,7 @@ void UpdateBarlowItemVendor(Moby *object)
     case 0: {
         Moby *child;
         if (g_level_frame_count_l04 < 2) return;
-        if (g_skill_point_zone_flag) {
+        if (g_has_thermanator) {
             Moby *other;
             unsigned index;
             int save;
@@ -63,7 +64,7 @@ void UpdateBarlowItemVendor(Moby *object)
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
-                u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
+                u8 *entry = &g_moby_kill_counts[((short)index>>1)+save];
                 unsigned flags = *entry;
                 unsigned value = flags & 0xf8;
                 if (index&1) value = flags & 0x8f;
@@ -99,7 +100,7 @@ void UpdateBarlowItemVendor(Moby *object)
     case 1: {
         Moby *other = &g_moby_pool_start_l04[0][vars->moby_to_delete];
         if (hero_is_reachable_for_count(object,10,4.0f) &&
-            (!other || (u8)(char)other->state == 254 || (u8)(char)other->state == 253)) {
+            (!other || (u8)(char)other->state == MOBY_FREE || (u8)(char)other->state == MOBY_DELETED)) {
             g_level_event_flag = 1;
             object->anim_speed = 1.0f;
             level_apply_index_for_key(object);
@@ -113,7 +114,7 @@ void UpdateBarlowItemVendor(Moby *object)
         g_weapon_wheel_slot_seven_l04[1] = 1;
         if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             object->in_view = 0;
-            object->flags |= 1;
+            object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -124,7 +125,7 @@ void UpdateBarlowItemVendor(Moby *object)
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_weapon_wheel_slot_seven_l04[1] = 0;
             object->in_view = 1;
-            object->flags &= 0xfffe;
+            object->flags &= ~MOBY_HIDDEN;
             if (object->next_seq != 1) anim_start_blended(object,1,0,10);
             if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) moby_set_state(object,3,-1);
             else moby_set_state(object,4,-1);
@@ -134,7 +135,7 @@ void UpdateBarlowItemVendor(Moby *object)
         if ((&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price < g_player_bolts[0]) moby_set_state(object,4,-1);
         else if (hero_is_reachable_for_count(object,10,2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27a0,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_TO_BUY_THE_THERMANATOR,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key(object);
         }
         break;
@@ -144,7 +145,7 @@ void UpdateBarlowItemVendor(Moby *object)
             moby_set_state(object,3,-1);
         } else if (hero_is_reachable_for_count(object,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x279f,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
+            text_print_localized_formatted(TEXT_BUY_THERMANATOR_FOR_BOLTS,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
             level_apply_index_for_key(object);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l04,60);
@@ -160,7 +161,7 @@ void UpdateBarlowItemVendor(Moby *object)
         g_weapon_wheel_slot_seven_l04[1] = 1;
         if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             object->in_view = 0;
-            object->flags |= 1;
+            object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -171,14 +172,14 @@ void UpdateBarlowItemVendor(Moby *object)
             hero_reset_position_and_direction(&target,&rotation,0,1);
             g_weapon_wheel_slot_seven_l04[1] = 0;
             object->in_view = 1;
-            object->flags &= 0xfffe;
-            if (object->group != 255) moby_set_byte_on_group(object->group,1);
-            if (!g_skill_point_zone_flag) {
+            object->flags &= ~MOBY_HIDDEN;
+            if (object->group != 255) moby_set_group_command(object->group,1);
+            if (!g_has_thermanator) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price;
                 module_call_table_handler(180);
-                help_unlock_entry(39);
+                give_item(39);
                 moby_handle_request_slot_state(39);
-                msg_box_show_short_text_id(0x122a,-1);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_THE_THERMANATOR,-1);
             }
             if (vars->moby_to_switch_on != -1) g_moby_pool_start_l04[0][vars->moby_to_switch_on].command = 1;
             other = &g_moby_pool_start_l04[0][vars->linked_moby];
@@ -189,7 +190,7 @@ void UpdateBarlowItemVendor(Moby *object)
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
-                u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
+                u8 *entry = &g_moby_kill_counts[((short)index>>1)+save];
                 unsigned flags = *entry;
                 unsigned value = flags & 0xf8;
                 if (index&1) value = flags & 0x8f;

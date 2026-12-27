@@ -39,13 +39,13 @@ void flying_enemy_update_state(Moby *object)
     switch (object->state) {
     case 0: break;
     case DAMOSEL_ROBOT_STANDS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != math_random_int_below(2))
                 anim_start_blended(object, math_random_int_below(2), 0, 10);
         }
         break;
     case DAMOSEL_ROBOT_STANDS_ALERT:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             moby_set_controller_speed_limits(object, PER_SEC_SQ(8), PER_SEC(4), DEG(0.4f), PER_SEC(DEG(720)));
             if (object->next_seq != math_random_int_below(2))
                 anim_start_blended(object, math_random_int_below(2), 0, 10);
@@ -55,7 +55,7 @@ void flying_enemy_update_state(Moby *object)
         }
         break;
     case DAMOSEL_ROBOT_GESTURES:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != math_random_int_below(2) + 4)
                 anim_start_blended(object, math_random_int_below(2) + 4, 0, 10);
             object->command = math_random_int_below(180) + 120;
@@ -63,14 +63,14 @@ void flying_enemy_update_state(Moby *object)
             moby_set_state(object, object->prev_state, -1);
         break;
     case DAMOSEL_ROBOT_LOOKS_AROUND:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != math_random_int_below(2) + 2)
                 anim_start_blended(object, math_random_int_below(2) + 2, 0, 10);
-        } else if (object->anim_flags & 2)
+        } else if (object->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(object, object->prev_state, -1);
         break;
     case DAMOSEL_ROBOT_FOLLOWS_PATH:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state->patrol_path == -1 || g_hero.state.current == HERO_STATE_STAND_STILL) {
                 goto enter_pause;
             }
@@ -87,7 +87,7 @@ enter_pause:
                 if (object->next_seq != math_random_int_below(2) + 4)
                     anim_start_blended(object, math_random_int_below(2)+4, 0, 10);
             }
-        } else if (object->command == 1 && (object->anim_flags & 2)) {
+        } else if (object->command == 1 && (object->anim_flags & MOBY_ANIM_ENDED)) {
             moby_set_state(object, DAMOSEL_ROBOT_FOLLOWS_PATH, -1);
             moby_set_state(object, DAMOSEL_ROBOT_LOOKS_AROUND, -1);
         }
@@ -104,11 +104,11 @@ enter_pause:
             moby_set_state(object, DAMOSEL_ROBOT_WAITS_FOR_AREA, -1);
         break;
     case DAMOSEL_ROBOT_WAITS_FOR_AREA:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             object->command = 0;
             if (object->next_seq != math_random_int_below(2)+2)
                 anim_start_blended(object, math_random_int_below(2)+2, 0, 10);
-        } else if (object->command == 0 && (object->anim_flags & 2)) {
+        } else if (object->command == 0 && (object->anim_flags & MOBY_ANIM_ENDED)) {
             object->command = 1;
             moby_set_controller_speed_limits(object, PER_SEC_SQ(15), 0.125f, DEG(0.4f), PER_SEC(DEG(720)));
             if (object->next_seq != math_random_int_below(2)+6)
@@ -126,7 +126,7 @@ enter_pause:
                 if (object->next_seq != math_random_int_below(2)+4)
                     anim_start_blended(object, math_random_int_below(2)+4, 0, 10);
             }
-        } else if (object->command == 2 && (object->anim_flags & 2))
+        } else if (object->command == 2 && (object->anim_flags & MOBY_ANIM_ENDED))
             moby_set_state(object, DAMOSEL_ROBOT_WAITS_FOR_AREA, -1);
         if (!state->is_hostile) {
             protopet_increment_counter(object->parent);
@@ -136,7 +136,7 @@ enter_pause:
         }
         break;
     case DAMOSEL_ROBOT_WALKS_TO_ENTITY:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
             best = 1000.0f;
@@ -163,7 +163,7 @@ enter_pause:
         }
         break;
     case DAMOSEL_ROBOT_WALKS_TO_GOAL:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
             qcopy(state->goal, ((TargetRecord *)g_cuboids_l19[0])[state->home_point].pos);

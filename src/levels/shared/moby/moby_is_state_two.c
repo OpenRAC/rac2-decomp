@@ -52,7 +52,7 @@ void capture_lift_update(Moby *object)
         if(object->next_seq) anim_start_blended(object,0,0,7);
         return;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if(object->next_seq!=1) anim_start_blended(object,1,0,7);
             object->anim_speed=1;
         }
@@ -66,7 +66,7 @@ void capture_lift_update(Moby *object)
         moby_set_state(object,3,-1);
         return;
     case 3:
-        if (flag_set_first_pending(object)) object->anim_speed=0;
+        if (moby_enters_state(object)) object->anim_speed=0;
         if (!state->child) {
             moby_set_state(object,4,-1);
             return;
@@ -82,7 +82,7 @@ void capture_lift_update(Moby *object)
         moby_set_state(object,4,-1);
         return;
     case 4:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if(object->next_seq!=2) anim_start_blended(object,2,0,7);
             object->anim_speed=1;
         }

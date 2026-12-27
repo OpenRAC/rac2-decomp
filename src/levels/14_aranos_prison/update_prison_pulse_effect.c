@@ -53,7 +53,7 @@ void UpdatePrisonPulseEffect(Moby *self)
             !g_sound_state.voices[vars->sound].state)
             vars->sound=PlayMobySound(0,4,self);
         gfx_add_draw_callback_third(DrawAnimatedPrisonQuads,self);
-        if(flag_is_third_pending_set(self)) {
+        if(moby_is_switched_on(self)) {
             if(D_L14_001B20C8_1<50) vars->base_size=0;
             moby_set_state(self,2,-1);
         }
@@ -63,7 +63,7 @@ void UpdatePrisonPulseEffect(Moby *self)
         if(sound!=-1 && (void *)g_sound_state.voices[sound].moby==self &&
             g_sound_state.voices[sound].state) snd_stop_voice(sound);
         vars->sound=-1;
-        if(flag_set_first_pending(self)) self->collision=0;
+        if(moby_enters_state(self)) self->collision=0;
         if(vars->base_size>0.5f) {
             gfx_add_draw_callback_third(DrawAnimatedPrisonQuads,self);
             vars->base_size-=0.05f;

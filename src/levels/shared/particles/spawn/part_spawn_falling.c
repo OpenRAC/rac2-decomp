@@ -99,7 +99,7 @@ void enemy_step_animation(Moby *moby)
     s16 held_moby;
     int result;
 
-    if (moby->behavior == 0) {
+    if (moby->behavior == HOVER_TANK_IS_OFF) {
         walker_init(moby);
     }
     if (moby->in_view != 0) {
@@ -119,7 +119,7 @@ void enemy_step_animation(Moby *moby)
                 vars->reaction.attacker_slot = -1;
             }
         }
-        moby_set_state(moby, 6, -1);
+        moby_set_state(moby, HOVER_TANK_EXPLODES, -1);
     }
     weapon_select_aim_target(moby, vars->state_flag, 0.0f, 0.0f, 0, 0);
 }

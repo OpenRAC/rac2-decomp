@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/checkpoint.h"
@@ -17,15 +18,15 @@ extern CheckpointState g_level_checkpoint_l11;
 /* collectible_spot_update: per-frame update of a Joba moby tied to a save-data nibble.
    On its first frame it may call hero_reset_position_and_direction with a fixed position; within 32 units
    of the hero it keeps a snd_start_in_slot slot (level 11 only), otherwise frees it. When
-   flag_is_third_pending_set is true, its level flag is set or its nibble is non-zero, it frees its
+   moby_is_switched_on is true, its level flag is set or its nibble is non-zero, it frees its
    eight child mobys, increments the 3-bit nibble (saturating at 7), releases the slot
    and removes itself.
    Built -O2 -G8 in its own unit. The child loop is a plain index loop over the state
    words, which gives the loop-invariant -1 $s4 and the state pointer $s3 as retail. */
 
-extern u8 g_focus_lock_flag;
+extern u8 g_has_infiltrator;
 extern int g_current_map_index;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 
 /* Updates a collectible spot (moby class 4478): when it is taken it frees its child mobys, counts it in the save data and removes itself. */
@@ -37,11 +38,11 @@ void collectible_spot_update(Moby *moby) {
     VoicePoolRow *record;
     u8 *counter;
     if (moby->state == 0) {
-        if (g_focus_lock_flag) {
+        if (g_has_infiltrator) {
             u16 id = (u16)moby->uid;
             int bits;
             if (g_level_checkpoint_l11.mobys.gone[(short)id] == 0) {
-                bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
+                bits = KILL_COUNT_BYTE(id);
                 if ((u16)moby->uid & 1) bits = (bits >> 4) & 7;
                 else bits &= 7;
                 if (bits == 0 && moby_is_in_selected_zone(moby->position)) {
@@ -72,11 +73,11 @@ void collectible_spot_update(Moby *moby) {
         }
         childIds->slot = -1;
     }
-    if (!flag_is_third_pending_set(moby)) {
+    if (!moby_is_switched_on(moby)) {
         u16 id = (u16)moby->uid;
         int bits;
         if (!g_level_checkpoint_l11.mobys.gone[(short)id]) {
-            bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
+            bits = KILL_COUNT_BYTE(id);
             if (!(((u16)moby->uid & 1)
                 ? ((bits >> 4) & 7) != 0
                 : (bits & 7) != 0)) {
@@ -90,10 +91,10 @@ void collectible_spot_update(Moby *moby) {
     {
         int counter_id = (u16)moby->uid;
         if (counter_id & 1) {
-            counter = &g_moby_nibble_table[((short)counter_id >> 1) + g_current_map_index * 0x400];
+            counter = &KILL_COUNT_BYTE(counter_id);
             if (((*counter >> 4) & 7) != 7) *counter += 16;
         } else {
-            counter = &g_moby_nibble_table[((short)counter_id >> 1) + g_current_map_index * 0x400];
+            counter = &KILL_COUNT_BYTE(counter_id);
             if ((*counter & 7) != 7) ++*counter;
         }
     }

@@ -52,7 +52,7 @@ int yeti_init_stats(Moby *moby)
         vars->move.max_slope = DEG(90);
         vars->move.walk_angle = DEG(30);
         moby_set_controller_speed_limits(moby, 0.0033333334f, PER_SEC(6), DEG(0.4f), PER_SEC(DEG(2880)));
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, YETI_STANDS, YETI_IS_HIDDEN);
         if (moby->next_seq != 12) anim_start_blended(moby, 12, 0, 0);
     }
     if (vars->info.morph == 2) {

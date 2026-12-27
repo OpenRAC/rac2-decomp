@@ -79,7 +79,7 @@ int DrawMenuItemGrid(MenuGrid *grid)
                     }
                     if (g_menu_system.head_is_locked && (grid->flags & GRID_OF_HEAD)) state = 2;
                     if (g_menu_system.clank_is_away && (grid->flags & GRID_NEEDS_CLANK)) state = 2;
-                    if (help_find_record_marker_by_class((unsigned short)cell->icon))
+                    if (icon_is_of_weapon((unsigned short)cell->icon))
                         menu_row_icon_draw(grid, cell, column, row, x >> 4, (y >> 4) + 36);
                 }
                 if (active && grid->selected_cell == index) {

@@ -28,7 +28,7 @@ Moby *bouncer_spawn_debris_object_pal(VecQuad *position, VecQuad *velocity, int 
     if (object != 0) {
         DebrisState *state;
         float spin;
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         object->state = 0;
         state = object->pvars;
         object->draw_dist = 255;

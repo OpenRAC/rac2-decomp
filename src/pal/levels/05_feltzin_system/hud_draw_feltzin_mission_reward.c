@@ -1,16 +1,17 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
 
 /* hud_draw_feltzin_mission_reward_pal: the PAL copy of v2.00's hud_draw_feltzin_mission_reward_us2
- * (src/us2/levels/05_feltzin_system/hud_draw_feltzin_mission_reward.c), the Feltzin System copy of the HUD panel
- * routine that gorn_reward_panel_draw_us2 draws for Gorn. The same C, with PAL's text ids. See
- * gorn_reward_panel_draw_us2 for the label_y idiom; the data names are those of the v2.00 file. */
+   (src/us2/levels/05_feltzin_system/hud_draw_feltzin_mission_reward.c), the Feltzin System copy of the HUD
+   panel routine that gorn_reward_panel_draw_us2 draws for Gorn. The same C, with PAL's text ids. */
 
 extern s32 g_screen_width MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
+extern u8 g_challenge_mode_count MACRO_ADDR;
 extern u8 g_language MACRO_ADDR;
 extern UiState *g_ui_l05 MACRO_ADDR;
 extern f32 g_hud_scale_l05;
@@ -32,39 +33,17 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l05, g_label_mode)
 
 s32 hud_draw_feltzin_mission_reward_pal(void) {
     char line[128];
     f32 center_x = IntToFloat(g_screen_width) * 0.5f;
-    void *sprite;
     char *text;
     s32 x, y, reward, tier;
 
     if ((unsigned char *)g_ui_l05 != 0) {
-        sprite = image_table_find(g_ui_l05->images, 0x45);
-        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = image_table_find(g_ui_l05->images, 0x44);
-        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui_l05->images, 0x45), center_x, (f32)hud_scale_y(200.0f), 0x60442D00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui_l05->images, 0x44), center_x, (f32)hud_scale_y(200.0f), 0x55F0C070, 1.0f, 0.0f);
         sprintf(line, GetLocalizedString(0xE97), g_feltzin_selected_entry + 1);
         text = GetLocalizedString(0xEB8);
         x = FloatToInt(center_x);
@@ -72,22 +51,22 @@ s32 hud_draw_feltzin_mission_reward_pal(void) {
         text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x10E3);
         {
-            s32 ty = label_y(text, 131.0f, g_hud_scale_l05, 0.5f, 1);
+            s32 ty = hud_scale_y(131.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         tier = g_feltzin_challenge_data[g_feltzin_mission] - 1;
         if (tier >= 3)
             tier = 2;
         reward = g_feltzin_reward_table[g_feltzin_mission][tier];
-        if (g_extras_unlocked_flag != 0)
+        if (g_challenge_mode_count != 0)
             reward *= 10;
         text = line;
         if (reward == 0)
-            sprintf(line, GetLocalizedString(0x11F5));
+            sprintf(line, GetLocalizedString(TEXT_COORDINATES_FOR_NOTAK));
         else
             sprintf(line, GetLocalizedString(0xEEB), reward);
         {
-            s32 ty = label_y(text, 210.0f, g_hud_scale_l05, 0.5f, 1);
+            s32 ty = hud_scale_y(210.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         y = screen_coord(g_label_mode, 294.0f, 3.0f);

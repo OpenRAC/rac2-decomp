@@ -44,7 +44,7 @@ void hrugis_update_scene_markers(void) {
         target = 0;
         for (i = 0; i < g_scene_playback_state_l10.count; i++) {
             Moby *candidate = g_scene_playback_state_l10.objects[i];
-            if (candidate->oclass == 0xD54 /* moby class 3412 */) {
+            if (candidate->oclass == MOBY_CLASS_PLAYER_SHIP) {
                 target = candidate;
                 break;
             }

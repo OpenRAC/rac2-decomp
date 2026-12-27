@@ -46,7 +46,7 @@ void boss_choose_next_behaviour_pal(Moby *moby) {
 
     switch (choice) {
     case 0:
-        moby_set_state(moby, 7, 3);
+        moby_set_state(moby, ENDAKO_BOSS_PREPARES_SHOT, 3);
         if (vars->attack_choices >= 2) {
             vars->left_speed = DEG(40);
             vars->right_speed = -DEG(40);
@@ -64,7 +64,7 @@ void boss_choose_next_behaviour_pal(Moby *moby) {
         break;
     case 2:
         vars->timer_2E4 = PAL_FRAMES(g_endako_boss_initial_timer);
-        moby_set_state(moby, 12, 5);
+        moby_set_state(moby, ENDAKO_BOSS_FIRES_BEAM, 5);
         vars->attack_skips = 1;
         break;
     }

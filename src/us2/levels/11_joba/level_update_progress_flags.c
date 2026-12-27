@@ -1,11 +1,12 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "moby_classes.h"
 #include "pvars/level_progress_flags.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "enums/item_id.h"
 #include "game/moby.h"
 #include "game/audio.h"
+#include "enums/skill_point.h"
 
 /* level_update_progress_flags_us2, the v2.00 copy of level_update_progress_flags: the same two triggers, but the first
    no longer tests g_active_rider_count and g_enemy_spawn_enabled. The hero's fields 0x2294 and 0x24CC clear or set
@@ -30,7 +31,7 @@ extern s32 g_level_event_state MACRO_ADDR;
 
 extern s32 g_scene_trigger_flag_l11 MACRO_ADDR;
 
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 
 void level_update_progress_flags_us2(u8 *moby) {
     Moby *self = moby;
@@ -55,13 +56,13 @@ void level_update_progress_flags_us2(u8 *moby) {
     if (g_level_frame_count_l11 >= 6 && g_hero.state.current == HERO_STATE_IDLE && g_hero.health.hp <= 0) {
         g_level_event_state = 1;
     }
-    if (g_level_cutscene_gate_flag != 0 && g_item_enabled_flags[ITEM_TESLA_CLAW] == 0) {
+    if (g_level_cutscene_gate_flag != 0 && g_skill_points[SKILL_POINT_WRENCH_NINJA_II_MASSACRE] == 0) {
         int kind = MOBY_CLASS_JOBIAN_SAUR_BEAST;
 
         for (i = 0; i < 40; i++) {
             Moby *entry = &g_moby_pool_start_l11[vars->unk_04];
             u16 class_id = entry->oclass;
-            u8 *item_flags = g_item_enabled_flags;
+            u8 *item_flags = g_skill_points;
 
             if (class_id == MOBY_CLASS_JOBA_TRIBESMAN || class_id == MOBY_CLASS_TRIBE_FIGHTER || (s16)class_id == kind) {
                 if (((s8 *)entry)[0x20] >= 0) {
@@ -73,7 +74,7 @@ void level_update_progress_flags_us2(u8 *moby) {
                 if (vars->unk_00 == 0 && item_flags[0x12] == 0) {
                     item_flags[0x12] = 1;
                     snd_play_from_global_bank(1, 0, 0);
-                    msg_box_show_short_text_id(0x1233, -1);
+                    msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                     g_scene_trigger_flag_l11 = 1;
                 }
                 vars->unk_04 = 0;
@@ -83,10 +84,10 @@ void level_update_progress_flags_us2(u8 *moby) {
     }
     if (g_creature_burst_count < 12)
         return;
-    if (g_item_enabled_flags[ITEM_GRINDBOOTS] != 0)
+    if (g_skill_points[SKILL_POINT_BYE_BYE_BIRDIES] != 0)
         return;
-    g_item_enabled_flags[ITEM_GRINDBOOTS] = 1;
+    g_skill_points[SKILL_POINT_BYE_BYE_BIRDIES] = 1;
     snd_play_from_global_bank(1, 0, 0);
-    msg_box_show_short_text_id(0x1233, -1);
+    msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
     g_scene_trigger_flag_l11 = 1;
 }

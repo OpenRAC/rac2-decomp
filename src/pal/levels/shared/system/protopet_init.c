@@ -47,12 +47,12 @@ void protopet_init_pal(Moby *object)
     state->full_scale = object->scale;
     if (state->linked_moby != -1) state->linked_pet = &g_moby_pool_start_l18[state->linked_moby];
     object->collision = object->pclass->collision;
-    moby_set_state(object, 6, 2);
+    moby_set_state(object, PROTOPET_STANDS, 2);
     mode = state->mode;
     if (mode == 14) {
-        if (state->route_26C != -1) moby_set_state(object, 14, 2);
+        if (state->route_26C != -1) moby_set_state(object, PROTOPET_FOLLOWS_PATH, 2);
     } else if (mode == 1) protopet_reset_to_idle(object);
-    else if (mode == 2) moby_set_state(object, 2, 0);
+    else if (mode == 2) moby_set_state(object, PROTOPET_WAITS_FOR_LAUNCH, 0);
     qcopy(state->home, object->position);
     qcopy(state->home_rotation, object->rot);
     moby_set_table_entry_byte(object, 0, 3);
@@ -72,8 +72,8 @@ void protopet_check_hit_target_pal(Moby *object)
     u64 mode;
     contact = moby_get_hit(object, 0x10000, 1);
     if (contact && *(u8 **)(contact + 0x20) && ((Moby *)(*(u8 **)(contact + 0x20)))->oclass == MOBY_CLASS_FIREBALL) {
-        if (object->state < 6 || object->state == 19 || object->state == 18) return;
-        moby_set_state(object, 18, -1);
+        if (object->state < PROTOPET_STANDS || object->state == 19 || object->state == PROTOPET_IS_CAUGHT) return;
+        moby_set_state(object, PROTOPET_IS_CAUGHT, -1);
         return;
     }
     saved = object->prev_state;
@@ -102,5 +102,5 @@ stop:
     }
     state->sees_target = weapon_select_aim_target(object, state->aim_target, 0, 0, state->range, 0.0f);
     if (state->linked_pet) protopet_set_ready_flag(state->linked_pet);
-    if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
+    if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, PROTOPET_STANDS, -1);
 }

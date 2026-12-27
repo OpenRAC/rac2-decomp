@@ -21,16 +21,16 @@ void circle_menu_set_enabled_pal(UiCircleMenu *menu, s32 enabled) { menu->enable
 /* Destroys the prompt bar's five sprites and three texts and returns the bar. */
 void *prompt_bar_construct_pal(UiPromptBar *bar)
 {
-	char *piece = (char *)((UiPromptBar *)bar)->buttons;
+	char *piece = (char *)bar->buttons;
 	int i;
 
 	for (i = 4; i != -1; i--) {
 		sprite_construct(piece);
 		piece += 76;
 	}
-	label_construct(&((UiPromptBar *)bar)->first_text);
-	label_construct(&((UiPromptBar *)bar)->second_text);
-	label_construct(&((UiPromptBar *)bar)->third_text);
+	label_construct(&bar->first_text);
+	label_construct(&bar->second_text);
+	label_construct(&bar->third_text);
 	return bar;
 }
 

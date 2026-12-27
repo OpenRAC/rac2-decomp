@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "pal_units.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -122,7 +123,7 @@ void DrawMuseumStatusGauge_pal(Moby *vehicle) {
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
     vars->last_fill = fill;
     if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f && ((g_level_frame_count_l30 / 90) & 1)) {
-        text_draw_centered_medium(256, 370, 0x80000080, GetLocalizedString(0x1149), 100);
+        text_draw_centered_medium(256, 370, 0x80000080, GetLocalizedString(TEXT_WARNING_SHIP_NEEDS_REPAIR), 100);
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044UL);
 }

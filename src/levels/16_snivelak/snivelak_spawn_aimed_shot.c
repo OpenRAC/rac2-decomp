@@ -38,7 +38,7 @@ u8 *snivelak_spawn_aimed_shot(float speed, Moby *owner, float *velocity, VecQuad
         state->owner = owner;
         state->speed = speed;
         state->unk_20 = 0.15f;
-        obj->flags |= 0x208;
+        obj->flags |= MOBY_SEE_THROUGH | MOBY_BLENDS_ADD;
         rotation = obj->rot_rows;
         axis = obj->rot_rows[1];
         obj->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));

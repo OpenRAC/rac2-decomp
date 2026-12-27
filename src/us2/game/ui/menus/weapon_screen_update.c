@@ -17,7 +17,7 @@ extern int sprintf(char *, char *, ...);
 extern char g_shop_cursor_pos[], g_shop_item_pos_a[], g_shop_item_pos_b[], g_shop_item_pos_c[];
 extern char g_str_shop_label_format[], g_str_shop_ammo_format[], g_str_shop_ammo_split_format[], g_str_count_format[], g_str_shop_max_ammo_format[];
 extern char g_str_shop_no_ammo_format[];
-extern short g_menu_item_table_first[][5];
+extern short g_weapons_page_items[][5];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern unsigned char g_help_unlocked_flags[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
@@ -71,9 +71,9 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
     __builtin_memcpy(pos258, g_shop_item_pos_b, 8);
     __builtin_memcpy(pos2A0, g_shop_item_pos_c, 8);
     if (old_selection != selection)
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
     color = widget_get_colors(&menu->cursor);
-    *color = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *color = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
 
     widget_set_position((char *)menu + 0x0, pos0[0] + ((float *)menu->position)[0], pos0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
     widget_set_position(&menu->inner, pos4C[0] + ((float *)menu->position)[0], pos4C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
@@ -87,7 +87,7 @@ int weapon_screen_update_us2(UiWeaponScreen *menu, int buttons)
 
     g_selected_item_material = -1;
     if (selection >= 0) {
-        entry = g_menu_item_table_first[selection][3];
+        entry = g_weapons_page_items[selection][3];
         item = g_item_slot_to_record[entry];
         initialRecord = (WeaponRow *)&g_weapon_table[item].is_weapon;
         if (initialRecord->level) {

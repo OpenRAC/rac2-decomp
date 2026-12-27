@@ -44,7 +44,7 @@ void sliding_door_update_l09_pal(Moby *obj) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             obj->flags = (obj->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             obj->collision = obj->pclass->collision;
             door_init_slide_motion(obj);
@@ -61,7 +61,7 @@ void sliding_door_update_l09_pal(Moby *obj) {
         if (((DobboDoorMotion *)data)->value[next] >= 1.0f) moby_set_state(obj,3,-1);
         break;
     case 3:
-        if (flag_set_first_pending(obj)) data->unk_18 = 200;
+        if (moby_enters_state(obj)) data->unk_18 = 200;
         {
             int t;
 

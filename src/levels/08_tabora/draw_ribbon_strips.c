@@ -135,7 +135,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
         }
         qcopy(quad.corners[0], quad.corners[2]); qcopy(quad.corners[1], quad.corners[3]);
         qcopy(glow.corners[0], glow.corners[2]); qcopy(glow.corners[1], glow.corners[3]);
-        if (i == segment && level_is_resident_flag_clear()) {
+        if (i == segment && game_is_playing()) {
             owner = &((char **)g_beam_slot_key)[entry];
             randomRadius = math_random_float_range(0.03f, 0.15f);
             randomAngle = math_random_signed_float_range(DEG(20), DEG(40));

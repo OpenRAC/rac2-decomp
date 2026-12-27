@@ -26,7 +26,7 @@ extern void option_list_set_position_pal(void *, float, float);
 extern void option_list_set_row_places_pal(void *, int, int);
 extern void *option_list_update_pal(void *, int);
 extern int option_list_get_selected_pal(void *);
-extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
+extern int color_ping_pong_pal(int, int, int, int, int);
 
 /* Updates the tab menu list: positions it, handles input and plays a sound when the selection changes (PAL). */
 void tab_screen_update_list_pal(UiTabScreen *self, int arg)
@@ -42,5 +42,5 @@ void tab_screen_update_list_pal(UiTabScreen *self, int arg)
     *(int *)(indices + (self->tab << 2)) = option_list_get_selected_pal(child);
     indices += self->tab << 2;
     if (old != *(int *)indices)
-        math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
+        color_ping_pong_pal(0, 0, 1, 0, 1);
 }

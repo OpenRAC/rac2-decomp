@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "globals/player_stats.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -17,6 +18,7 @@
 #include "game/collision.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "enums/skill_point.h"
 
 extern char g_camera_basis_vectors_l00[], g_camera_eye_l00[], g_coll_hit_position_l00[];
 extern CameraSystem g_camera_l00;
@@ -42,15 +44,15 @@ void UpdateHeroHeldObject(void) {
     if (obj->oclass == MOBY_CLASS_WRENCH) {
         if (!g_hero.items[0].switch_lock && !obj->state) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         } else {
             obj->in_view = 1;
-            obj->flags &= ~1;
+            obj->flags &= ~MOBY_HIDDEN;
         }
         return;
     }
     if (hero_is_slot_item_wrench(0)) {
-        obj->flags |= 1;
+        obj->flags |= MOBY_HIDDEN;
         obj->in_view = 0;
         if (obj->update)
             obj->update(obj);
@@ -97,7 +99,7 @@ void UpdateHeroHeldObject(void) {
     }
 
     obj->in_view = 1;
-    obj->flags &= ~1;
+    obj->flags &= ~MOBY_HIDDEN;
     refresh_moby_spatial_bounds(obj);
 
     if ((g_level_frame_count_l00[0] ^ 1) & 1) {
@@ -138,7 +140,7 @@ extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l00;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
-extern int g_help_entry_state[];
+extern int g_weapon_experience[];
 extern int g_menu_choice_table[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
@@ -176,7 +178,7 @@ static inline int unlocked(WeaponRow *entry, int item)
 static inline int owned(int item)
 {
     if ((&g_weapon_table_l00[g_item_slot_to_record[item]])->is_weapon) {
-        int chain_count = menu_count_chain_entries_after_head(item);
+        int chain_count = weapon_count_levels(item);
         if (chain_count >= 2 || (chain_count == 1 && special(item)))
             return 1;
     }
@@ -198,24 +200,24 @@ void hero_update_collection_progress(void)
     for (j = 0; j < 10; j++)
         if (g_collection_progress_flags[j])
             count++;
-    if (*(int *)g_player_stats.unk_000 != count) {
-        if (g_frame_counter_sda_l00 >= 11 && *(int *)g_player_stats.unk_000 < count) {
+    if (g_player_stats.max_health != count) {
+        if (g_frame_counter_sda_l00 >= 11 && g_player_stats.max_health < count) {
             if (!g_subtitle_history)
-                hud_queue_hint_message(0x9A9, 0);
+                hud_queue_hint_message(TEXT_NANOTECH_INCREASED_HELP, 0);
             effect_controller_spawn();
             ui_show_meter_l00(0x168);
-            msg_box_show_short_text_id(0x1235, -1);
+            msg_box_show_short_text_id(TEXT_YOUR_MAXIMUM_NANOTECH_JUST_INCREASED, -1);
             snd_play_from_global_bank(6, 0, 0);
         }
         g_hero.health.hp = count;
-        *(int *)g_player_stats.unk_000 = count;
+        g_player_stats.max_health = count;
     }
 
     for (item = 0; item < 56; item++) {
         if ((&g_weapon_table_l00[g_item_slot_to_record[item]])->level) {
-            if (!flag_is_byte_set())
+            if (!is_challenge_mode())
                 continue;
-            if (menu_count_chain_entries_after_head(item) == 1)
+            if (weapon_count_levels(item) == 1)
                 continue;
         }
         {
@@ -226,11 +228,11 @@ void hero_update_collection_progress(void)
             if (is_state_3)
                 continue;
         }
-        if (menu_count_chain_entries_after_head(item) <= 0)
+        if (weapon_count_levels(item) <= 0)
             continue;
         {
             WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]];
-            if ((g_help_entry_state[item] >> 5) < entry->xp_next || entry->xp_next <= 0)
+            if ((g_weapon_experience[item] >> 5) < entry->xp_next || entry->xp_next <= 0)
                 continue;
             if (item == 31 || item == 9 || item == 45) {
                 gfx_set_screen_pair_run_effect(item, (&g_weapon_table_l00[g_item_slot_to_record[item]])->next_row);
@@ -245,23 +247,23 @@ void hero_update_collection_progress(void)
                 continue;
             }
         }
-        if (flag_is_byte_set()) {
+        if (is_challenge_mode()) {
             WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]];
             if (!entry->is_weapon)
                 continue;
             if (unlocked(entry, item)) {
                 if (owned(item)) {
                     menu_advance_chain_entry(item);
-                    help_show_message_for_id(item);
+                    item_show_message(item);
                 }
             }
         } else {
             menu_advance_chain_entry(item);
-            help_show_message_for_id(item);
+            item_show_message(item);
         }
     }
 
-    if ((g_level_frame_count_l00[0] & 127) || *(unsigned char *)((u8 *)&g_player_stats + 0x7A))
+    if ((g_level_frame_count_l00[0] & 127) || g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY])
         return;
     all_complete = 1;
     for (item = 0; item < 56; item++) {
@@ -277,7 +279,7 @@ void hero_update_collection_progress(void)
             }
             if (item == 14 || item == 12 || item == 17 || item == 18 || item == 53)
                 continue;
-            if (menu_count_chain_entries_after_head(item) <= 0)
+            if (weapon_count_levels(item) <= 0)
                 continue;
             if (!(&g_weapon_table_l00[g_item_slot_to_record[item]])->level) {
                 all_complete = 0;
@@ -285,10 +287,10 @@ void hero_update_collection_progress(void)
             }
         }
     }
-    if (all_complete && !*(unsigned char *)((u8 *)&g_player_stats + 0x7A)) {
-        *(unsigned char *)((u8 *)&g_player_stats + 0x7A) = 1;
+    if (all_complete && !g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY]) {
+        g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY] = 1;
         snd_play_from_global_bank(1, 0, 0);
-        msg_box_show_short_text_id(0x1233, -1);
+        msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
         g_scene_trigger_flag_l00 = 1;
     }
 }

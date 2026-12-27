@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -271,7 +272,7 @@ void moby_start_screen_effect_state(int moby) {
 /* The level's own jump table (the label of the data blob at 0x002B5960). */
 extern void *jtbl_002B5960[];
 
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 
 /* The five behaviours the object's state byte selects; the table in the level's data
@@ -293,13 +294,13 @@ c0:
     moby_set_state(moby, YEEDIL_BOSS_STANDS, -1);
     goto out;
 c1:
-    if ((g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) == 0) {
+    if (MISSION_IS_DONE(moby->mission) == 0) {
         goto end;
     }
     moby_set_state(moby, YEEDIL_BOSS_HOLDS_ORB, -1);
     goto out;
 c2:
-    if (flag_set_first_pending(moby) != 0) {
+    if (moby_enters_state(moby) != 0) {
         state->velocity = 0;
         PlayMobySound(0, 0, moby);
     }
@@ -309,13 +310,13 @@ c2:
                   state->slide_acceleration);
     goto out;
 c3:
-    if (flag_is_third_pending_set(moby) == 0) {
+    if (moby_is_switched_on(moby) == 0) {
         goto end;
     }
     moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
     goto out;
 c4:
-    if (flag_set_first_pending(moby) != 0) {
+    if (moby_enters_state(moby) != 0) {
         PlayMobySound(0, 0, moby);
         state->velocity = 0;
     }
@@ -331,7 +332,7 @@ out:
 /* The level's own jump table (the label of the data blob at 0x002B5980). */
 extern void *jtbl_002B5980[];
 
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 
 /* The five behaviours the object's state byte selects; the table in the level's data
    holds the address of each. */
@@ -352,13 +353,13 @@ c0:
     moby_set_state(moby, YEEDIL_BOSS_STANDS, -1);
     goto out;
 c1:
-    if ((g_moby_group_flags[moby->mission + *(int *)0x001A79F0 * 16] & 0x80) == 0) {
+    if (MISSION_IS_DONE_ON(*(int *)0x001A79F0, moby->mission) == 0) {
         goto end;
     }
     moby_set_state(moby, YEEDIL_BOSS_HOLDS_ORB, -1);
     goto out;
 c2:
-    if (flag_set_first_pending(moby) != 0) {
+    if (moby_enters_state(moby) != 0) {
         state->velocity = 0;
     }
     math_step_value_toward_target(moby->position, &state->velocity,
@@ -367,13 +368,13 @@ c2:
                   state->slide_acceleration);
     goto out;
 c3:
-    if (flag_is_third_pending_set(moby) == 0) {
+    if (moby_is_switched_on(moby) == 0) {
         goto end;
     }
     moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
     goto out;
 c4:
-    if (flag_set_first_pending(moby) != 0) {
+    if (moby_enters_state(moby) != 0) {
         state->velocity = 0;
     }
     math_step_value_toward_target(moby->position, &state->velocity, state->start_x,
@@ -406,7 +407,7 @@ void elevator_update_l20(Moby *moby) {
         moby_set_state(moby,YEEDIL_BOSS_STANDS,-1);
         break;
     case YEEDIL_BOSS_STANDS:
-        if (flag_is_third_pending_set(moby)) {
+        if (moby_is_switched_on(moby)) {
             if (hero_is_current_selected_id(moby) || (moby->position[1]-state->middle_y)*(g_hero.motion.pos[1]-state->middle_y) < 0.0f) {
                 if (state->is_moving==0) moby_set_state(moby,YEEDIL_BOSS_HOLDS_ORB,-1);
                 else moby_set_state(moby,YEEDIL_BOSS_JUMPS,-1);
@@ -415,7 +416,7 @@ void elevator_update_l20(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_HOLDS_ORB:
-        if (flag_set_first_pending(moby)) state->speed=0;
+        if (moby_enters_state(moby)) state->speed=0;
         if (math_fabs(state->upper_y-moby->position[1]) < 0.03f) {
             int slot_index=state->slot_index;
             if (slot_index != -1) {
@@ -431,7 +432,7 @@ void elevator_update_l20(Moby *moby) {
         } else math_step_value_toward_target(&moby->position[1],&state->speed,state->upper_y,state->acceleration,state->acceleration,PER_SEC(12));
         break;
     case YEEDIL_BOSS_JUMPS:
-        if (flag_set_first_pending(moby)) state->speed=0;
+        if (moby_enters_state(moby)) state->speed=0;
         if (math_fabs(moby->position[1]-state->lower_y) < 0.03f) {
             int slot_index=state->slot_index;
             if (slot_index != -1) {
@@ -466,11 +467,11 @@ void cycling_platform_update(Moby *moby) {
     case 0:
         qcopy(state->start_position, moby->position);
         state->ride.flags |= 1;
-        moby_set_flag_bit(moby, 1);
+        moby_switch(moby, 1);
         moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
         break;
     case YEEDIL_BOSS_STANDS:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->velocity = 0;
             state->timer = state->duration;
         }
@@ -487,7 +488,7 @@ void cycling_platform_update(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_HOLDS_ORB:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->timer = state->start_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
@@ -495,7 +496,7 @@ void cycling_platform_update(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_JUMPS:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->velocity = 0;
             state->timer = state->lower_delay;
         }
@@ -512,7 +513,7 @@ void cycling_platform_update(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_CHASES:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->timer = state->upper_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
@@ -520,7 +521,7 @@ void cycling_platform_update(Moby *moby) {
         }
         break;
     }
-    if (flag_is_third_pending_set(moby) == 0) {
+    if (moby_is_switched_on(moby) == 0) {
         if (0.0f < state->target_z) {
             yeedil_destroy_group_protopets(moby);
             state->target_z = -1000.0f;

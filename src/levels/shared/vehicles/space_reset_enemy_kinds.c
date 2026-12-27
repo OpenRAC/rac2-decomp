@@ -24,7 +24,7 @@ extern SpaceMissionState g_space_mission_state_l05;
 
 extern int g_moby_group_lists_l05[];
 
-extern int level_get_saved_value(void);
+extern int cam_is_look_skipped(void);
 
 extern /* Sets up one effect entry: calls the callbacks of matching registered objects, then spawns each object in its list. */
 void space_reset_enemy_group(int entry);
@@ -55,7 +55,7 @@ void space_reset_enemy_group(int entry)
     if (g_moby_group_lists_l05[obj->group] == 0)
         return;
 
-    count = level_get_saved_value();
+    count = cam_is_look_skipped();
     for (i = 0; i < count; i++) {
         Moby *e = (char *)g_space_enemy_kinds[i];
 
@@ -92,7 +92,7 @@ void space_spawn_enemy_group(char *object, int handler)
     if (g_moby_group_lists_l05[obj->group] == 0)
         return;
 
-    count = level_get_saved_value();
+    count = cam_is_look_skipped();
     for (i = 0; i < count; i++) {
         Moby *e = (char *)g_space_enemy_kinds[i];
 

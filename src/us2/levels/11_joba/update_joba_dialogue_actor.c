@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "game/moby.h"
@@ -14,13 +15,13 @@
 #include "structs/hero.h"
 
 extern void value_set_entry_by_index_us2(int, int);
-extern unsigned char g_action_flag, g_cheats;
+extern unsigned char g_has_charge_boots, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
 extern unsigned char g_level_event_flag_c NOT_SDA;
 extern int g_current_game_mode_l11;
 extern volatile int g_cinematic_phase_flag_l11[] MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_moby_group_flags[][16];
+extern unsigned char g_saved_mission_flags[];
 extern RequestQueue g_request_queue_l11;
 
 /* Updates the Joba Deser Rider who talks with the player. It waits until the player is near, plays two dialogue scenes, then leaves. (USA v2.00) */
@@ -35,7 +36,7 @@ void UpdateJobaDialogueActor_us2(Moby *moby) {
     moby_reset_matching_effects(moby);
     switch (moby->state) {
     case 0:
-        if (g_action_flag) {
+        if (g_has_charge_boots) {
             DeleteMoby(moby);
             return;
         }
@@ -90,13 +91,13 @@ void UpdateJobaDialogueActor_us2(Moby *moby) {
             g_cinematic_phase_flag_l11[0] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
-            if (!g_action_flag) {
-                help_unlock_entry(0x36);
+            if (!g_has_charge_boots) {
+                give_item(0x36);
                 moby_handle_request_slot_state(0x36);
                 value_set_entry_by_index_us2(0x1232, -1);
                 if (moby->mission != MISSION_NONE) {
-                    if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-                        moby_mark_table_entry_flagged(moby->mission);
+                    if (!MISSION_IS_DONE(moby->mission))
+                        mission_set_done(moby->mission);
                     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 } else {
                     MemcardSave(0, -1);

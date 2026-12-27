@@ -60,7 +60,7 @@ void swamp_beast_update_awareness_pal(Moby *object)
         else common->reaction.area_path = common->move.area_path;
         swamp_beast_release_group_slot(object);
         swamp_beast_alert_group(object);
-        if (object->behavior < 3) {
+        if (object->behavior < SWAMP_BEAST_IS_ON_LAND) {
             common->reaction.phase = 2;
             if (object->next_seq != 4) anim_start_blended_pal(object,4,0,15);
             common->unk_320 = 0;
@@ -72,7 +72,7 @@ void swamp_beast_update_awareness_pal(Moby *object)
         angle = fast_arc_tan(goal->position[0]-object->position[0],goal->position[1]-object->position[1]);
         state->joint6_turn.goal[2] = fast_subtract_rotations(angle,object->rot[2]);
         joint_turn_update(object,&state->joint6_turn,4,PAL_ACCEL(0.03f),PAL_ACCEL(0.3f));
-        if (object->position[2] <= level_get_water_height_pal()+0.3f && (object->behavior >= 2 || math_random_int_below(9) == 0))
+        if (object->position[2] <= level_get_water_height_pal()+0.3f && (object->behavior >= SWAMP_BEAST_JUMPS_OUT || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles_pal(object);
     }
     if (object->group != 255 && *((int *)state->group_stage) != g_level_frame_count_l01) {

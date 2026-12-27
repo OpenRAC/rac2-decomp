@@ -51,7 +51,7 @@ void gorn_ship_init_pal(Moby *moby)
     moby->update_dist = 255;
     moby->draw_dist = 0x1FF;
     moby->scale = 0.675f;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     moby->parts_left = 63;
     state->sound = -1;
     state->unk_268 = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
 
@@ -12,22 +13,22 @@ void warp_ring_show_help(Moby *moby) {
 
     switch (v) {
     case 0:
-        TryClaimNotice(0xB, 0x2800, 1);
+        TryClaimNotice(0xB, TEXT_INSOMNIAC_MUSEUM, 1);
         break;
     case 1:
-        TryClaimNotice(0xB, 0x27B9, 1);
+        TryClaimNotice(0xB, TEXT_RETURN_TO_THE_PROMENADE, 1);
         break;
     case 2:
-        TryClaimNotice(0xB, 0x2793, 1);
+        TryClaimNotice(0xB, TEXT_RETURN_TO_SHIP, 1);
         break;
     case 3:
-        TryClaimNotice(0xB, 0x2793, 1);
+        TryClaimNotice(0xB, TEXT_RETURN_TO_SHIP, 1);
         break;
     case 4:
-        TryClaimNotice(0xB, 0x2793, 1);
+        TryClaimNotice(0xB, TEXT_RETURN_TO_SHIP, 1);
         break;
     default:
-        TryClaimNotice(0xB, 0x2793, 1);
+        TryClaimNotice(0xB, TEXT_RETURN_TO_SHIP, 1);
         break;
     }
 }

@@ -17,11 +17,11 @@ void hover_update_follow_counters_pal(char *moby_in)
     else
         vars->chase_frames = 0;
     FastDecTimer((short *)&vars->idle_delay);
-    if (moby->state >= 3) {
+    if (moby->state >= DUNE_MONSTER_GOES_DOWN) {
         if (vars->burrow_frames < 0x64)
             vars->burrow_frames = vars->burrow_frames + 1;
     }
-    if (moby->state >= 2) {
+    if (moby->state >= DUNE_MONSTER_COMES_UP) {
         moby->height_min = vars->height - moby->position[2];
         moby->height_max = 2.0f;
         moby->shadow_range = moby->draw_dist;

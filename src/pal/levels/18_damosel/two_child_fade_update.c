@@ -54,7 +54,7 @@ void two_child_fade_update_pal(DamoselObject *moby) {
         s->sound=snd_start_in_slot(16,4,moby);
         break;
     case 1:
-        if(flag_set_first_pending(moby)) {
+        if(moby_enters_state(moby)) {
             moby->enabled=0; moby->flags|=1;
             moby->angle=g_fade_angle_start;
             moby->alpha=g_fade_alpha_start;
@@ -65,7 +65,7 @@ void two_child_fade_update_pal(DamoselObject *moby) {
         part_spawn_random_burst_l18(moby);
         break;
     case 2:
-        if(flag_set_first_pending(moby)) {
+        if(moby_enters_state(moby)) {
             moby->enabled=1; moby->flags&=0xFFFE;
             s->step=FastDiffRots(g_fade_angle_end,g_fade_angle_start);
             s->step /= (float)(PAL_FRAMES(g_fade_duration_frames));
@@ -80,7 +80,7 @@ void two_child_fade_update_pal(DamoselObject *moby) {
         if(moby->timer>PAL_FRAMES(g_fade_duration_frames)) moby_set_state(moby,3,-1);
         break;
     case 3:
-        if(flag_set_first_pending(moby)) {
+        if(moby_enters_state(moby)) {
             int sound_id;
             moby->angle=g_fade_angle_end; moby->alpha=g_fade_alpha_end;
             s->color[0]=g_fade_color_end_gp; s->color[1]=g_fade_color_end[1];
@@ -96,7 +96,7 @@ void two_child_fade_update_pal(DamoselObject *moby) {
         } else if(!ACTIVE(0)||!ACTIVE(4)) moby_set_state(moby,4,-1);
         break;
     case 4:
-        if(flag_set_first_pending(moby)) {
+        if(moby_enters_state(moby)) {
             moby->animation=0;
             s->step=-FastDiffRots(g_fade_angle_end,g_fade_angle_start)/(float)(PAL_FRAMES(g_fade_duration_frames));
             s->sound=snd_start_in_slot(16,4,moby);

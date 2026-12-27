@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
@@ -6,7 +7,7 @@
 /* rising_platform_update_l20: mode 0 records the start position, mode 1 waits for a trigger,
  * mode 2 moves z up by state[0x80] over state[0x84] updates, then mode 3.  An object
  * already triggered in mode 0 goes straight to the end position.  The trigger is flag
- * 0x80 of the object's entry (byte 0xB0) in the current level's row of g_moby_group_flags, or
+ * 0x80 of the object's entry (byte 0xB0) in the current level's row of g_saved_mission_flags, or
  * coll_point_inside_region on g_hero_position and index state[0x88].
  * Built -G8 (g_current_map_index through $gp).  The entry byte is read at each use rather than
  * kept in a variable: that is what gives the row sum retail's register. */
@@ -17,7 +18,7 @@
 
 extern s32 g_current_map_index __attribute__((sda));
 
-extern u8 g_moby_group_flags[][16] __attribute__((nosda));
+extern u8 g_saved_mission_flags[] __attribute__((nosda));
 
 
 /* Update handler for moby class 4739: lifts the object upward when it is triggered, then holds it at the top. */
@@ -33,7 +34,7 @@ void rising_platform_update_l20(Moby *moby) {
         qcopy(state->start_position, moby->position);
         qcopy(state->start_rotation, moby->rot);
         if ((moby->mission != MISSION_NONE && state->needs_mission != 0
-             && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
+             && MISSION_IS_DONE(moby->mission))
             || (state->cuboid != -1
                 && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->cuboid) != 0)) {
             float base = state->start_position[2];
@@ -47,9 +48,9 @@ void rising_platform_update_l20(Moby *moby) {
         }
         break;
     case 1:
-        if (moby->command != 0 || flag_is_third_pending_set(moby) != 0
+        if (moby->command != 0 || moby_is_switched_on(moby) != 0
             || (moby->mission != MISSION_NONE && state->needs_mission != 0
-                && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
+                && MISSION_IS_DONE(moby->mission))
             || (state->cuboid != -1
                 && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->cuboid) != 0)) {
             moby_set_state(moby, 2, -1);

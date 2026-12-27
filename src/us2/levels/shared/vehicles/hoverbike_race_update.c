@@ -206,7 +206,7 @@ void hoverbike_race_update_us2(Moby *moby)
             random_values[k] = math_random_float_range(0.0f, 1.0f);
         }
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
-            help_unlock_entry(0x36);
+            give_item(0x36);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
             moby_mark_flag_and_append_to_list(5);
         }
@@ -216,7 +216,7 @@ void hoverbike_race_update_us2(Moby *moby)
         return;
     case 1:
         flag = g_race_voice_busy_flag != 0;
-        if (I(vars, 0x238) == -1 || flag_is_third_pending_set(MOBY(I(vars, 0x238))) != 0) {
+        if (I(vars, 0x238) == -1 || moby_is_switched_on(MOBY(I(vars, 0x238))) != 0) {
             math_step_angle_offset(moby, vars, 0.02f, 0.00029f);
             flag = 1;
             F(moby, 0x18) = F(vars, 0x2D8) + FastSin(F(vars, 0x38C)) * 0.04f;
@@ -282,7 +282,7 @@ void hoverbike_race_update_us2(Moby *moby)
                 Q(moby, 0xF0) = Q(NODE(I(vars, 0x198)), 0x70);
             }
             hero_set_move_state_l04_us2(HERO_STATE_RIDE, 1);
-            load_scene_chunk(1, I(vars, 0x488));
+            level_load_chunk(1, I(vars, 0x488));
             I(vars, 0x58) |= 1;
             I(vars, 0x340) = 0;
             F(vars, 0x28) = 2.0f;
@@ -640,7 +640,7 @@ void hoverbike_race_update_us2(Moby *moby)
                 Q(moby, 0xF0) = Q(vars, 0x2E0);
                 moby->state = 1;
                 F(moby, 0x2C) = F(P(moby, 0x24), 0x24);
-                load_scene_chunk(0, path);
+                level_load_chunk(0, path);
                 D_L04_001A8ED0_flags[5] = 0;
                 {
                     float q = FastSin(0.56217057f) / FastCos(0.56217057f);

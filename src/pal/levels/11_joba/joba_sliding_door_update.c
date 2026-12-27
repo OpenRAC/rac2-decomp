@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "game/audio.h"
 #include "game/math.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@
 #include "structs/voice.h"
 extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[][16];
+extern u8 g_saved_mission_flags[];
 
 /* Slides the object one way while its trigger object is active, then back the other way when it stops, playing a sound while it moves (PAL: 37 frame slide). */
 void joba_sliding_door_update_pal(u8 *moby) {
@@ -18,7 +19,7 @@ void joba_sliding_door_update_pal(u8 *moby) {
     Moby *self = moby;
     JobaSlidingDoorVars *vars = self->pvars;
     Moby *trigger_moby = &g_moby_pool_start_l11[0][vars->linked_moby];
-    if (g_moby_group_flags[g_current_map_index[0]][self->mission] & 0x80) return;
+    if (MISSION_IS_DONE_ON(g_current_map_index[0], self->mission)) return;
     if (self->state == 0) {
         if (self->oclass == MOBY_CLASS_JOBA_SLIDING_DOOR) vars->unk_5C |= 1;
         self->state = 1;

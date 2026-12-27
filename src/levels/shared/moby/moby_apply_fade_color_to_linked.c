@@ -24,7 +24,7 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     s32 color;
 
     linked = vars->linked;
-    linked->flags &= 0xFFFE;
+    linked->flags &= ~MOBY_HIDDEN;
     vars->linked->in_view = 1;
     linked2 = vars->linked;
     linked2->collision = linked2->pclass->collision;

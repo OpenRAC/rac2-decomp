@@ -55,7 +55,7 @@ void vehicle_align_to_ground_surface(Moby *object)
         if (CollLine(probe_start, a, 18, object, 0)) {
             any_hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
-                object->state = 9;
+                object->state = SPIDER_BOT_STARTS_TO_EXPLODE;
                 pvars->spider_bot_state = 10;
                 continue;
             }

@@ -73,10 +73,10 @@ int shooter_entity_base_update_pal(Moby *moby)
             moby_set_state(moby,11,4);
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         } else if (vars->watched_group==-1) {
-            moby_set_state(moby,1,0);
+            moby_set_state(moby,SIBERIUS_ENTITY_STANDS,SIBERIUS_ENTITY_IS_CALM);
             if (moby->next_seq!=2) anim_start_blended_pal(moby,2,0,0);
         } else {
-            moby_set_state(moby,9,4);
+            moby_set_state(moby,SIBERIUS_ENTITY_WAITS_FOR_GROUP,4);
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         }
     }

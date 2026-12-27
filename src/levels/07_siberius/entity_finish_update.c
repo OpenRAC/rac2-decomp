@@ -49,7 +49,7 @@ void entity_finish_update(Moby *moby)
     vec_copy(dst, src);
     if (g_level_chunks_l07.current != 0)
         RideMobyBelow(moby);
-    if (moby->behavior == 2) {
+    if (moby->behavior == SIBERIUS_ENTITY_FIGHTS) {
         smoothedAngle = FastAddRotations(vars->smoothed_angle, PER_SEC(DEG(720)));
         vars->smoothed_angle = smoothedAngle;
         enemy_attach_turn_child_parts(smoothedAngle, moby, &vars->first_blade, 1, &oldPos);

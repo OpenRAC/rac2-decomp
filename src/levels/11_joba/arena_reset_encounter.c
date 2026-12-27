@@ -41,7 +41,7 @@ void arena_reset_encounter(Moby *obj) {
         state->camera_guide = 0;
     }
     if (g_level_chunks_l11.current != 0) {
-        load_scene_chunk(0, state->request_key);
+        level_load_chunk(0, state->request_key);
     }
     vec_clear_128(position);
     if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {

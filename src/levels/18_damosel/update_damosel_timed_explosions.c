@@ -47,8 +47,8 @@ void UpdateDamoselTimedExplosions(void)
         if (object && object->oclass == 0xE29 /* moby class 3625 */) {
             object->flags |= 0x800;
         }
-        if (object->oclass == 0xD54 /* moby class 3412 */) {
-            UpdateEquipmentPieces(object);
+        if (object->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts(object);
         }
         if (object && object->oclass == MOBY_CLASS_TV_SCREENS) {
             state = object->pvars;
@@ -63,7 +63,7 @@ void UpdateDamoselTimedExplosions(void)
     if (g_scene_playback_state_l18.frame == 1) {
         for (k = 0; &g_moby_pool_start_l18[k] < g_moby_pool_end_l18; k++) {
             moby = &g_moby_pool_start_l18[k];
-            moby->flags |= 0x41;
+            moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
     }
     for (j = 0; j < 13; j++) {

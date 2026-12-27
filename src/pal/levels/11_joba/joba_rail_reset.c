@@ -45,12 +45,12 @@ void joba_rail_reset_pal(Moby *moby_bytes) {
 
     vars->unk_20 = (f32)vars->unk_24;
     model_word = moby->pclass->collision;
-    moby->flags &= 0xFFFE;
+    moby->flags &= ~MOBY_HIDDEN;
     moby->in_view = 1;
     moby->collision = model_word;
     vars->unk_2E = 1;
     moby->unk_7F = 0;
-    moby->flags = (moby->flags & 0xFFB9) | 0x1000;
+    moby->flags = (moby->flags & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM)) | 0x1000;
     vars->unk_60 = 0;
     part_spawn_damage_debris_pal(moby, vars->unk_50, &vars->unk_20);
     if (vars->unk_70 != 0) {

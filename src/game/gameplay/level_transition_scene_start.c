@@ -72,10 +72,10 @@ void level_transition_scene_start(int mode)
 
     object = g_hero_moby_default.object;
     p = g_moby_pool_end;
-    object->flags |= 1;
+    object->flags |= MOBY_HIDDEN;
     for (; p->state != 255; p++) {
         if (!(p->state & 0x80) && (p->oclass == MOBY_CLASS_MINE || p->oclass == MOBY_CLASS_DECOY))
-            p->flags |= 0x80;
+            p->flags |= MOBY_HIDDEN_BY_SCENE;
     }
 
     if (mode == 0) {

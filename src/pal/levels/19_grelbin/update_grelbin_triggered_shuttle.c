@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/vector.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -17,13 +18,13 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 #include "game/moby.h"
 
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern void gfx_draw_beam_along_heading(void *);
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern float g_group_release_speed_min_a[] SDATA(g_group_release_speed_min_a);
 extern float g_group_release_speed_max_a[] SDATA(g_group_release_speed_max_a);
 extern float g_group_release_speed_min_b[] SDATA(g_group_release_speed_min_b);
@@ -57,7 +58,7 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
         qcopy(vars->target_20, moby->position);
         vars->sound = -1;
     case 1:
-        if ((moby->mission != MISSION_NONE && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) ||
+        if ((moby->mission != MISSION_NONE && MISSION_IS_DONE(moby->mission)) ||
             (vars->unk_1C != -1 &&
              g_moby_pool_start_l19[0][vars->unk_1C].state != 0))
             moby_set_state(moby, 2, -1);

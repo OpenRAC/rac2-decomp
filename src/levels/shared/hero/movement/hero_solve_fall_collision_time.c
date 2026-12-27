@@ -17,16 +17,16 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
     float end[4], direction[4], curve[4], start[4];
     float root0a, root0b, root1a, root1b, root2a, root2b;
     float speed, position;
-    char *state = (char *)&g_hero;
-    switch (*(unsigned char *)(state + 0x22C3)) {
+    Hero *state = (char *)&g_hero;
+    switch (state->gravity_mode) {
     case 0: {
         float half;
         if (height < 0.0f) {
-            char *pos = state + 0x80;
-            FastVecScale(end, state + 0xF0, time);
+            char *pos = (u8 *)state + 0x80;
+            FastVecScale(end, (u8 *)state + 0xF0, time);
             end[2] -= (time * time + time) * (acceleration * 0.5f);
             FastVecAdd(end, end, pos);
-            vec_copy(direction, state + 0x80);
+            vec_copy(direction, (u8 *)state + 0x80);
             coll_push_vector_from_negative_axes(direction, end);
             qcopy(direction, pos);
             if (CollLine(direction, end, 0x322, 0, 0)) {
@@ -48,10 +48,10 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
         float half;
         char *velocity;
         char *pos;
-        qcopy(direction, state + 0x2A0);
-        velocity = state + 0xF0;
+        qcopy(direction, state->ground_normal);
+        velocity = (u8 *)state + 0xF0;
         vec_scale_to_length(direction, direction, acceleration);
-        pos = state + 0x80;
+        pos = (u8 *)state + 0x80;
         FastVecScale(direction, direction, -1.0f);
         FastVecScale(end, velocity, time);
         FastVecScale(curve, direction, (time * time + time) * (acceleration * 0.5f));
@@ -71,8 +71,8 @@ float hero_solve_fall_collision_time(float time, float acceleration, float heigh
         break;
     } case 2: {
         float half;
-        char *velocity = state + 0xF0;
-        char *pos = state + 0x80;
+        char *velocity = (u8 *)state + 0xF0;
+        char *pos = (u8 *)state + 0x80;
         curve[2] = 100.0f;
         curve[1] = 100.0f;
         curve[0] = 100.0f;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/ui.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -9,6 +11,7 @@ extern UiState *g_ui_l02;
 extern float g_hud_scale_l02;
 extern int g_hud_mode_l02;
 
+HUD_SCALE_Y(g_hud_scale_l02, g_hud_mode_l02)
 /* Returns scale * value + half truncated to an integer. The test on the HUD mode does not change
    the result. */
 static __inline__ int menu_coord(float scale, float value, float half, int active)
@@ -33,24 +36,7 @@ static __inline__ int menu_coord2(float scale, float value, float half)
     return result;
 }
 
-/* Returns value * scale + half truncated to an integer, used as a label's y coordinate. The
-   tests on the mode and handle do not change the result. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l02;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_LABEL_Y_WITH(g_hud_mode_l02)
 
 /* Draws the challenge menu: the four button icons and the help text at the bottom. The text depends on the controller's state. */
 void menu_draw_challenge(Moby *moby) {
@@ -81,12 +67,12 @@ void menu_draw_challenge(Moby *moby) {
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     state = moby->state;
     if (state == 7) {
-        text = GetLocalizedString(0x2F5C);
+        text = GetLocalizedString(TEXT_TRY_AGAIN);
         text_draw_centered_large(254, menu_coord2(g_hud_scale_l02, 23.0f, rounding), 0x88FFFFFF, text, -1);
     } else if (state != 8 && state != 5) {
-        text = GetLocalizedString(0x2F5B);
+        text = GetLocalizedString(TEXT_FLIP_CONNECTORS);
         text_draw_centered_large(262, menu_coord2(g_hud_scale_l02, 23.0f, rounding), 0x88FFFFFF, text, -1);
     }
-    text = GetLocalizedString(0x2F5A);
-    text_draw_centered_large(254, label_y(text, 373.0f, g_hud_scale_l02, 0.5f, 1), 0x88FFFFFF, text, -1);
+    text = GetLocalizedString(TEXT_TO_QUIT);
+    text_draw_centered_large(254, hud_scale_y(373.0f), 0x88FFFFFF, text, -1);
 }

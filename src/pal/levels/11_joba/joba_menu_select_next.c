@@ -35,7 +35,7 @@ void joba_menu_select_next_pal(Moby *moby) {
         for (i = state->selected_challenge + 1; i < 0xD; i++) {
             if (g_game_flag_table[arena_get_challenge_flag_index(*(s32 *)(g_joba_menu_challenge_table[i] + 8))] == 0)
                 continue;
-            if (i >= 0xB && flag_is_byte_set() == 0)
+            if (i >= 0xB && is_challenge_mode() == 0)
                 continue;
             if (i == 8) {
                 record = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;

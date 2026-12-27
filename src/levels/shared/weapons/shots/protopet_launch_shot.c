@@ -18,7 +18,7 @@ void protopet_launch_shot(Moby *self, void *position, void *impulse) {
     self->in_view = 0;
     self->flags = (self->flags & ~MOBY_NO_UPDATE) | MOBY_HIDDEN;
     moby_set_table_entry_byte(self, 0, 3);
-    moby_set_state(self, 3, 0);
+    moby_set_state(self, PROTOPET_IS_LAUNCHED, 0);
     self->collision = self->pclass->collision;
     self->flags |= MOBY_IS_TARGET;
     vec_copy(self->position, position);

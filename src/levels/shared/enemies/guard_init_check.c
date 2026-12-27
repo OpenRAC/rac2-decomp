@@ -36,7 +36,7 @@ typedef struct {
 extern Walk *moby_get_vars_state_word_any_2(char *);
 
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
-extern void guard_alt_alert_nearby(u8 *);
+extern void guard_alt_alert_nearby(Moby *);
 extern char g_camera_eye_l13[];
 
 extern void part_spawn_explosion(char *, char *);
@@ -56,7 +56,7 @@ extern int moby_get_vars_state_word_any_3(void *);
 
 extern CollisionHit g_collision_hit_l13;
 
-extern void guard_alert_nearby(u8 *);
+extern void guard_alert_nearby(Moby *);
 /* Sets up a guard enemy the first time it runs, then checks its senses and whether it fell too low. */
 int guard_init_check(Moby *obj) {
     GuardVars *vars = obj->pvars;
@@ -352,19 +352,19 @@ extern int g_moby_group_count_l13 __attribute__((section(".sdata")));
 /* Raises the +0x24C flag of each entity of kind 0xEA3 or 0xEA4 in the object's group, and the
    +0x244 flag of kind 0xF35. The kinds are tested one by one, as retail's separate branches show. */
 /* Tells the nearby rock-paper-scissors creatures in the same group that this one was hit. */
-void guard_alert_nearby(u8 *object)
+void guard_alert_nearby(Moby *object)
 {
     u16 *list_start;
     u16 *entry;
     Moby *other;
 
-    if (((Moby *)object)->group == 0xFF)
+    if (object->group == 0xFF)
         return;
-    list_start = g_moby_group_lists_l13[((Moby *)object)->group];
+    list_start = g_moby_group_lists_l13[object->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_moby_group_count_l13 && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l13[((Moby *)object)->group]);
+    for (entry = list_start; object->group != 0xFF && object->group <= g_moby_group_count_l13 && entry != 0 &&
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l13[object->group]);
          entry++) {
         other = &g_moby_pool_start_l13[*entry & 0x7FFF];
         if (other == 0)
@@ -517,19 +517,19 @@ void guard_alt_update_hit_timer(Moby *object)
 /* Raises the +0x24C flag of each entity of kind 0xEA3 or 0xEA4 in the object's group, tested one
    by one as in guard_alert_nearby. */
 /* Tells the nearby rock-paper-scissors creatures in the same group that this one was hit. */
-void guard_alt_alert_nearby(u8 *object)
+void guard_alt_alert_nearby(Moby *object)
 {
     u16 *list_start;
     u16 *entry;
     Moby *other;
 
-    if (((Moby *)object)->group == 0xFF)
+    if (object->group == 0xFF)
         return;
-    list_start = g_moby_group_lists_l13[((Moby *)object)->group];
+    list_start = g_moby_group_lists_l13[object->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_moby_group_count_l13 && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l13[((Moby *)object)->group]);
+    for (entry = list_start; object->group != 0xFF && object->group <= g_moby_group_count_l13 && entry != 0 &&
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l13[object->group]);
          entry++) {
         other = &g_moby_pool_start_l13[*entry & 0x7FFF];
         if (other == 0)

@@ -7,18 +7,17 @@
    high-part register of its own; the flag would change the other bodies of the old unit. */
 
 extern s32 g_current_map_index;
-extern s16 g_orb_counter;
-extern s32 g_mode_setting_value;
+extern s16 g_crystals;
+extern s32 g_moonstones;
 
-/* Two values of the resident word 0x001A79F0 select a shared byte or word. */
-/* Returns a setting value that depends on the current mode, or 0 for other modes. */
-s32 mode_get_setting(void)
+/* Returns the crystals on Tabora, the moonstones on Grelbin and 0 on other levels. */
+s32 count_crystals_or_moonstones(void)
 {
     s32 v = g_current_map_index;
 
     if (v == LEVEL_TABORA)
-        return g_orb_counter;
+        return g_crystals;
     if (v == LEVEL_GRELBIN)
-        return g_mode_setting_value;
+        return g_moonstones;
     return 0;
 }

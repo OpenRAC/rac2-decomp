@@ -81,7 +81,7 @@ extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 /* Copies one 16-byte quadword from src to dst. */
 extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
-extern void moby_set_flag_bit(u8 *entity, s32 enabled);
+extern void moby_switch(u8 *entity, s32 enabled);
 
 typedef struct {
     u8 pad0[0x110];
@@ -107,7 +107,7 @@ void moby_place_held_object(Moby *moby) {
     test[2] += vars->f110 + vars->f114;
     if (coll_test_point(test, 0, moby, vars->f110) == 0) {
         qcopy(vars->f340, pos);
-        moby_set_flag_bit(vars->f358, 0);
+        moby_switch(vars->f358, 0);
         vars->f358 = 0;
         moby->collision = ((MobyClass *)moby->pclass)->collision;
         moby_set_state(moby, 0x11, 4);
@@ -143,14 +143,14 @@ void toggling_moby_update(Moby *moby) {
             (moby->flags | 0x41) & 0xEFFF;
         break;
     case 1:
-        if (flag_is_third_pending_set(moby) != 0) {
+        if (moby_is_switched_on(moby) != 0) {
             moby_set_state(moby, 2, -1);
             moby->collision =
                 moby->pclass->collision;
         }
         break;
     case 2:
-        if (flag_is_third_pending_set(moby) == 0) {
+        if (moby_is_switched_on(moby) == 0) {
             moby_set_state(moby, 1, -1);
             moby->collision = 0;
         }
@@ -565,7 +565,7 @@ u8 *moby_create_configured(void *position, void *velocity, u32 packed, Moby *par
     EffectWithVars *vars;
 
     if (moby != 0) {
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         vars = moby->pvars;
         moby->update_dist = (parent != 0) ? parent->update_dist : 0x96;
         moby->draw_dist = (parent != 0) ? (u16)parent->draw_dist : 0x96;

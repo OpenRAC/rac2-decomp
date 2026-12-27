@@ -49,13 +49,13 @@ void floor_switch_update_l20_pal(Moby *object)
                 int index = *entry;
                 if (index != missing) {
                     if (entry[4]) {
-                        moby_set_flag_bit((unsigned char *)&yeedilObjectsGp[index], enabled);
+                        moby_switch((unsigned char *)&yeedilObjectsGp[index], enabled);
                     } else {
                         g_moby_pool_start_l20[index].command = enabled;
                     }
                 }
             }
-            moby_mark_table_entry_flagged(state->event);
+            mission_set_done(state->event);
             if (state->callback) hero_exit_vehicle_mode_pal(0);
         }
         object->glow_color = color | (0x80 << 24);

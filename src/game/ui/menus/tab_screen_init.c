@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -96,7 +97,7 @@ void tab_screen_init(UiTabScreen *self, UiPool *parent) {
     sprite_set_image(panel_two, g_ui->images, 0x93);
     sprite_set_image(frame, g_ui->images, 0x95);
     widget_set_scale(frame, 1.0f, 1.05f, 0.0f, 0.0f);
-    label_set_text(label, GetLocalizedString(0x2D55));
+    label_set_text(label, GetLocalizedString(TEXT_HELP));
     icon_set(icon, 0xEA9D, 0);
     memset(self->selected, 0, 12);
     widget_set_scale(icon, 32.0f, 32.0f, 0.0f, 0.0f);

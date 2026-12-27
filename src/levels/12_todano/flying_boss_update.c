@@ -1,10 +1,10 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/voice.h"
 #include "units.h"
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/particles.h"
@@ -14,6 +14,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "structs/camera.h"
+#include "enums/skill_point.h"
 
 extern void timed_explosion_debris_update(void *);
 extern void part_spawn_masked_debris(void *,s32,void *,f32,f32,f32,f32,s32);
@@ -21,7 +22,7 @@ extern void *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32,
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern void part_spawn_three_sparks(void *), part_spawn_spark_spray_l12(void *,s32);
 extern u8 g_hero_position[];
-extern u8 g_item_enabled_flags[] __attribute__((sda));
+extern u8 g_skill_points[] __attribute__((sda));
 extern CameraSystem g_camera_l12;
 extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag_alt;
 extern u8 *g_moby_pool_end_l12, *g_moby_pool_start_l12;
@@ -63,10 +64,10 @@ void flying_boss_update(Moby *self) {
             others_alive=0;
             for (other_moby=g_moby_pool_start_l12;other_moby<g_moby_pool_end_l12;other_moby+=0x100)
                 if (*(s16 *)(other_moby+0xaa)==self->oclass && other_moby[0x20]<2 && other_moby!=self) others_alive++;
-            if (!others_alive && !g_item_enabled_flags[ITEM_CLANK_ZAPPER]) {
-                g_item_enabled_flags[ITEM_CLANK_ZAPPER]=1;
+            if (!others_alive && !g_skill_points[SKILL_POINT_NOTHING_TO_SEE_HERE]) {
+                g_skill_points[SKILL_POINT_NOTHING_TO_SEE_HERE]=1;
                 snd_play_from_global_bank(1,0,0);
-                msg_box_show_short_text_id(0x1233,-1);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_alt=1;
             }
             i=g_flying_boss_piece_counter;
@@ -82,7 +83,7 @@ void flying_boss_update(Moby *self) {
     }
     case FLYING_BOSS_FALLS_OVER: {
         s32 i;
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->collision=0;
             SpawnExplosion(self->position, 2.5f, 1, 20, 20, 20, 20, 20, 0, 1, 1, 1, 0, 20.0f);
             PlayMobySound(0,0,self);
@@ -103,7 +104,7 @@ void flying_boss_update(Moby *self) {
         break;
     }
     case FLYING_BOSS_LOSES_SECOND_PART:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             pvars->timer=260; pvars->rise_speed=0;
             g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=90;
             g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=60; g_camera_l12.shake[0].frames_max=0;
@@ -128,7 +129,7 @@ void flying_boss_update(Moby *self) {
         }
         break;
     case FLYING_BOSS_LOSES_FIRST_PART:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             pvars->timer=180; pvars->rise_speed=0;
             g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=90;
             g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=60; g_camera_l12.shake[0].frames_max=0;
@@ -164,7 +165,7 @@ void flying_boss_update(Moby *self) {
                 qcopy(self->position,other_moby+0x10);
                 self->position[2]+=60.0f; self->rot[0]=PI;
                 pvars->rise_speed=-0.25f;
-                moby_set_flag_bit(other_moby,1);
+                moby_switch(other_moby,1);
                 moby_set_state(self,FLYING_BOSS_FLIES_OFF,-1);
                 break;
             }
@@ -212,7 +213,7 @@ void flying_boss_update(Moby *self) {
         part_spawn_spark_spray_l12(self,1);
         break;
     case FLYING_BOSS_EXPLODES:
-        if (flag_set_first_pending(self)) PlayMobySound(4,0,self);
+        if (moby_enters_state(self)) PlayMobySound(4,0,self);
         qcopy(pos,self->position);
         SpawnExplosion(pos, 4.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
         part_explode_object_into_pieces(self,&g_explosion_piece_table_a,&g_explosion_piece_table_b,&g_explosion_piece_table_c,255,-1,g_explosion_piece_effect,15,255,255,timed_explosion_debris_update);

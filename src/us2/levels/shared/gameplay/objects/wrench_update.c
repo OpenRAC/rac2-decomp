@@ -84,21 +84,21 @@ void wrench_update_us2(Moby *moby)
     case 0:
         moby->parent = g_hero.moby;
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
-            && (g_hero.moby->flags & 1)) {
+            && (g_hero.moby->flags & MOBY_HIDDEN)) {
             hud_add_moby_marker(moby, 1.0f, 0xFF917267, 0, 0x25, 0.0f, -1, 90.0f, 4);
         }
         if (vars != 0 && vars->glow != 0.0f) {
             gfx_register_overlay_draw_callback(UpdateTrailStrips, moby);
         }
         if (g_current_weapon_channel == 0) {
-            moby->flags &= ~0x10;
+            moby->flags &= ~MOBY_GLOWS;
         } else {
             moby->glow_color = 0x80909090;
-            moby->flags |= 0x10;
+            moby->flags |= MOBY_GLOWS;
         }
         if (moby->next_seq != 0) {
             if (moby->next_seq == 0xE) {
-                if (moby->anim_flags & 2) {
+                if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     anim_start_blended(moby, 1, 0, 5);
                 }
                 return;
@@ -106,7 +106,7 @@ void wrench_update_us2(Moby *moby)
             if (g_hero.hide_wrench != 0) {
                 if ((u8)(moby->next_seq - 0xF) >= 2) {
                     anim_start_blended(moby, 0xF, 0, 4);
-                } else if ((moby->anim_flags & 2) && moby->next_seq == 0xF) {
+                } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq == 0xF) {
                     anim_start_blended(moby, 0x10, 0, 5);
                 }
                 return;
@@ -116,7 +116,7 @@ void wrench_update_us2(Moby *moby)
                 return;
             }
         }
-        if ((moby->anim_flags & 2) && g_hero.state.current != HERO_STATE_CRANK && g_hero.state.control_mode != 0x22
+        if ((moby->anim_flags & MOBY_ANIM_ENDED) && g_hero.state.current != HERO_STATE_CRANK && g_hero.state.control_mode != 0x22
             && moby->next_seq != 1) {
             anim_start_blended(moby, 1, 0, 5);
         }

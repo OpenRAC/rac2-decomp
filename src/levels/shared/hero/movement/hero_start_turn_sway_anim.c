@@ -32,7 +32,7 @@ extern void multiply_matrix(void *, void *, void *);
 extern int point_in_path_xy(void *point, void *verts, int count);
 extern void vec_set_length_xy(void *, void *, float);
 extern int GetCollHitMaterial(void);
-extern void UpdateEquipmentPieces(struct Moby *object);
+extern void ship_update_parts(struct Moby *object);
 extern void copy_matrix_rotation(void *, void *);
 extern float fade_get_value(void);
 extern f32 fade_reduce_value(float amount);
@@ -61,7 +61,7 @@ extern int is_vector_outside_clip(void *);
 extern void ripple_emit_sub_block(int, int);
 
 extern int g_current_game_mode_alt[] __attribute__((sda));
-extern unsigned char g_contact_hit_flag MACRO_ADDR;
+extern unsigned char g_multiplier_kills MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_impact_queue_l04[];
 extern void hero_clear_tracked_slots(void);
@@ -137,7 +137,7 @@ int hero_check_surface_contact(int update) {
     if (surface_entry->target != surface_moby) return 0;
     if (!(surface_entry->flags & 9)) return 0;
     if (surface_entry->damage != 0.0f) {
-        g_contact_hit_flag = 0;
+        g_multiplier_kills = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
@@ -497,7 +497,7 @@ extern MobList g_level_update_mob_list;
 /* shared callee, named by its catalogue row (04:0031D3C8) */
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
-   0xD54 are handed to UpdateEquipmentPieces, and the ones of type 0xFA0 with a 0x68 pointer
+   0xD54 are handed to ship_update_parts, and the ones of type 0xFA0 with a 0x68 pointer
    get that pointer's block (from +0xC) to math_store_angle_update_result. */
 void level_update_mob_list_by_type(void) {
     s32 i;
@@ -509,8 +509,8 @@ void level_update_mob_list_by_type(void) {
         if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */) {
             mob->flags |= 0x800;
         }
-        if (mob->oclass == 0xD54 /* moby class 3412 */) {
-            UpdateEquipmentPieces(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts(mob);
         }
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0) {
             math_store_angle_update_result(mob, (void *)((u8 *)(u32)mob->pvars + 0xC), 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));

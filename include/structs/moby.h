@@ -120,7 +120,7 @@ typedef struct Moby {
     /* 0xA9 */ u8 unk_A9;
     /* 0xAA */ s16 oclass; /* MOBY_CLASS_* */
     /* 0xAC */ s32 pose_key;
-    /* 0xB0 */ u8 mission; /* its place in g_moby_group_flags, 0xFF: none */
+    /* 0xB0 */ u8 mission; /* its place in g_saved_mission_flags, 0xFF: none */
     /* 0xB1 */ u8 bolt_source; /* (rac1-decomp's meaning, assumed) */
     /* 0xB2 */ s16 uid; /* its id in the level (record_find_by_id); part_draw_glow_quads reads a flicker here */
     /* 0xB4 */ s16 bolts; /* how many bolts it drops; a spawner shares its own with what it spawns */
@@ -128,7 +128,7 @@ typedef struct Moby {
     /* 0xB8 */ struct Moby *parent; /* (assumed) */
     /* 0xBC */ u8 command; /* others tell the moby something with it (rac1-decomp); most classes use it as their own step or flag */
     /* 0xBD */ u8 shadow_light;
-    /* 0xBE */ u8 pending_flags; /* flag_set_second_pending */
+    /* 0xBE */ u8 state_flags; /* MOBY_STATE_STARTED ... */
     /* 0xBF */ u8 unk_BF;
     /* 0xC0 */ f32 rot_rows[3][4]; /* the matrix made from rot */
     /* 0xF0 */ f32 rot[4]; /* roll, pitch, yaw in radians */
@@ -147,17 +147,27 @@ typedef char MobySizeCheck[(sizeof(Moby) == 0x100) ? 1 : -1];
 
 #define MOBY_NO_HIT 0xFF /* Moby.hit_slot when nothing hit it */
 #define MOBY_NO_GROUP 0xFF /* Moby.group when it is in no group */
+/* Moby.state_flags. moby_set_state clears the first two, and moby_enters_state and
+ * moby_enters_behavior set them again when they return 1. */
+#define MOBY_STATE_STARTED 1
+#define MOBY_BEHAVIOR_STARTED 2
+#define MOBY_SWITCHED_ON 4 /* moby_switch, moby_is_switched_on */
+
 #define MISSION_NONE 0xFF /* Moby.mission when it belongs to none */
+#define MOBY_ANIM_NEW_FRAME 1 /* Moby.anim_flags: it came to a new frame (assumed) */
 #define MOBY_ANIM_ENDED 2 /* Moby.anim_flags: the animation is over (assumed) */
 
 /* Moby.flags. Those marked (rac1) have rac1-decomp's meaning, which is assumed here. */
 #define MOBY_HIDDEN 1 /* not drawn */
 #define MOBY_NO_UPDATE 2 /* (rac1) */
 #define MOBY_NO_BOUNDS 4 /* its matrix and bounds are not worked out again each frame (rac1) */
+#define MOBY_SEE_THROUGH 8 /* what is thin is drawn too (rac1) */
 #define MOBY_GLOWS 0x10 /* glow_color */
 #define MOBY_HAS_BLOCKS 0x20 /* pvars starts with a MobyBlocks (structs/moby_blocks.h) */
 #define MOBY_NO_ANIM 0x40 /* its animation does not go on (rac1) */
+#define MOBY_HIDDEN_BY_SCENE 0x80 /* not drawn while a scene plays (rac1) */
 #define MOBY_OWN_MATRIX 0x100 /* its code sets rot_rows; rot is not used */
+#define MOBY_BLENDS_ADD 0x200 /* its colour is added to what is behind it (rac1) */
 #define MOBY_HAS_SHADOW 0x400 /* (rac1) */
 #define MOBY_IS_TARGET 0x1000 /* weapons can aim at it (rac1) */
 #define MOBY_TAKES_HITS 0x4000 /* a collision query with a HitInfo gives it the hit (rac1) */

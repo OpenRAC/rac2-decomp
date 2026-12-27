@@ -34,7 +34,7 @@ void menu_draw_scroll_arrows_and_frame(void) {
     float vectors[16];
     int arrow_sprite, dim_color, arrow_color, top_y, bottom_y;
     arrow_sprite = image_table_find(g_ui->images, 74);
-    dim_color = math_ping_pong_blend_values(0x60442D00, 0x55F0C070, 25, 0, 0);
+    dim_color = color_ping_pong(0x60442D00, 0x55F0C070, 25, 0, 0);
     set_identity_matrix(vectors);
     vectors[0] = 0.0f;
     vectors[2] = menu_vector_offset(g_menu_alpha_scale, 0.07f);

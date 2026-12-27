@@ -35,7 +35,7 @@ u8 *snivelak_spawn_spark_projectile_pal(Moby *owner, VecQuad *velocity, VecQuad 
         state->speed = speed;
         state->size = 0.15f;
         state->owner = owner;
-        obj->flags |= 0x208;
+        obj->flags |= MOBY_SEE_THROUGH | MOBY_BLENDS_ADD;
         qcopy(obj->rot, owner->rot);
         euler_rotation_basis(obj->rot_rows, obj->rot);
         obj->alpha = 128;

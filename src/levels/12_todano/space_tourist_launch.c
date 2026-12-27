@@ -22,10 +22,10 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
     do {
         u16 packed = *list;
         Moby *object = &g_moby_pool_start_l12[packed & 0x7FFF];
-        if (object->oclass == MOBY_CLASS_SPACE_TOURIST && object->state == 1) {
+        if (object->oclass == MOBY_CLASS_SPACE_TOURIST && object->state == TOURIST_IS_GONE) {
             SpaceTouristVars *state = object->pvars;
             result = 1;
-            object->flags = (object->flags & 0xFFBE) | 0x1000;
+            object->flags = (object->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             object->collision = object->pclass->collision;
             qcopy(object->position, pp);
             qcopy(state->goal, tp);
@@ -33,7 +33,7 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
             object->rot[0] = 0;
             object->rot[1] = 0;
             anim_start_blended(object, 2, 0, 2);
-            object->state = 2;
+            object->state = TOURIST_COMES_IN;
             state->speed = math_random_float_range(5.5f, 6.5f) * 0.016666668f;
             state->path_point = 0;
             state->last_point = 0;

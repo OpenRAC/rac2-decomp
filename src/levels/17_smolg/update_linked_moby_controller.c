@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "pvars/linked.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -15,7 +16,7 @@ typedef struct { int index; short uid; signed char state; unsigned char pad; } L
 extern char *g_moby_pool_start_l17[] __attribute__((sda));
 extern int g_current_map_index SDATA(D_001A79F0);
 extern char *entity_base_gp SDATA(D_L17_001B2C1C);
-extern unsigned char g_moby_group_flags[],g_moby_nibble_table[];
+extern unsigned char g_saved_mission_flags[],g_moby_kill_counts[];
 extern char g_str_link_debug_a_l17[],g_str_link_debug_b_l17[],g_str_link_debug_c_l17[];
 extern void coll_hit_mobys_inside_box(void *,void *);
 extern void STUB_printf(char *,...);
@@ -31,7 +32,7 @@ void UpdateLinkedMobyController(Moby *moby)
     if(vars->sound!=-1) {
         Moby *linked=g_moby_pool_start_l17[0]+(vars->target_index<<8);
         linked->state=2;
-        if(!flag_is_third_pending_set(moby)) {
+        if(!moby_is_switched_on(moby)) {
             unsigned short flags=moby->flags;
             moby->collision=0;
             moby->in_view=0;
@@ -39,24 +40,24 @@ void UpdateLinkedMobyController(Moby *moby)
             return;
         }
         vars->sound=-1;
-        moby_set_flag_bit(moby,0);
+        moby_switch(moby,0);
         linked->state=1;
     }
     active=0;
     target=0;
     if(vars->target_index!=-1)target=(unsigned char *)g_moby_pool_start_l17[0]+(vars->target_index<<8);
-    if((moby->mission==MISSION_NONE || !(g_moby_group_flags[moby->mission+(g_current_map_index<<4)]&0x80)) && moby->state!=0) {
+    if((moby->mission==MISSION_NONE || !MISSION_IS_DONE(moby->mission)) && moby->state!=0) {
         int i;
         link=row;
         for(i=0;i<5;++i,++link) {
             if(link->index==-1)continue;
             {
                 Moby *linked=entity_base_gp+(link->index<<8);
-                if(flag_is_third_pending_set(moby))continue;
+                if(moby_is_switched_on(moby))continue;
                 if (!(!linked || linked->oclass!=link->uid || linked->state==0xfe || linked->state==0xfd)) {
                     id=(unsigned short)linked->uid;
                     half=(short)id;
-                    bits=g_moby_nibble_table[(half>>1)+(g_current_map_index<<10)];
+                    bits=g_moby_kill_counts[(half>>1)+(g_current_map_index<<10)];
                     if(id&1)bits=(bits>>4)&7;else bits&=7;
                     if (!bits) {
                         ++active;

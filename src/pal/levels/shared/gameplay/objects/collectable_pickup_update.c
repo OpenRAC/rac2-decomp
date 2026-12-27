@@ -9,7 +9,7 @@
 #include "game/render.h"
 
 extern u8 g_map_visited_flags[] __attribute__((sda));
-extern u8 g_progress_flag __attribute__((sda));
+extern u8 g_visited_ship_shack __attribute__((sda));
 extern int g_level_frame_count_l06 __attribute__((sda));
 extern void hud_show_pickup_notice(void);
 
@@ -32,7 +32,7 @@ void collectable_pickup_update_pal(Moby *moby)
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 150;
         }
-        if (vars->visited_flag == 24 && g_progress_flag) {
+        if (vars->visited_flag == 24 && g_visited_ship_shack) {
             moby_mark_flag_and_append_to_list(24);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;

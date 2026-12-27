@@ -3,6 +3,14 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum Spawner3098State {
+    SPAWNER_WAITS = 1,
+    SPAWNER_THROWS = 2,
+    SPAWNER_IS_HIT = 3,
+    SPAWNER_IS_KNOCKED_AWAY = 4
+};
+
 /*
  * Class 3098 (MOBY_CLASS_SPAWNER).
  * Its update: spawner_update_l08.

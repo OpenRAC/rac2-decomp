@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/save_screen.h"
 #include "enums/message_mode.h"
 #include "globals/scene_playback_state.h"
@@ -195,9 +196,9 @@ void resolve_lookup_record(Query *query)
     query->value = g_sound_lookup_table[i].value;
 }
 
-/* Sets the screen effect values and marks which parts changed so they get updated. */
+/* Sets the reverb and marks what changed, so that only this goes to the sound chip. */
 /* rac1-decomp src/overlays/shared/requested_state_changes.c: set_reverb() */
-void gfx_configure_screen_effect(int owner, int type, int depth, int delay, int feedback) {
+void snd_set_reverb(int owner, int type, int depth, int delay, int feedback) {
     SoundVoices *voices = &g_sound_state_params;
     voices->reverb_owner = (SoundUpdater *)owner;
     if (voices->reverb_type != type) {
@@ -224,15 +225,15 @@ void mem_store_int_if_not_null(int value, long address) {
 
 typedef void (*DrawCallback)(void *);
 extern int g_current_game_mode_l00 __attribute__((sda));
-extern char *g_equipment_pieces_l00[];
+extern char *g_ship_parts_l00[];
 extern short g_robot_part_ids_c_l00[2] MACRO_ADDR;
-extern unsigned int g_equipment_bits __attribute__((sda));
+extern unsigned int g_ship_parts_shown __attribute__((sda));
 extern CameraSystem g_camera_l00;
 extern char g_hero_position[];
 
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_pickup_request_pending __attribute__((sda));
-extern void UpdateEquipmentPieces(void *);
+extern void ship_update_parts(void *);
 /* gfx_add_draw_callback_third in level 0; its address differs in levels 8, 9, 19 and 30. */
 extern void gfx_draw_ground_shadow(void *);
 extern int TryClaimNotice(int, int, int);
@@ -258,13 +259,13 @@ void pickup_update_interactive(Moby *object) {
     char *spawn;
     unsigned int shade;
     int available;
-    if (!g_current_game_mode_l00) UpdateEquipmentPieces(object);
+    if (!g_current_game_mode_l00) ship_update_parts(object);
     if ((unsigned char)object->in_view) {
         ((unsigned char *)private)[0xE] = (unsigned char)((unsigned char *)private)[0xE] + 2;
-        key = g_robot_part_ids_c_l00[(g_equipment_bits >> 4) & 1];
-        for (index = 0; g_equipment_pieces_l00[index]; index++) {
-            slot = g_equipment_pieces_l00 + index;
-            if (((Moby *)g_equipment_pieces_l00[index])->oclass == key) {
+        key = g_robot_part_ids_c_l00[(g_ship_parts_shown >> 4) & 1];
+        for (index = 0; g_ship_parts_l00[index]; index++) {
+            slot = g_ship_parts_l00 + index;
+            if (((Moby *)g_ship_parts_l00[index])->oclass == key) {
                 shade = (int)(FastCos(IntToFloat((unsigned char)((unsigned char *)private)[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
@@ -284,9 +285,9 @@ void pickup_update_interactive(Moby *object) {
                 private->unk_0C = 1;
         }
     }
-    if (object->flags & 1) private->unk_0C = 0;
+    if (object->flags & MOBY_HIDDEN) private->unk_0C = 0;
     if (private->unk_0C) {
-        available = TryClaimNotice(2, 0x2798, 1) != 0;
+        available = TryClaimNotice(2, TEXT_ENTER_SHIP, 1) != 0;
         if ((g_pad_state.pressed & PAD_TRIANGLE) && available) {
             offset.q = 0;
             angles.q = 0;
@@ -480,7 +481,7 @@ void DrawSelectedItemInfoPanel(void) {
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
                   -192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
     text_draw_right_aligned_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL,
-                  (unsigned char *)GetLocalizedString(0x318C), -1);
+                  (unsigned char *)GetLocalizedString(TEXT_COST_RARITANIUM), -1);
     text_format_number_with_separators(text, g_vendor_menu_state_l00.rows.ship_parts[index].price);
     text_draw_medium(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
     text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale_l00 * 277.0f + 0.5f), 0x80F0F0F0ULL,
@@ -525,7 +526,7 @@ void DrawVendorPurchasePanel(void) {
         if ((int)unit_price <= g_player_bolts) {
             copy.flags = 1;
             copy.y = (short)((float)(copy.top + 12) * g_pal_aspect_scale_l00 + 0.5f);
-            text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1127), -1);
+            text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_HOW_MANY), -1);
             sprintf(text, g_str_menu_value_format, g_menu_call_number);
             copy.y = (short)((float)(copy.top + 40) * g_pal_aspect_scale_l00 + 0.5f);
             text_draw_window_medium(&copy, 0x80F0F0F0ULL, text, -1);
@@ -551,7 +552,7 @@ void DrawVendorPurchasePanel(void) {
     text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(message), -1);
     return;
 no_money:
-    text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1128), -1);
+    text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
 }
 
 /* The call must reach the compiler's builtin: its argument setup order differs from a plain call. */
@@ -582,9 +583,9 @@ void DrawPurchaseAffordabilityPrompt(void) {
     if (g_player_bolts >= model->rows.armor[model->selected].price) {
         copy.flags = 1;
         copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
-        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1129), -1);
+        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_PURCHASE), -1);
     } else {
-        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x1128), -1);
+        text_draw_window_medium(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
     }
 }
 

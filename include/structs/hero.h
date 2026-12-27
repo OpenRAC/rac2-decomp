@@ -757,7 +757,7 @@ typedef struct Hero {
     /* 0x24DB */ u8 wall_jump_count; /* wall jumps in a row */
     /* 0x24DC */ f32 current_path_dist; /* distance to the nearest path that carries, this frame */
     /* 0x24E0 */ u8 pad_24E0[0x4];
-    /* 0x24E4 */ s32 antenna_flash_request;
+    /* 0x24E4 */ s32 bot_command; /* enum BotCommand */
     /* 0x24E8 */ s32 slot3_anim_timer;
     /* 0x24EC */ s16 item_near_wall; /* 1 when a wall ahead makes the hero lift the item */
     /* 0x24EE */ u8 unk_24EE;

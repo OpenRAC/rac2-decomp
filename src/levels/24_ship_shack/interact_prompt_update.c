@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -40,7 +41,7 @@ void interact_prompt_update(Moby *moby)
                             moby->position[1] - g_hero.motion.pos[1])) > DEG(90))
             permitted = 0;
         if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_RIDE) permitted = 0;
-        if (permitted) selected = TryClaimNotice(1, 0x2799, 1) != 0;
+        if (permitted) selected = TryClaimNotice(1, TEXT_ACTIVATE_VENDOR, 1) != 0;
         if ((g_pad_state.pressed & PAD_TRIANGLE) && selected) {
             game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK, (int)moby, 0, 0);
             moby->state = 2;

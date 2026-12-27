@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -17,7 +18,7 @@
 
 extern RequestQueue g_request_queue_l06;
 extern char g_str_coin_door_message[];
-extern unsigned char g_door_destroy_flag, g_challenge_mode_flag, g_cheats;
+extern unsigned char g_visited_siberius, g_challenge_mode_flag, g_cheats;
 extern unsigned char g_coin_door_flag NOT_SDA;
 extern int g_object_state_flags_c NOT_SDA, g_current_game_mode_l06;
 extern int g_player_bolts MACRO_ADDR;
@@ -42,7 +43,7 @@ void coin_gated_door_update(Moby *moby)
     int active;
     switch(moby->state) {
     case 0:
-        if(g_door_destroy_flag) goto destroy;
+        if(g_visited_siberius) goto destroy;
         moby_reset_vars_defaults(moby);
         if(vars->is_open) moby_set_state(moby,6,-1);
         else if(g_object_state_flags_c&0x400) moby_set_state(moby,2,-1);
@@ -85,7 +86,7 @@ void coin_gated_door_update(Moby *moby)
         }
         if(hero_is_reachable_for_count(moby,10,2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27ce,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_TRANSMISSION,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(moby);
         }
         break;
@@ -98,7 +99,7 @@ void coin_gated_door_update(Moby *moby)
         }
         if(hero_is_reachable_for_count(moby,10,2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27cf,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
+            text_print_localized_formatted(TEXT_BUY_TRANSMISSION_FOR_BOLTS,g_challenge_mode_flag ? g_coin_door_costs.challenge : g_coin_door_costs.normal,-1);
             level_apply_index_for_key(moby);
             if(g_pad_state.pressed&PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l06,0x4b);req_push_queue(&g_request_queue_l06,7);req_push_queue(&g_request_queue_l06,0x4c);req_launch_queued(&g_request_queue_l06);moby_set_state(moby,5,-1);
@@ -111,10 +112,10 @@ void coin_gated_door_update(Moby *moby)
         if(g_current_game_mode_l06==2) {moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
         if(game_is_either_mode_two()) break;
         g_weapon_wheel_slot_seven_l06.flag=0;moby->in_view=1;moby->flags&=~MOBY_HIDDEN;
-        if(moby->group!=MOBY_NO_GROUP) moby_set_byte_on_group(moby->group,1);
+        if(moby->group!=MOBY_NO_GROUP) moby_set_group_command(moby->group,1);
         STUB_printf(g_str_coin_door_message);
         g_coin_door_flag=1;
-        if(!g_door_destroy_flag) {
+        if(!g_visited_siberius) {
             moby_mark_flag_and_append_to_list(7);snd_play_indexed(7);
             {
                 int challenge = g_challenge_mode_flag;
@@ -133,7 +134,7 @@ void coin_gated_door_update(Moby *moby)
     case 6:
         if(g_current_game_mode_l06==2) {moby->in_view=0;moby->flags|=MOBY_HIDDEN;}
         else {moby->in_view=1;moby->flags&=~MOBY_HIDDEN;}
-        if(g_door_destroy_flag) {destroy:DeleteMoby(moby);return;}
+        if(g_visited_siberius) {destroy:DeleteMoby(moby);return;}
         break;
     }
     if(moby->state) {

@@ -26,11 +26,11 @@ void sweeper_bot_update_warning_light_pal(Moby *entity)
     if (!entity->in_view && g_level_frame_count_l03 >= 2) return;
 
     switch (entity->behavior) {
-    case 2:
+    case ENDAKO_BOT_FIGHTS:
         colour = PulseColor(0x502020D0, 0x50202070, state->phase);
         state->phase = FastAddRotations(state->phase, PAL_SPEED(DEG_PER_SEC(510)));
         break;
-    case 1:
+    case ENDAKO_BOT_IS_ALERT:
         colour = PulseColor(0x5020D0D0, 0x50207070, state->phase);
         state->phase = FastAddRotations(state->phase, PAL_SPEED(DEG_PER_SEC(510)));
         break;

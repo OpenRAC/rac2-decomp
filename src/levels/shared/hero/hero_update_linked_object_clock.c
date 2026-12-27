@@ -193,18 +193,18 @@ void hero_clear_objects_flag_bit(void)
 void hero_set_pair_flag_bit(void) {
     Moby *primary = g_hero.moby;
     Moby *secondary;
-    primary->flags |= 1;
+    primary->flags |= MOBY_HIDDEN;
     secondary = g_hero.clank_pack_moby;
-    if (secondary) secondary->flags |= 1;
+    if (secondary) secondary->flags |= MOBY_HIDDEN;
 }
 
 /* Clear bit0 of the primary object's halfword flags and of the optional secondary object's flags */
 void hero_clear_pair_flag_bit(void) {
     Moby *primary = g_hero.moby;
     Moby *secondary;
-    primary->flags &= ~1;
+    primary->flags &= ~MOBY_HIDDEN;
     secondary = g_hero.clank_pack_moby;
-    if (secondary) secondary->flags &= ~1;
+    if (secondary) secondary->flags &= ~MOBY_HIDDEN;
 }
 
 /* The matrix the level state keeps 0x90 bytes in; the state itself is 0x90 below it. */

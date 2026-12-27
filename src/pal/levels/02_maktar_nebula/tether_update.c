@@ -57,7 +57,7 @@ void tether_update_pal(Moby *actor) {
     case 1:
         if ((target->flags & MOBY_IS_TARGET) && g_hero.lock_moby == target &&
             vec_distance_xy(target->position, actor->position) < g_tether_capture_distance) {
-            moby_set_flag_bit(target, 1);
+            moby_switch(target, 1);
             vec_clear_128(state->velocity);
             moby_set_state(actor, 2, -1);
             break;
@@ -84,7 +84,7 @@ void tether_update_pal(Moby *actor) {
                 if (distance < 0.0f)
                     distance = 0.0f;
                 scaled_distance = distance * PAL_SPEED(PER_SEC(1));
-                ((Moby *)target)->flags &= 0xEFFF;
+                target->flags &= ~MOBY_IS_TARGET;
                 state->radius = g_tether_speed_base * PAL_SPEED(PER_SEC(1)) + g_tether_speed_scale * scaled_distance;
                 PlayMobySound(0, 0, actor);
                 moby_set_state(actor, 3, -1);
@@ -100,12 +100,12 @@ void tether_update_pal(Moby *actor) {
         }
         break;
     case 3:
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             qzero_nc(state->velocity);
             PlayMobySound(0, 0, actor);
         }
         if (tether_swing_entity_pal(actor)) {
-            moby_set_flag_bit(target, 0);
+            moby_switch(target, 0);
             if (target->oclass == MOBY_CLASS_PATH_FOLLOWER_AI) {
                 path_enemy_start_fall(target, state->velocity);
                 g_tether_link_id = 0xFFFF;
@@ -137,6 +137,6 @@ void tether_update_pal(Moby *actor) {
         state->effect_moby->rot[2] = actor->rot[2];
         state->effect_moby->scale = *(float *)(*(char **)(((void *)state->effect_moby) + 0x24) + 0x24) * g_tether_strand_params[3];
     }
-    if (flag_is_third_pending_set(target))
+    if (moby_is_switched_on(target))
         gfx_add_draw_callback_first(DrawMirroredRibbons_pal, actor);
 }

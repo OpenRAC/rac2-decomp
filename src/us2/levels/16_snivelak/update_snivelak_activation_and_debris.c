@@ -22,7 +22,7 @@ typedef struct {
 typedef unsigned long DispatchFlags;
 extern char *part_spawn_flash_l13(void *, int, int, int, int, int, int, int, float, int, int);
 extern void SetDeathBits_us2(void *, int, int);
-extern int math_is_value_within_step_us2(void *, float);
+extern int moby_anim_passes_us2(void *, float);
 extern u8 *snivelak_spawn_spark_projectile(void *, void *, void *, int, float);
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
 extern struct {
@@ -124,7 +124,7 @@ void UpdateSnivelakActivationAndDebris_us2(Moby *moby)
     case 2:
         break;
     case 3:
-        if (math_is_value_within_step_us2(moby, 1.0f)) {
+        if (moby_anim_passes_us2(moby, 1.0f)) {
             moby_transform_joint_to_world(moby, 2, velocity);
             FastVecSub(aim, state->aim.position, velocity);
             vec_scale_to_length(aim, aim, PER_SEC(25));

@@ -462,12 +462,12 @@ void voice_update_callback(int handle, long arg) {
     }
 }
 
-extern Moby *g_equipment_pieces[];
+extern Moby *g_ship_parts[];
 
 /* Destroys all the hero equipment pieces and empties the list. */
 void hero_destroy_equipment_pieces(void)
 {
-    void **entry = g_equipment_pieces;
+    void **entry = g_ship_parts;
     int count = 19;
     do {
         count--;

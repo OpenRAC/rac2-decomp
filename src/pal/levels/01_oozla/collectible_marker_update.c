@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
@@ -17,10 +18,10 @@ extern CheckpointState g_level_checkpoint_l01;
 
 extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 
 /* Pulses the object's grey colour until the player touches it (save nibble counter at
-   g_moby_nibble_table) or its id is already collected; then marks it and its linked record active
+   g_moby_kill_counts) or its id is already collected; then marks it and its linked record active
    and plays sound 0x8A1 once. */
 void collectible_marker_update_pal(Moby *obj) {
     f32 position[4] __attribute__((aligned(16)));
@@ -39,19 +40,19 @@ void collectible_marker_update_pal(Moby *obj) {
             u16 objectId;
             objectId = (u16)obj->uid;
             if (objectId & 1) {
-                if (((g_moby_nibble_table[((s16)objectId >> 1) + (g_current_map_index[0] << 10)] >> 4) & 7) != 7)
-                    g_moby_nibble_table[((s16)objectId >> 1) + (g_current_map_index[0] << 10)] += 16;
+                if (((KILL_COUNT_BYTE_ON(g_current_map_index[0], objectId) >> 4) & 7) != 7)
+                    KILL_COUNT_BYTE_ON(g_current_map_index[0], objectId) += 16;
             } else {
-                if ((g_moby_nibble_table[((s16)objectId >> 1) + (g_current_map_index[0] << 10)] & 7) != 7)
-                    g_moby_nibble_table[((s16)objectId >> 1) + (g_current_map_index[0] << 10)] += 1;
+                if ((KILL_COUNT_BYTE_ON(g_current_map_index[0], objectId) & 7) != 7)
+                    KILL_COUNT_BYTE_ON(g_current_map_index[0], objectId) += 1;
             }
         }
         if (obj->mission != MISSION_NONE) {
             s32 nibble;
             id = (u16)obj->uid;
             if (g_level_checkpoint_l01.mobys.gone[(s16)id] != 0) goto activate;
-            nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index[0] << 10)];
-            if ((id & 1) ? ((nibble >> 4) & 7) : (nibble & 7)) {
+            nibble = KILL_COUNT_BYTE_ON(g_current_map_index[0], id);
+            if KILL_COUNT_IN(nibble, id) {
 activate:
                 obj->state = 1;
                 obj->command = 1;

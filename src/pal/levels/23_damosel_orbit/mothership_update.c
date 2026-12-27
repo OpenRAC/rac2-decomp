@@ -278,7 +278,7 @@ void mothership_update_pal(Moby *moby) {
         mothership_project_point_onto_surface(moby->position, g_boss_surface_height);
         moby->draw_dist = 255;
         moby->update_dist = 255;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         health = (float)vars->h2F6;
         vars->f17C = 0.15f;
         vars->maxHealth = vars->h2F6;

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
 /* menu_draw_two_line_panel (656 bytes, Endako): the two-line menu panel. Own unit:
  * -O2 -G0 -ffunction-sections -Wa,--r5900-la-addend=sn -frac2-sched2-barrier-hold
- * (config/cflags.txt). label_y/label_y2 are the dead-test rounding helpers allowed by owner
+ * (config/cflags.txt). hud_label_y/label_y2 are the dead-test rounding helpers allowed by owner
  * ruling (7 November 2026). In draw 2 the loop-note barrier (a cvt.s.w, latency 3) is still
  * pending when the argument loads issue; retail issues only top-priority insns until it
  * completes, which the switch models (docs/build/compiler-notes.md). Owner standard of
@@ -23,30 +24,15 @@ extern int g_remote_view_index SDATA(D_L03_001B0140);
 extern int g_hud_mode_l03 __attribute__((sda));
 extern float g_hud_scale_l03 __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
-extern unsigned char g_panel_line_flag[] __attribute__((sda));
+extern unsigned char g_skill_point_operate_heavy_machinery[] __attribute__((sda));
 extern int sprintf(char *, char *, ...);
 extern void hud_update_help_box_l00(char *);
 extern void hud_draw_help_box_l00(char *);
 
-/* Returns base_y times scale plus half, truncated to an integer. The handle and screen mode
-   checks leave the result unchanged. */
-static __inline__ int label_y(void *handle, float base_y, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l03;
-    float scaled = base_y * scale + half;
-    int y = scaled;
-    void *copy;
+HUD_SCALE_Y(g_hud_scale_l03, g_hud_mode_l03)
+HUD_LABEL_Y_WITH(g_hud_mode_l03)
 
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return y;
-}
-/* Returns value * scale + half truncated to an integer, like label_y; its tests on the handle
+/* Returns value * scale + half truncated to an integer, like hud_label_y; its tests on the handle
    and the screen mode also leave the result unchanged. */
 static __inline__ int label_y2(void *handle, float base_y, float scale, float half, int active)
 {
@@ -85,7 +71,7 @@ int menu_draw_two_line_panel(void)
 
             do {
                 title = (char *)image_table_find(g_ui_l03->images, 0xc6);
-                y = (float)label_y(title, g_panel_title_y, g_hud_scale_l03, 0.5f, 1);
+                y = (float)hud_scale_y(g_panel_title_y);
                 x = g_panel_text_x;
                 scale_x = g_panel_param_c;
                 scale_y = g_panel_param_d;
@@ -131,7 +117,7 @@ int menu_draw_two_line_panel(void)
                 i++;
             } while (i < 4);
         }
-        if (g_panel_line_flag[0]) {
+        if (g_skill_point_operate_heavy_machinery[0]) {
             hud_update_help_box_l00((char *)g_ui_l03->hud.bars);
             hud_draw_help_box_l00((char *)g_ui_l03->hud.bars);
         }

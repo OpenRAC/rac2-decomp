@@ -48,7 +48,7 @@ extern LevelPath *g_paths_l03[];
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
  * are then `lui $at ; sb` pairs that stay out of the call's delay slot, as in retail (a
  * separate symbol per byte puts the second store into the slot). */
-extern u8 g_status_flag_b[0x40] __attribute__((sda));
+extern u8 g_has_sheepinator[0x40] __attribute__((sda));
 extern s32 g_moby_group_count_l03[] __attribute__((sda));
 
 /* Starts the boss area and wakes every object in the boss's group. */
@@ -62,9 +62,9 @@ void endako_boss_start_area_objects(Moby *entity) {
     Moby *e;
 
     part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
-    g_status_flag_b[0x04] = 1;
-    g_status_flag_b[0x3C] = 1;
-    help_unlock_entry(13);
+    g_has_sheepinator[0x04] = 1;
+    g_has_sheepinator[0x3C] = 1;
+    give_item(13);
     moby_handle_request_slot_state(13);
     for (p = (u16 *)g_moby_group_lists_l03[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&

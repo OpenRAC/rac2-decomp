@@ -295,7 +295,7 @@ void mothership_destroy_parts(void) {
     }
     if (g_mothership_boss_moby != 0) {
         level_store_value_pair(0, 0);
-        level_set_dependent_value();
+        level_leave_orbit();
         DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }

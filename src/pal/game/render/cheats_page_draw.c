@@ -5,7 +5,7 @@
 #include "game/save.h"
 
 #include "structs/ui_pal.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 extern void SetupGifPaging(long);
 extern UiState *g_ui;
 extern int g_screen_width;
@@ -13,7 +13,7 @@ extern float g_menu_alpha_scale;
 extern int sprintf(char *, char *, ...);
 extern int g_unlockable_options_cursor __attribute__((sda));
 extern int g_menu_title_y_b __attribute__((sda));
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern unsigned char g_cheats[] MACRO_ADDR;
 extern char g_str_localized_text_fmt[];
 extern char g_str_count_fmt[];
@@ -32,7 +32,7 @@ int cheats_page_draw_pal(void)
     u64 style;
     float z;
 
-    available = save_count_nonzero_flags();
+    available = count_skill_points();
     z = 0.84f;
     SetupGifPaging(0);
     r = image_table_find(g_ui->images, 0x8B);
@@ -51,7 +51,7 @@ int cheats_page_draw_pal(void)
             if (available < limit) goto locked;
             goto enabled;
         }
-        if (g_item_enabled_flags[ITEM_NONE]) goto enabled;
+        if (g_skill_points[SKILL_POINT_THATS_IMPOSSIBLE]) goto enabled;
 locked:
         {
             color = 0x80808080;

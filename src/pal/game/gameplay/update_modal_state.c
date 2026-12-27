@@ -5,7 +5,7 @@
  * It needs its own unit: -O2 -G8 -ffunction-sections -frac2-zero-ti-por
  * (config/cflags.txt). g_spherical_world_center's sda declaration gives retail's repeated
  * lui/addiu; *(unsigned char *)g_hero.vehicle_mode, g_message_panel_flags and g_save_packet_buffer need absolute addressing;
- * g_last_map_index uses an incomplete sda view for its absolute store macro.
+ * g_next_level uses an incomplete sda view for its absolute store macro.
  * math_step_value_toward_target returns float; hud_set_slot_contents and UpdateSoundVoices_pal return int.
  * In USA v1.01 g_weapon_wheel_min_frames is 0x1A8A44 in the boot and 0x1A8D94 in every level, where
  * visibomb_missile_watcher_update uses the name g_underwater_alt for a different word at 0x1A8A44.
@@ -55,7 +55,7 @@ extern MenuSystem g_menu_system;
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
 extern int g_level_is_over __attribute__((sda));
-extern int g_last_map_index[] __attribute__((sda));
+extern int g_next_level[] __attribute__((sda));
 extern int g_modal_distance __attribute__((sda));
 extern float g_modal_speed_scale __attribute__((sda));
 extern CameraSystem g_camera;
@@ -246,7 +246,7 @@ void UpdateModalState_pal(void)
                     game_mode_end(0, 0);
                 } else {
                     g_memcard_state.save_requests = 0;
-                    g_last_map_index[0] = -1;
+                    g_next_level[0] = -1;
                     g_level_is_over = 1;
                 }
                 break;

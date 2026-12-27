@@ -32,7 +32,7 @@ extern int g_beam_reset_flag_l01;
 extern ScenePlaybackState g_scene_playback_state_l01;
 extern TrailCamera g_beam_level_params_first_l01;
 
-extern void UpdateEquipmentPieces_us2(char *);
+extern void ship_update_parts_us2(char *);
 extern void ship_build_trail_mesh(void *);
 
 /* Updates the Oozla intro scene objects and the trail camera each frame. */
@@ -49,8 +49,8 @@ void oozla_intro_scene_update_us2(void)
         if (actor && actor->oclass == 0xE29) {
             actor->flags |= 0x800;
         }
-        if (actor->oclass == 0xD54)
-            UpdateEquipmentPieces_us2(actor);
+        if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts_us2(actor);
         if (actor) {
             int kind = 0xFA0;
 

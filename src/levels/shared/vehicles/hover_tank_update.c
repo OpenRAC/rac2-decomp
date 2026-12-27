@@ -27,7 +27,7 @@ void hover_tank_update(Moby *moby)
     switch (moby->behavior) {
     case HOVER_TANK_IS_OFF: STUB_printf(g_str_hover_tank_debug,moby->uid,moby->oclass); break;
     case HOVER_TANK_WAITS:
-        if (state->aim.found==1 || flag_is_third_pending_set(moby)) {
+        if (state->aim.found==1 || moby_is_switched_on(moby)) {
             state->state_flag=state->default_state_flag;
             moby_set_state(moby,HOVER_TANK_MOVES_TO_PATH,HOVER_TANK_PATROLS);
         }

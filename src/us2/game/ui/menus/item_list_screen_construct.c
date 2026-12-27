@@ -32,7 +32,7 @@ extern void widget_set_scale(void *, float, float, float, float);
 extern void item_list_init(void *, void *);
 extern void item_list_set_spacing(void *, float, float);
 extern void item_list_set_icon_size(void *, float);
-extern void item_list_screen_set_title_mode_us2(u8 *, unsigned int);
+extern void item_list_screen_set_title_mode_us2(UiItemListScreen *, unsigned int);
 
 /* item_list_screen_init_us2, the v2.00 copy of item_list_screen_init: the same C with the object's fields moved, a
    text-flag call on the third text and another string id. */
@@ -81,7 +81,7 @@ void item_list_screen_init_us2(UiItemListScreen *self, UiPool *argument)
 }
 
 /* Sets the menu's title mode (0 to 3) and clears its flag at +0x1A0. */
-void item_list_screen_set_title_mode_us2(u8 *menu, u32 mode) {
-    if (mode < 4) ((UiItemListScreen *)menu)->title_mode = mode;
-    ((UiItemListScreen *)menu)->unk_1A0 = 0;
+void item_list_screen_set_title_mode_us2(UiItemListScreen *menu, u32 mode) {
+    if (mode < 4) menu->title_mode = mode;
+    menu->unk_1A0 = 0;
 }

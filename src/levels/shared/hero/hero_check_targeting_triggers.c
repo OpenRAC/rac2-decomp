@@ -193,7 +193,7 @@ float math_blend_table_entries_by_clock(float *table, int count)
     index = FloatToInt(g_hero.anim_frame);
     last = count - 1;
     previous = (index + last) % count;
-    if (g_hero.anim_flags & 2)
+    if (g_hero.anim_flags & MOBY_ANIM_ENDED)
         previous = last;
     fraction = SplitFloatFraction(scratch, g_hero.anim_frame);
     return fraction * table[index] + (g_hero.anim_frame_delta - fraction) * table[previous];

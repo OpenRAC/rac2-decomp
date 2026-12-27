@@ -80,10 +80,10 @@ void giant_clank_pad_update_us2(Moby *obj)
 
     switch (obj->state) {
     case 0:
-        moby_set_state(obj, 1, -1);
+        moby_set_state(obj, GIANT_CLANK_PAD_WAITS, -1);
         vars->sound = -1;
         break;
-    case 1:
+    case GIANT_CLANK_PAD_WAITS:
         sound_slot = VOICE_ROW(vars->sound);
         if ((u8 *)sound_slot->voice.moby != obj || sound_slot->voice.state == VOICE_FREE)
             vars->sound = PlayMobySound(0, 4, obj);
@@ -100,29 +100,29 @@ void giant_clank_pad_update_us2(Moby *obj)
         if (!(g_pad_state.pressed & PAD_TRIANGLE) || g_notice_owner_l00 != 4)
             break;
         if (g_current_map_index == LEVEL_DOBBO || g_current_map_index == LEVEL_DAMOSEL)
-            moby_set_state(obj, 2, -1);
+            moby_set_state(obj, GIANT_CLANK_PAD_STARTS_SCENE, -1);
         else
-            moby_set_state(obj, 4, -1);
+            moby_set_state(obj, GIANT_CLANK_PAD_IS_USED, -1);
         break;
-    case 2:
+    case GIANT_CLANK_PAD_STARTS_SCENE:
         if (g_current_map_index == LEVEL_DOBBO) {
             if (req_push_queue(&g_request_queue_l09, 100)) {
                 req_launch_queued(&g_request_queue_l09);
-                moby_set_state(obj, 3, -1);
+                moby_set_state(obj, GIANT_CLANK_PAD_SHOWS_SCENE, -1);
             }
         } else if (g_current_map_index == LEVEL_DAMOSEL) {
             if (req_push_queue(&g_request_queue_l09, 0x92)) {
                 req_launch_queued(&g_request_queue_l09);
-                moby_set_state(obj, 3, -1);
+                moby_set_state(obj, GIANT_CLANK_PAD_SHOWS_SCENE, -1);
             }
         }
         break;
-    case 3:
+    case GIANT_CLANK_PAD_SHOWS_SCENE:
         if (game_is_either_mode_two()) {
             g_weapon_wheel_slot_six_l09[2] = 1;
             break;
         }
-    case 4: {
+    case GIANT_CLANK_PAD_IS_USED: {
         int lvl;
 
         g_weapon_wheel_slot_six_l09[2] = 0;
@@ -136,7 +136,7 @@ void giant_clank_pad_update_us2(Moby *obj)
             g_game_flag_table[PROGRESS_MOTHERSHIP_SEEN] = 1;
             g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT] = 1;
         }
-        data_set_small_value_and_refresh(vars->arena, 1);
+        level_leave_for(vars->arena, 1);
         break;
     }
     case 5:

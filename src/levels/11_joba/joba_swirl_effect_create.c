@@ -11,7 +11,7 @@ extern int g_swirl_effect_arg __attribute__((sda));
 
 typedef struct {
     float velocity[4];
-    char *owner;
+    Moby *owner;
     float parameterA;
     float parameterB;
     float heading;
@@ -47,10 +47,10 @@ char *joba_swirl_effect_create(Moby *owner, void *velocity, void *position, floa
         state->parameterD = paramD;
 
         obj->alpha = 255;
-        obj->flags = 8;
+        obj->flags = MOBY_SEE_THROUGH;
         arg = g_swirl_effect_arg;
         obj->scale = g_swirl_effect_scale * scale;
-        obj->flags = 0x1008;
+        obj->flags = MOBY_SEE_THROUGH | MOBY_IS_TARGET;
         part_spawn_spark_ring_l11(obj->position, arg);
         snd_play_from_class_bank(0, 0, obj, 0xE7B);
     }

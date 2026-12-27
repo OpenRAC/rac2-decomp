@@ -7,7 +7,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/text.h"
@@ -16,10 +15,11 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
+#include "enums/skill_point.h"
 
 extern u16 g_two_step_trigger_flag;
-extern u8 g_map_overlay_flag[] __attribute__((sda));
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_has_mapper[] __attribute__((sda));
+extern u8 g_skill_points[] MACRO_ADDR;
 extern u32 g_scene_trigger_flag_l18[] __attribute__((sda));
 
 
@@ -38,7 +38,7 @@ void two_step_hero_trigger_update_us2(Moby *moby) {
         moby->state = 1;
     }
     if (g_two_step_trigger_flag == 0) {
-        if (g_map_overlay_flag[0] != 0) {
+        if (g_has_mapper[0] != 0) {
             if (FastDecTimer(&vars->timer) != 0)
                 subtitle_request_voice_line_us2(0xA27, 0x7E);
         }
@@ -61,8 +61,8 @@ void two_step_hero_trigger_update_us2(Moby *moby) {
         if ((u32)hero->state.current == HERO_STATE_GRIND_HURT) {
             vars->substate = 0;
         } else if (IsPointInCuboid(hero->motion.pos, vars->cuboid_index_04) != 0) {
-            if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
-                g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = step;
+            if (g_skill_points[SKILL_POINT_MIDTOWN_INSANITY] == 0) {
+                g_skill_points[SKILL_POINT_MIDTOWN_INSANITY] = step;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_us2(0x1233, -1);
                 g_scene_trigger_flag_l18[0] = step;

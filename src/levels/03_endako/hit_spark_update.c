@@ -60,7 +60,7 @@ void hit_spark_update(Moby *moby)
         break;
     }
     case 3:
-        if (flag_set_first_pending(moby)) timer_start_countdown(1, 15);
+        if (moby_enters_state(moby)) timer_start_countdown(1, 15);
         if (g_black_fade_l03 >= 1) {
             spawned = CreateMoby(MOBY_CLASS_GOAL_CONTROLLER);
             if (spawned) {

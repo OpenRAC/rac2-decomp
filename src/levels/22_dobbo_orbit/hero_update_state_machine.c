@@ -75,8 +75,8 @@ static __inline__ void stat_bump(StatTable *table, int index)
     if (table->records[index].last_time < now) table->records[index].last_time = now;
     table->records[index].level_mask = (table->records[index].level_mask | (1 << g_current_map_index)) | 0x80000000;
 }
-extern u8 g_status_flag_b[0x40] __attribute__((sda));
-extern unsigned char g_hero_override_flag __attribute__((sda));
+extern u8 g_has_sheepinator[0x40] __attribute__((sda));
+extern unsigned char g_has_box_breaker __attribute__((sda));
 extern HeroAttack g_hero_anim_records[];
 extern float g_hero_speed_scale_table_l22[];
 extern int g_hero_flag_a __attribute__((sda));
@@ -375,7 +375,7 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
     hero_approach_speed(0.0f, step);
     vec_clear_128(g_hero.motion.velocity);
     hero_shrink_vector_by_amount(step);
-    if (g_hero.on_magnet_ground && g_status_flag_b[3]) {
+    if (g_hero.on_magnet_ground && g_has_sheepinator[3]) {
         if (g_hero.ground_distance > 0.2f) { hero_apply_mode_transform(g_hero.motion.velocity,g_hero.motion.resolved_velocity,PER_SEC_SQ(22)); break; }
         hero_apply_mode_transform(g_hero.motion.velocity, g_hero.motion.velocity, PER_SEC(0.9f));
         if ((int)g_hero.ground_moby) {
@@ -681,9 +681,9 @@ case HERO_STATE_WATER_SURFACE_MOVE: case HERO_STATE_WATER_SURFACE_ENTRY:
 
 case HERO_STATE_BIKE_85:
 {
-    u8 *attached = g_hero.ship_moby;
-    qcopy(g_hero.motion.pos, ((Moby *)attached)->position);
-    qcopy(g_hero.motion.rot, ((Moby *)attached)->rot);
+    Moby *attached = g_hero.ship_moby;
+    qcopy(g_hero.motion.pos, attached->position);
+    qcopy(g_hero.motion.rot, attached->rot);
     break;
 }
 
@@ -725,7 +725,7 @@ case HERO_STATE_BIKE_85:
         }
         if (r != -1 && g_hero.moby->seq != HERO_ANIM_ITEM_RELEASE) {
             set_hero_animation(r, 0, (f32)z);
-        } else if (((Moby *)g_hero.moby)->anim_flags & 2) {
+        } else if (((Moby *)g_hero.moby)->anim_flags & MOBY_ANIM_ENDED) {
             if (((Moby *)g_hero.moby)->seq == HERO_ANIM_ITEM_RELEASE) set_hero_animation(shop_get_entry_for_state(0), 0, 5.0f);
         }
         break;
@@ -744,7 +744,7 @@ case HERO_STATE_BIKE_85:
             hero_apply_mode_transform(g_hero.motion.velocity, g_hero.motion.velocity, PER_SEC(0.9f));
         }
         if (g_hero.pull_target) {
-            g_hero.motion.move_yaw = fast_arc_tan(g_hero.pull_target->position[0] - ((Moby *)hero_moby)->position[0], g_hero.pull_target->position[1] - ((Moby *)hero_moby)->position[1]);
+            g_hero.motion.move_yaw = fast_arc_tan(g_hero.pull_target->position[0] - hero_moby->position[0], g_hero.pull_target->position[1] - hero_moby->position[1]);
             hero_steer_heading(0, 0.02f, 0.15f, PER_SEC(DEG(360)));
         }
         break;
@@ -762,8 +762,8 @@ case HERO_STATE_GRAPPLE_SHOOT:
     } else hero_apply_mode_transform(g_hero.motion.velocity,g_hero.motion.velocity,PER_SEC(0.9f));
     target_moby=g_hero.grapple_target;
     { if ((unsigned char *)target_moby != 0) {
-        g_hero.motion.move_yaw = fast_arc_tan(target_moby->position[0] - ((Moby *)hero_moby)->position[0],
-                                     target_moby->position[1] - ((Moby *)hero_moby)->position[1]);
+        g_hero.motion.move_yaw = fast_arc_tan(target_moby->position[0] - hero_moby->position[0],
+                                     target_moby->position[1] - hero_moby->position[1]);
         hero_steer_heading(0, 0.02f, 0.15f, PER_SEC(DEG(360)));
     } break; }
 }
@@ -779,8 +779,8 @@ case HERO_STATE_GRAPPLE_PULL:
     if (g_hero.grapple_pull_speed>0.0f) g_hero.target_arrival_frames=g_hero.grapple_distance/g_hero.motion.full_speed;
     if (g_hero.state.step==0) {
         ApproachValue(&g_hero.grapple_pull_speed,PER_SEC(27),PER_SEC_SQ(80));
-        bearing=fast_arc_tan(g_hero.grapple_target->position[0]-((Moby *)hero_moby)->position[0],
-                              g_hero.grapple_target->position[1]-((Moby *)hero_moby)->position[1]);
+        bearing=fast_arc_tan(g_hero.grapple_target->position[0]-hero_moby->position[0],
+                              g_hero.grapple_target->position[1]-hero_moby->position[1]);
         if ((s32)g_hero.platform_moby && FastDiffRots(g_hero.motion.rot[2],bearing)>(PI / 2))
             bearing=FastAddRotations(bearing,PI);
         g_hero.motion.move_yaw=bearing;
@@ -831,7 +831,7 @@ case HERO_STATE_GRAPPLE_PULL:
         s32 below_anchor;
         f32 prev_vertical_velocity, yaw;
 
-        if ((g_hero.anim_flags & 2) && hero_moby->next_seq == 0x34) {
+        if ((g_hero.anim_flags & MOBY_ANIM_ENDED) && hero_moby->next_seq == 0x34) {
             set_hero_animation(HERO_ANIM_SWING_ON, 0xA, 12.0f);
             g_hero.anim_speed = 0.3f;
         }
@@ -1021,7 +1021,7 @@ case HERO_STATE_WRENCH_SLAM:
     if (math_is_below_plane_within_depth(25.7f)) {
         actuator_play_pattern(25);
         g_hero.item_hold_up_timer = 50;
-        if (g_hero_override_flag) {
+        if (g_has_box_breaker) {
             FLD(g_camera_l22, float, 0x180) = 0.1f;
             FLD(g_camera_l22, int, 0x188) = 30;
             g_hero.charge_hit_timer = 35;
@@ -1221,7 +1221,7 @@ case HERO_STATE_WALLOPER_ATTACK:
         else hero_compute_push_direction(99999.0f);
     }
     {
-        u8 *target;
+        Moby *target;
         if (g_hero.state.current==HERO_STATE_WALLOPER_ATTACK && g_hero.state_timer>start && g_hero.state_timer<22 && (target=g_hero.items[0].moby)) {
             float angle;
             int hit;

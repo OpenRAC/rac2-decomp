@@ -37,7 +37,7 @@ void moby_init_look(Moby *moby) {
         state->info.health = 2000.0f;
         state->info.max_health = 2000;
         moby->parts_left = 0x3FF;
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, DAMOSEL_WALKER_STARTS, DAMOSEL_WALKER_IS_CALM);
         moby->flags |= MOBY_TAKES_HITS;
     } else if (kind == 1) {
         float f = g_mothership_hit_damage_scale;
@@ -46,7 +46,7 @@ void moby_init_look(Moby *moby) {
             state->info.health = f;
             state->info.max_health = f;
         }
-        moby_set_state(moby, 2, 0);
+        moby_set_state(moby, DAMOSEL_WALKER_APPEARS, DAMOSEL_WALKER_IS_CALM);
     }
     enemy_handle_hit_sparks(moby);
 }
@@ -62,7 +62,7 @@ int weapon_get_targetable_point(Moby *moby, float *outValue) {
     DamoselEnemy2Vars *state = moby->pvars;
     char dir[16];
 
-    if (moby->state == 8 && g_selected_moby == 0 &&
+    if (moby->state == DAMOSEL_WALKER_SHOOTS && g_selected_moby == 0 &&
         moby->in_view != 0 && state->sees_hero != 0) {
         FastVecSub(dir, moby->position, g_hero.motion.pos);
         vec_scale_to_length(dir, dir, 1.0f);

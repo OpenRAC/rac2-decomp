@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/text.h"
 #include "game/render.h"
 /* joba_menu_draw_header_count_box_us2, the USA v2.00 copy of joba_menu_draw_header_count_box: the same C, with v2.00's message ids,
@@ -81,18 +82,18 @@ void joba_menu_draw_header_count_box_us2(Moby *moby) {
     FontSetWindow(boxBuf, boxX, boxY, g_header_box_window_left, g_header_box_window_right, g_header_box_a_window_arg, boxH,
                   g_header_box_window_last_arg, 3);
     if (state->unk_1E8 == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] < 2) {
-        text = (char *)GetLocalizedString(0x2E2C);
+        text = (char *)GetLocalizedString(TEXT_NO_SHOCKING_DEVELOPMENTS);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else if (state->unk_1E8 == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] < 2) {
-        text = (char *)GetLocalizedString(0x2E2D);
+        text = (char *)GetLocalizedString(TEXT_HEAL_YOUR_CHI);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, text, strlen(text));
     } else {
-        text = (char *)GetLocalizedString(0x2DF8);
-        unitText = (char *)GetLocalizedString(0x2DF4);
+        text = (char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION_PAL);
+        unitText = (char *)GetLocalizedString(TEXT_FORMAT_CARD_QUESTION);
         sprintf(lineBuf, g_str_count_line_format, text, state->unk_1E0, unitText);
         text_draw_window_large(boxBuf, g_header_box_large_window_color, lineBuf, strlen(lineBuf));
     }
-    text = (char *)GetLocalizedString(0x2DDD);
+    text = (char *)GetLocalizedString(TEXT_GADGETS_HELP);
     {
         float half = 0.5f;
         int one = 1;

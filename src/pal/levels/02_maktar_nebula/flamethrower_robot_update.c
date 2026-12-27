@@ -60,14 +60,14 @@ void flamethrower_robot_update_l02_pal(Moby *object)
     s32 selection;
     u8 *goal;
 
-    if (object->state == 1 || object == 0 || object->state == MOBY_FREE || object->state == MOBY_DELETED)
+    if (object->state == FLAMETHROWER_ROBOT_IS_OFF || object == 0 || object->state == MOBY_FREE || object->state == MOBY_DELETED)
         return;
     state = object->pvars;
     flamethrower_robot_update_common_pal(object);
-    if (object->state == 1 || object->state == MOBY_FREE || object->state == MOBY_DELETED)
+    if (object->state == FLAMETHROWER_ROBOT_IS_OFF || object->state == MOBY_FREE || object->state == MOBY_DELETED)
         return;
-    if ((s16)state->was_hit == 0 && object->behavior == 3) {
-        moby_set_state(object, 4, 2);
+    if ((s16)state->was_hit == 0 && object->behavior == FLAMETHROWER_ROBOT_FIGHTS) {
+        moby_set_state(object, FLAMETHROWER_ROBOT_WALKS_ABOUT, FLAMETHROWER_ROBOT_WAITS);
         if (math_random_int_below(2)) {
             if (object->next_seq != 2)
                 anim_start_blended_pal(object, 2, 0, PAL_FRAMES(10));
@@ -83,8 +83,8 @@ void flamethrower_robot_update_l02_pal(Moby *object)
     }
     range = vec_distance_xy(object->position, &target);
     switch (object->behavior) {
-    case 2: {
-        if (flag_set_second_pending(object)) {
+    case FLAMETHROWER_ROBOT_WAITS: {
+        if (moby_enters_behavior(object)) {
             if (object->next_seq != 10)
                 anim_start_blended_pal(object, 10, 0, 8);
             object->command = 0;
@@ -103,7 +103,7 @@ void flamethrower_robot_update_l02_pal(Moby *object)
             object->state_time = math_random_int_below(PAL_FRAMES(100));
         }
         if (*(s16 *)&state->was_hit) {
-            moby_set_state(object, 5, 3);
+            moby_set_state(object, FLAMETHROWER_ROBOT_NOTICES, FLAMETHROWER_ROBOT_FIGHTS);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, PAL_FRAMES(10));
             } else if (object->next_seq != 4) anim_start_blended_pal(object, 4, 0, PAL_FRAMES(10));
@@ -118,19 +118,19 @@ void flamethrower_robot_update_l02_pal(Moby *object)
             moby_turn_toward_target_l01_pal((char *)object, goal);
         break;
     }
-    case 4: {
+    case FLAMETHROWER_ROBOT_WAS_HIT: {
         s32 flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three_pal(object, 0, -1);
             flamethrower_robot_knock_out_pal(object);
         } else if (flags & 2)
-            moby_set_state(object, 7, 3);
+            moby_set_state(object, FLAMETHROWER_ROBOT_ATTACKS, FLAMETHROWER_ROBOT_FIGHTS);
     }
         break;
     }
     switch (object->state) {
-    case 3:
-        if (flag_set_first_pending(object)) {
+    case FLAMETHROWER_ROBOT_ENTERS:
+        if (moby_enters_state(object)) {
             object->command = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 0);
             state->move.area_path = -1;
@@ -140,25 +140,25 @@ void flamethrower_robot_update_l02_pal(Moby *object)
             object->command = 1;
         } else if (object->command == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
-                moby_set_state(object, 4, 2);
+                moby_set_state(object, FLAMETHROWER_ROBOT_WALKS_ABOUT, FLAMETHROWER_ROBOT_WAITS);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }
             moby_turn_toward_target_l01_pal((char *)object, arena_get_camera_point(object->parent));
         }
         break;
     case 6:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != 9) anim_start_blended_pal(object, 9, 0, 8);
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG(0.2f)), PAL_SPEED(PER_SEC(DEG(1440))));
         }
         moby_step_at_own_position_factor_pal(object, heading);
         /* Fall through: both states leave when the movement flag is set. */
-    case 5:
+    case FLAMETHROWER_ROBOT_NOTICES:
         if (object->anim_flags & MOBY_ANIM_ENDED)
-            moby_set_state(object, 7, -1);
+            moby_set_state(object, FLAMETHROWER_ROBOT_ATTACKS, -1);
         break;
-    case 7:
-        if (flag_set_first_pending(object)) {
+    case FLAMETHROWER_ROBOT_ATTACKS:
+        if (moby_enters_state(object)) {
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(2)), PAL_SPEED(PER_SEC(DEG(180))));
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 12);
         }

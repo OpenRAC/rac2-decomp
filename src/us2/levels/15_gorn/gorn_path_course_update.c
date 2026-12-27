@@ -35,7 +35,7 @@ extern int g_gorn_course_timer MACRO_ADDR;
 extern Moby *g_moby_pool_start_l15 MACRO_ADDR;
 extern CameraSystem g_camera_l15 NOT_SDA;
 extern int g_current_map_index;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern void gorn_finish_challenge_stage_us2(void *, int), ResetGornStageCounters(void *);
 extern void pad_set_raw_input_value(unsigned int);
 extern int ui_show_help_short_l00_us2(void *, int);
@@ -79,12 +79,12 @@ void gorn_path_course_update_us2(Moby *moby)
         space_set_is_race(1);
         g_space_mission_state_l15.race_path = vars->unk_30;
         space_set_no_enemies(0);
-        list = space_get_enemy_kinds(); count = level_get_saved_value();
+        list = space_get_enemy_kinds(); count = cam_is_look_skipped();
         for (i = 0; i < count; i++) if (((Moby *)list[i])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) space_spawn_enemy_group(list[i], 1);
         path = g_paths_l15[vars->unk_30];
         while ((!g_gate_first_l15 || !g_gate_second_l15) && g_gorn_course_marker_index != path->count) {
             if (path->points[g_gorn_course_marker_index].w != -1) {
-            marker = CreateMoby(0x114A);
+            marker = CreateMoby(MOBY_CLASS_COURSE_GATE);
             marker->update_dist = 0xFF;
             marker_flags = marker->flags;
             old_first = g_gate_first_l15;
@@ -138,8 +138,8 @@ void gorn_path_course_update_us2(Moby *moby)
         DeleteMoby(g_gate_first_l15); g_gate_first_l15 = g_gate_second_l15; g_gate_second_l15 = 0;
         while (!g_gate_second_l15 && g_gorn_course_marker_index != path->count) {
             if (path->points[g_gorn_course_marker_index].w != -1) {
-            marker = CreateMoby(0x114A);
-            marker->update_dist = 0xFF; marker->draw_dist = 0x1FF; marker->flags |= 0x100;
+            marker = CreateMoby(MOBY_CLASS_COURSE_GATE);
+            marker->update_dist = 0xFF; marker->draw_dist = 0x1FF; marker->flags |= MOBY_OWN_MATRIX;
             g_gate_second_l15 = marker;
             if (g_gorn_course_marker_index == path->count - 1) {
                 FastVecSub(marker->rot_rows, (Vec4 *)&path->points[g_gorn_course_marker_index - 1], &path->points[g_gorn_course_marker_index]);
@@ -166,5 +166,5 @@ void gorn_path_course_update_us2(Moby *moby)
         else effect_set_color(g_gate_first_l15, 0x4000C6FF);
     }
     if (g_gate_second_l15) { effect_set_enabled(g_gate_second_l15, 1); effect_set_color(g_gate_second_l15, 0x40808000); }
-    else if (!g_gorn_course_miss_count && !g_gorn_path_effect && !g_level_progress_flags[g_current_map_index * 4]) g_gorn_path_effect = pickup_spawn_if_not_taken(g_gate_first_l15 + 0x10, 0, -1, -1);
+    else if (!g_gorn_course_miss_count && !g_gorn_path_effect && !g_platinum_bolts[g_current_map_index * 4]) g_gorn_path_effect = pickup_spawn_if_not_taken(g_gate_first_l15 + 0x10, 0, -1, -1);
 }

@@ -195,8 +195,8 @@ u8 cutscene_apply_camera_key(void)
 extern int g_cutscene_end_callback[] __attribute__((sda));
 extern int g_cutscene_end_callback_arg __attribute__((sda));
 
-/* Stores two values for later use. */
-void game_set_stored_value_pair(int first, struct Moby *second) {
+/* Sets what runs when the cutscene ends, and its argument. */
+void cutscene_set_end_callback(int first, struct Moby *second) {
     g_cutscene_end_callback[0] = first;
     g_cutscene_end_callback_arg = second;
 }
@@ -415,7 +415,7 @@ void mpeg_play_movie(void)
 }
 
 /* Flags the current menu entry when it is valid, then calls a follow-up routine. */
-void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } data_set_small_value_and_refresh(0, 0); }
+void menu_flag_current_entry(void) { char *base = (char *)((u8 *)&g_pad_state + 0x1260); int index = *(int *)(base + 0x148); if (index != -1) { if (*(short *)(base + index * 0xA0 + 0x18) >= 0) *(int *)(base + 0x17C) = 1; } level_leave_for(0, 0); }
 
 /* GetSelectedShopItemPrice: the copied records have the measured 0xE0-byte extent. */
 typedef union {
@@ -445,10 +445,10 @@ int GetSelectedShopItemPrice(void)
             break;
         }
         if (is_special) {
-            if (help_copy_record_at_depth(&local, g_vendor_menu_state_l00.rows.items[g_vendor_menu_state_l00.selected].item, 1))
+            if (weapon_copy_row_of_level(&local, g_vendor_menu_state_l00.rows.items[g_vendor_menu_state_l00.selected].item, 1))
                 result = local.fields.value;
         } else {
-            if (help_copy_record_at_depth(&local, g_vendor_menu_state_l00.rows.items[g_vendor_menu_state_l00.selected].item, 2))
+            if (weapon_copy_row_of_level(&local, g_vendor_menu_state_l00.rows.items[g_vendor_menu_state_l00.selected].item, 2))
                 result = local.fields.value;
         }
     } else if (*(int *)((char *)&g_vendor_menu_state_l00 + offset + 0x150) == 0) {
@@ -481,7 +481,7 @@ void BuildShopChannelList(void)
                         default: available = 0; break;
                         }
                         if (!available) continue;
-                        if (!flag_is_byte_set()) continue;
+                        if (!is_challenge_mode()) continue;
                     }
                     g_weapon_mods_for_sale[key] |= 1 << channel;
                 }
@@ -551,7 +551,7 @@ extern unsigned short g_shop_bolts_level_alt __attribute__((sda)), g_shop_saved_
 extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern ShopCloseTable g_shop_close_table;
 extern HeroMobyDefault g_hero_moby_default;
-extern int g_equipment_bits;
+extern int g_ship_parts_shown;
 extern unsigned short g_hero_texture_bits;
 
 /* Closes the current shop screen: plays a sound, restores the saved camera and resets the preview
@@ -567,7 +567,7 @@ void shop_close_sub_menu(void)
           ShopPreviewData *src = &g_shop_preview_data;
           dst[0] = src->unk_000; dst[1] = src->unk_010; dst[2] = src->unk_020; }
     }
-    ((Moby *)g_vendor_menu_state.moby)->flags |= 0x100;
+    ((Moby *)g_vendor_menu_state.moby)->flags |= MOBY_OWN_MATRIX;
     g_vendor_menu_state.step = 2;
     g_shop_zoom_a = 1.0f;
     g_shop_zoom_b = 1.1f;
@@ -577,20 +577,20 @@ void shop_close_sub_menu(void)
     g_shop_color_g = 96;
     g_shop_color_b = 85;
     if (g_vendor_menu_state.mode == 3) {
-        if (g_shop_bolts_level_override) g_player_bolts.level = g_shop_bolts_level_alt; else g_player_bolts.level = g_shop_saved_bolts_level;
-        tex_load_level_pack(g_player_bolts.level);
+        if (g_shop_bolts_level_override) g_player_bolts.armor = g_shop_bolts_level_alt; else g_player_bolts.armor = g_shop_saved_bolts_level;
+        tex_load_level_pack(g_player_bolts.armor);
         table = g_shop_close_table;
-        if (g_shop_bolts_level_override) resident_msg_box_init_short_alt(GetLocalizedString(table.texts[g_player_bolts.level]), -1);
+        if (g_shop_bolts_level_override) resident_msg_box_init_short_alt(GetLocalizedString(table.texts[g_player_bolts.armor]), -1);
     }
     if (g_vendor_menu_state.mode == 2) {
-        if (g_hero_moby_default.format != g_equipment_bits) {
+        if (g_hero_moby_default.format != g_ship_parts_shown) {
             Moby *moby;
-            load_disc_table_entry_for_draw(g_equipment_bits & 3);
+            load_disc_table_entry_for_draw(g_ship_parts_shown & 3);
             moby = g_hero_moby_default.object;
             if (moby && moby->collision) moby->collision = moby->pclass->collision;
         }
         if (g_hero_moby_default.audio != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
-        SpawnEquipmentPieces(0);
+        ship_spawn_parts(0);
     }
 }
 

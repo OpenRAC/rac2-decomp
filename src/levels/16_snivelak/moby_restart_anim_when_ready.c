@@ -14,7 +14,7 @@
 /* runs the readiness helper once when the handle is in state 1 with flag 2 set */
 /* Restarts the object's animation once it is in state 1 and its ready flag is set. */
 void moby_restart_anim_when_ready(Moby *object) {
-    if (object->next_seq == 1 && (object->anim_flags & 2) != 0) {
+    if (object->next_seq == 1 && (object->anim_flags & MOBY_ANIM_ENDED) != 0) {
         anim_start_blended(object, 0, 0, 1);
     }
 }

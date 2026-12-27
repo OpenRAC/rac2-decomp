@@ -5,6 +5,7 @@
  * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
  * with sw 0x88 before swc1 0x60 as in retail. */
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/hero.h"
@@ -278,7 +279,7 @@ void mothership_update_us2(Moby *moby) {
         mothership_project_point_onto_surface(moby->position, g_boss_surface_height);
         moby->draw_dist = 255;
         moby->update_dist = 255;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         health = (float)state->h2F6;
         state->f17C = 0.15f;
         state->maxHealth = state->h2F6;
@@ -370,7 +371,7 @@ void mothership_update_us2(Moby *moby) {
             g_hero.move_lock_timer = 20;
             pad->pressed = 0;
             g_boss_hud_timer = g_mothership_init_value_a;
-            ui_show_help_short_l00_us2(GetLocalizedString(0x2fed), -1);
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_RIDE_THE_WINDS_IN_STYLE_WITH_MEGACORPS), -1);
         } else if (g_boss_part_age_counter < 30) {
             g_hero.state.current = HERO_STATE_IDLE;
             cancel_hero_item_animation();

@@ -2,6 +2,7 @@
  * the $gp-relative state needs -G8, and retail clears the stack vector at 0($sp)
  * with a materialised por zero (-frac2-zero-ti-por). */
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
@@ -26,7 +27,7 @@ extern int g_gorn_course_timer MACRO_ADDR;
 extern Moby *g_moby_pool_start_l15 MACRO_ADDR;
 extern CameraSystem g_camera_l15 NOT_SDA;
 extern int g_current_map_index;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern void gorn_finish_challenge_stage(void *, int), ResetGornStageCounters(void *);
 extern int g_mission_initialized_l15 __attribute__((sda));
 extern char * g_gate_first_l15 __attribute__((sda));
@@ -77,12 +78,12 @@ void gorn_path_marker_course_update(Moby *moby)
         space_set_is_race(1);
         g_space_mission_state_l15.race_path = vars->path;
         space_set_no_enemies(0);
-        list = space_get_enemy_kinds(); object_count = level_get_saved_value();
+        list = space_get_enemy_kinds(); object_count = cam_is_look_skipped();
         for (i = 0; i < object_count; i++) if (((Moby *)list[i])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) space_spawn_enemy_group(list[i], 1);
         path = (PathRoute *)g_paths_l15[vars->path];
         while ((!first || !next) && index != path->pointCount) {
             if (path->point[index].f[3] != -1) {
-            object = CreateMoby(0x114A /* moby class 4426 */);
+            object = CreateMoby(MOBY_CLASS_COURSE_GATE);
             object->update_dist = 0xFF;
             objectFlags = object->flags;
             oldFirst = first;
@@ -111,10 +112,10 @@ void gorn_path_marker_course_update(Moby *moby)
     if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         waiting = 1;
         if (fast_dec_word_timer((int *)&vars->timer_64)) { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
-        else ui_show_help_short_l00(GetLocalizedString(0x31DE), -1);
+        else ui_show_help_short_l00(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
     } else if (misses >= 12) {
         waiting = 1;
-        if (!fast_dec_word_timer((int *)&vars->timer_64)) ui_show_help_short_l00(GetLocalizedString(0x31DE), -1);
+        if (!fast_dec_word_timer((int *)&vars->timer_64)) ui_show_help_short_l00(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
         else { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
     }
     if (waiting) return;
@@ -136,8 +137,8 @@ void gorn_path_marker_course_update(Moby *moby)
         DeleteMoby(first); first = next; next = 0;
         while (!next && index != path->pointCount) {
             if (path->point[index].f[3] != -1) {
-            object = CreateMoby(0x114A /* moby class 4426 */);
-            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= 0x100;
+            object = CreateMoby(MOBY_CLASS_COURSE_GATE);
+            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= MOBY_OWN_MATRIX;
             next = object;
             if (index == path->pointCount - 1) {
                 FastVecSub(object->rot_rows, &path->point[index - 1], &path->point[index]);
@@ -164,5 +165,5 @@ void gorn_path_marker_course_update(Moby *moby)
         else effect_set_color(first, 0x4000C6FF);
     }
     if (next) { effect_set_enabled(next, 1); effect_set_color(next, 0x40808000); }
-    else if (!misses && !effect && !g_level_progress_flags[g_current_map_index * 4]) effect = pickup_spawn_if_not_taken(first + 0x10, 0, -1, -1);
+    else if (!misses && !effect && !g_platinum_bolts[g_current_map_index * 4]) effect = pickup_spawn_if_not_taken(first + 0x10, 0, -1, -1);
 }

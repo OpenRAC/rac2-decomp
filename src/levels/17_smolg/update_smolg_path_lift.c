@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "pvars/smolg_path_lift.h"
 #include "structs/cam_override.h"
 #include "structs/path.h"
@@ -54,9 +55,9 @@ void UpdateSmolgPathLift(Moby *moby)
         /* Waiting at one end. */
         vars->sound = -1;
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
-            if (vars->needs_trigger && !flag_is_third_pending_set(moby))
+            if (vars->needs_trigger && !moby_is_switched_on(moby))
                 break;
-            TryClaimNotice(8, 0x279A, 1);
+            TryClaimNotice(8, TEXT_ACTIVATE_ELEVATOR, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 if (!vars->at_last) {
                     moby_set_state(moby, 4, -1);
@@ -87,7 +88,7 @@ void UpdateSmolgPathLift(Moby *moby)
 
     case 4:
         /* Leaving the first point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             hero_start_target_state(moby->position, 0, moby->rot[2]);
         if (hero_get_target_state_kind() == 1)
             break;
@@ -96,7 +97,7 @@ void UpdateSmolgPathLift(Moby *moby)
 
     case 5:
         /* Leaving the last point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             hero_start_target_state(moby->position, 0, moby->rot[2]);
         if (hero_get_target_state_kind() == 1)
             break;
@@ -105,7 +106,7 @@ void UpdateSmolgPathLift(Moby *moby)
 
     case 1:
         /* Travelling to the last point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             vars->vertical_speed = 0.0f;
         {
             VoicePoolRow *voice = VOICE_ROW(vars->sound);
@@ -173,7 +174,7 @@ void UpdateSmolgPathLift(Moby *moby)
 
     case 3:
         /* Travelling to the first point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             vars->vertical_speed = 0.0f;
         {
             VoicePoolRow *voice = VOICE_ROW(vars->sound);

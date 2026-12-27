@@ -81,7 +81,7 @@ void UpdateBouncingChildLauncher(Moby *obj) {
             moby_set_state(obj, 2, -1);
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             obj->rot[0] = 0;
             obj->rot[1] = 0;
             z = obj->rot[0];

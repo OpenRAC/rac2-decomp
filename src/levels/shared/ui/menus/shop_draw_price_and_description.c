@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
@@ -19,7 +20,7 @@ void shop_draw_price_and_description(void) {
     unsigned long long color;
     if (price > 0) {
         text_draw_right_aligned_medium(140, (int)(g_pal_aspect_scale_l00 * 290.0f + 0.5f), 0x80F0F0F0ULL,
-                      (unsigned char *)GetLocalizedString(0x114E), -1);
+                      (unsigned char *)GetLocalizedString(TEXT_COST), -1);
         colors[0] = 0x60F0F0B0;
         colors[1] = 0x60F0F0B0;
         colors[2] = 0x60F0F0B0;
@@ -38,6 +39,6 @@ void shop_draw_price_and_description(void) {
     } else {
         y = (int)(g_pal_aspect_scale_l00 * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
-        text_draw_centered_medium(256, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(0x3188), -1);
+        text_draw_centered_medium(256, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_CANT_BUY_ANY_ARMOR), -1);
     }
 }

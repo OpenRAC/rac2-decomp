@@ -78,7 +78,7 @@ extern MenuPage *g_active_menu_object;
 extern MenuSystem g_menu_system;
 extern MemoryCardState g_memcard_state;
 extern IsPalVideo g_is_pal_video __attribute__((sda));
-extern unsigned char g_item_enabled_flags[] __attribute__((sda));
+extern unsigned char g_skill_points[] __attribute__((sda));
 extern StreamListEntry g_stream_list_entries[] SDATA(D_001AAB48);
 extern StreamListEntry g_stream_list_entries_2[];
 extern LanguageOffsets g_language_offsets;
@@ -188,7 +188,7 @@ int UpdateMenuResourceStream(MenuStream *stream)
         if ((flags & 0x4000) && entries[index].action == 2)
             index = 9;
     }
-    if ((stream->flags & 0x2000) && g_item_enabled_flags[index] == 0)
+    if ((stream->flags & 0x2000) && g_skill_points[index] == 0)
         index = 30;
 
     switch (stream->state) {

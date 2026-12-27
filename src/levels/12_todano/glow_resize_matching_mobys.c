@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/path.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
@@ -117,8 +118,8 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
             if (partner) {
                 partner->draw_dist = (u16)self->draw_dist;
                 vars->partner[0x30] = self->update_dist;
-                *(u64 *)(vars->partner+0x38) = self->light;
-                *(u32 *)(vars->partner+0x78) = self->glow_color;
+                ((Moby *)vars->partner)->light = self->light;
+                ((Moby *)vars->partner)->glow_color = self->glow_color;
                 vars->partner[0x31] = 1;
                 refresh_moby_spatial_bounds(vars->partner);
                 if (g_object_state_flags_f & 0x200000) moby_set_state(self,2,-1);
@@ -148,7 +149,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
                 int partnerMode = g_partner_mode_words[1];
                 self->flags = flags;
                 if (partnerMode == 2) {
-                    *(u16 *)(vars->partner+0x34) |= 1;
+                    ((Moby *)vars->partner)->flags |= MOBY_HIDDEN;
                     vars->partner[0x31] = 0;
                 }
             }
@@ -156,8 +157,8 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
-            self->flags &= ~1;
-            *(u16 *)(vars->partner+0x34) &= ~1;
+            self->flags &= ~MOBY_HIDDEN;
+            ((Moby *)vars->partner)->flags &= ~MOBY_HIDDEN;
             vars->partner[0x31] = 1;
             if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(self,4,-1);
             else moby_set_state(self,3,-1);
@@ -166,14 +167,14 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
     case 3:
         if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(self,4,-1);
         else if (hero_is_reachable_for_count(self,10,2.5f)) {
-            ui_show_help_short_l00(GetLocalizedString(0x27D3),2);
+            ui_show_help_short_l00(GetLocalizedString(TEXT_YOU_NEED_THE_QWARK_FIGURE),2);
             level_apply_index_for_key(self);
         }
         break;
     case 4:
         if (!g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(self,3,-1);
         else if (hero_is_reachable_for_count(self,10,2.5f)) {
-            text_print_localized_formatted(0x27D4,-1);
+            text_print_localized_formatted(TEXT_TRADE_QWARK_FIGURE_FOR_ARMOR_MAGNETIZER,-1);
             level_apply_index_for_key(self);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l12,0x76)) {
                 req_launch_queued(&g_request_queue_l12);
@@ -190,7 +191,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
                 int partnerMode = g_partner_mode_words[1];
                 self->flags = flags;
                 if (partnerMode == 2) {
-                    *(u16 *)(vars->partner+0x34) |= 1;
+                    ((Moby *)vars->partner)->flags |= MOBY_HIDDEN;
                     vars->partner[0x31] = 0;
                 }
             }
@@ -198,15 +199,15 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l12[1] = 0;
             self->in_view = 1;
-            self->flags &= ~1;
+            self->flags &= ~MOBY_HIDDEN;
             DeleteMoby(vars->partner);
             vars->partner = 0;
-            if (self->group != 0xFF) moby_set_byte_on_group(self->group,1);
+            if (self->group != 0xFF) moby_set_group_command(self->group,1);
             if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
                 g_item_owned_flags[ITEM_QWARK_STATUETTE] = 0;
                 g_item_owned_flags[0x69] = 0;
-                help_unlock_entry(7);
-                msg_box_show_short_text_id(0x1245,-1);
+                give_item(7);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_THE_ARMOR_MAGNETIZER,-1);
                 MemcardSave(0,-1);
                 DeleteMoby(self);
                 return;
@@ -219,7 +220,7 @@ void UpdateTodanoItemTradeNpc(Moby *self) {
             vars->timer11C = FloatToInt(math_random_float_range(1200.0f,2400.0f));
             if (self->next_seq != 2) anim_start_blended(self,2,0,10);
         }
-        else if ((self->anim_flags & 2) && self->next_seq == math_random_int_below(2))
+        else if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq == math_random_int_below(2))
             anim_start_blended(self,math_random_int_below(2)==0,0,10);
     }
     rate = 0.02f;
@@ -398,7 +399,7 @@ void guard_handle_hit_handover(Moby *moby) {
                 vars->torso->anim_speed=moby->anim_speed;
                 if (!(vars->torso->parts_left&0x80)) {
                     vars->is_blind=1;
-                    if(moby->behavior!=9) moby_set_state(moby,13,8);
+                    if(moby->behavior!=TROOPER_IS_HIT) moby_set_state(moby,TROOPER_SHOOTS_WILDLY,TROOPER_IS_BLIND);
                 }
                 { Moby *partner=vars->torso;
                 if(!(partner->parts_left&0x10)) partner->parts_left|=0x100; }
@@ -432,7 +433,7 @@ void guard_aim_partner_hands(Moby *moby) {
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8, vars->torso_yaw, &vars->torso_turn_velocity, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed, 0);
         vars->torso->anim_speed=moby->anim_speed;
-        if(moby->state>=1 && moby->state<=3) guard_spray_flame_sprites(moby);
+        if(moby->state>=1 && moby->state<=TROOPER_FOLLOWS_PATH) guard_spray_flame_sprites(moby);
         if(vars->aim.found==1 && !vars->is_blind) {
             moby_transform_joint_to_world(vars->torso,4,offset);
             FastVecSub(offset,vars->aim.position,offset);
@@ -514,7 +515,7 @@ void gfx_add_two_glow_sprites(u8 *object) {
 void rising_object_update(Moby *object) {
     switch (object->state) {
     case 0:
-        if (flag_is_third_pending_set(object) != 0)
+        if (moby_is_switched_on(object) != 0)
             moby_set_state(object, 1, -1);
         break;
     case 1:

@@ -56,10 +56,10 @@ void entity_sender_update_pal(Moby *moby)
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index) || flag_is_third_pending_set(moby)) moby_set_state(moby,2,-1);
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index) || moby_is_switched_on(moby)) moby_set_state(moby,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(moby) && moby->next_seq!=1) anim_start_blended_pal(moby,1,0,17);
+        if (moby_enters_state(moby) && moby->next_seq!=1) anim_start_blended_pal(moby,1,0,17);
         if (fast_dec_word_timer(&vars->timer)) {
             target=entity_find_last_idle_member(vars->group,&count);
             if (target) {
@@ -105,7 +105,7 @@ void entity_sender_update_pal(Moby *moby)
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby) && moby->next_seq) anim_start_blended_pal(moby,0,0,17);
+        if (moby_enters_state(moby) && moby->next_seq) anim_start_blended_pal(moby,0,0,17);
         ApproachValue(&vars->fade,0,0.060000002f);
         gfx_add_draw_callback_first(entity_draw_glow_disc,moby);
         if (moby->seq==moby->next_seq && vars->fade<=0) moby->flags|=MOBY_NO_UPDATE;

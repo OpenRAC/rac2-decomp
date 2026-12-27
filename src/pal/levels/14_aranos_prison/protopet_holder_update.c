@@ -92,14 +92,14 @@ void prison_actor_state_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         break;
-    case 1:
-        if (flag_set_first_pending(moby)) {
+    case PRISON_GUARD_STANDS:
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != math_random_int_below(2) + 1)
                 anim_start_blended(moby, math_random_int_below(2) + 1, 0, 8);
         }
         break;
-    case 3:
-        if (flag_set_first_pending(moby)) {
+    case PRISON_GUARD_PICKS_NEXT:
+        if (moby_enters_state(moby)) {
             float turn_rate = vars->unk_720;
             float aim_rate = vars->aim_rate_724;
             moby_set_controller_speed_limits(moby, (turn_rate + turn_rate) * 0.00040000002f,
@@ -109,11 +109,11 @@ void prison_actor_state_update_pal(Moby *moby)
                 anim_start_blended(moby, math_random_int_below(4) + 6, 0, 8);
             vars->unk_770 = 0;
         } else if (path_advance(moby, vars->point, vars->route_730, &vars->unk_770, 0, 2.0f)) {
-            moby_set_state(moby, 2, -1);
+            moby_set_state(moby, PRISON_GUARD_WANDERS, -1);
         }
         break;
-    case 2:
-        if (flag_set_first_pending(moby)) {
+    case PRISON_GUARD_WANDERS:
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != 1)
                 anim_start_blended(moby, 1, 0, 8);
             moby->command = 0;
@@ -128,11 +128,11 @@ void prison_actor_state_update_pal(Moby *moby)
                     anim_start_blended(moby, 5, 0, 8);
             }
             if (moby->command == 1 && (moby->anim_flags & MOBY_ANIM_ENDED))
-                moby_set_state(moby, 2, -1);
+                moby_set_state(moby, PRISON_GUARD_WANDERS, -1);
         }
         break;
-    case 4:
-        if (flag_set_first_pending(moby)) {
+    case PRISON_GUARD_BACKS_AWAY:
+        if (moby_enters_state(moby)) {
             switch (moby->command = math_random_int_below(2)) {
             case 0:
                 if (moby->next_seq != 4)
@@ -147,10 +147,10 @@ void prison_actor_state_update_pal(Moby *moby)
         if (vars->unk_764 != -1)
             actor_aim_at_target(moby, g_cuboids_l14[vars->unk_764].position);
         if (moby->anim_flags & MOBY_ANIM_ENDED)
-            moby_set_state(moby, 5, 2);
+            moby_set_state(moby, PRISON_GUARD_WANDERS_ALERT, PRISON_GUARD_FIGHTS);
         break;
-    case 5:
-        if (flag_set_first_pending(moby)) {
+    case PRISON_GUARD_WANDERS_ALERT:
+        if (moby_enters_state(moby)) {
             moby->command = 0;
             if (moby->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(moby, math_random_int_below(2) + 10, 0, 8);
@@ -179,14 +179,14 @@ void prison_actor_state_update_pal(Moby *moby)
                 }
             } else if (moby->command == 2 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
                 if (actor_group_has_active_non_tourist(moby))
-                    moby_set_state(moby, 5, -1);
+                    moby_set_state(moby, PRISON_GUARD_WANDERS_ALERT, -1);
                 else
-                    moby_set_state(moby, 1, -1);
+                    moby_set_state(moby, PRISON_GUARD_STANDS, -1);
             }
         }
         break;
-    case 6:
-        if (flag_set_first_pending(moby)) {
+    case PRISON_GUARD_LOOKS_AROUND:
+        if (moby_enters_state(moby)) {
             moby->command = 0;
             if (moby->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(moby, math_random_int_below(2) + 10, 0, 8);
@@ -209,12 +209,12 @@ void prison_actor_state_update_pal(Moby *moby)
                         anim_start_blended(moby, math_random_int_below(2) + 12, 0, 8);
                 }
             } else if (moby->command == 2 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
-                moby_set_state(moby, 6, -1);
+                moby_set_state(moby, PRISON_GUARD_LOOKS_AROUND, -1);
             }
         }
         break;
-    case 7:
-        if (flag_set_first_pending(moby)) {
+    case PRISON_GUARD_TURNS_AROUND:
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != math_random_int_below(2) + 14)
                 anim_start_blended(moby, math_random_int_below(2) + 14, 0, 8);
         }
@@ -223,9 +223,9 @@ void prison_actor_state_update_pal(Moby *moby)
         qcopy(vars->point, vars->target);
         vars->unk_77A = 1;
         if (vec_distance_xy(moby->position, vars->target) < 0.2f)
-            moby_set_state(moby, 1, 1);
+            moby_set_state(moby, PRISON_GUARD_STANDS, PRISON_GUARD_IS_ALERT);
         break;
-    case 8:
+    case PRISON_GUARD_NOTICES:
         flags = moby_dispatch_action_by_kind(moby, (char *)vars + 0x60);
         if ((moby->seq == 0x12 && math_random_int_below(30) == 0) || ((flags & 1UL) == 1UL)) {
             SetDeathBits(moby, 0, 3);

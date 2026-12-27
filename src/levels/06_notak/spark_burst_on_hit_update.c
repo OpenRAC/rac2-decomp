@@ -191,7 +191,7 @@ void group_switch_update(char *moby_in)
                 if (member == 0)
                     break;
                 member->in_view = 0;
-                member->flags |= 1;
+                member->flags |= MOBY_HIDDEN;
             }
             moby_set_state(s1, 4, -1);
         }
@@ -233,7 +233,7 @@ void group_switch_update(char *moby_in)
                 if (member2 == 0)
                     break;
                 member2->in_view = 1;
-                member2->flags &= 0xFFFE;
+                member2->flags &= ~MOBY_HIDDEN;
             }
             moby_set_state(s1, 1, -1);
         }

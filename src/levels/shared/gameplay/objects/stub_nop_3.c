@@ -135,7 +135,7 @@ void update_weapon_upgrade_frame(void)
                 class_id = object->oclass;
                 if (class_id == 0xDC1 /* moby class 3521 */) {
                     object->update(object);
-                    if ((object->flags & 4) == 0)
+                    if ((object->flags & MOBY_NO_BOUNDS) == 0)
                         refresh_moby_spatial_bounds(object);
                 } else if (class_id == MOBY_CLASS_SYNTHENOID || class_id == MOBY_CLASS_KILONOID
                            || class_id == 0x259 /* moby class 601 */
@@ -267,7 +267,7 @@ void moby_follow_source_position_l00(void *object)
     if (kind->type == MOBY_TYPE_WATER) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
-            base->state = 7;
+            base->state = MINITURRET_SINKS;
         }
     }
 }
@@ -395,7 +395,7 @@ void moby_follow_source_position_2_l00(void *object)
     if (kind->type == MOBY_TYPE_WATER) {
         extra = source->pvars;
         if (*(unsigned char *)(extra + 0x14) == 0) {
-            base->state = 7;
+            base->state = MINITURRET_SINKS;
         }
     }
 }
@@ -508,7 +508,7 @@ int record_is_current_flag_set(void)
     return 0;
 }
 
-extern unsigned char g_hero_override_flag __attribute__((sda));
+extern unsigned char g_has_box_breaker __attribute__((sda));
 
 /* Measured partial layouts; the original types and game roles are unknown. */
 typedef struct Kind {
@@ -529,7 +529,7 @@ extern int moby_is_ammo(char *object);
 extern int pickup_check_stock_increase(char *value);
 
 /* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
- * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
+ * compared with the limit (2.7, or 10.0 when g_has_box_breaker is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
 /* Looks for a nearby object to act on and stops after the first one that responds. */
@@ -544,7 +544,7 @@ void moby_trigger_nearby_response(Moby *object)
     Kind *kind;
 
     limit = 2.7f;
-    if (g_hero_override_flag != 0)
+    if (g_has_box_breaker != 0)
         limit = 10.0f;
     node = (MobyTriggerNearbyNode *)g_moby_list_head_l00;
     if (node == 0)

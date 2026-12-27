@@ -2,6 +2,7 @@
  * 0x2F55-0x2F59 become 0xE7A-0xE7E, the hit timer's length is scaled to 50 Hz, the counter is set
  * just before its loop, and the 1/60 frame step becomes 1/50. */
 #include "common.h"
+#include "enums/text_id.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -199,7 +200,7 @@ void hud_draw_health_gauge_pal(Moby *moby)
     state->segments = level;
     if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f) {
         if ((g_level_frame_count_l08 / 90) & 1)
-            text_draw_centered_medium(0x100, 0x172, 0x80000080, GetLocalizedString(0x1149), 100);
+            text_draw_centered_medium(0x100, 0x172, 0x80000080, GetLocalizedString(TEXT_WARNING_SHIP_NEEDS_REPAIR), 100);
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044ULL);
 }

@@ -77,13 +77,13 @@ void moby_change_class_from_tables(Moby *moby, int class_id)
     if (type_data) {
         extra_value = type_data->glow_color;
         if (extra_value) {
-            moby->flags |= 0x10;
+            moby->flags |= MOBY_GLOWS;
             moby->glow_color = type_data->glow_color;
         }
         type_data2 = moby->pclass;
         if (type_data2->has_shadow) {
             moby->shadow_range = 0x18;
-            moby->flags |= 0x400;
+            moby->flags |= MOBY_HAS_SHADOW;
             moby->height_min = 0;
             moby->height_max = 0;
             moby->shadow_light = 0;

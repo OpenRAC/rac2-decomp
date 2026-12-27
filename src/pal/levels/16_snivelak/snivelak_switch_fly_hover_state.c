@@ -22,7 +22,7 @@ void snivelak_switch_fly_hover_state_pal(Moby *moby)
             vars->has_started = 0;
             vars->last_state = moby->state;
             vars->last_behavior = moby->behavior;
-            moby_set_state(moby, 0x10, 4);
+            moby_set_state(moby, SNIVELAK_DROPS, SNIVELAK_IN_AIR);
         }
     } else {
         hero = &g_hero;

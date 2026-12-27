@@ -23,7 +23,7 @@ extern UiState *g_ui;
 extern int g_extras_unlock_flag_a __attribute__((sda));
 extern int g_extras_unlock_flag_b __attribute__((sda));
 extern int g_special_items_unlock_flag __attribute__((sda));
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern Menu g_special_rows;
@@ -76,7 +76,7 @@ int special_page_enter_pal(void)
                 }
             }
         }
-        if (!g_extras_unlocked_flag) {
+        if (!g_challenge_mode_count) {
             g_special_rows.entries[0].text_id = 0xBD1;
             g_special_rows.entries[0].data = 0;
             g_special_rows.entries[1].text_id = 0xBD1;

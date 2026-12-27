@@ -10,7 +10,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/audio.h"
-/* boss_update_pal, the PAL copy of boss_update: the same C, where rename UpdatePhasedDamageState becomes UpdatePhasedDamageState_pal; rename boss_setup_camera becomes boss_setup_camera_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename boss_move_toward_target becomes boss_move_toward_target_pal; rename boss_select_idle_anim becomes boss_select_idle_anim_pal; rename enemy_choose_action becomes enemy_choose_action_pal; rename boss_select_attack_anim becomes boss_select_attack_anim_pal; rename math_is_value_within_step becomes math_is_value_within_step_pal; rename group_launch_members becomes group_launch_members_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SetDeathBits becomes SetDeathBits_pal; rename siberius_gun_update_aim becomes siberius_gun_update_aim_pal; .... */
+/* boss_update_pal, the PAL copy of boss_update: the same C, where rename UpdatePhasedDamageState becomes UpdatePhasedDamageState_pal; rename boss_setup_camera becomes boss_setup_camera_pal; rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename boss_move_toward_target becomes boss_move_toward_target_pal; rename boss_select_idle_anim becomes boss_select_idle_anim_pal; rename enemy_choose_action becomes enemy_choose_action_pal; rename boss_select_attack_anim becomes boss_select_attack_anim_pal; rename moby_anim_passes becomes moby_anim_passes_pal; rename group_launch_members becomes group_launch_members_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SetDeathBits becomes SetDeathBits_pal; rename siberius_gun_update_aim becomes siberius_gun_update_aim_pal; .... */
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,7 +34,7 @@ extern s32 enemy_choose_action_pal(u8 *);
 extern void moby_start_timer_state(u8 *,s32,s32);
 extern void moby_store_attached_pos(u8 *,void *);
 extern void boss_select_attack_anim_pal(u8 *);
-extern s32 math_is_value_within_step_pal(u8 *,f32);
+extern s32 moby_anim_passes_pal(u8 *,f32);
 extern void boss_fire_beam_attack(u8 *);
 extern void joint_query_pose_effect(u8 *);
 extern void group_spawn_member_effect(u8 *);
@@ -102,7 +102,7 @@ start_path:
         if (moby->state_time>=101) moby_set_state(moby,SIBERIUS_BOSS_STANDS,-1);
         break;
     case SIBERIUS_BOSS_STANDS:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             boss_select_idle_anim_pal(moby);
             vars->hit_delay=50;
         }
@@ -113,7 +113,7 @@ start_path:
         }
         break;
     case SIBERIUS_BOSS_PREPARES_ATTACK:
-        if (flag_set_first_pending(moby)) boss_select_idle_anim_pal(moby);
+        if (moby_enters_state(moby)) boss_select_idle_anim_pal(moby);
         boss_move_toward_target_pal(moby,-1.0f);
         if (moby->state_time==vars->handler_a-vars->length)
             moby_start_timer_state((u8 *)vars->child,vars->length,vars->length+10);
@@ -127,10 +127,10 @@ start_path:
         }
         break;
     case SIBERIUS_BOSS_ATTACKS_WITH_POSE: case SIBERIUS_BOSS_FIRES_BEAM: case SIBERIUS_BOSS_LAUNCHES_GROUP: case SIBERIUS_BOSS_SPAWNS_GROUP_MEMBER:
-        if (flag_set_first_pending(moby)) boss_select_attack_anim_pal(moby);
+        if (moby_enters_state(moby)) boss_select_attack_anim_pal(moby);
         boss_move_toward_target_pal(moby,-1.0f);
         if (moby->seq==moby->next_seq) {
-            if (math_is_value_within_step_pal(moby,1.0f)) {
+            if (moby_anim_passes_pal(moby,1.0f)) {
                 switch (moby->state) {
                 case SIBERIUS_BOSS_FIRES_BEAM: boss_fire_beam_attack(moby); break;
                 case SIBERIUS_BOSS_ATTACKS_WITH_POSE: joint_query_pose_effect(moby); break;
@@ -144,14 +144,14 @@ start_path:
         }
         break;
     case SIBERIUS_BOSS_LAUGHS:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq!=7) anim_start_blended_pal(moby,7,0,17);
         }
         boss_move_toward_target_pal(moby,-1.0f);
         if (moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,SIBERIUS_BOSS_LEAVES,-1);
         break;
     case SIBERIUS_BOSS_LEAVES:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq!=4) anim_start_blended_pal(moby,4,0,17);
             vars->move_speed=PAL_SPEED(PER_SEC(65));
         }
@@ -164,7 +164,7 @@ start_path:
         }
         break;
     case SIBERIUS_BOSS_IS_HIT:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq!=7) anim_start_blended_pal(moby,7,0,17);
             vars->move_goal[2]+=1.0f;
             vars->turn_side=500;
@@ -202,7 +202,7 @@ start_path:
         coll_sweep_from_object(moby, g_cuboids_l07[0][vars->mount_index].position, 0x10000, 50.0f, 100.0f, 0.0f, 0, 1, 0);
         if (!game_is_either_mode_two() && g_current_game_mode_l07!=GAME_MODE_CUTSCENE && g_current_game_mode_l07!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {
             moby_mark_flag_and_append_to_list(8);
-            data_set_small_value_and_refresh(8,1);
+            level_leave_for(8,1);
         }
         break;
     }

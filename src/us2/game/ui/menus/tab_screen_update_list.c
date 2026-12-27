@@ -22,7 +22,7 @@ void tab_screen_update_list_us2(UiTabScreen *self, int arg)
     *(int *)(indices + (self->tab << 2)) = option_list_get_selected(child);
     indices += self->tab << 2;
     if (old != *(int *)indices)
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
 }
 
 extern f32 g_tab_screen_first_x __attribute__((sda));
@@ -53,7 +53,7 @@ int tab_screen_update_us2(UiTabScreen *self, int arg1)
     v = self->position;
     widget_set_position(&self->title, g_tab_screen_fifth_x + v[0], g_tab_screen_fifth_y + v[1], 0.0f, 0.0f);
 
-    *(int *)widget_get_colors(&self->cursor) = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *(int *)widget_get_colors(&self->cursor) = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
     tab_screen_update_list(self, arg1);
     tab_screen_position_cursor(self);
     noop_a_any(self);

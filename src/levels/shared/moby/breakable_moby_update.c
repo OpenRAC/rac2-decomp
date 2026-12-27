@@ -50,7 +50,7 @@ void breakable_moby_update(Moby *moby) {
             part_spawn_masked_debris(moby, g_breakable_debris_mask, &g_zero_vector_l03, g_breakable_debris_param_a, g_breakable_debris_param_b, g_breakable_debris_param_c, g_breakable_debris_param_d, 255);
             PlayMobySound(0,0,moby);
             moby->parts_left = g_breakable_value_b;
-            moby_set_flag_bit(moby,1);
+            moby_switch(moby,1);
             moby->ray_collision = 15;
             moby->flags |= MOBY_NO_UPDATE;
             moby_set_state(moby,2,-1);

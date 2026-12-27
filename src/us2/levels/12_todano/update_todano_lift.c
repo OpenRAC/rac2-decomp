@@ -34,7 +34,7 @@ void UpdateTodanoLift_us2(Moby *object)
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (!flag_is_third_pending_set(object)) break;
+        if (!moby_is_switched_on(object)) break;
         if (data->direction)
             target = g_cuboids_l12[data->cuboid_index].position[2];
         else

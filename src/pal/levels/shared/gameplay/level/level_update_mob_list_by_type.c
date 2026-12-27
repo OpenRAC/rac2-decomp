@@ -29,7 +29,7 @@ void level_update_mob_list_by_type_pal(void) {
         if (mob != 0 && mob->oclass == 0xE29) {
             mob->flags |= 0x800;
         }
-        if (mob->oclass == 0xD54) {
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {
             update_equipment_pieces_pal(mob);
         }
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_level != 0x33 && (u32)mob->pvars != 0) {

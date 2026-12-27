@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/usage_stat.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
@@ -19,7 +20,7 @@
 /* cutscene_trigger_update_pal, the PAL copy of cutscene_trigger_update: the same C, where the turn rate takes
    6/5, the subtitle timer's 180 frames and each read of the frame counter take the 5/6 scale. */
 extern u8 *g_moby_pool_start_l01 __attribute__((sda));
-extern u8 g_swamp_cutscene_flag __attribute__((sda));
+extern u8 g_has_dynamo __attribute__((sda));
 extern UsageStat g_subtitle_history[];
 extern RequestQueue g_request_queue_l01;
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
@@ -38,7 +39,7 @@ void cutscene_trigger_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (g_swamp_cutscene_flag) {
+        if (g_has_dynamo) {
             DeleteMoby(moby);
             break;
         }
@@ -63,7 +64,7 @@ void cutscene_trigger_update_pal(Moby *moby)
         moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two())
             break;
@@ -71,9 +72,9 @@ void cutscene_trigger_update_pal(Moby *moby)
         g_cutscene_flag = 0;
         g_black_fade_l01 = 0;
         hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
-        help_unlock_entry(0x24);
+        give_item(0x24);
         moby_handle_request_slot_state(0x24);
-        msg_box_show_short_text_id(0x1225, -1);
+        msg_box_show_short_text_id(TEXT_YOU_GOT_THE_DYNAMO, -1);
         MemcardSave(0, -1);
         if (*(int *)(vars + 0xC) != -1) {
             vars = *(u8 **)(g_moby_pool_start_l01 + (*(int *)(vars + 0xC) << 8) + 0x68);

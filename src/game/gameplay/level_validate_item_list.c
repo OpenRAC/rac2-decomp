@@ -50,7 +50,7 @@ s32 level_validate_item_list(void) {
             entry++;
             continue;
         }
-        if (help_is_id_in_mapping_table(item_id) == 0 || item_id == 0) {
+        if (item_is_sold(item_id) == 0 || item_id == 0) {
             *(u8 *)entry = 0xFF;
             all_valid = 0;
         }

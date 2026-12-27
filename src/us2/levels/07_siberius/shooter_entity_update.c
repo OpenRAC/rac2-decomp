@@ -23,7 +23,7 @@ extern Vec4 g_zero_vector_l07 __attribute__((sda));
 extern void shooter_entity_base_update_b(void *);
 extern void entity_spawn_death_effects_b(void *);
 extern void entity_tick_timers_ride_platform(void *);
-extern int math_is_value_within_step_us2(void *, float);
+extern int moby_anim_passes_us2(void *, float);
 
 /* Update the phase and behavior state, then run the common update pass. */
 void shooter_entity_update_us2(Moby *object)
@@ -79,14 +79,14 @@ void shooter_entity_update_us2(Moby *object)
     }
     switch (object->state) {
     case SIBERIUS_SHOOTER_STANDS:
-        if (flag_set_first_pending(object) && object->next_seq != 2) anim_start_blended(object, 2, 0, 20);
+        if (moby_enters_state(object) && object->next_seq != 2) anim_start_blended(object, 2, 0, 20);
         break;
     case SIBERIUS_SHOOTER_STANDS_ALERT:
-        if (flag_set_first_pending(object) && object->next_seq != 5) anim_start_blended(object, 5, 0, 20);
+        if (moby_enters_state(object) && object->next_seq != 5) anim_start_blended(object, 5, 0, 20);
         break;
     case SIBERIUS_SHOOTER_SHOOTS:
-        if (flag_set_first_pending(object) && object->next_seq != 20) anim_start_blended(object, 20, 0, 20);
-        if (math_is_value_within_step_us2(object, 17.0f)) {
+        if (moby_enters_state(object) && object->next_seq != 20) anim_start_blended(object, 20, 0, 20);
+        if (moby_anim_passes_us2(object, 17.0f)) {
             moby_transform_joint_to_world(object, 4, origin);
             targetObject = (void *)state->aim.moby;
             if (targetObject == g_hero.moby) {
@@ -120,11 +120,11 @@ void shooter_entity_update_us2(Moby *object)
         }
         break;
     case SIBERIUS_SHOOTER_PAUSES:
-        if (flag_set_first_pending(object) && object->next_seq != 14) anim_start_blended(object, 14, 0, 20);
+        if (moby_enters_state(object) && object->next_seq != 14) anim_start_blended(object, 14, 0, 20);
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, -1);
         break;
     case SIBERIUS_SHOOTER_SIDESTEPS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != 7) anim_start_blended(object, 7, 0, 15);
             angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
                                   g_hero.motion.pos[1] - object->position[1]);
@@ -143,14 +143,14 @@ void shooter_entity_update_us2(Moby *object)
             moby_set_state(object, SIBERIUS_SHOOTER_GETS_UP, -1);
         break;
     case SIBERIUS_SHOOTER_GETS_UP:
-        if (flag_set_first_pending(object) && object->next_seq != 1) anim_start_blended(object, 1, 0, 2);
+        if (moby_enters_state(object) && object->next_seq != 1) anim_start_blended(object, 1, 0, 2);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (state->cuboid_index == -1 || state->mount_index == -1) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, SIBERIUS_SHOOTER_FIGHTS);
             else moby_set_state(object, SIBERIUS_SHOOTER_RUNS_TO_MOUNT, -1);
         }
         break;
     case SIBERIUS_SHOOTER_RUNS_TO_MOUNT:
-        if (flag_set_first_pending(object) && object->next_seq != 10) anim_start_blended(object, 10, 0, 2);
+        if (moby_enters_state(object) && object->next_seq != 10) anim_start_blended(object, 10, 0, 2);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
         follow_camera_set_height(g_shooter_cam_height, 0.003f);
         FastVecSub(origin, object->position, g_cuboids_l07[0][state->cuboid_index].position);
@@ -170,7 +170,7 @@ void shooter_entity_update_us2(Moby *object)
         }
         break;
     case SIBERIUS_SHOOTER_JUMPS:
-        if (flag_set_first_pending(object) && object->next_seq != 4) anim_start_blended(object, 4, 0, 2);
+        if (moby_enters_state(object) && object->next_seq != 4) anim_start_blended(object, 4, 0, 2);
         hero_adjust_jump_speed_to_target(object, 1.0f, 8.0f, 12.5f);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
         follow_camera_set_height(g_shooter_cam_height, 0.003f);

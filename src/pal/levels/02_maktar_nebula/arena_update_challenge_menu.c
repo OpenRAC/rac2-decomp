@@ -45,7 +45,7 @@ void arena_update_challenge_menu_pal(Moby *object)
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<13) {
             for (i=state->selected_challenge+1;i<14;i++) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
-                if (i>=12 && !flag_is_byte_set()) continue;
+                if (i>=12 && !is_challenge_mode()) continue;
                 if (i==7) {
                     WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
@@ -68,7 +68,7 @@ void arena_update_challenge_menu_pal(Moby *object)
                 snd_play_from_global_bank(3,0,0);
             } else for (i=state->selected_challenge-1;i>=0;i--) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
-                if (i>=12 && !flag_is_byte_set()) continue;
+                if (i>=12 && !is_challenge_mode()) continue;
                 if (i==7) {
                     WeaponRow *choice = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
@@ -101,7 +101,7 @@ void arena_update_challenge_menu_pal(Moby *object)
             goto clear_buttons;
         } else {
             if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[state->selected_challenge][2])]) return;
-            if (state->selected_challenge>=12 && !flag_is_byte_set()) return;
+            if (state->selected_challenge>=12 && !is_challenge_mode()) return;
             if (state->selected_challenge==7 && !g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].level) return;
             if (state->selected_challenge==8 && !g_weapon_table_l02[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].level) return;
         }

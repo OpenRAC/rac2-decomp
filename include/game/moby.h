@@ -33,7 +33,7 @@ extern void RebuildRegionObjectMembership(void);
 extern void ScatterObjectPieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern void SetDeathBits(struct Moby *moby, int flags, int);
 extern void *SpawnEA7Moby(void *owner, void *direction, void *position, int, float speed);
-extern void SpawnEquipmentPieces(void *base);
+extern void func_002E6178(void *base);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
     int, float, int, int, int, int, int);
 extern void *func_L05_0037B440(int id, int flag);
@@ -130,7 +130,7 @@ extern void moby_init_controller_params(struct Moby *moby, void *controller, voi
 extern void moby_init_instance(void *object, int class_id);
 extern void moby_init_randomized_vars(struct Moby *moby);
 extern void func_L05_0037AEC0(struct Moby *object, int flag);
-extern int moby_is_class_71(struct Moby *object);
+extern int func_L00_002B3248(struct Moby *object);
 extern int moby_is_first_state(struct Moby *moby);
 extern int moby_is_hero_or_special(void *object);
 extern int moby_is_in_selected_zone(void *object);
@@ -143,7 +143,7 @@ extern int moby_is_target_outside_turn_limit(void *self, float limit);
 extern void *moby_spawn_child_l00(struct Moby *parent, int kind, int state);
 extern int moby_turn_toward_target_l01(void *moby, void *target);
 extern void moby_mark_flag_and_append_to_list(int index);
-extern void moby_mark_table_entry_flagged(unsigned int index);
+extern void func_002A0430(unsigned int index);
 extern float moby_measure_step_angle(void *object, void *input, void *transform);
 extern void moby_mix_on_inner_data(struct Moby *object, void *first, void *second, float amount);
 extern int moby_move_and_collide(struct Moby *object, void *movement, int flags, float height, float radius,
@@ -171,10 +171,10 @@ extern void moby_rotate_about_point(struct Moby *self, void *point, float, float
 extern void moby_scatter_group_on_radius(struct Moby *moby, void *center, float radius);
 extern void moby_set_anim_type_three(void *moby, int unused_a1, int unused_a2);
 extern void moby_set_animation_and_speed(struct Moby *moby, int anim_index, int unused_param, int blend_frames);
-extern void moby_set_byte_on_group(int group, int value);
+extern void func_002A8598(int group, int value);
 extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
-extern void moby_set_flag_bit(struct Moby *object, int enable);
-extern void moby_set_group_enabled(int group_id, int enabled);
+extern void func_L00_003294F0(struct Moby *object, int enable);
+extern void func_L02_0031F858(int group_id, int enabled);
 extern void moby_set_group_random_push(void *moby, void *center, float radius);
 extern void moby_set_light_color(void *moby, int color);
 extern int moby_set_path(void *, int, int);

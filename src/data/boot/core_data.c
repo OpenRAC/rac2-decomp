@@ -351,11 +351,11 @@ u8 g_glow_marker_flag DATA_SECTION(D_001395E3) = 0;
 
 u8 g_special_items_flag DATA_SECTION(D_001395E9) = 0;
 
-u8 g_save_baseline_count DATA_SECTION(D_00139648) = 0;
+u8 g_spent_platinum_bolts DATA_SECTION(D_00139648) = 0;
 
 s32 g_item_ammo_counts[56] DATA_SECTION(D_00139688) = {0};
 
-u32 D_00139768[5] DATA_SECTION(D_00139768) = {0};
+u32 g_scene_played_bits[5] DATA_SECTION(D_00139768) = {0};
 
 s32 g_progress_flags_a DATA_SECTION(D_0013977C) = 0;
 
@@ -371,9 +371,9 @@ s32 g_progress_flags_d DATA_SECTION(D_00139810) = 0;
 
 s32 g_pad_button_mask DATA_SECTION(D_00139814) = 0;
 
-s32 g_help_entry_state[16] DATA_SECTION(D_00139868) = {0};
+s32 g_weapon_experience[16] DATA_SECTION(D_00139868) = {0};
 
-s32 g_help_unlock_word DATA_SECTION(D_001398A8) = 0;
+s32 g_sheepinator_experience DATA_SECTION(D_001398A8) = 0;
 
 s32 g_menu_entry_ids[28] DATA_SECTION(D_00139948) = {0};
 

@@ -1,8 +1,10 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "game/text.h"
 #include "game/render.h"
 /* menu_draw_box_two_labels (levels 04 and 11): the menu box with its two labels. The box corners go
-   through menu_coord; the two label ys go through label_y, whose block end after each conversion
+   through hud_scale_y_with; the two label ys go through hud_label_y_with, whose block end after each conversion
    gives retail's registers for x4 and y4. */
 
 extern float g_hud_scale_l04 __attribute__((sda));
@@ -10,39 +12,9 @@ extern int g_race_hud_mode __attribute__((sda));
 extern int g_screen_width __attribute__((sda));
 extern void hud_draw_box_frame(float, float, float, float, int, int);
 
-/* The dead-test HUD rounding helper (allowed by owner ruling; master precedent
-   src/game/render/paintings_page_draw.c). */
-static __inline__ int menu_coord(float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = scale * value + half;
-    int result = (int)scaled;
+HUD_SCALE_Y_WITH(g_race_hud_mode)
 
-    if (result != 0 && mode == active)
-        scaled = 1.0f;
-    return result;
-}
-
-/* label_y, the HUD label idiom (the shared definition in src/levels/15_gorn/gorn_hud_draw_sprites.c, `active`
-   the literal 1 at every call). Its tests do not change the result: flow deletes their stores and
-   jump2 their jumps, but only after allocation and both scheduling passes, which see the block they
-   end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_LABEL_Y_WITH(g_race_hud_mode)
 
 /* Draws a menu box with two text labels on it. */
 void menu_draw_box_two_labels(void) {
@@ -54,19 +26,19 @@ void menu_draw_box_two_labels(void) {
     active_mode = 1;
     top_base = 263.0f;
     hud_scale = g_hud_scale_l04;
-    top = menu_coord(top_base, hud_scale, half, active_mode);
+    top = hud_scale_y_with(top_base, hud_scale, half, active_mode);
     bottom_base = 371.0f;
-    bottom = menu_coord(bottom_base, hud_scale, half, active_mode);
+    bottom = hud_scale_y_with(bottom_base, hud_scale, half, active_mode);
     gfx_draw_rounded_box(top, bottom, 130, 384, 96, 0x60442D00);
     hud_scale = g_hud_scale_l04;
-    hud_draw_box_frame((float)menu_coord(top_base, hud_scale, half, active_mode), (float)menu_coord(bottom_base, hud_scale, half, active_mode),
+    hud_draw_box_frame((float)hud_scale_y_with(top_base, hud_scale, half, active_mode), (float)hud_scale_y_with(bottom_base, hud_scale, half, active_mode),
                   130.0f, 384.0f, 96, 0x55F0C070);
     hud_scale = g_hud_scale_l04;
-    window_top = menu_coord(222.0f, hud_scale, half, active_mode);
-    window_bottom = label_y((void *)window_top, 479.0f, hud_scale, half, 1);
+    window_top = hud_scale_y_with(222.0f, hud_scale, half, active_mode);
+    window_bottom = hud_label_y_with((void *)window_top, 479.0f, hud_scale, half, 1);
     FontSetWindow(window, window_top, window_bottom, 44, 468, 256, 299, 16, 3);
-    text_draw_window_medium(window, (int)0x80F0F0F0, GetLocalizedString(0xA41), -1);
+    text_draw_window_medium(window, (int)0x80F0F0F0, GetLocalizedString(TEXT_HOVERBIKE_CONTROLS), -1);
     center_x = g_screen_width / 2;
-    title_y = label_y((void *)center_x, 349.0f, g_hud_scale_l04, half, 1);
-    text_draw_centered_medium(center_x, title_y, (int)0x80F0F0F0, GetLocalizedString(0x2F2C), -1);
+    title_y = hud_label_y_with((void *)center_x, 349.0f, g_hud_scale_l04, half, 1);
+    text_draw_centered_medium(center_x, title_y, (int)0x80F0F0F0, GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START), -1);
 }

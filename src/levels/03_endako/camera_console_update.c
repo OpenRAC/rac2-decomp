@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
@@ -50,14 +51,14 @@ void camera_console_update(Moby *obj)
             matrix_from_basis_rows(mat, obj->rot_rows);
             FastVecSub(local_pos, g_hero.motion.pos, obj->position);
             matrix_mul_vec3(local_pos, local_pos, mat);
-            if (obj->state == 1 && flag_is_third_pending_set(obj))
+            if (obj->state == 1 && moby_is_switched_on(obj))
                 moby_set_state(obj, 2, -1);
             if (local_pos[0] < 4.0f && local_pos[0] > 0.0f && local_pos[1] < 2.5f && local_pos[1] > -2.5f) {
                 if (obj->state == 1) {
-                    TryClaimNotice(8, 0x27BE, 1);
+                    TryClaimNotice(8, TEXT_CRANE_CONTROLS_OFFLINE, 1);
                     break;
                 }
-                TryClaimNotice(8, 0x27A8, 1);
+                TryClaimNotice(8, TEXT_ACTIVATE_THE_CRANE, 1);
                 if (hero_is_allowed_for_mode(8) && (g_pad_state.pressed & PAD_TRIANGLE)) {
                     moby_set_state(obj, 3, -1);
                     *(VecQuad *)position = 0;
@@ -94,7 +95,7 @@ void camera_console_update(Moby *obj)
             if (vars->shot_moby != -1
                 && entity_prepare_shot(&g_moby_record_base_gp[vars->shot_moby])) {
                 if (vars->moby_to_flag != -1)
-                    moby_set_flag_bit(&g_moby_record_base_gp[vars->moby_to_flag], 1);
+                    moby_switch(&g_moby_record_base_gp[vars->moby_to_flag], 1);
             }
             ui_set_late_hook(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
         }

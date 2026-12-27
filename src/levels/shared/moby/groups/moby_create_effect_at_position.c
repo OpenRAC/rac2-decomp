@@ -16,7 +16,7 @@ u8 *moby_create_effect_at_position(VecQuad *position, int type) {
         object->update_dist = 0x40;
         object->state = 0;
         object->parent = object;
-        data->uses_second_colors = type;
+        data->is_purple = type;
         object->collision = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         *(VecQuad *)object->position = *position;

@@ -58,7 +58,7 @@ void protopet_run_state_machine_pal(Moby *object)
     vars = object->pvars;
     switch (object->state) {
     case PROTOPET_IS_LAUNCHED:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             vars->can_hop = 0;
             anim_start_blended_pal(object, 9, 0, 3);
             func_PAL_002A0F68(object);
@@ -88,7 +88,7 @@ void protopet_run_state_machine_pal(Moby *object)
         coll_sweep_from_object(object, p, 0x4000000, 0, 1, 0, vars->move.radius + 0.2f, 10.0f, 1.0f);
         break;
     case PROTOPET_WAITS_FOR_LAUNCH:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             vars->move.radius = 0.34f;
             vars->move.max_step_up = 0.1f;
             vars->move.clearance = 0.0f;
@@ -123,7 +123,7 @@ void protopet_run_state_machine_pal(Moby *object)
         }
         break;
     case PROTOPET_LANDS:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->next_seq != 0) {
                 anim_start_blended_pal(object, 0, 0, 0x8);
             }
@@ -133,7 +133,7 @@ void protopet_run_state_machine_pal(Moby *object)
         break;
     case PROTOPET_TURNS: {
         float f;
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->next_seq != 2) {
                 anim_start_blended_pal(object, 2, 0, 0x8);
             }
@@ -152,7 +152,7 @@ void protopet_run_state_machine_pal(Moby *object)
         break;
     }
     case PROTOPET_STANDS:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->next_seq != math_random_int_below(2) + 1) {
                 anim_start_blended_pal(object, math_random_int_below(2) + 1, 0, math_random_int_range(9, 0xF));
             }
@@ -179,7 +179,7 @@ void protopet_run_state_machine_pal(Moby *object)
         }
         break;
     case PROTOPET_GESTURES:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->next_seq != 0xA) {
                 anim_start_blended_pal(object, 0xA, 0, 0x8);
             }
@@ -188,7 +188,7 @@ void protopet_run_state_machine_pal(Moby *object)
         }
         break;
     case PROTOPET_MULTIPLIES:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->next_seq != 6) {
                 anim_start_blended_pal(object, 6, 0, 0x8);
             }
@@ -237,7 +237,7 @@ void protopet_run_state_machine_pal(Moby *object)
         float f;
         s32 count;
         s32 i;
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->next_seq != 5) {
                 anim_start_blended_pal(object, 5, 0, 0x8);
             }
@@ -288,7 +288,7 @@ void protopet_run_state_machine_pal(Moby *object)
     }
     case PROTOPET_CHASES_PET: {
         Moby *other;
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->next_seq != 4) {
                 anim_start_blended_pal(object, 4, 0, 0x8);
             }
@@ -314,7 +314,7 @@ void protopet_run_state_machine_pal(Moby *object)
     }
     case PROTOPET_CHASES: {
         u8 phase;
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             float f;
             if (object->next_seq != 4) {
                 anim_start_blended_pal(object, 4, 0, 0x8);
@@ -380,7 +380,7 @@ void protopet_run_state_machine_pal(Moby *object)
     case PROTOPET_FOLLOWS_ROUTE: {
         u16 *group_entry;
         s32 lost;
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             float f;
             if (object->next_seq != 4) {
                 anim_start_blended_pal(object, 4, 0, 0x8);
@@ -423,7 +423,7 @@ void protopet_run_state_machine_pal(Moby *object)
         break;
     }
     case PROTOPET_FOLLOWS_PATH:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             s32 next;
             LevelPath *path;
             vars->reaction.big_hit = 1.0f;
@@ -480,7 +480,7 @@ void protopet_run_state_machine_pal(Moby *object)
                     qcopy(p, pos);
                     p[2] = p[2] + (vars->move.clearance + vars->move.radius);
                     reach = vars->move.radius + 0.2f;
-                    coll_sweep_from_object(object, p, 1, 0, 1, 0, reach, IntToFloat(*(s32 *)g_player_stats.unk_000) * 0.25f, 1.0f);
+                    coll_sweep_from_object(object, p, 1, 0, 1, 0, reach, IntToFloat(g_player_stats.max_health) * 0.25f, 1.0f);
                     if (coll_test_point(p, 1, object, vars->move.radius + 0.2f) != 0) {
                         hit = g_collision_hit_l18.moby;
                         if (hit != 0 && hit->oclass != MOBY_CLASS_PROTOPET) {
@@ -496,7 +496,7 @@ void protopet_run_state_machine_pal(Moby *object)
         }
         break;
     case PROTOPET_IS_THROWN:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             vec_add_random_offset(vars->move.velocity, 0.060000002f);
             vars->move.velocity[2] = PAL_SPEED(PER_SEC(5));
             if (object->next_seq != 0xD) {
@@ -510,7 +510,7 @@ void protopet_run_state_machine_pal(Moby *object)
     case PROTOPET_IS_HIT: {
         s32 flags;
         float f;
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             if (object->seq == 0xC || object->next_seq == 0xC) {
                 object->flags &= ~MOBY_IS_TARGET;
             }
@@ -543,7 +543,7 @@ void protopet_run_state_machine_pal(Moby *object)
         break;
     }
     case PROTOPET_IS_CAUGHT:
-        if (flag_set_first_pending(object) != 0) {
+        if (moby_enters_state(object) != 0) {
             object->flags &= ~MOBY_IS_TARGET;
             if (object->behavior == 2) {
                 if (object->next_seq != 3) {

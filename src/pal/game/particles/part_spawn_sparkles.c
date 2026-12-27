@@ -37,7 +37,7 @@ void part_spawn_sparkles_pal(Moby *moby)
                                g_sparkle_time_max * PAL_SPEED(PER_SEC(1))));
     math_apply_axis_rotation_to_quat(velocity, speed, to_camera, math_random_angle());
 
-    effect = vars->uses_second_colors != 0 ? g_sparkle_other_color : g_sparkle_default_color;
+    effect = vars->is_purple != 0 ? g_sparkle_other_color : g_sparkle_default_color;
     kind = g_sparkle_life;
     random_seed = (unsigned char)math_random_int_below(255);
     part_spawn_hero_relative(moby->position, velocity, effect, kind, random_seed, 1, g_sparkle_scale);

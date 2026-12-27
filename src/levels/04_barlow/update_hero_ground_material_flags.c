@@ -6,7 +6,7 @@
 
 /* Ground-material portion of the shared hero input handler. */
 
-extern unsigned char g_hero_input_enabled __attribute__((sda));
+extern unsigned char g_has_gravity_boots __attribute__((sda));
 
 /* Checks what kind of ground the hero stands on (ice, water, slippery) and sets the matching flags. */
 void UpdateHeroGroundMaterialFlags(void)
@@ -32,7 +32,7 @@ void UpdateHeroGroundMaterialFlags(void)
     if (state == 2 && g_hero.grab_lockout == 0 &&
         (g_hero.frames_off_ground == 0 || g_hero.ground_distance < 2.5f)) {
         g_hero.on_magnet_ground = 1;
-        if (g_hero.vehicle_mode == HERO_AS_RATCHET && g_hero_input_enabled)
+        if (g_hero.vehicle_mode == HERO_AS_RATCHET && g_has_gravity_boots)
             g_hero.magnet_mode = 1;
     }
     if (state == 14) {

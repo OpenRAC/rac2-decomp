@@ -7,7 +7,7 @@
 typedef struct { short v[5]; } SelectionEntry;
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
 extern int g_selected_item_material __attribute__((sda));
-extern SelectionEntry g_menu_item_table_second[];
+extern SelectionEntry g_gadgets_page_items[];
 
 /* Moves the selection grid cursor by the pressed direction; confirming an owned item selects it (PAL). */
 void gadget_screen_move_grid_pal(UiGadgetScreen *owner, int buttons)
@@ -49,7 +49,7 @@ void gadget_screen_move_grid_pal(UiGadgetScreen *owner, int buttons)
         else
             owner->column = owner->column > 2 ? 1 : owner->column;
     } else if (buttons & 0x40) {
-        int id = g_menu_item_table_second[owner->column + owner->row * 3].v[3];
+        int id = g_gadgets_page_items[owner->column + owner->row * 3].v[3];
         if (id && g_item_owned_flags[id]) {
             snd_play_from_global_bank(4, 0, 0);
             g_menu_system.equipped[0] = id;
@@ -58,7 +58,7 @@ void gadget_screen_move_grid_pal(UiGadgetScreen *owner, int buttons)
             snd_play_from_global_bank(5, 0, 0);
     }
     {
-        int id = g_menu_item_table_second[owner->column + owner->row * 3].v[3];
+        int id = g_gadgets_page_items[owner->column + owner->row * 3].v[3];
         owner->selected = id;
         if (id && g_item_owned_flags[id])
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[id]].unk_06;

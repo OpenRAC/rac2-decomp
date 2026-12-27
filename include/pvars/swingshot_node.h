@@ -3,6 +3,12 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum SwingshotNodeState {
+    SWINGSHOT_NODE_IS_READY = 1,
+    SWINGSHOT_NODE_IS_HIDDEN = 2 /* until its mission or moby is done */
+};
+
 /*
  * Classes 758 (MOBY_CLASS_SWINGSHOT_NODE), 803 (MOBY_CLASS_SWINGSHOT_NODE_2).
  * Its update: swingshot_node_update. The first 0x38 bytes are rac1-decomp's SwingTargetVars.

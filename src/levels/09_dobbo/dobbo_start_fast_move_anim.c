@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -148,7 +149,7 @@ void dobbo_update_release_record(char *moby) {
             dobbo_destroy_with_debris(self);
         }
     }
-    if (self->behavior != 3 && self->behavior != 4) {
+    if (self->behavior != WANDERING_WAS_HIT && self->behavior != 4) {
         vars->sees_target = weapon_select_aim_target(self, vars->aim_target, 16.0f, 0.0f, 0, 0);
     }
 }
@@ -333,7 +334,7 @@ void dobbo_update_spin_direction(Moby *moby) {
     ((void (*)(float f12, void *a0, void *a1))vec_scale_to_length)(vars->unk_04, moby->rot_rows[1], moby->rot_rows[1]);
 }
 
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern Cuboid *g_cuboids_l09[] __attribute__((sda));
 
 /* Updates the indicator on a linked object, lighting it up once the item it needs has been collected. */
@@ -358,7 +359,7 @@ void dobbo_update_item_indicator(Moby *moby) {
     if (vars->linked_index_50 != -1
         && (item_id = *(u16 *)((vars->linked_index_50 << 8) + (int)g_moby_pool_start_l09 + 0xB2),
             g_level_checkpoint_l09.mobys.gone[(s16)item_id] != 0
-            || (flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)],
+            || (flags = KILL_COUNT_BYTE(item_id),
                 (item_id & 1) ? (flags >> 4) & 7 : flags & 7) != 0)) {
         g_cuboids_l09[0][linked_vars->request_key_70].position[2] = 325.25f;
         moby_set_flags_by_index(vars->first_group, 1, 1, 1);
@@ -368,7 +369,7 @@ void dobbo_update_item_indicator(Moby *moby) {
     }
 }
 
-extern u8 g_level_progress_flags[];
+extern u8 g_platinum_bolts[];
 extern u8 g_collection_progress_flags[] __attribute__((sda));
 extern void dobbo_release_linked(char *a0);
 
@@ -385,7 +386,7 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
         Moby *linked = (char *)((vars->first_linked_moby << 8) + (s32)g_moby_pool_start_l09);
         if (linked->state != MOBY_FREE) {
             if (linked->state != MOBY_DELETED) {
-                if (g_level_progress_flags[*(s32 *)linked->pvars + (g_current_map_index << 2)] == 0)
+                if (g_platinum_bolts[*(s32 *)linked->pvars + (g_current_map_index << 2)] == 0)
                     return 0;
             }
         }
@@ -403,7 +404,7 @@ s32 dobbo_release_linked_if_ready(Moby *moby) {
     if (linked_index != -1) {
         item_id = *(u16 *)((linked_index << 8) + (s32)g_moby_pool_start_l09 + 0xB2);
         if (g_level_checkpoint_l09.mobys.gone[(s16)item_id] == 0) {
-            s32 flags = g_moby_nibble_table[((s16)item_id >> 1) + (g_current_map_index << 10)];
+            s32 flags = KILL_COUNT_BYTE(item_id);
             if (item_id & 1)
                 flags = (flags >> 4) & 7;
             else

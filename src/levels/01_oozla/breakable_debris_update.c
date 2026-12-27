@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/impact.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -18,7 +19,7 @@ extern void *breakable_spawn_copy(void *, void *);
 extern char *debris_spawn_piece_l01(char *, int, void *, void *, int, int, void *, void *, void *, float);
 
 extern int g_current_map_index;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 /* Its address is rebuilt (unsplit la) before each spawn call, as in hero_lock_on_tether_update.c. */
 extern Vec4 g_zero_vector_l01 MACRO_ADDR;
 
@@ -39,7 +40,7 @@ void breakable_debris_update_l01(Moby *moby)
         moby->scale*=math_random_float_range(0.8f,1.1f);
         if(moby->mission!=MISSION_NONE) {
             if(g_level_checkpoint_l01.mobys.gone[moby->uid]) goto remove_initial;
-            save_byte=g_moby_nibble_table[(moby->uid>>1)+(g_current_map_index<<10)];
+            save_byte=KILL_COUNT_BYTE(moby->uid);
             if(moby->uid&1) {
                 if((save_byte>>4)&7) goto remove_initial;
                 goto initial_path;
@@ -95,10 +96,10 @@ initial_path:
         SetDeathBits(moby,0,3);
         if(moby->uid&1) {
             save_index=(moby->uid>>1)+(g_current_map_index<<10);
-            if(((g_moby_nibble_table[save_index]>>4)&7)!=7) g_moby_nibble_table[save_index]+=16;
+            if(((g_moby_kill_counts[save_index]>>4)&7)!=7) g_moby_kill_counts[save_index]+=16;
         } else {
             save_index=(moby->uid>>1)+(g_current_map_index<<10);
-            if((g_moby_nibble_table[save_index]&7)!=7) g_moby_nibble_table[save_index]++;
+            if((g_moby_kill_counts[save_index]&7)!=7) g_moby_kill_counts[save_index]++;
         }
         DeleteMoby(moby);
     }

@@ -38,7 +38,7 @@ void hero_attach_to_object(s32 mode, s32 index, Moby *object)
     g_hero.capsule_top = g_hero.capsule_top_target;
     g_hero.capsule_bottom = g_hero.capsule_bottom_target;
     current = g_hero.moby;
-    current->flags |= 6;
+    current->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
     g_hero.anim_speed = 1.0f;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
@@ -86,7 +86,7 @@ void hero_detach_from_object(s32 keep)
     hud_set_slot_contents(35, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
     hud_init_element(3);
     attached = g_hero.vehicle_moby;
-    if (attached) attached->flags &= ~6;
+    if (attached) attached->flags &= ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
     g_hero.vehicle_moby = 0;
     hero_clear_tracked_slots();
     restored = g_hero.own_moby;

@@ -48,13 +48,13 @@ char *miniturret_spawn_shot(Vec4 *position, Vec4 *velocity)
     float angle;
     if (object) {
         int initialState = 255;
-        ((Moby *)object)->scale *= 0.75f;
-        ((Moby *)object)->flags |= 0x100;
-        work = ((Moby *)object)->pvars;
-        ((Moby *)object)->draw_dist = initialState;
-        ((Moby *)object)->state = 0;
-        ((Moby *)object)->update_dist = initialState;
-        qcopy(((Moby *)object)->position, position);
+        object->scale *= 0.75f;
+        object->flags |= MOBY_OWN_MATRIX;
+        work = object->pvars;
+        object->draw_dist = initialState;
+        object->state = 0;
+        object->update_dist = initialState;
+        qcopy(object->position, position);
         qcopy(&work->velocity, velocity);
         euler_rotation_basis(object->rot_rows, g_hero.moby->rot);
         moby_get_facing_direction(object->position, &direction);
@@ -100,12 +100,12 @@ char *megaturret_spawn_shot(void *owner, Vec4 *position, Vec4 *velocity)
     float angle;
     if (object) {
         int initialState = 255;
-        ((Moby *)object)->flags |= 0x100;
-        work = ((Moby *)object)->pvars;
-        ((Moby *)object)->draw_dist = initialState;
-        ((Moby *)object)->state = 0;
-        ((Moby *)object)->update_dist = initialState;
-        qcopy(((Moby *)object)->position, position);
+        object->flags |= MOBY_OWN_MATRIX;
+        work = object->pvars;
+        object->draw_dist = initialState;
+        object->state = 0;
+        object->update_dist = initialState;
+        qcopy(object->position, position);
         qcopy(&work->velocity, velocity);
         euler_rotation_basis(object->rot_rows, g_hero.moby->rot);
         moby_get_facing_direction(object->position, &direction);

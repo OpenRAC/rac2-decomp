@@ -33,7 +33,7 @@ extern char *museum_tweak_menu_spawn(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, char *, int, int, int);
 extern unsigned int g_beam_quad_color_l30;
 extern float g_beam_spin_degrees_l30;
-extern int math_is_value_within_step_us2(void *, float);
+extern int moby_anim_passes_us2(void *, float);
 extern char *museum_projectile_spawn(void *, void *, void *, int, float);
 extern char g_str_museum_tweak_label_a[];
 extern char g_str_museum_tweak_label_b[];
@@ -167,7 +167,7 @@ void museum_projectile_tester_update_us2(Moby *moby) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_a, g_str_museum_tweak_label_a, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_b, g_str_museum_tweak_label_b, 1, 0, 1000);
@@ -186,7 +186,7 @@ void museum_projectile_tester_update_us2(Moby *moby) {
             moby_set_state(moby,1,-1);
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, &vars->red, g_str_museum_tweak_label_l, 0, 0, 255);
             MuseumTweakMenuAddItem(vars->child, &vars->green, g_str_museum_tweak_label_m, 0, 0, 255);
@@ -224,7 +224,7 @@ void museum_projectile_tester_update_us2(Moby *moby) {
         packed |= vars->alpha;
         g_beam_quad_color_l30 = packed;
     }
-    if (math_is_value_within_step_us2(moby,1.0f)) {
+    if (moby_anim_passes_us2(moby,1.0f)) {
         moby_transform_joint_point(moby,0,matrix);
         velocity[0] = FastCos(moby->rot[2]);
         velocity[1] = FastSin(moby->rot[2]);

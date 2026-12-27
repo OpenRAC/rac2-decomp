@@ -86,7 +86,7 @@ void robot_guard_init_update_state(Moby *obj) {
         moby_update_ground_check(obj);
         obj->shadow_range = 22;
     }
-    if (vars->removes_itself && flag_is_third_pending_set(obj))
+    if (vars->removes_itself && moby_is_switched_on(obj))
         moby_set_state(obj, ROBOT_GUARD_SWITCHES_OFF, ROBOT_GUARD_REMOVES_ITSELF);
     old_state = obj->state;
     old_anim = obj->behavior;
@@ -99,8 +99,8 @@ void robot_guard_init_update_state(Moby *obj) {
             vars->hit_kind = ROBOT_GUARD_HIT_REACTS;
         obj->state = old_state;
         obj->behavior = old_anim;
-        flag_set_first_pending(obj);
-        flag_set_second_pending(obj);
+        moby_enters_state(obj);
+        moby_enters_behavior(obj);
         vars->info.hit_timer = g_robot_guard_init_value;
         vars->hit_timer = 150;
     }

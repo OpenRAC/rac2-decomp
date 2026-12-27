@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui_pal.h"
 #include "game/save.h"
 #include "game/render.h"
@@ -18,8 +19,8 @@ extern void widget_set_position(void *, float, float, float, float);
 extern void widget_set_visible(void *, int);
 extern char g_str_string_format[], g_str_count_format[], g_str_grid_label_format[];
 extern unsigned char g_pal_region_mode;
-extern short g_orb_counter;
-extern int g_mode_setting_value;
+extern short g_crystals;
+extern int g_moonstones;
 extern int g_bolt_count;
 extern int g_grid_label_x_shift __attribute__((sda));
 extern int g_grid_label_rect_left __attribute__((sda));
@@ -37,17 +38,17 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
     menu->counter_texts[1][0] = 0;
     menu->counter_texts[2][0] = 0;
     if (g_pal_region_mode == 2)
-        label_set_text(&menu->status, GetLocalizedString(0xAD3));
+        label_set_text(&menu->status, GetLocalizedString(TEXT_PLATINUM_BOLTS));
     else
-        label_set_text(&menu->status, GetLocalizedString(0xAD2));
+        label_set_text(&menu->status, GetLocalizedString(TEXT_PLATINUM_BOLT));
     off = 0;
     switch (sel) {
     case 0:
-        label_set_text(&menu->name_label, GetLocalizedString(0xAD2));
+        label_set_text(&menu->name_label, GetLocalizedString(TEXT_PLATINUM_BOLT));
         sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
         label_set_alignment(menu->counters, 0);
         label_draw_pal(menu->counters);
-        sprintf(menu->counter_texts, g_str_count_format, save_count_filled_slots());
+        sprintf(menu->counter_texts, g_str_count_format, count_platinum_bolts());
         widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
                       widget_get_position(menu->counters)[1], 0.0f, 0.0f);
         label_set_alignment(menu->counters, 2);
@@ -55,7 +56,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
         sprintf(menu->counter_texts[1], g_str_string_format, GetLocalizedString(0xBCD));
         label_set_alignment(&menu->counters[1], 0);
         label_draw_pal(&menu->counters[1]);
-        sprintf(menu->counter_texts[1], g_str_count_format, save_get_baseline_count());
+        sprintf(menu->counter_texts[1], g_str_count_format, count_spent_platinum_bolts());
         widget_set_position(&menu->counters[1], widget_get_position(&menu->counters[1])[0] + (float)g_grid_label_x_shift,
                       widget_get_position(&menu->counters[1])[1], 0.0f, 0.0f);
         label_set_alignment(&menu->counters[1], 2);
@@ -63,7 +64,7 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
         sprintf(menu->counter_texts[2], g_str_string_format, GetLocalizedString(0xBCE));
         label_set_alignment(&menu->counters[2], 0);
         label_draw_pal(&menu->counters[2]);
-        sprintf(menu->counter_texts[2], g_str_count_format, save_count_items_above_baseline());
+        sprintf(menu->counter_texts[2], g_str_count_format, count_free_platinum_bolts());
         widget_set_position(&menu->counters[2], widget_get_position(&menu->counters[2])[0] + (float)g_grid_label_x_shift,
                       widget_get_position(&menu->counters[2])[1], 0.0f, 0.0f);
         label_set_alignment(&menu->counters[2], 2);
@@ -73,25 +74,25 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
         sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
         label_set_alignment(menu->counters, 0);
         label_draw_pal(menu->counters);
-        sprintf(menu->counter_texts, g_str_count_format, g_orb_counter);
+        sprintf(menu->counter_texts, g_str_count_format, g_crystals);
         widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
                       widget_get_position(menu->counters)[1], off, off);
         label_set_alignment(menu->counters, 2);
         label_draw_pal(menu->counters);
-        label_set_text(&menu->status, GetLocalizedString(0xAD1));
-        label_set_text(&menu->name_label, GetLocalizedString(0xAD1));
+        label_set_text(&menu->status, GetLocalizedString(TEXT_CRYSTALS));
+        label_set_text(&menu->name_label, GetLocalizedString(TEXT_CRYSTALS));
         break;
     case 2:
         sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
         label_set_alignment(menu->counters, 0);
         label_draw_pal(menu->counters);
-        sprintf(menu->counter_texts, g_str_count_format, g_mode_setting_value);
+        sprintf(menu->counter_texts, g_str_count_format, g_moonstones);
         widget_set_position(menu->counters, widget_get_position(menu->counters)[0] + (float)g_grid_label_x_shift,
                       widget_get_position(menu->counters)[1], off, off);
         label_set_alignment(menu->counters, 2);
         label_draw_pal(menu->counters);
-        label_set_text(&menu->status, GetLocalizedString(0xAD0));
-        label_set_text(&menu->name_label, GetLocalizedString(0xAD0));
+        label_set_text(&menu->status, GetLocalizedString(TEXT_MOONSTONES));
+        label_set_text(&menu->name_label, GetLocalizedString(TEXT_MOONSTONES));
         break;
     case 3:
         sprintf(menu->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
@@ -103,8 +104,8 @@ void item_screen_update_labels_pal(UiItemScreen *menu)
         label_set_alignment(menu->counters, 2);
         label_draw_pal(menu->counters);
         sprintf(menu->counter_texts, g_str_grid_label_format, GetLocalizedString(0xBCC), g_bolt_count);
-        label_set_text(&menu->status, GetLocalizedString(0xACF));
-        label_set_text(&menu->name_label, GetLocalizedString(0xACF));
+        label_set_text(&menu->status, GetLocalizedString(TEXT_RARITANIUM));
+        label_set_text(&menu->name_label, GetLocalizedString(TEXT_RARITANIUM));
         break;
     }
     label_draw_pal(&menu->status);

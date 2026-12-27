@@ -316,7 +316,7 @@ typedef struct {
     float normal[4];
     float position[4];
     float velocity[4];
-    char *moby;
+    Moby *moby;
     int *ignoredIds;
     int ignoredCount;
     float radius;
@@ -356,9 +356,9 @@ int CollideSweptSphere(SweptSphere *sphere)
     int result = 0, hit, i;
     Moby *moby;
 
-    moby_get_facing_direction(sphere->moby + 0x10, facing);
+    moby_get_facing_direction(sphere->moby->position, facing);
     if (sphere->useOffset) {
-        vec_scale_to_length(point, (float *)(sphere->moby + 0xE0), sphere->offset);
+        vec_scale_to_length(point, (float *)(((u8 *)sphere->moby) + 0xE0), sphere->offset);
         FastVecAdd(point, sphere->position, point);
         position = sphere->position;
         query = point;
@@ -389,7 +389,7 @@ int CollideSweptSphere(SweptSphere *sphere)
         FastVecScale(sphere->normal, g_sweep_collision_output.normal.f, 0.0009765625f);
         vec_scale_to_length(sphere->normal, sphere->normal, 1.0f);
         if (FastVecDot(facing, sphere->normal) < sphere->minFacing ||
-            (sphere->moby && ((Moby *)sphere->moby)->pclass->type == 5 &&
+            (sphere->moby && sphere->moby->pclass->type == 5 &&
              sphere->slideOnCreatures)) {
             velocity = sphere->velocity;
             reflect_vector(velocity, velocity, sphere->normal);
@@ -489,7 +489,7 @@ void moby_init_with_pvars(Moby *object, int kind)
     data = g_private_data_pool + (((int)object - (int)g_private_data_moby_base) >> 8) * 128;
     object->pvars = data;
     FastMemSet((unsigned int *)data, 0, 128);
-    if ((object->flags & 4) == 0)
+    if ((object->flags & MOBY_NO_BOUNDS) == 0)
         refresh_moby_spatial_bounds(object);
 }
 
@@ -503,7 +503,7 @@ void shop_setup_preview_object(void)
     moby_init_with_pvars(g_effect_object, 0x3EF);
     object = g_effect_object;
     object->update_dist = 255;
-    object->flags |= 0x43;
+    object->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
     object->collision = 0;
     object->position[2] = 5.0f;
     object->position[1] = 5.0f;

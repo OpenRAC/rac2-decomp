@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/level_chunks.h"
@@ -37,10 +39,10 @@ extern CollisionHit g_collision_hit_l08 NOT_SDA;
 extern int g_level_frame_count_l08 MACRO_ADDR;
 extern Vec4 g_zero_vector_l08 __attribute__((sda));
 extern unsigned char g_mission_flags_l08[] __attribute__((sda));
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern LevelChunks g_level_chunks_l08;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 
 extern int g_current_map_index MACRO_ADDR;
 extern void sandfly_check_hit(char *);
@@ -75,11 +77,11 @@ void sandfly_update_us2(Moby *actor) {
     vars = actor->pvars;
     if (g_hero.state.current == HERO_STATE_STAND_STILL) {
         actor->in_view = 0;
-        actor->flags |= 1;
+        actor->flags |= MOBY_HIDDEN;
         return;
     }
-    if ((actor->flags & 1) && actor->state >= SANDFLY_LEAPS) {
-        actor->flags &= 0xFFFE;
+    if ((actor->flags & MOBY_HIDDEN) && actor->state >= SANDFLY_LEAPS) {
+        actor->flags &= ~MOBY_HIDDEN;
         actor->in_view = 1;
     }
     sandfly_check_hit(actor);
@@ -91,9 +93,9 @@ void sandfly_update_us2(Moby *actor) {
             if (other->mission != MISSION_NONE) {
                 unsigned short tag = (u16)other->uid;
                 if (g_level_checkpoint_l08.mobys.gone[(short)tag] ||
-                    ((g_moby_nibble_table[((short)tag >> 1) + (g_current_map_index << 10)] >> ((tag & 1) ? 4 : 0)) & 7)) {
+                    ((KILL_COUNT_BYTE(tag) >> ((tag & 1) ? 4 : 0)) & 7)) {
                     unsigned short ownTag = (unsigned short)actor->uid;
-                    if ((g_moby_nibble_table[((short)ownTag >> 1) + (g_current_map_index << 10)] >> ((ownTag & 1) ? 4 : 0)) & 7) goto destroy;
+                    if ((KILL_COUNT_BYTE(ownTag) >> ((ownTag & 1) ? 4 : 0)) & 7) goto destroy;
                 }
             }
         }
@@ -141,7 +143,7 @@ normalize:
         if (FastDecTimer(&vars->timer)) {
             if (actor->next_seq) anim_start_blended(actor, 0, 0, 10);
             actor->in_view = 1;
-            actor->flags &= 0xFFFE;
+            actor->flags &= ~MOBY_HIDDEN;
             moby_set_state(actor, SANDFLY_DIGS, 0);
         }
         break;
@@ -151,7 +153,7 @@ normalize:
         case 0: z = vars->ground_z; break;
         case 1: z = vars->lowest_z - 1.7f; break;
         }
-        if (flag_set_first_pending(actor)) PlayMobySound(4, 0, actor);
+        if (moby_enters_state(actor)) PlayMobySound(4, 0, actor);
         math_step_value_toward_target(&actor->position[2], z, &vars->movement[2],
                        PER_SEC_SQ(25), PER_SEC_SQ(15), 0.5f);
         if (moby_get_anim_value(actor) < 12.0f) {
@@ -162,17 +164,17 @@ normalize:
         if (math_fabs(actor->position[2] - z) < 0.2f) {
             switch (actor->behavior) {
             case 0:
-                actor->flags |= 0x1000;
+                actor->flags |= MOBY_IS_TARGET;
                 if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 3);
                 vars->timer = math_random_int_range(180, 360);
                 moby_set_state(actor, SANDFLY_TAKES_OFF, -1);
                 break;
             case 1:
-                actor->flags &= 0xEFFF;
+                actor->flags &= ~MOBY_IS_TARGET;
                 if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 3);
                 vars->timer = 0;
                 actor->in_view = 0;
-                actor->flags |= 1;
+                actor->flags |= MOBY_HIDDEN;
                 moby_set_state(actor, SANDFLY_WAITS, -1);
                 break;
             }
@@ -320,7 +322,7 @@ normalize:
                     moby_transform_joint_to_world(actor, 1, local);
                     coll_sweep_from_object(actor, local, 0.5f, (float)vars->info.damage, 1.0f, 1, 0, 1, 0);
                 }
-                if (actor->anim_flags & 2) {
+                if (actor->anim_flags & MOBY_ANIM_ENDED) {
                     vars->timer = 120;
                     vars->attack_delay = math_random_int_range(180, 260);
                     if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 3);
@@ -368,7 +370,7 @@ normalize:
     case SANDFLY_IS_HIT: {
         int result;
         ++vars->stuck_frames;
-        if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
+        if (moby_enters_state(actor)) PlayMobySound(0, 0, actor);
         result = moby_dispatch_action_by_kind(actor, &vars->reaction.fade.timer);
         if (result & 1) {
             moby_set_state(actor, SANDFLY_DIES, -1);
@@ -386,7 +388,7 @@ normalize:
         u16 tag;
         int kind;
         u32 bits;
-        if (flag_set_first_pending(actor)) PlayMobySound(1, 0, actor);
+        if (moby_enters_state(actor)) PlayMobySound(1, 0, actor);
         part_spawn_ground_sparkles(actor);
         part_spawn_spark_shower_l08(actor, &g_zero_vector_l08);
         SpawnExplosionEffects(actor, vars->movement, 0, 0.0f, 0.0f, 4, 0, 0,
@@ -396,18 +398,18 @@ normalize:
         g_level_state_l08.mobys.gone[actor->uid] = actor->mission + 2;
         kind = actor->mission;
         if (kind == 255 || (!(g_mission_flags_l08[(u8)kind] & 0x80) &&
-                            (g_moby_group_flags[(u8)kind + (g_current_map_index << 4)] & 0x80))) {
+                            MISSION_IS_DONE((u8)kind))) {
             g_level_checkpoint_l08.mobys.gone[actor->uid] = kind + 2;
         }
         tag = ((u16)actor->uid);
         if (tag & 1) {
-            bits = g_moby_nibble_table[((s16)tag >> 1) + (g_current_map_index << 10)];
+            bits = KILL_COUNT_BYTE(tag);
             if (((bits >> 4) & 7) != 7)
-                g_moby_nibble_table[((s16)tag >> 1) + (g_current_map_index << 10)] = bits + 0x10;
+                KILL_COUNT_BYTE(tag) = bits + 0x10;
         } else {
-            bits = g_moby_nibble_table[((s16)tag >> 1) + (g_current_map_index << 10)];
+            bits = KILL_COUNT_BYTE(tag);
             if ((bits & 7) != 7)
-                g_moby_nibble_table[((s16)tag >> 1) + (g_current_map_index << 10)] = bits + 1;
+                KILL_COUNT_BYTE(tag) = bits + 1;
         }
 destroy:
         DeleteMoby(actor);

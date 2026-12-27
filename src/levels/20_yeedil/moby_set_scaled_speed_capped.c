@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -80,13 +81,13 @@ void yeedil_enemy_update(Moby *moby)
     }
     switch (moby->state) {
     case 2:
-        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 0)
+        if (moby_enters_state(moby) != 0 && moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0xA);
         if (moby->in_view != 0 && moby->state_time >= 0xB5)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 1)
+        if (moby_enters_state(moby) != 0 && moby->next_seq != 1)
             anim_start_blended(moby, 1, 0, 0xF);
         if ((g_level_frame_count_l20 & 0xF) == (((int)moby >> 8) & 0xF)) {
             moby_transform_joint_to_world(moby, 2, bufA);
@@ -99,7 +100,7 @@ void yeedil_enemy_update(Moby *moby)
             moby_set_state(moby, 2, -1);
         break;
     case 4:
-        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 2)
+        if (moby_enters_state(moby) != 0 && moby->next_seq != 2)
             anim_start_blended(moby, 2, 0, 0xA);
         if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(moby, 2, -1);
@@ -230,7 +231,7 @@ void electric_orb_update(Moby *moby) {
    checkpoint's when the mission byte is 0xFF, or its group bit is clear in D_L20_001B2DE0
    and set in the level's D_0019B2E8 row. */
 
-extern u8 g_moby_group_flags[] __attribute__((nosda));
+extern u8 g_saved_mission_flags[] __attribute__((nosda));
 extern u8 g_mission_flags_l20[] __attribute__((nosda));
 extern s32 g_current_map_index __attribute__((sda));
 
@@ -267,7 +268,7 @@ void collectable_update(Moby *moby) {
             goto record;
         }
         group = moby->mission;
-        if (!(g_mission_flags_l20[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
+        if (!(g_mission_flags_l20[group] & 0x80) && MISSION_IS_DONE(group)) {
         record:
             g_level_checkpoint_l20.mobys.gone[moby->uid] = moby->mission + 2;
         }
@@ -278,7 +279,7 @@ void collectable_update(Moby *moby) {
         moby->state = state->next_state;
     }
     if (state->group_id != -1) {
-        moby_set_group_enabled(state->group_id, 1);
+        moby_switch_group(state->group_id, 1);
     }
 }
 

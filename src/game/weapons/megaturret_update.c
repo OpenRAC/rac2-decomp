@@ -14,17 +14,7 @@
 #include "game/render.h"
 #include "game/gameplay.h"
 #include "globals/megaturret_list.h"
-typedef struct {
-    Vec4f velocity, initial, previous, next;
-    int timer40, field44, effect48;
-    short field4c;
-    signed char managerIndex, flightEffect;
-    int field50;
-    char pad54[8];
-    int timer5c, field60, field64, field68, slot;
-    Moby *attachment;
-    float attachX, attachY, attachZ;
-} ProjectileData;
+#include "pvars/megaturret.h"
 typedef struct { Vec4f from,to,velocity; Moby *object; int *filter; int mode; float radius,step,scale; int zero48,zero4c,flag; int surface; int flag58; float epsilon; } Sweep;
 extern int g_megaturret_slot_counter;
 extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __attribute__((sda));
@@ -48,20 +38,20 @@ void megaturret_update(Moby *self)
     Sweep sweep;
     Vec4f relative;
     float inverse[16];
-    ProjectileData *vars = self->pvars;
+    MegaturretVars *vars = self->pvars;
     Moby *hit;
     float angle;
     int hit_result, slot_counter;
 
     switch (self->state) {
     case 0:
-        self->state = 1;
+        self->state = MEGATURRET_IS_THROWN;
         slot_counter = g_megaturret_slot_counter;
-        vars->slot = slot_counter;
+        vars->ride_slot = slot_counter;
         g_megaturret_slot_counter = (slot_counter + 1) % 100;
         self->collision = 0;
         /* fall through */
-    case 1:
+    case MEGATURRET_IS_THROWN:
         moby_get_facing_direction((Vec4f *)self->position, &direction);
         vec_scale_to_length(&velocity, self->rot_rows[2], 1.0f);
         FastVecCross(&axis, &velocity, &direction);
@@ -72,7 +62,7 @@ void megaturret_update(Moby *self)
         multiply_matrix3x3(((float *)self->rot_rows[0]), matrix, ((float *)self->rot_rows[0]));
         qcopy(&old_pos, (Vec4f *)self->position);
         FastVecAdd((Vec4f *)self->position, (Vec4f *)self->position, vars);
-        part_steer_effect_direction(vars->flightEffect, vars, 0);
+        part_steer_effect_direction(vars->flight_effect, vars, 0);
         vec_add_object_direction_scaled((Vec4f *)self->position, vars, g_megaturret_speed * PER_SEC_SQ(1));
         vec_transform_or_copy((Vec4f *)self->position, (Vec4f *)self->position);
         filter[0] = 0;
@@ -99,16 +89,16 @@ void megaturret_update(Moby *self)
         hit = sweep.object;
         if (!hit || (hit->oclass != MOBY_CLASS_DECOY && hit->oclass != MOBY_CLASS_MINITURRET && hit->oclass != MOBY_CLASS_MEGATURRET)) {
             qzero_nc(vars);
-            vars->attachment = hit;
+            vars->attached = hit;
             if (hit) {
-                vars->attachX = hit->position[0];
-                vars->attachY = hit->position[1];
-                vars->attachZ = hit->position[2];
+                vars->last_x = hit->position[0];
+                vars->last_y = hit->position[1];
+                vars->last_z = hit->position[2];
             }
             hit_result = weapon_get_group(sweep.surface);
             if (hit_result == 2) {
-                vars->velocity.z = -PER_SEC(1.5f);
-                self->state = 7;
+                vars->velocity[2] = -PER_SEC(1.5f);
+                self->state = MEGATURRET_SINKS;
                 if (!sweep.surface) {
                     RippleDisturb(g_ripple_surfaces, g_ripple_surface_count, 1, self->position[0], self->position[1], 0.5f, -0.35f);
                     hit = moby_spawn_scaled_effect((Vec4f *)self->position, 2.0f);
@@ -116,27 +106,27 @@ void megaturret_update(Moby *self)
                         hit->alpha = 0x70;
                 }
             } else if (hit_result == 1) {
-                self->state = 8;
+                self->state = MEGATURRET_EXPLODES;
             } else {
-                vars->managerIndex = slot_list_add(&g_megaturret_list, self);
+                vars->list_slot = slot_list_add(&g_megaturret_list, self);
                 projectile_cleanup_table_2();
-                if (g_megaturret_list.active[vars->managerIndex]) {
-                    self->state = 2;
+                if (g_megaturret_list.active[vars->list_slot]) {
+                    self->state = MEGATURRET_OPENS;
                     snd_play_from_class_bank(1, 0, self, MOBY_CLASS_MEGATURRET);
                     anim_start_blended_with_flags(self, 1, 0, 0, 0);
                 } else {
-                    self->state = 6;
+                    self->state = MEGATURRET_WAITS;
                 }
             }
-            effect_slot_free(vars->flightEffect);
-            g_megaturret_ride_mobys[vars->slot] = g_turret_target_moby;
+            effect_slot_free(vars->flight_effect);
+            g_megaturret_ride_mobys[vars->ride_slot] = g_turret_target_moby;
             if (g_turret_target_moby) {
                 FastVecSub(&relative, (Vec4f *)self->position, (Vec4f *)g_turret_target_moby->position);
-                matrix_from_basis_rows(inverse, ((float *)g_megaturret_ride_mobys[vars->slot]->rot_rows[0]));
+                matrix_from_basis_rows(inverse, ((float *)g_megaturret_ride_mobys[vars->ride_slot]->rot_rows[0]));
                 transform_vector(&relative, &relative, inverse);
                 {
                     /* Set twice, so alias analysis keeps the row's stores in order with the stack. */
-                    int row = vars->slot * 12;
+                    int row = vars->ride_slot * 12;
 
                     row += (int)g_megaturret_ride_offsets;
                     ((float *)row)[0] = relative.x;
@@ -149,20 +139,20 @@ void megaturret_update(Moby *self)
             FastVecScale(vars, vars, 1.1f);
         }
         break;
-    case 2:
+    case MEGATURRET_OPENS:
         if (moby_get_anim_value(self) >= 6.5f) {
             anim_start_blended_with_flags(self, 2, 0, 0, 0);
-            self->state = 3;
+            self->state = MEGATURRET_LOOKS_FOR_TARGET;
         }
         break;
-    case 3:
+    case MEGATURRET_LOOKS_FOR_TARGET:
         megaturret_find_target(self);
         goto attachment;
-    case 4:
+    case MEGATURRET_SHOOTS:
         megaturret_aim_at_target(self);
         megaturret_fire_shot(self);
     attachment: {
-        Moby *attached = vars->attachment;
+        Moby *attached = vars->attached;
 
         if (attached) {
             if (attached->state != MOBY_FREE) {
@@ -170,83 +160,83 @@ void megaturret_update(Moby *self)
                     break;
             }
             self->collision = 0;
-            vars->flightEffect = part_alloc_effect_slot(self, 0, 1.0f, 1.0f, 1.0f);
-            self->state = 1;
-            vars->attachment = 0;
+            vars->flight_effect = part_alloc_effect_slot(self, 0, 1.0f, 1.0f, 1.0f);
+            self->state = MEGATURRET_IS_THROWN;
+            vars->attached = 0;
         }
     }
         break;
-    case 5:
+    case MEGATURRET_CLOSES:
         if (moby_get_anim_value(self) <= 1.0f) {
             anim_start_blended_with_flags(self, 0, 0, 0, 0);
             self->anim_speed = 1.0f;
-            self->state = 6;
+            self->state = MEGATURRET_WAITS;
         }
         break;
-    case 6:
-        if (g_megaturret_list.active[vars->managerIndex]) {
-            self->state = 2;
+    case MEGATURRET_WAITS:
+        if (g_megaturret_list.active[vars->list_slot]) {
+            self->state = MEGATURRET_OPENS;
             snd_play_from_class_bank(1, 0, self, MOBY_CLASS_MEGATURRET);
             anim_start_blended_with_flags(self, 1, 0, 0, 0);
-            vars->effect48 = slot_alloc_for_object(self, 0);
+            vars->target_slot = slot_alloc_for_object(self, 0);
         }
         break;
-    case 7:
+    case MEGATURRET_SINKS:
         megaturret_update_fall(self);
         projectile_apply_random_push_2(self);
         break;
-    case 8:
+    case MEGATURRET_EXPLODES:
         snd_play_from_class_bank(3, 0, self, MOBY_CLASS_MEGATURRET);
         part_spawn_explosion_with_sparks(self, (Vec4f *)self->position, -1, 0.5f, 13.0f);
-        self->state = 9;
-        self->flags |= 0x41;
+        self->state = MEGATURRET_IS_GONE;
+        self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
-    case 9: {
+    case MEGATURRET_IS_GONE: {
         int invalid = -1;
 
-        if (vars->effect48 != invalid)
-            manipulator_free(vars->effect48);
-        if (vars->managerIndex != invalid)
-            slot_list_remove(&g_megaturret_list, vars->managerIndex);
+        if (vars->target_slot != invalid)
+            manipulator_free(vars->target_slot);
+        if (vars->list_slot != invalid)
+            slot_list_remove(&g_megaturret_list, vars->list_slot);
         DeleteMoby(self);
         return;
     }
     }
-    if (self->state >= 2 && g_megaturret_ride_mobys[vars->slot]) {
+    if (self->state >= MEGATURRET_OPENS && g_megaturret_ride_mobys[vars->ride_slot]) {
         /* Set twice, as above. */
-        int row = vars->slot * 12;
+        int row = vars->ride_slot * 12;
 
         row += (int)g_megaturret_ride_offsets;
         direction.x = ((float *)row)[0];
         direction.y = ((float *)row)[1];
         direction.z = ((float *)row)[2];
         direction.w = 0;
-        matrix_mul_vec3(&direction, &direction, ((float *)g_megaturret_ride_mobys[vars->slot]->rot_rows[0]));
-        FastVecAdd((Vec4f *)self->position, (Vec4f *)g_megaturret_ride_mobys[vars->slot]->position, &direction);
+        matrix_mul_vec3(&direction, &direction, ((float *)g_megaturret_ride_mobys[vars->ride_slot]->rot_rows[0]));
+        FastVecAdd((Vec4f *)self->position, (Vec4f *)g_megaturret_ride_mobys[vars->ride_slot]->position, &direction);
     }
-    if (self->state == 3 || self->state == 4)
+    if (self->state == MEGATURRET_LOOKS_FOR_TARGET || self->state == MEGATURRET_SHOOTS)
         part_advance_grow_effect_2(self);
-    fast_dec_float_timer(&vars->timer5c);
-    if (fast_dec_word_timer(&vars->timer40) || g_hero.state.current == HERO_STATE_STAND_STILL)
-        if (self->state != 9)
-            self->state = 8;
-    if (self->state == 3 || self->state == 4) {
+    fast_dec_float_timer(&vars->recoil);
+    if (fast_dec_word_timer(&vars->life_timer) || g_hero.state.current == HERO_STATE_STAND_STILL)
+        if (self->state != MEGATURRET_IS_GONE)
+            self->state = MEGATURRET_EXPLODES;
+    if (self->state == MEGATURRET_LOOKS_FOR_TARGET || self->state == MEGATURRET_SHOOTS) {
         projectile_check_hit_break_2(self);
-        if (!g_megaturret_list.active[vars->managerIndex]) {
+        if (!g_megaturret_list.active[vars->list_slot]) {
             anim_start_blended_with_flags(self, 1, 11, 0, 0);
-            self->state = 5;
+            self->state = MEGATURRET_CLOSES;
             self->anim_speed = -1.0f;
-            manipulator_free(vars->effect48);
-            vars->effect48 = -1;
-            vars->field4c = 1;
-            vars->field50 = 0;
-            vars->field44 = 0;
-            vars->field64 = 0;
-            qcopy(&vars->next, &vars->initial);
-            qcopy(&vars->previous, &vars->initial);
+            manipulator_free(vars->target_slot);
+            vars->target_slot = -1;
+            vars->trigger = 1;
+            vars->recoil_frames = 0;
+            vars->burst_frames = 0;
+            vars->target = 0;
+            qcopy(vars->next, vars->initial);
+            qcopy(vars->barrel_offset, vars->initial);
         }
     }
-    if (self->state < 8 && vars->attachment)
+    if (self->state < MEGATURRET_EXPLODES && vars->attached)
         moby_follow_attached_motion_2(self);
     gfx_register_overlay_draw_callback(projectile_draw_effects_2, self);
 }

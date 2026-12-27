@@ -158,7 +158,7 @@
 #define moby_slide_along_hit_points_pal               func_PAL_00274188
 #define coll_clamp_movement_vector_pal                func_PAL_00274928
 #define seq_update_disc_player_pal                    func_PAL_00278E60
-#define table_set_slot_values_pal                     func_PAL_00279B50
+#define text_set_fading_layout_pal                    func_PAL_00279B50
 #define gfx_configure_projection_pal                  func_PAL_0027B6E0
 #define gfx_init_view_context_pal                     func_PAL_0027B810
 #define RenderFrame_pal                               func_PAL_0027C258
@@ -180,7 +180,7 @@
 #define UpdateModalState_pal                          func_PAL_00287018
 #define cam_update_follow_rotation_pal                func_PAL_002884F0
 #define cam_apply_stick_roll_pal                      func_PAL_00288638
-#define help_show_message_for_id_pal                  func_PAL_00288E20
+#define item_show_message_pal                         func_PAL_00288E20
 #define subtitle_request_voice_line_pal               func_PAL_00289730
 #define subtitle_update_state_machine_pal             func_PAL_00289AA8
 #define DrawSubtitleBox_pal                           func_PAL_0028A470
@@ -298,7 +298,7 @@
 #define moby_count_kill_or_event_pal                  func_PAL_002A74D8
 #define SetDeathBits_pal                              func_PAL_002A7650
 #define anim_start_blended_pal                        func_PAL_002A7E68
-#define math_ping_pong_blend_values_pal               func_PAL_002A9FA0
+#define color_ping_pong_pal                           func_PAL_002A9FA0
 #define moby_update_aim_target_strength_pal           func_PAL_002AA108
 #define part_spawn_sparks_around_moby_pal             func_PAL_002ABCB8
 #define gfx_start_color_fade_pal                      func_PAL_002AC290
@@ -307,7 +307,7 @@
 #define part_spawn_explosion_with_sparks_pal          func_PAL_002AD288
 #define moby_spawn_bolt_pickups_pal                   func_PAL_002AE6D8
 #define moby_wander_around_home_point_pal             func_PAL_002AF420
-#define math_is_value_within_step_pal                 func_PAL_002AF6C0
+#define moby_anim_passes_pal                          func_PAL_002AF6C0
 #define snd_play_indexed_pal                          func_PAL_002AFC10
 #define value_set_and_smooth_pal                      func_PAL_002B14F8
 #define value_set_entry_by_index_pal                  func_PAL_002B1588
@@ -1116,7 +1116,7 @@
 #define tutorial_probe_points_update_pal              func_PAL_L00_002FE328
 #define tutorial_scene_objects_update_pal             func_PAL_L00_002FE768
 #define LoadLevelData_pal                             func_PAL_L00_003021B0
-#define load_scene_chunk_pal                          func_PAL_L00_00305110
+#define level_load_chunk_pal                          func_PAL_L00_00305110
 #define LoadLevelArchiveResources_pal                 func_PAL_L00_00305570
 #define load_queue_level_data_chunk_pal               func_PAL_L00_003062B0
 #define level_clear_chunk_table_pal                   func_PAL_L00_003066C8

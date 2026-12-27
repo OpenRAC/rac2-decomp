@@ -48,16 +48,16 @@ void swing_update_pal(Moby *self) {
   }
   break;
  case 1:
-  if(flag_set_first_pending(self))moby_ride_from_poses(&vars->ride,&g_zero_vector_l14,self->rot,self->rot);
+  if(moby_enters_state(self))moby_ride_from_poses(&vars->ride,&g_zero_vector_l14,self->rot,self->rot);
   if(g_hero.ground_moby==self)lift_clamp_group_riders_wide_pal(self);
-  if(flag_is_third_pending_set(self)) {
+  if(moby_is_switched_on(self)) {
    moby_set_state(self,2,-1);
-   moby_set_flag_bit(self,0);
+   moby_switch(self,0);
    UpdateLaunchVolume_pal(self);
   }
   break;
  case 2:
-  if(flag_set_first_pending(self))vars->swing_angle=g_swing_start_angle*PAL_SPEED(DEG_PER_SEC(1));
+  if(moby_enters_state(self))vars->swing_angle=g_swing_start_angle*PAL_SPEED(DEG_PER_SEC(1));
   acceleration=g_swing_angle_speed*PAL_ACCEL(DEG_PER_SEC_SQ(1));
   velocity=vars->swing_angle-acceleration;
   max_angle=g_swing_max_angle*DEG(1);

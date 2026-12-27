@@ -26,7 +26,7 @@ void ride_platform_select_entry(Moby *self) {
         if ((data->triggers[i] != -1 || data->current == i) &&
             (IsPointInCuboid(g_hero.motion.pos, data->triggers[i]) || data->current == i)) {
             self->collision = self->pclass->collision;
-            self->flags = (self->flags & 0xFFBE) | 0x1000;
+            self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             self->collision = self->pclass->collision;
             if (data->targets[i] != -1) {
                 target = g_paths_l17[data->targets[i]];

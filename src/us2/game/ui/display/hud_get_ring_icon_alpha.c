@@ -91,10 +91,10 @@ void hud_select_ring_slot_us2(UiHud *screen, int text, float value)
     int *color;
     UiSprite *label;
     if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
     label = &screen->ring_cursor;
     color = (int *)widget_get_colors((unsigned char *)label);
-    *color = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *color = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
     *sprite_get_frame(label) = value;
     widget_set_visible(label, text);
 }

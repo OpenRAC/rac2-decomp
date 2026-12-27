@@ -1,4 +1,6 @@
 #include "names.h"
+#include "kill_counts.h"
+#include "missions.h"
 /* lift_platform_update_pal, the PAL copy of lift_platform_update: the same C, where 0.0019444445f
    becomes 0.0028000001f; 0.0016666667f becomes 0.0024f; 0.10000001f becomes 0.120000005f. */
 #include "common.h"
@@ -35,7 +37,7 @@ typedef struct {
     float speed;
     int contact;
 } Lift;
-extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
+extern unsigned char g_saved_mission_flags[], g_moby_kill_counts[];
 extern int g_current_map_index __attribute__((sda));
 
 #define SLOT(id) (VOICE_ROW(id))
@@ -51,8 +53,8 @@ void lift_platform_update_pal(Moby *moby)
     int moby_uid;
     unsigned int counter_value;
 
-    qcopy(old, ((Moby *)moby)->position);
-    qcopy(oldRot, ((Moby *)moby)->rot);
+    qcopy(old, moby->position);
+    qcopy(oldRot, moby->rot);
     switch (moby->state) {
     case 0:
         lift->active = 0;
@@ -77,13 +79,13 @@ void lift_platform_update_pal(Moby *moby)
             uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
             /* Each byte of the table holds two 3-bit counters, one per nibble. */
             if (uid & 1) {
-                counter = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index << 10)];
+                counter = &KILL_COUNT_BYTE(uid);
                 counter_value = *counter;
                 if (((counter_value >> 4) & 7) != 7) {
                     *counter = counter_value + 0x10;
                 }
             } else {
-                counter = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index << 10)];
+                counter = &KILL_COUNT_BYTE(uid);
                 counter_value = *counter;
                 if ((counter_value & 7) != 7) {
                     *counter = counter_value + 1;
@@ -102,10 +104,10 @@ void lift_platform_update_pal(Moby *moby)
             }
         }
         if (math_fabs(*(float *)(((unsigned char *)moby) + 0x18) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 0 && *(float *)(((unsigned char *)moby) + 0x18) > ((PlayerView *)&g_hero)->position[2]) {
-            if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
+            if (lift->active != 1 && !MISSION_IS_DONE(moby->mission)) {
                 moby_uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
                 if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
-                    descent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
+                    descent_counters = KILL_COUNT_BYTE(moby_uid);
                     if (moby_uid & 1) {
                         if (((descent_counters >> 4) & 7) != 0) goto play;
                         goto second;
@@ -122,10 +124,10 @@ play:
         }
 second:
         if (math_fabs(*(float *)(((unsigned char *)moby) + 0x18) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 1 && ((PlayerView *)&g_hero)->position[2] > *(float *)(((unsigned char *)moby) + 0x18)) {
-            if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
+            if (lift->active != 1 && !MISSION_IS_DONE(moby->mission)) {
                 moby_uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
                 if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
-                    ascent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
+                    ascent_counters = KILL_COUNT_BYTE(moby_uid);
                     if (moby_uid & 1) {
                         if (((ascent_counters >> 4) & 7) != 0) goto play2;
                         break;
@@ -143,7 +145,7 @@ play2:
     case 2:
         qcopy(delta, moby->position);
         delta[2] = lift->upperZ;
-        if (fast_vec_dist(((Moby *)moby)->position, delta) > 0.04f) {
+        if (fast_vec_dist(moby->position, delta) > 0.04f) {
             math_step_value_toward_target((float *)&moby->position[2], (float *)&lift->speed, delta[2], PAL_ACCEL(PER_SEC_SQ(7)), 0.0024f, 0.120000005f);
             lift->timer++;
         } else if (!hero_is_current_selected_id(moby)) {
@@ -165,7 +167,7 @@ play2:
         }
         break;
     case 3:
-        flag_set_first_pending(moby);
+        moby_enters_state(moby);
         if (lift->lowerZ < *(float *)((((unsigned char *)moby)) + 0x18)) {
             if (*(float *)((((unsigned char *)moby)) + 0x18) - ((PlayerView *)&g_hero)->position[2] < 2.8f && *(float *)((((unsigned char *)moby)) + 0x18) > ((PlayerView *)&g_hero)->position[2]) {
                 if (IsPointInCuboid(g_hero.motion.pos, lift->contact) == 0) {
@@ -194,6 +196,6 @@ play2:
         }
         break;
     }
-    FastVecSub(delta, ((Moby *)moby)->position, old);
-    moby_ride_from_poses(lift->body, delta, oldRot, ((Moby *)moby)->rot);
+    FastVecSub(delta, moby->position, old);
+    moby_ride_from_poses(lift->body, delta, oldRot, moby->rot);
 }

@@ -36,7 +36,7 @@ void muckdweller_update_targeting(Moby *object)
         if (linked && linked->state != 0xfe && linked->state != 0xfd)
             state->aim.moby = linked;
     }
-    if (object->behavior >= 3 && (state->aim.found == 1 || state->linked_moby != -1) && state->move.area_path != -1) {
+    if (object->behavior >= MUCKDWELLER_IS_ON_LAND && (state->aim.found == 1 || state->linked_moby != -1) && state->move.area_path != -1) {
         if (state->path_c != -1) state->aim_target = state->path_c;
         if (state->chase_path != -1) state->move.area_path = state->chase_path;
         *(VecQuad *)state->target_390 = ((Vec4 *)(state->aim.moby->position))->q;
@@ -61,7 +61,7 @@ void muckdweller_update_targeting(Moby *object)
     }
     if (object->in_view) {
         floor = level_get_water_height();
-        if (object->position[2] <= floor - 0.3f && (object->behavior > 1 || math_random_int_below(9) == 0))
+        if (object->position[2] <= floor - 0.3f && (object->behavior > MUCKDWELLER_WAITS || math_random_int_below(9) == 0))
             part_spawn_moving_bubbles(object);
     }
 }

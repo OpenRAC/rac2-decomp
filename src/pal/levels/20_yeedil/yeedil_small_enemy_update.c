@@ -31,7 +31,7 @@ extern void anim_start_blended_pal(char *, int, int, int);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int yeedil_small_enemy_can_attack(char *);
 extern int moby_turn_toward_target_l01_pal(char *, void *);
-extern int math_is_value_within_step_pal(char *, float);
+extern int moby_anim_passes_pal(char *, float);
 extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
 extern s32 cam_moby_update_pal(char *);
 extern void moby_advance_frame_counter(char *);
@@ -53,7 +53,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
     case 0:
         break;
     case YEEDIL_SMALL_ENEMY_FIGHTS:
-        if (flag_set_second_pending(moby)) st->turns_left = math_random_int_below(2);
+        if (moby_enters_behavior(moby)) st->turns_left = math_random_int_below(2);
         break;
     case YEEDIL_SMALL_ENEMY_WAS_HIT:
         hit = moby_dispatch_action_by_kind(moby, &st->reaction.fade.timer);
@@ -67,7 +67,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
     switch (moby->state) {
     case YEEDIL_SMALL_ENEMY_CHASES: {
         float distance;
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 17);
             st->move.max_speed = g_yeedil_small_speed_a * PAL_SPEED(PER_SEC(1));
             st->turn_speed = DEG(60);
@@ -87,7 +87,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
         break;
     }
     case YEEDIL_SMALL_ENEMY_STEPS_BACK:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 8);
             st->move.max_speed = g_yeedil_small_speed_b * PAL_SPEED(PER_SEC(1));
         }
@@ -96,7 +96,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
         break;
     case YEEDIL_SMALL_ENEMY_HITS: {
         float distance;
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, (int)g_yeedil_small_blend_frames, 8);
         }
         distance = moby_get_anim_value(moby);
@@ -119,7 +119,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
             st->move.max_speed = speed;
             st->move.accel = accel;
         }
-        if (moby->seq == moby->next_seq && math_is_value_within_step_pal(moby, 14.0f)) {
+        if (moby->seq == moby->next_seq && moby_anim_passes_pal(moby, 14.0f)) {
             matrix_mul_vec3(&point, &g_yeedil_small_local_vec, moby->rot_rows);
             FastVecAdd(&point, &point, moby->position);
             coll_sweep_from_object(moby, &point, 0x04000001, 0, 0.333f, 2.0f, 1.0f, 1, 0);
@@ -149,12 +149,12 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
         }
         break;
     case YEEDIL_SMALL_ENEMY_LANDS:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             MobyClass *data = moby->pclass;
             int flags = data->collision;
             moby->ray_collision = 2;
             moby->collision = flags;
-            moby->flags = data->flags | 0x1000;
+            moby->flags = data->flags | MOBY_IS_TARGET;
             matrix_mul_vec3(&point, st->eye_offset, moby->rot_rows);
             FastVecAdd(moby->position, &point, moby->position);
             moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);

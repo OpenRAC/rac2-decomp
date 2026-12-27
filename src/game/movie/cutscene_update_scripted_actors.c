@@ -60,7 +60,7 @@ int cutscene_update_scripted_actors(void)
     skip = 0;
     done = g_scene_playback_state.frame >= g_scene_playback_state.end;
     if (g_scene_playback_state.frame >= 18 && g_black_fade == 0.0f) {
-        if ((g_player_stats.enabled || g_player_stats.has_double_bolts_2 || g_loader_state_word || g_current_map_index <= 0)
+        if ((g_player_stats.challenge_mode_count || g_player_stats.has_double_bolts || g_loader_state_word || g_current_map_index <= 0)
             && (g_pad_state.pressed & PAD_START))
             skip = 1;
         else if ((((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) == 0x8000000000FULL)
@@ -97,9 +97,9 @@ int cutscene_update_scripted_actors(void)
             FastVecScale(last, keys + actor->next_frame * 16, actor->anim_time);
             FastVecAdd(actor->position, first, last);
             type = actor->oclass;
-            if (type == 0xD54 /* moby class 3412 */) {
+            if (type == MOBY_CLASS_PLAYER_SHIP) {
                 actor->metal_dist = 8;
-                UpdateEquipmentPieces(actor);
+                ship_update_parts(actor);
                 if (!g_transition_effect_list || g_transition_effect_list->oclass == type)
                     gfx_register_overlay_draw_callback(render_environment_mapped_object, actor);
             }

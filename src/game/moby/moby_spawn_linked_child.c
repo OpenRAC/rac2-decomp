@@ -18,7 +18,7 @@ u8 *moby_spawn_linked_child(Moby *owner, int type) {
         object->update_dist = 0x40;
         object->state = 0;
         object->parent = owner;
-        data->uses_second_colors = type;
+        data->is_purple = type;
         object->collision = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         vec_copy(object->position, owner->position);

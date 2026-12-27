@@ -27,8 +27,8 @@ void hrugis_beam_init_pal(Moby *moby) {
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
-    moby->flags = moby->flags | 0x100;
+    moby->flags = moby->flags | MOBY_OWN_MATRIX;
     moby->scale = moby->pclass->scale * 4.1f;
     hero_info->shows_marker = 0;
-    moby->flags = moby->flags & 0xEFFF;
+    moby->flags = moby->flags & ~MOBY_IS_TARGET;
 }

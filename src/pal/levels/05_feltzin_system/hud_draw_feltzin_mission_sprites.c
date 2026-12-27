@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -42,23 +43,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_LABEL_Y(g_hud_scale_l05, g_label_mode)
 
 /* Draws HUD sprite `id` at (X, Y) in screen units. */
 #define HUD_SPRITE(id, color, X, Y, a, b, c)                                                        \
@@ -66,7 +51,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
         f32 x;                                                                                      \
         sprite = image_table_find(D_L05_001A904C + 0x8710, id);                                       \
         x = (f32)(X);                                                                               \
-        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), D_L05_001B2D84, 0.5f, 1), a, \
+        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)hud_label_y(sprite, (f32)(Y)), a, \
                       b, c);                                                                        \
     }
 
@@ -123,7 +108,7 @@ void hud_draw_feltzin_mission_sprites_pal(s32 first, s32 timed, s32 third, s32 f
             {
                 s32 textX = g_feltzin_hud_badge_x + 5;
 
-                text_draw_medium(textX, label_y((void *)textX, (f32)(g_feltzin_hud_badge_y + 2), g_hud_scale_l05, 0.5f, 1),
+                text_draw_medium(textX, hud_label_y((void *)textX, (f32)(g_feltzin_hud_badge_y + 2)),
                               0x80808080, text, 128);
             }
         timed_done:;

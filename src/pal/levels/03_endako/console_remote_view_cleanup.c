@@ -22,7 +22,7 @@ void console_remote_view_cleanup_pal(char *moby)
 
     hero_reset_carried_objects(0);
     g_hero.pack_disabled = 0;
-    moby_mark_table_entry_flagged(self->mission);
+    mission_set_done(self->mission);
     g_remote_view_done_flag = 1;
     /* Resident bytes shared by all programs, written at their constant addresses
        (retail's lui $at,0x1A; sb form), as in two_toggle_a_update.c. */

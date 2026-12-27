@@ -105,7 +105,7 @@ void entity_follow_platform(Moby *moby)
     char scratch[16];
 
     moby_transform_point_and_rotation_by_parent(moby, vars->platform, moby->position, moby->rot, moby->position, moby->rot);
-    if (moby->state == 9)
+    if (moby->state == GROUP_ENTITY_SLOWS_DOWN)
         moby_transform_point_and_rotation_by_parent(moby, vars->platform, vars->platform_rotation, scratch, vars->platform_rotation, scratch);
 }
 
@@ -161,7 +161,7 @@ void RideMobyBelow(Moby *moby)
             state->move.flags |= 0x100;
         }
     } else {
-        if (moby->state == 9 || moby->state == 11) {
+        if (moby->state == SIBERIUS_ENTITY_WAITS_FOR_GROUP || moby->state == 11) {
             coll_apply_push_to_object(moby, platform, state->platform_position, state->platform_rotation, moby->position, moby->rot);
         } else {
             moby_transform_point_and_rotation_by_parent(moby, platform, moby->position, moby->rot, moby->position, moby->rot);
@@ -169,9 +169,9 @@ void RideMobyBelow(Moby *moby)
         euler_rotation_basis(moby->rot_rows, moby->rot);
         mat_align_to_dir(moby->rot_rows, (state->platform) + 0xE0, 0);
         mat_get_euler_angles(moby->rot_rows, moby->rot);
-        if (moby->flags & 0x8000)
+        if (moby->flags & MOBY_MIRRORED)
             FastVecScale(moby->rot_rows[1], moby->rot_rows[1], -1.0f);
-        if (moby->behavior == 3) {
+        if (moby->behavior == SIBERIUS_ENTITY_WAS_HIT) {
             FastVecSub(rayStart, moby->position, (state->platform) + 0x10);
             vec_transform_by_object_or_given(state->platform, rayStart, rayStart, 0);
             rayStart[2] = state->floor_height;
@@ -222,7 +222,7 @@ void entity_launch_member_a(Moby *moby, int from_pos, int to_pos, int owner, int
     int random_value;
 
     moby_set_state(moby, 10, -1);
-    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     moby->collision = moby->pclass->collision;
     random_value = math_random_int_range(0x2D, 0x4B);
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
@@ -293,7 +293,7 @@ void entity_launch_member_b(Moby *moby, int from_pos, int to_pos, int owner, int
     int random_value;
 
     moby_set_state(moby, 8, -1);
-    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     moby->collision = moby->pclass->collision;
     random_value = math_random_int_range(0x2D, 0x4B);
     part_spawn_between_points_depth_push(moby, from_pos, to_pos, moby->rot, random_value, owner, flag);
@@ -318,7 +318,7 @@ void timed_trigger_slots_update(Moby *moby)
         for (i = 0; i < 8; i++) {
             if (target_ids[i] != -1) {
                 if (IsPointInCuboid(g_hero.motion.pos, *condition_ids) != 0) {
-                    moby_set_group_enabled(target_ids[i], 1);
+                    moby_switch_group(target_ids[i], 1);
                     target_ids[i] = -1;
                 }
             }

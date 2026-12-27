@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -67,8 +68,8 @@ void searchlight_update_us2(PrisonLight *object)
             break;
         if (object->update)
             part_spawn_spark_side(object);
-        if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
-            ui_show_help_short_l00_us2(GetLocalizedString(0x2F53), 240);
+        if (moby_get_hit(object, 0x10000, 0) || moby_is_switched_on(object)) {
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_MORE_TRASH_DETECTED), 240);
             moby_set_state(object, 2, -1);
         }
         if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
@@ -93,7 +94,7 @@ void searchlight_update_us2(PrisonLight *object)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
-            ui_show_help_short_l00_us2(GetLocalizedString(0x2F54), 240);
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_CRANE_CAM), 240);
             flags = object->flags;
             object->pending = 0;
             flags |= 0x41;

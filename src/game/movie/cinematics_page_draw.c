@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -28,15 +29,15 @@ int cinematics_page_draw(void) {
     gfx_draw_scaled_object_two_axes(r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, z);
     r = image_table_find(g_ui->images, 0xDD);
     gfx_draw_scaled_object_two_axes(r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, z);
-    text_draw_centered_small(0xB3, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(0x2E13), -1);
-    text_draw_centered_small(0x161, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0x2D4F), -1);
-    text_draw_centered_small(0xB5, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0x2D75), -1);
+    text_draw_centered_small(0xB3, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(TEXT_CINEMATICS), -1);
+    text_draw_centered_small(0x161, 0x177, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
+    text_draw_centered_small(0xB5, 0x177, 0x80F0F0F0ULL, GetLocalizedString(TEXT_SELECT), -1);
     menu_draw_scroll_arrows_and_frame();
     for (i = 0, y = 0x112; i < 5; i++, y += 20) {
         entry_index = i + g_movie_list_cursor - 2;
         if (entry_index < 0) entry_index += 33;
         if (entry_index >= 33) entry_index -= 33;
-        row_text = GetLocalizedString(g_movie_entries[entry_index][2] ? g_movie_entries[entry_index][0] : 0x2DC0);
+        row_text = GetLocalizedString(g_movie_entries[entry_index][2] ? g_movie_entries[entry_index][0] : TEXT_QUESTION_MARKS);
         if (i == 0 || i == 4) color = 0x10F0F0F0;
         else if (i == 1 || i == 3) color = 0x50F0F0F0;
         else {

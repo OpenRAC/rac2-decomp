@@ -57,7 +57,7 @@ void hero_lift_update(Moby *obj)
             {
                 float height = obj->position[2];
                 obj->update_dist = 255;
-                obj->flags |= 1;
+                obj->flags |= MOBY_HIDDEN;
                 data->homeZ = height;
                 data->wait = 30;
             }
@@ -95,7 +95,7 @@ void hero_lift_update(Moby *obj)
                 vec_scale_to_length(pos,obj->rot_rows[2],g_lift_path_offset);
                 FastVecSub(obj->position,obj->position,pos);
                 data->speed = PER_SEC(8);
-                obj->flags &= 0xFFFE;
+                obj->flags &= ~MOBY_HIDDEN;
                 PlayMobySound(1,0,obj);
                 if (obj->next_seq != 2) anim_start_blended(obj,2,10,5);
                 obj->state = 3;
@@ -111,7 +111,7 @@ void hero_lift_update(Moby *obj)
         }
         break;
     case 3:
-        if (flag_set_first_pending(obj)) PlayMobySound(1,0,obj);
+        if (moby_enters_state(obj)) PlayMobySound(1,0,obj);
         qzero_nc(g_hero.motion.velocity);
         qzero_nc(g_hero.motion.displacement);
         qzero_nc(g_hero.motion.resolved_velocity);

@@ -14,6 +14,8 @@
 #include "game/ui.h"
 #include "globals/hero_item_ease_entry.h"
 #include "structs/hero.h"
+#include "enums/cheat.h"
+#include "enums/item_id.h"
 extern Hero g_hero;
 
 extern void cam_scale_view_space_height(void *dst, void *src, float k);
@@ -144,7 +146,7 @@ void SpawnHeroItemMobies(void)
         int saved, i;
 
         if (!id) {
-            if (g_player_stats.unk_000[8] || (saved = g_menu_choice_table[0]) == 0)
+            if (g_player_stats.holds_wrench || (saved = g_menu_choice_table[0]) == 0)
                 id = 10;
             else
                 id = saved;
@@ -184,7 +186,7 @@ void SpawnHeroItemMobies(void)
         if (!id) {
             id = g_menu_choice_table[3];
             if (!id || id == 8 || id == 4) {
-                id = g_player_stats.unk_000[9] ? 3 : 2;
+                id = g_player_stats.has_thruster_pack ? 3 : 2;
                 if (id)
                     g_menu_choice_table[3] = id;
             }
@@ -200,7 +202,7 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[3].state = 2;
             HERO_ITEMS->slots[3].moby = moby;
             if (HERO_ITEMS->packDisabled)
-                moby->flags |= 0x41;
+                moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (!HERO_ITEMS->packDisabled && (HERO_ITEMS->slots[3].id == 3 || HERO_ITEMS->slots[3].id == 8)) {
                 tether_create_holder(0);
                 tether_create_holder(1);
@@ -219,13 +221,13 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[3].state = 2;
             HERO_ITEMS->slots[3].other = moby;
             if (HERO_ITEMS->packDisabled)
-                moby->flags |= 0x41;
+                moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
     }
 
     disabled = 0;
-    if (*(short *)((u8 *)&g_player_stats + 0x18) == 4 || *(unsigned char *)((u8 *)&g_player_stats + 0x49)
-        || *(unsigned char *)((u8 *)&g_player_stats + 0x42) || *(unsigned char *)((u8 *)&g_player_stats + 0x4B) || *(unsigned char *)((u8 *)&g_player_stats + 0x4A))
+    if (g_player_stats.armor == 4 || *(u8 *)&g_player_stats.cheats[9]
+        || *(u8 *)&g_player_stats.cheats[CHEAT_2] || *(u8 *)&g_player_stats.cheats[11] || *(u8 *)&g_player_stats.cheats[10])
         disabled = 1;
     if (HERO_ITEMS->slots[2].moby && disabled) {
         DeleteMoby(HERO_ITEMS->slots[2].moby);
@@ -243,7 +245,7 @@ void SpawnHeroItemMobies(void)
             slotMoby->draw_dist = 32;
             slotMoby->in_view = 1;
             slotMoby->light = (long long)HERO_ITEMS->heroMoby->light;
-            slotMoby->flags |= 2;
+            slotMoby->flags |= MOBY_NO_UPDATE;
             slotMoby->update = 0;
             if (((HeroItemMobyClass *)slotMoby->pclass)->flag)
                 slotMoby->metal_dist = 16;
@@ -254,8 +256,8 @@ void SpawnHeroItemMobies(void)
     }
 
     disabled = 0;
-    if (*(short *)((u8 *)&g_player_stats + 0x18) == 4 || *(unsigned char *)((u8 *)&g_player_stats + 0x49)
-        || *(unsigned char *)((u8 *)&g_player_stats + 0x42) || *(unsigned char *)((u8 *)&g_player_stats + 0x4B) || *(unsigned char *)((u8 *)&g_player_stats + 0x4A))
+    if (g_player_stats.armor == 4 || *(u8 *)&g_player_stats.cheats[9]
+        || *(u8 *)&g_player_stats.cheats[CHEAT_2] || *(u8 *)&g_player_stats.cheats[11] || *(u8 *)&g_player_stats.cheats[10])
         disabled = 1;
     if (disabled) {
         if (HERO_ITEMS->slots[1].moby) {
@@ -269,7 +271,7 @@ void SpawnHeroItemMobies(void)
     }
     if (!HERO_ITEMS->slots[1].moby && !disabled) {
         if (g_level_frame_count_l00[0] < 3)
-            HERO_ITEMS->slots[1].id = g_menu_choice_table[1] = (*(short *)((u8 *)&g_player_stats + 0x24));
+            HERO_ITEMS->slots[1].id = g_menu_choice_table[1] = g_player_stats.second_item;
         else
             HERO_ITEMS->slots[1].id = g_menu_choice_table[1];
         if (!HERO_ITEMS->slots[1].id)
@@ -298,7 +300,7 @@ void SpawnHeroItemMobies(void)
         }
     }
 
-    if (!HERO_ITEMS->slots[4].moby && *(unsigned char *)((u8 *)&g_player_stats + 0xFD)) {
+    if (!HERO_ITEMS->slots[4].moby && g_player_stats.items_owned[ITEM_MAPPER]) {
         Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(5)->object);
@@ -313,7 +315,7 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[4].state = 2;
         }
     }
-    if (!HERO_ITEMS->slots[4].other && *(unsigned char *)((u8 *)&g_player_stats + 0x12A)) {
+    if (!HERO_ITEMS->slots[4].other && g_player_stats.items_owned[ITEM_BOX_BREAKER]) {
         Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(50)->object);
@@ -326,7 +328,7 @@ void SpawnHeroItemMobies(void)
             HERO_ITEMS->slots[4].state = 2;
         }
     }
-    if (!HERO_ITEMS->slots[4].extra && *(unsigned char *)((u8 *)&g_player_stats + 0xFF)) {
+    if (!HERO_ITEMS->slots[4].extra && g_player_stats.items_owned[ITEM_ARMOR_MAGNETIZER]) {
         Moby *slotMoby;
 
         slotMoby = CreateMoby(ITEM_DEF(7)->object);
@@ -365,12 +367,12 @@ void hero_release_item_slot(int slot, int value)
     void (*callback)(char *);
 
     {
-        char *slotBase = g_hero_state_slot_chars + slot * 80;
+        Hero *slotBase = g_hero_state_slot_chars + slot * 80;
 
-        *(int *)(slotBase + 0x1234) = value;
-        if (*(int *)(slotBase + 0x1244) != 3) {
-            *(int *)(slotBase + 0x1244) = 3;
-            entry = *(char **)(slotBase + 0x1220);
+        *(int *)((u8 *)slotBase + 0x1234) = value;
+        if (*(int *)((u8 *)slotBase + 0x1244) != 3) {
+            *(int *)((u8 *)slotBase + 0x1244) = 3;
+            entry = *(char **)((u8 *)slotBase + 0x1220);
             if (entry != 0) {
                 if (*(unsigned char *)(entry + 0x20) != 254) {
                     if (*(unsigned char *)(entry + 0x20) != 253) {
@@ -383,19 +385,19 @@ void hero_release_item_slot(int slot, int value)
         }
     }
     {
-        char *slotBase = g_hero_state_slot_chars + slot * 80;
+        Hero *slotBase = g_hero_state_slot_chars + slot * 80;
 
-        entry = *(char **)(slotBase + 0x1220);
-        *(int *)(slotBase + 0x1244) = 0;
-        *(int *)(slotBase + 0x1248) = 0;
+        entry = *(char **)((u8 *)slotBase + 0x1220);
+        *(int *)((u8 *)slotBase + 0x1244) = 0;
+        *(int *)((u8 *)slotBase + 0x1248) = 0;
         if (entry != 0) {
             DeleteMoby(entry);
-            *(char **)(slotBase + 0x1220) = 0;
+            *(char **)((u8 *)slotBase + 0x1220) = 0;
         }
-        entry = *(char **)(slotBase + 0x1224);
+        entry = *(char **)((u8 *)slotBase + 0x1224);
         if (entry != 0 && slot != 3) {
             DeleteMoby(entry);
-            *(char **)(slotBase + 0x1224) = 0;
+            *(char **)((u8 *)slotBase + 0x1224) = 0;
         }
     }
 }
@@ -450,13 +452,13 @@ void UpdateHeroSlotCallbacks(void)
             case 2:
                 ++*(int *)(slot + 0x1240);
                 ApplyHeroEquipmentRequest(i);
-                if ((entry->anim_flags & 2) && entry->next_seq == 0
+                if ((entry->anim_flags & MOBY_ANIM_ENDED) && entry->next_seq == 0
                     && ((u8 *)entry->pclass)[0xC] >= 2)
                     anim_start_blended(entry, 1, 0, 2);
                 break;
             case 3:
                 ++slot[0x123B];
-                if ((entry->anim_flags & 2) || i == 1 || i == 0)
+                if ((entry->anim_flags & MOBY_ANIM_ENDED) || i == 1 || i == 0)
                     hero_release_item_slot(i, g_play_frame_count_l00[0] + 2);
                 break;
             }
@@ -572,7 +574,7 @@ extern int g_current_map_index[] __attribute__((sda));
 extern int g_play_counter_total[] __attribute__((sda));
 extern int g_slot_play_counters[] __attribute__((sda));
 extern int g_map_play_counts[];
-extern unsigned char g_moby_group_flags[][16];
+extern unsigned char g_saved_mission_flags[][16];
 extern int g_play_counters[][16];
 extern void level_clear_entry_top_bits(void);
 
@@ -598,7 +600,7 @@ void hero_record_play_counters(void)
         if (g_level_frame_count_l00[0] >= threshold) {
             int level = g_current_map_index[0];
             int slot = ((Hero *)g_hero_state_byte_view)->last_area_mission;
-            if ((g_moby_group_flags[level][slot] & 0x80) == 0)
+            if ((g_saved_mission_flags[level][slot] & 0x80) == 0)
                 g_play_counters[level][slot & 0xF]++;
         }
         g_slot_play_counters[((Hero *)g_hero_state_byte_view)->last_area_mission & 0xF]++;
@@ -608,9 +610,8 @@ void hero_record_play_counters(void)
     ((Hero *)g_hero_state_byte_view)->fall_fade_pending = 1;
 }
 
-/* tests the signed short identifier at offset 0xaa of a nonnull object against 71 */
-/* Tells whether a game object exists and is of class 71. */
-s32 moby_is_class_71(Moby *object) {
+/* Tells whether a moby is the wrench. */
+s32 moby_is_wrench(Moby *object) {
  if(object==0) return 0;
  return object->oclass==MOBY_CLASS_WRENCH;
 }

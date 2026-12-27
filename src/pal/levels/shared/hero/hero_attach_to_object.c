@@ -40,7 +40,7 @@ void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
     g_hero.capsule_top = g_hero.capsule_top_target;
     g_hero.capsule_bottom = g_hero.capsule_bottom_target;
     current = g_hero.moby;
-    current->flags |= 6;
+    current->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
     g_hero.anim_speed = 1.0f;
     g_hero.anim_frame_rate = 1.0f;
     hero_clear_queued_anim();

@@ -206,7 +206,7 @@ after_rebound:
             moby_queue_knockback_for_nodes(actor, &scratch, g_nearby_mobys_l00, hits, 0, 0x830000, 3, 2,
                           (&g_weapon_table_l00[g_item_slot_to_record[ITEM_VISIBOMB]])->damage, 1, 1);
         }
-        actor->flags |= 1; state->speed = 0.02f;
+        actor->flags |= MOBY_HIDDEN; state->speed = 0.02f;
         state->input_x *= 0.01f;
         if (state->timer >= 0xB9B) state->timer = -100;
         else state->timer = -1;

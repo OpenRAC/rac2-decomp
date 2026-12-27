@@ -1,10 +1,12 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "game/text.h"
 #include "game/render.h"
 
 /* race_draw_title_box_us2 (USA v2.00, levels 4 and 11): draws a framed menu box titled
    0xA41, a highlight bar sized to the width of label 0x2DC2 (at least the box width), and
-   that label centred below it. The coordinates go through the menu_coord and label_y
+   that label centred below it. The coordinates go through the hud_scale_y_with and hud_label_y_with
    helpers, whose display-mode tests have no effect on the result. The bar's scale is read
    twice, once into s2 before the edges are computed, as retail loads it there. */
 
@@ -22,33 +24,9 @@ typedef struct {
 } MenuBox;
 
 extern int g_race_hud_mode __attribute__((sda));
-static __inline__ int menu_coord(float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = scale * value + half;
-    int result = (int)scaled;
+HUD_SCALE_Y_WITH(g_race_hud_mode)
 
-    if (result != 0 && mode == active)
-        scaled = 1.0f;
-    return result;
-}
-
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_LABEL_Y_WITH(g_race_hud_mode)
 
 void race_draw_title_box_us2(void) {
     MenuBox box;
@@ -59,26 +37,26 @@ void race_draw_title_box_us2(void) {
     bx = 222.0f;
     on = 1;
     s = g_hud_scale_l04;
-    FontSetWindow(&box, menu_coord(bx, s, half, on), menu_coord(479.0f, s, half, on), 44, 468, 256, menu_coord(299.0f, s, half, on), 16, 3);
+    FontSetWindow(&box, hud_scale_y_with(bx, s, half, on), hud_scale_y_with(479.0f, s, half, on), 44, 468, 256, hud_scale_y_with(299.0f, s, half, on), 16, 3);
     kx = 263.0f;
     box.flags |= 4;
-    text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(0xA41), -1);
-    w = text_measure_width_second_set(GetLocalizedString(0x2DC2), -1);
+    text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(TEXT_HOVERBIKE_CONTROLS), -1);
+    w = text_measure_width_second_set(GetLocalizedString(TEXT_ZOOMS), -1);
     if (w < box.width)
         w = box.width;
     center = g_screen_width >> 1;
     s2 = g_hud_scale_l04;
     left = center - (w >> 1) - g_box_margin;
     right = center + (w >> 1) + g_box_margin;
-    x1 = menu_coord(kx, s2, half, on);
+    x1 = hud_scale_y_with(kx, s2, half, on);
     ky = 371.0f;
-    y1 = menu_coord(ky, s2, half, on);
+    y1 = hud_scale_y_with(ky, s2, half, on);
     gfx_draw_rounded_box(x1, y1, left, right, 96, 0x60442D00);
     s = g_hud_scale_l04;
-    hud_draw_box_frame_us2(96, 0x55F0C070, (float)menu_coord(kx, s, half, on), (float)menu_coord(ky, s, half, on), (float)left, (float)right);
+    hud_draw_box_frame_us2(96, 0x55F0C070, (float)hud_scale_y_with(kx, s, half, on), (float)hud_scale_y_with(ky, s, half, on), (float)left, (float)right);
     box.flags &= ~4;
-    text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(0xA41), -1);
+    text_draw_window_medium(&box, (int)0x80F0F0F0, GetLocalizedString(TEXT_HOVERBIKE_CONTROLS), -1);
     x4 = g_screen_width / 2;
-    y4 = label_y((void *)x4, 349.0f, g_hud_scale_l04, half, on);
-    text_draw_centered_medium(x4, y4, (int)0x80F0F0F0, GetLocalizedString(0x2DC2), -1);
+    y4 = hud_label_y_with((void *)x4, 349.0f, g_hud_scale_l04, half, on);
+    text_draw_centered_medium(x4, y4, (int)0x80F0F0F0, GetLocalizedString(TEXT_ZOOMS), -1);
 }

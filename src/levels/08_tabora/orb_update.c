@@ -1,10 +1,11 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "pvars/orb.h"
 #include "structs/hero.h"
-#include "enums/item_id.h"
 #include "game/audio.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -12,15 +13,16 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "game/render.h"
+#include "enums/skill_point.h"
 
 extern CheckpointState g_level_state_l08;
 extern CheckpointState g_level_checkpoint_l08;
-extern char g_moby_group_flags[];
-extern char g_moby_nibble_table[];
+extern char g_saved_mission_flags[];
+extern char g_moby_kill_counts[];
 extern u8 g_mission_flags_l08[] MACRO_ADDR;
 extern int g_current_map_index;
-extern u16 g_orb_counter;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u16 g_crystals;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l08 __attribute__((sda));
 extern float g_orb_pickup_distance __attribute__((sda)), g_orb_fly_speed_near __attribute__((sda)), g_orb_fly_speed_far __attribute__((sda));
 extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute__((sda)), g_orb_shrink_rate __attribute__((sda));
@@ -70,29 +72,29 @@ void orb_update(Moby *moby) {
             g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_QUICKSAND ||
             g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
             snd_play_from_class_bank(3,0,moby,0x96A);
-            g_orb_counter++;
+            g_crystals++;
             if ((*(char * *)((char *)((vars))+4))) {
                 g_level_state_l08.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
                 if ((*(u8 *)((char *)((vars->flag_owner))+0xB0)) == 0xFF ||
                     (!(g_mission_flags_l08[(*(u8 *)((char *)((vars->flag_owner))+0xB0))] & 0x80) &&
-                     ((*(u8 *)((char *)g_moby_group_flags+((*(u8 *)((char *)((vars->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
+                     ((*(u8 *)((char *)g_saved_mission_flags+((*(u8 *)((char *)((vars->flag_owner))+0xB0))+(g_current_map_index<<4)))) & 0x80)))
                     g_level_checkpoint_l08.mobys.gone[(*(short *)((char *)((vars->flag_owner))+0xB2))] = (*(u8 *)((char *)((vars->flag_owner))+0xB0))+2;
                 {
                     u16 flag_index = (*(u16 *)((char *)((vars->flag_owner))+0xB2));
                     if (flag_index & 1) {
-                        u8 *flag_bits = (u8 *)g_moby_nibble_table + (((short)flag_index >> 1) + (g_current_map_index << 10));
+                        u8 *flag_bits = &KILL_COUNT_BYTE(flag_index);
                         if (((*flag_bits >> 4) & 7) != 7) *flag_bits += 0x10;
                     } else {
-                        u8 *flag_bits = (u8 *)g_moby_nibble_table + (((short)flag_index >> 1) + (g_current_map_index << 10));
+                        u8 *flag_bits = &KILL_COUNT_BYTE(flag_index);
                         if ((*flag_bits & 7) != 7) ++*flag_bits;
                     }
                 }
             }
             DeleteMoby(moby);
-            if (!level_get_saved_count() && !g_item_enabled_flags[ITEM_MAPPER]) {
-                g_item_enabled_flags[ITEM_MAPPER] = 1;
+            if (!level_get_saved_count() && !g_skill_points[SKILL_POINT_HEAL_YOUR_CHI]) {
+                g_skill_points[SKILL_POINT_HEAL_YOUR_CHI] = 1;
                 snd_play_from_global_bank(1,0,0);
-                msg_box_show_short_text_id(0x1233,-1);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l08 = 1;
             }
         } else gfx_draw_glowing_spark_rings(moby);

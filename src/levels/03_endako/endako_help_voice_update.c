@@ -39,7 +39,7 @@ extern u32 g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index;
 extern int g_level_frame_count_l03 __attribute__((nosda));
 extern PlayerBolts g_player_bolts __attribute__((sda));
-extern u8 g_help_voice_suppress_flags[] __attribute__((sda));
+extern u8 g_unlocked_feltzin_system[] __attribute__((sda));
 extern void endako_boss_start_area_objects(void *);
 extern void subtitle_begin_close(void);
 extern int level_count_active_entries(void);
@@ -55,7 +55,7 @@ void endako_help_voice_update(Moby *moby) {
     case 0:
         moby->update_dist = 0xFF;
         vars->unk_74 = 0;
-        if (g_player_bolts.map_data_set) {
+        if (g_player_bolts.has_swingshot) {
             if (!g_game_flag_table[PROGRESS_ENDAKO_START_PASSED]) {
                 Cuboid *reset_point;
                 state_set_flag_one();
@@ -63,7 +63,7 @@ void endako_help_voice_update(Moby *moby) {
                 hero_reset_position_and_direction(reset_point->position,reset_point->rotation,0,1);
                 moby_handle_request_slot_state(13);
             }
-            if (g_player_bolts.map_data_set) {
+            if (g_player_bolts.has_swingshot) {
                 for(id_cursor=g_moby_group_lists_l03[vars->condition_list];
                     (vars->condition_list&255)!=255 && vars->condition_list<=g_moby_group_count_l03 && id_cursor &&
                     ((id_cursor != 0 && (short)id_cursor[-1]>=0) || id_cursor==g_moby_group_lists_l03[vars->condition_list]); id_cursor++) {
@@ -81,7 +81,7 @@ void endako_help_voice_update(Moby *moby) {
         if (!g_game_flag_table[PROGRESS_ENDAKO_BOSS_SEEN] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_4C) && req_push_queue(&g_request_queue_l03,0x34)) {
             req_launch_queued(&g_request_queue_l03);
             g_game_flag_table[PROGRESS_ENDAKO_BOSS_SEEN]=1;
-            game_set_stored_value_pair(endako_boss_start_area_objects,moby);
+            cutscene_set_end_callback(endako_boss_start_area_objects,moby);
         }
         if (!g_hero.vehicle_mode && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08)) {
             if (fast_dec_word_timer(&vars->timer)) {
@@ -149,7 +149,7 @@ void endako_help_voice_update(Moby *moby) {
                 if (!seen) subtitle_request_voice_line(0x9C9,0x20);
             }
         }
-        if(!g_player_bolts.keep_progress_restart_count && g_level_frame_count_l03>0 && !(g_level_frame_count_l03&0x7F) && !g_help_voice_suppress_flags[0] && !level_count_active_entries()) {
+        if(!g_player_bolts.challenge_mode_count && g_level_frame_count_l03>0 && !(g_level_frame_count_l03&0x7F) && !g_unlocked_feltzin_system[0] && !level_count_active_entries()) {
             u32 count = g_subtitle_history[138].count;
             if (count < 3) {
                 if (!count && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_78)) subtitle_request_voice_line(0xA33,0x8A);

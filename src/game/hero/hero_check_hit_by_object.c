@@ -72,7 +72,7 @@ void hero_check_hit_by_object(Moby *self)
                         snd_resume_music_stream();
                 }
                 if (player->group != MOBY_NO_GROUP)
-                    moby_set_byte_on_group(player->group, player->command);
+                    moby_set_group_command(player->group, player->command);
             }
             vars->has_landed = 0;
         } else {
@@ -359,7 +359,7 @@ void hero_check_under_falling_object(Moby *self)
                                 snd_resume_music_stream();
                         }
                         if (player->group != MOBY_NO_GROUP)
-                            moby_set_byte_on_group(player->group, player->command);
+                            moby_set_group_command(player->group, player->command);
                     }
                 }
                 vars->has_burst = 0;

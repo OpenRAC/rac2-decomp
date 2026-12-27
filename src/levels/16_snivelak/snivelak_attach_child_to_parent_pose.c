@@ -96,7 +96,7 @@ void snivelak_switch_fly_hover_state(Moby *moby)
             vars->has_started = 0;
             vars->last_state = moby->state;
             vars->last_behavior = moby->behavior;
-            moby_set_state(moby, 0x10, 4);
+            moby_set_state(moby, SNIVELAK_DROPS, SNIVELAK_IN_AIR);
         }
     } else {
         hero = &g_hero;
@@ -131,7 +131,7 @@ s32 snivelak_boss_update(Moby *moby)
         if (vars->third_part_lost != 0)
             vars->highest_z = moby->position[2] + 300.0f;
         vars->reaction.state = 8;
-        vars->reaction.behavior = 3;
+        vars->reaction.behavior = SNIVELAK_CRAFT_WAS_HIT;
         vars->reaction.bounce = 0.15f;
         vars->path_point = 0;
         vars->reaction.radius = 0.5f;
@@ -153,7 +153,7 @@ s32 snivelak_boss_update(Moby *moby)
         vars->move.max_slope = DEG(90);
         vars->move.walk_angle = DEG(89);
         moby_set_controller_speed_limits(moby, speedA, speedB, DEG_PER_SEC(6), PER_SEC(DEG(720)));
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, 1, SNIVELAK_CRAFT_IS_CALM);
         if (moby->next_seq != 0)
             anim_start_blended(moby, 0, 0, 0);
         vars->info.look_range = FloatToInt(17.0f);
@@ -186,7 +186,7 @@ s32 snivelak_boss_update(Moby *moby)
     if ((float)vars->info.max_health * 0.33f <= damage || vars->info.health <= 0.0f) {
         if (moby->next_seq != 4)
             anim_start_blended(moby, 4, 0, 3);
-        moby_set_state(moby, 9, 3);
+        moby_set_state(moby, 9, SNIVELAK_CRAFT_WAS_HIT);
     }
     if (vars->info.morph == 2) {
         DeleteMoby(vars->created);
@@ -216,7 +216,7 @@ void snivelak_part_update(Moby *moby)
     state = moby->pvars;
     if (state->has_started != 0)
         moby_bob_along_sine_wave(moby);
-    if (moby->behavior != 0) {
+    if (moby->behavior != SNIVELAK_IS_NOT_STARTED) {
         if (g_hero.motion.pos[2] > 118.0f && *(s16 *)(g_camera_state_ptr_l16 + 0x86) == 0) {
             rate = 0.003f;
             follow_camera_set_distance(0, g_snivelak_camera_distance, rate);

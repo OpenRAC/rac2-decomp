@@ -41,7 +41,7 @@ extern void gfx_register_final_draw_callback(void (*)(void), int);
 /* Retail passes the object in $a0; the matched body does not read it. */
 extern void EmitParticlesBeforeCamera_pal(char *);
 extern char *part_spawn_mode_effect_object_pal(char *);
-extern void help_show_message_for_id_pal(int);
+extern void item_show_message_pal(int);
 
 /* Steps the object preview through its eight states: wait for the subtitle
    owner (at most 181 frames), set up the camera and the object, show it,
@@ -80,7 +80,7 @@ void UpdateObjectPreviewSequence_pal(void)
             tangent = sine / FastCos(angle);
             g_fov_tangent = tangent;
             UpdateViewContext();
-            object->flags &= ~0x41;
+            object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         } else {
             gfx_register_final_draw_callback(shop_draw_preview_fade_overlay, 0);
         }
@@ -145,7 +145,7 @@ void UpdateObjectPreviewSequence_pal(void)
             shop_setup_preview_object();
             g_object_preview_state.object = 0;
             menu_advance_chain_entry(g_object_preview_state.item);
-            help_show_message_for_id_pal(g_object_preview_state.item);
+            item_show_message_pal(g_object_preview_state.item);
             if (g_object_preview_state.spin)
                 moby_handle_request_slot_state(g_object_preview_state.item);
             g_object_preview_state.state = 7;

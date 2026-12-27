@@ -54,7 +54,7 @@ void UpdateGroupLauncher(Moby *moby)
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             moby->rot[0] = 0;
             moby->rot[1] = 0;
             zero = moby->rot[0];
@@ -85,7 +85,7 @@ void UpdateGroupLauncher(Moby *moby)
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             moby->rot[0] = 0;
             moby->rot[1] = 0;
             moby->position[2] = vars->restHeight;
@@ -123,7 +123,7 @@ void UpdateGroupLauncher(Moby *moby)
         }
         break;
     case 4:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vec_clear_128(vars);
             vec_clear_128(moby->rot);
             moby->position[2] = vars->restHeight;

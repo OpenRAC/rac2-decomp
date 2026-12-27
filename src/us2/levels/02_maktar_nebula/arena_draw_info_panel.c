@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/moby.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "game/text.h"
@@ -71,15 +72,15 @@ void arena_draw_info_panel_us2(Moby *actor) {
     FontSetWindow(rect, boxX, boxY, g_font_window_param_a_2_l02, g_font_window_param_b_2_l02, g_font_window_flags_a_2_l02, boxHeight,
                   g_font_window_param_c_2_l02, 3);
     if (state->selected_challenge == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] < 2) {
-        text = (char *)GetLocalizedString(0x2DDC);
+        text = (char *)GetLocalizedString(TEXT_WEAPONS_HELP);
         text_draw_window_large(rect, g_text_window_large_param_2_l02, text, strlen(text));
     } else {
-        text = (char *)GetLocalizedString(0x2DF8);
-        msg = (char *)GetLocalizedString(0x2DF4);
+        text = (char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION_PAL);
+        msg = (char *)GetLocalizedString(TEXT_FORMAT_CARD_QUESTION);
         sprintf(lineBuf, g_str_text_format, text, state->score, msg);
         text_draw_window_large(rect, g_text_window_large_param_2_l02, lineBuf, strlen(lineBuf));
     }
-    text = (char *)GetLocalizedString(0x2DDD);
+    text = (char *)GetLocalizedString(TEXT_GADGETS_HELP);
     {
         float half = 0.5f;
         int one = 1;

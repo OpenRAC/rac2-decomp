@@ -7,7 +7,7 @@
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-extern u8 g_moby_update_inhibit_flag[] __attribute__((sda));
+extern u8 g_visited_tabora[] __attribute__((sda));
 extern s32 g_boss_counter __attribute__((sda));
 extern s32 g_boss_active_flag __attribute__((sda));
 extern f32 g_boss_default_param __attribute__((sda));
@@ -25,8 +25,8 @@ void UpdatePhasedDamageState_pal(Moby *moby)
     f32 damage, scale;
 
     if (moby->state == 0) {
-        if (g_moby_update_inhibit_flag[0]) {
-            moby_set_state(moby, 1, 2);
+        if (g_visited_tabora[0]) {
+            moby_set_state(moby, SIBERIUS_BOSS_WAITS, 2);
             DeleteMoby(moby);
             return;
         }
@@ -37,14 +37,14 @@ void UpdatePhasedDamageState_pal(Moby *moby)
         part = CreateMoby(0xD41);
         if (part) {
             moby_init_child_from_parent(part, moby);
-            part->flags |= 0x400;
+            part->flags |= MOBY_HAS_SHADOW;
             vars->main_part = part;
         }
         part = CreateMoby(MOBY_CLASS_UNKNOWN_THIEFS_WEAPON);
         if (part) {
             moby_init_child_from_parent(part, moby);
             vars->child = part;
-            part->flags |= 0x100;
+            part->flags |= MOBY_OWN_MATRIX;
         }
         if (vars->info.max_health == 0) {
             vars->info.max_health = 100;
@@ -58,12 +58,12 @@ void UpdatePhasedDamageState_pal(Moby *moby)
             s32 active = g_boss_active_flag;
 
             moby->pclass->type = 5;
-            moby->flags |= 0x5000;
+            moby->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
             if (active)
                 g_boss_counter++;
         }
         g_boss_active_flag = 0;
-        moby_set_state(moby, 1, 2);
+        moby_set_state(moby, SIBERIUS_BOSS_WAITS, 2);
         boss_reset_with_children(moby);
     }
     vars->info.aim_height = g_boss_default_param;
@@ -95,9 +95,9 @@ void UpdatePhasedDamageState_pal(Moby *moby)
             if (vars->health_goal < 0.0f)
                 vars->health_goal = 0.0f;
             if (moby->behavior == 0)
-                moby_set_state(moby, 10, -1);
+                moby_set_state(moby, SIBERIUS_BOSS_LAUGHS, -1);
             else
-                moby_set_state(moby, 12, -1);
+                moby_set_state(moby, SIBERIUS_BOSS_IS_HIT, -1);
         }
     }
     moby->hit_slot = 255;

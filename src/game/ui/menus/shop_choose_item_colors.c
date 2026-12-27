@@ -9,7 +9,7 @@
 
 extern unsigned int g_item_level_colors[4] __attribute__((sda));
 extern unsigned int g_item_short_set_colors[2] __attribute__((sda));
-extern int menu_count_chain_entries_after_head(int);
+extern int weapon_count_levels(int);
 
 /* Items 12, 14, 17, 18 and 53, which use the two-entry colour table. */
 static __inline__ int itemInShortSet(int item)
@@ -24,7 +24,7 @@ static __inline__ int itemInShortSet(int item)
 static __inline__ int itemCountReached(int item)
 {
     if (g_weapon_table[g_item_slot_to_record[item]].is_weapon) {
-        int count = menu_count_chain_entries_after_head(item);
+        int count = weapon_count_levels(item);
         if (count >= 2 || (count == 1 && itemInShortSet(item))) return 1;
     }
     return 0;
@@ -61,8 +61,8 @@ void shop_choose_item_colors(int item, unsigned int *first, unsigned int *second
         if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level >= 2)
             *value = g_item_level_colors[g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level - 2];
     }
-    if (g_weapon_table[g_item_slot_to_record[item]].is_weapon && menu_count_chain_entries_after_head(item) > 0) {
-        if (flag_is_byte_set() && itemCountReached(item)) {
+    if (g_weapon_table[g_item_slot_to_record[item]].is_weapon && weapon_count_levels(item) > 0) {
+        if (is_challenge_mode() && itemCountReached(item)) {
             if (itemLevelReached(item)) {
                 *first = 0x60664088;
                 *second = 0x606600D8;

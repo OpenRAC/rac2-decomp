@@ -58,7 +58,7 @@ void group_entity_base_update(Moby *moby)
         vars->info.aim_height = 0;
         qcopy(vars->goal_offset, moby->position);
         if (vars->was_hit)
-            moby_set_state(moby, 1, 0);
+            moby_set_state(moby, GROUP_ENTITY_FOLLOWS_GROUP, GROUP_ENTITY_IS_CALM);
         else {
             moby->collision = 0;
             moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

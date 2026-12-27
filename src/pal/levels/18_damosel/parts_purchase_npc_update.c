@@ -1,6 +1,7 @@
 /* parts_purchase_npc_update_pal, the PAL copy of UpdatePartsPurchaseNpc: the same C, where the timers and fades take the 50 Hz scale,
    the text ids become 0x132B to 0x132D, and the two blend calls take speed and blend times 1.44f. */
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "structs/pad.h"
@@ -44,7 +45,7 @@ extern RequestQueue g_request_queue_l18;
 extern u8 g_game_flag_table[];
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
-extern u8 g_mover_trigger_flag;
+extern u8 g_has_hypnomatic;
 extern u8 g_purchase_level_index NOT_SDA;
 extern u8 g_cheats;
 extern int g_current_game_mode_l18;
@@ -65,7 +66,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
     moby_reset_matching_effects(obj);
     switch ((*(&obj->state))) {
     case 0:
-        if (g_mover_trigger_flag)
+        if (g_has_hypnomatic)
             goto remove_object;
         if (g_object_state_flags_h & 0x10000)
             moby_set_state(obj, 3, -1);
@@ -84,13 +85,13 @@ void parts_purchase_npc_update_pal(Moby *obj)
         g_weapon_wheel_slot_seven_l18[1] = 1;
         if (g_current_game_mode_l18 == GAME_MODE_CUTSCENE) {
             (*(&obj->in_view)) = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             hero_reset_position_and_direction(g_cuboids_l18 + state->cuboid_index * 128 + 0x30,
                               g_cuboids_l18 + state->cuboid_index * 128 + 0x70, 0, 1);
             (*(&obj->in_view)) = 1;
-            obj->flags &= 0xFFFE;
+            obj->flags &= ~MOBY_HIDDEN;
             g_weapon_wheel_slot_seven_l18[1] = 0;
             moby_set_state(obj, 3, -1);
         }
@@ -133,14 +134,14 @@ void parts_purchase_npc_update_pal(Moby *obj)
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l18, 0x91)) {
                 req_launch_queued(&g_request_queue_l18);
                 moby_set_state(obj, 6, -1);
-                moby_mark_table_entry_flagged((*(&obj->mission)));
+                mission_set_done((*(&obj->mission)));
             }
         }
         break;
     case 6:
         if (g_current_game_mode_l18 == GAME_MODE_CUTSCENE) {
             (*(&obj->in_view)) = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         {
             unsigned int timer = obj->state_time;
@@ -151,18 +152,18 @@ void parts_purchase_npc_update_pal(Moby *obj)
                 if (!game_is_either_mode_two()) {
                     g_weapon_wheel_slot_seven_l18[1] = 0;
                     (*(&obj->in_view)) = 1;
-                    obj->flags &= 0xFFFE;
-                    if (!g_mover_trigger_flag) {
+                    obj->flags &= ~MOBY_HIDDEN;
+                    if (!g_has_hypnomatic) {
                         g_player_bolts -= (&g_weapon_table_l18[g_purchase_level_index])->price;
                         module_call_table_handler(150);
                         if (state->unk_124 != -1)
                             (*((u8 *)(g_moby_pool_start_l18 + state->unk_124 * 256) + 0xBC)) = 1;
-                        help_unlock_entry(55);
+                        give_item(55);
                         moby_handle_request_slot_state(55);
                     }
                     moby_set_state(obj, 7, -1);
                     (*(&obj->in_view)) = 0;
-                    obj->flags |= 1;
+                    obj->flags |= MOBY_HIDDEN;
                 }
             }
         }
@@ -172,7 +173,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
         unsigned int elapsed = timer++;
         obj->state_time = timer;
         if (elapsed >= 34) {
-            msg_box_show_short_text_id(0x1231, -1);
+            msg_box_show_short_text_id(TEXT_YOU_GOT_THE_HYPNOMATIC, -1);
             subtitle_request_voice_line(0xA11, 0x68);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);

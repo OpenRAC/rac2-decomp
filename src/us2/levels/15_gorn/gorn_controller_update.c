@@ -145,7 +145,7 @@ void gorn_controller_update_us2(Moby *moby)
         else
             g_gorn_cutscene_active_flag = 0;
         if (g_hero.moby != 0)
-            g_hero.moby->flags |= 0x41;
+            g_hero.moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         /* fall through */
     case 1: {
         /* One 1 for the stores and the test below: literal 1s compile differently. */
@@ -154,7 +154,7 @@ void gorn_controller_update_us2(Moby *moby)
         space_pick_attacking_kind();
         subtitle_set_offset((s32)(g_hud_scale_l15 * -230.0f + 0.5f), 2);
         if (!g_gorn_hud_first_flag) {
-            moby_set_flag_bit(&g_moby_pool_start_l15[vars->moby], 1);
+            moby_switch(&g_moby_pool_start_l15[vars->moby], 1);
             g_gorn_hud_first_flag = on;
             g_gorn_message_counter = 0;
         }

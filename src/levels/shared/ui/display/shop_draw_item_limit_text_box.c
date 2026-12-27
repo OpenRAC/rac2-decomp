@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/font_window.h"
 #include "game/text.h"
 #include "game/render.h"
@@ -34,10 +35,10 @@ void shop_draw_item_limit_text_box(void) {
     if (g_bolt_count >= g_vendor_menu_state_l00.rows.ship_parts[index].price) {
         copy.flags = 1;
         copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
-        text_draw_window_medium(&copy, 0x80F0F0F0ULL, GetLocalizedString(0x1129), -1);
+        text_draw_window_medium(&copy, 0x80F0F0F0ULL, GetLocalizedString(TEXT_PURCHASE), -1);
     } else {
         copy.flags = 1;
         copy.y = (short)((float)(copy.top + 60) * scale + 0.5f);
-        text_draw_window_medium(&copy, 0x80F0F0F0ULL, GetLocalizedString(0x1128), -1);
+        text_draw_window_medium(&copy, 0x80F0F0F0ULL, GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
     }
 }

@@ -2,6 +2,8 @@
  * 0x2F3A/0x2F3B become 0x2DD0/0x2DD1, case 5 also tests *(int *)g_hero.health.hp, and two callees take v2.00's
  * names. */
 #include "common.h"
+#include "enums/text_id.h"
+#include "missions.h"
 #include "structs/vector.h"
 #include "units.h"
 #include "structs/voice.h"
@@ -23,7 +25,7 @@ typedef struct {
     float angle, angular_speed; int counter, timer; u8 pad30[16];
     int flags, sound; float amount;
 } ObjectState;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_spherical_world_l16 MACRO_ADDR;
@@ -60,7 +62,7 @@ void rotating_group_update_us2(Moby *object)
     switch (object->state) {
     case 0: {
         float speed;
-        if (g_moby_group_flags[object->mission+g_current_map_index*16]&0x80) goto remove;
+        if (MISSION_IS_DONE(object->mission)) goto remove;
         object->update_dist=255;
         object->draw_dist=0x113;
         object->flags|=MOBY_TAKES_HITS;
@@ -139,13 +141,13 @@ void rotating_group_update_us2(Moby *object)
             if (count!=0) {
                 char *format=g_str_moby_format;
                 char *text=message;
-                string=GetLocalizedString(0x2DD0);
+                string=GetLocalizedString(TEXT_LOCAL_MAP);
                 sprintf(text,format,string,count);
                 string=text;
                 moby_set_state(object,4,-1);
                 ui_show_help_short_l00_us2(string,180);
             } else {
-                string=GetLocalizedString(0x2DD1);
+                string=GetLocalizedString(TEXT_BLAST_OFF);
                 ui_show_help_short_l00_us2(string,180);
                 moby_set_state(object,5,-1);
             }
@@ -162,7 +164,7 @@ remove:
         break;
     case 5:
         if (fast_dec_word_timer(&state->timer)) {
-            if (object->mission!=MISSION_NONE && g_hero.health.hp!=0) moby_mark_table_entry_flagged(object->mission);
+            if (object->mission!=MISSION_NONE && g_hero.health.hp!=0) mission_set_done(object->mission);
             DeleteMoby(object);
             return;
         }

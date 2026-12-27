@@ -126,7 +126,7 @@ extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
 extern u16 g_arena_flag_word NOT_SDA;
 extern s32 g_level_frame_count_l11 __attribute__((sda));
-extern u8 g_inventory_have_flags[0x38] __attribute__((sda));
+extern u8 g_has_levitator[0x38] __attribute__((sda));
 extern s32 g_arena_active_l11[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
@@ -142,7 +142,7 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
     if (object->state != 1) {
         return;
     }
-    if (g_inventory_have_flags[0]) {
+    if (g_has_levitator[0]) {
         trigger_subtitle_in_cuboid_pal(0x9FF, 0x56, 3, state->unk_04, -1);
     }
     if (g_arena_active_l11[0] != 0 && g_level_frame_count_l11 >= 3) {
@@ -156,10 +156,10 @@ void joba_subtitle_triggers_update_pal(Moby *object) {
             }
         }
     }
-    if (g_inventory_have_flags[0x2E]) {
+    if (g_has_levitator[0x2E]) {
         trigger_subtitle_in_cuboid_pal(0xA03, 0x5A, 0, state->unk_0C, -1);
     }
-    if (g_inventory_have_flags[0xB]) {
+    if (g_has_levitator[0xB]) {
         if (g_arena_flag_word == 0) {
             if (fast_dec_word_timer(&state->timer_10) != 0) {
                 subtitle_request_voice_line_pal(0xA3D, 0x94);

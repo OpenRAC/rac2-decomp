@@ -78,7 +78,7 @@ Moby *dark_sheep_spawn_from_object(Moby *self) {
         }
         vars->rate = rate;
         vars->f60 = -1;
-        if (m->flags & 0x1000) {
+        if (m->flags & MOBY_IS_TARGET) {
             SetDeathBits(self, 0, 3);
         }
         link = moby_get_target_info(self);

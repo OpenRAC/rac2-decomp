@@ -18,7 +18,7 @@
 #include "structs/hero.h"
 
 
-extern u8 g_inventory_have_flags[] __attribute__((sda));
+extern u8 g_has_levitator[] __attribute__((sda));
 extern RequestQueue g_request_queue_l08;
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern s32 g_glider_flag_table[] __attribute__((sda));
@@ -34,7 +34,7 @@ void glider_update_pal(Moby *self) {
 
     switch (self->state) {
     case 0:
-        if (g_inventory_have_flags[13] != 0) {
+        if (g_has_levitator[13] != 0) {
             DeleteMoby(self);
             break;
         }
@@ -67,7 +67,7 @@ void glider_update_pal(Moby *self) {
         self->flags &= ~MOBY_HIDDEN;
         entry += vars->cuboid * 0x80;
         hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
-        help_unlock_entry(0x15);
+        give_item(0x15);
         value_set_entry_by_index_pal(0x122B, -1);
         MemcardSave(0, -1);
         DeleteMoby(self);

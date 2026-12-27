@@ -92,7 +92,7 @@ void floating_platform_update_us2(Moby *moby)
         break;
     case 1: {
         float limit,secondary;
-        qcopy(anchor,g_cuboids_l01[*(int *)(*(u8 **)((s->attached)+0x68)+0x2CC)].position);
+        qcopy(anchor,g_cuboids_l01[*(int *)(((u8 *)((Moby *)s->attached)->pvars)+0x2CC)].position);
         anchor[2]=moby->position[2];
         vec_scale_to_length(target,(s->attached)+0xC0,5.0f);
         FastVecAdd(target,target,(s->attached)+0x10);

@@ -57,7 +57,7 @@ void rotating_object_update_pal(Moby *object) {
             }
             {
                 moby_init_child_from_parent(state->child, 0);
-                state->child->flags |= 2;
+                state->child->flags |= MOBY_NO_UPDATE;
                 state->child->collision = 0;
                 (((unsigned char *)state->child))[0x23] = 0;
             }
@@ -71,7 +71,7 @@ clone_failed:
         }
         break;
     case 2:
-        if (flag_set_first_pending(object)) state->timer = (int)(state->range / state->speed);
+        if (moby_enters_state(object)) state->timer = (int)(state->range / state->speed);
         if (!fast_dec_word_timer((int *)&state->timer)) {
             object->rot[2] = FastAddRotations(object->rot[2], state->speed);
             slot = VOICE_ROW(state->slot);

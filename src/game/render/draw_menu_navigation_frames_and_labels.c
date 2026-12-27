@@ -34,7 +34,7 @@ void DrawMenuNavigationFramesAndLabels(int show_left, int show_right)
     AppendScreenRectPacket(485, menu_screen_y(318.0f, g_menu_screen_y_scale_a), 487, menu_screen_y(343.0f, g_menu_screen_y_scale_a), 0x55F0C070, 0);
     AppendScreenRectPacket(463, menu_screen_y(317.0f, g_menu_screen_y_scale_a), 487, menu_screen_y(319.0f, g_menu_screen_y_scale_a), 0x55F0C070, 0);
     AppendScreenRectPacket(463, menu_screen_y(342.0f, g_menu_screen_y_scale_a), 487, menu_screen_y(344.0f, g_menu_screen_y_scale_a), 0x55F0C070, 0);
-    dim_color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 25, 0, 0);
+    dim_color = color_ping_pong(0x60241700, 0x55F0C070, 25, 0, 0);
     if (show_left) {
         UiState *root = g_ui;
         int selected = 0x80F0F0F0;

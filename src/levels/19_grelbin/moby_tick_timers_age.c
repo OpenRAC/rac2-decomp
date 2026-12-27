@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
@@ -173,7 +174,7 @@ void spaceship_attachment_update(void *object)
 }
 
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern Vec4 g_zero_vector_l19 MACRO_ADDR;
 extern void gfx_draw_beam_along_heading(void *);
@@ -197,7 +198,7 @@ void UpdateGrelbinTriggeredShuttle(Moby *moby)
         qcopy(vars->target_20, moby->position);
         vars->sound = -1;
     case 1:
-        if ((moby->mission != MISSION_NONE && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) ||
+        if ((moby->mission != MISSION_NONE && MISSION_IS_DONE(moby->mission)) ||
             (vars->unk_1C != -1 &&
              g_moby_pool_start_l19[0][vars->unk_1C].state != 0))
             moby_set_state(moby, 2, -1);
@@ -284,8 +285,8 @@ extern u16 *g_moby_group_lists_l19[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_moby_group_count_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
-extern char g_moby_nibble_table[];
+extern u8 g_saved_mission_flags[];
+extern char g_moby_kill_counts[];
 
 /* The part of the object's state this function reads: the id of its first entity, three group
    words, four mark words (-1 means none). */
@@ -296,7 +297,7 @@ typedef struct {
     s32 marks[4];
 } GrelbinState;
 
-/* Leaves at once when byte 0xBC is clear, flag_is_third_pending_set returns zero, the entity of state word 0
+/* Leaves at once when byte 0xBC is clear, moby_is_switched_on returns zero, the entity of state word 0
    is in neither state 0xFE nor 0xFD and the table byte of the object lacks bit 7; otherwise hands
    every entity of the three groups to DeleteMoby, releases the four marks, counts one nibble of
    the table byte at 0xB2 up (saturating at 7) and releases the object. */
@@ -311,12 +312,12 @@ void group_release_linked_when_triggered(Moby *moby)
     u16 flag_word;
 
     if (moby->command == 0) {
-        if (flag_is_third_pending_set(moby) == 0) {
+        if (moby_is_switched_on(moby) == 0) {
             if (state->first != -1) {
                 first = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], state->first);
                 if (first[0x20] != 0xFE) {
                     if (first[0x20] != 0xFD) {
-                        if ((g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) == 0)
+                        if (MISSION_IS_DONE(moby->mission) == 0)
                             return;
                     }
                 }
@@ -338,17 +339,17 @@ void group_release_linked_when_triggered(Moby *moby)
     }
     for (k = 0; k < 4; k++) {
         if (state->marks[k] != -1)
-            moby_set_group_enabled(state->marks[k], 1);
+            moby_switch_group(state->marks[k], 1);
     }
     flag_word = (u16)moby->uid;
     if (flag_word & 1) {
-        u8 *q = (u8 *)(((s16)flag_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        u8 *q = (u8 *)(((s16)flag_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
         u8 c = *q;
 
         if (((c >> 4) & 7) != 7)
             *q = c + 0x10;
     } else {
-        u8 *q = (u8 *)(((s16)flag_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        u8 *q = (u8 *)(((s16)flag_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
         u8 c = *q;
 
         if ((c & 7) != 7)
@@ -454,7 +455,7 @@ void sinking_platform_update_l19(Moby *moby)
         if (other->state == MOBY_DELETED) goto alreadyActive;
         id = (u16)other->uid;
         if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto alreadyActive;
-        bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
+        bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts);
         if (id & 1) {
             if ((bits >> 4) & 7) goto alreadyActive;
         } else if (bits & 7) goto alreadyActive;
@@ -475,7 +476,7 @@ void sinking_platform_update_l19(Moby *moby)
         other = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], vars->unk_7C);
         id = (u16)other->uid;
         if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto activate;
-        bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);
+        bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts);
         if (id & 1) {
             if ((bits >> 4) & 7) goto activate;
         } else if (bits & 7) goto activate;

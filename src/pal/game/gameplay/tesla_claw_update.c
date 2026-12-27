@@ -86,8 +86,8 @@ void tesla_claw_update_pal(Moby *actor) {
             }
             if (beam->secondary) {
                 if (FastDiffRots(g_hero.motion.rot[2],
-                                  fast_arc_tan(*(float *)(beam->secondary + 0x10) - g_hero.motion.pos[0],
-                                                *(float *)(beam->secondary + 0x14) - g_hero.motion.pos[1])) > 2.0943f ||
+                                  fast_arc_tan(((Moby *)beam->secondary)->position[0] - g_hero.motion.pos[0],
+                                                ((Moby *)beam->secondary)->position[1] - g_hero.motion.pos[1])) > 2.0943f ||
                     !((u8 *)beam->secondary)[0x31] || fast_vec_dist(beam->secondary + 0x10, g_hero.motion.pos) > 20) {
                     beam->secondary = 0;
                     beam->secondary_ready = 0;
@@ -161,10 +161,10 @@ void tesla_claw_update_pal(Moby *actor) {
         if (!snd_is_voice_playing_for_owner(actor, beam->sound)) beam->sound = PlayMobySound(4, 4, actor);
     }
     if (!beam->target || (u8)beam->target[0x20] == 0xFE || (u8)beam->target[0x20] == 0xFD ||
-        !(*(u16 *)(beam->target + 0x34) & 0x1000))
+        !(((Moby *)beam->target)->flags & MOBY_IS_TARGET))
         beam->target_ready = 1;
     if (!beam->secondary || (u8)beam->secondary[0x20] == 0xFE || (u8)beam->secondary[0x20] == 0xFD ||
-        !(*(u16 *)(beam->secondary + 0x34) & 0x1000))
+        !(((Moby *)beam->secondary)->flags & MOBY_IS_TARGET))
         beam->secondary_ready = 1;
     switch ((u8)(s8)actor->state) {
     case 0:

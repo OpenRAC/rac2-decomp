@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "structs/pad.h"
@@ -20,7 +21,7 @@ extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u8 g_dobbo_setting_flag_a[];
 extern u8 g_dobbo_setting_flag_b[];
 extern ScenePlayedBits g_scene_played_bits;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern char g_str_dobbo_setting_a[], g_str_dobbo_setting_b[], g_str_dobbo_setting_c[], g_str_dobbo_setting_d[], g_str_dobbo_setting_e[], g_str_dobbo_setting_f[], g_str_dobbo_setting_g[], g_str_dobbo_setting_h[];
 extern RequestQueue g_request_queue_l09;
 extern int g_player_bolts SDATA(D_001A79F8);
@@ -98,7 +99,7 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two())
             break;
@@ -109,12 +110,12 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
             hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         }
         obj->in_view = 1;
-        obj->flags &= 0xfffe;
+        obj->flags &= ~MOBY_HIDDEN;
         moby_set_state(obj, 3, -1);
         break;
     case 3:
         obj->update_dist = 0xff;
-        if (flag_is_third_pending_set(obj)) {
+        if (moby_is_switched_on(obj)) {
             g_dobbo_setting_flag_a[0] = 1;
             moby_set_state(obj, 4, 1);
         }
@@ -134,7 +135,7 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         obj->update_dist = 0x40;
         if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (game_is_either_mode_two())
@@ -213,20 +214,20 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09[0] == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two())
             break;
         g_weapon_wheel_slot_six_l09[2] = 0;
         obj->in_view = 1;
-        obj->flags &= 0xfffe;
+        obj->flags &= ~MOBY_HIDDEN;
         moby_mark_flag_and_append_to_list(10);
         snd_play_indexed_pal(10);
         moby_set_state(obj, 9, -1);
         save_moby_bytes(&obj->state, 1, obj, 1, &g_level_state_mobys_l09);
-        if (obj->mission != 0xff) {
-            if (!(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80))
-                moby_mark_table_entry_flagged(obj->mission);
+        if (obj->mission != MISSION_NONE) {
+            if (!MISSION_IS_DONE(obj->mission))
+                mission_set_done(obj->mission);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         } else
             MemcardSave(0, -1);

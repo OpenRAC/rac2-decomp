@@ -9,7 +9,7 @@
 #include "globals/preview_display.h"
 
 /* ship_page_enter (1,220 bytes, 28 places): builds the options menu from the settings word
- * g_equipment_bits, then finds the matching preset. Own unit: -O2 -G8 -ffunction-sections
+ * g_ship_parts_shown, then finds the matching preset. Own unit: -O2 -G8 -ffunction-sections
  * -frac2-loop-exit-dup-first-pass -frac2-sched-defer-const-after-death (config/cflags.txt;
  * docs/build/compiler-notes.md). The preset search is the plain for loop over the global
  * counter; jump peels its exit test only after loop, as retail. Owner standard of
@@ -18,7 +18,7 @@
 
 extern MenuSystem g_menu_system;
 
-extern unsigned int g_equipment_bits;
+extern unsigned int g_ship_parts_shown;
 /* Text ids per setting value. */
 extern short g_robot_part_ids_b[4];
 extern short g_robot_part_ids_c[4];
@@ -39,7 +39,7 @@ int ship_page_enter(void)
 {
     int kind3 = 3;
     int kind4 = 4;
-    unsigned int equipment_bits = g_equipment_bits;
+    unsigned int equipment_bits = g_ship_parts_shown;
     int part_b = (equipment_bits >> 2) & 3;
     int part_c = (equipment_bits >> 4) & 1;
     int part_d = (equipment_bits >> 6) & 1;
@@ -61,7 +61,7 @@ int ship_page_enter(void)
     part = (Moby *)((char *)g_menu_system.preview_parts + 0x200);
     moby_init_instance(part, g_robot_part_ids_b[part_b]);
     part->command = 8;
-    part->flags |= 0x8000;
+    part->flags |= MOBY_MIRRORED;
     part = (Moby *)((char *)g_menu_system.preview_parts + 0x300);
     moby_init_instance(part, g_robot_part_ids_c[part_c]);
     part->command = 0;
@@ -71,7 +71,7 @@ int ship_page_enter(void)
     part = (Moby *)((char *)g_menu_system.preview_parts + 0x500);
     moby_init_instance(part, g_robot_part_ids_d[part_d]);
     part->command = 1;
-    part->flags |= 0x8000;
+    part->flags |= MOBY_MIRRORED;
     part_count = 6;
     if (g_robot_part_ids_e[part_e] != 0) {
         part = (Moby *)((char *)g_menu_system.preview_parts + 0x600);
@@ -85,20 +85,20 @@ int ship_page_enter(void)
     part = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(part, g_robot_part_ids_f[part_f]);
     part->command = kind3;
-    part->flags |= 0x8000;
+    part->flags |= MOBY_MIRRORED;
     part = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(part, g_robot_part_ids_g[part_g]);
     part->command = kind4;
     part = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(part, g_robot_part_ids_g[part_g]);
     part->command = kind4;
-    part->flags |= 0x8000;
-    if ((g_equipment_bits >> 12) & 1) {
+    part->flags |= MOBY_MIRRORED;
+    if ((g_ship_parts_shown >> 12) & 1) {
         part = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(part, 0x10E2);
         part->command = 5;
     }
-    if ((g_equipment_bits >> 13) & 1) {
+    if ((g_ship_parts_shown >> 13) & 1) {
         part = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(part, 0x10E4);
         part->command = 6;
@@ -129,7 +129,7 @@ int ship_page_enter(void)
     g_menu_system.preview_part_count = part_count;
     g_menu_system.preview_timer = 300;
     for (g_preview_selection = 0; g_preview_selection < 21; g_preview_selection++) {
-        if ((g_equipment_bits & g_preview_choices[g_preview_selection].selection_mask) == g_preview_choices[g_preview_selection].required_bits) {
+        if ((g_ship_parts_shown & g_preview_choices[g_preview_selection].selection_mask) == g_preview_choices[g_preview_selection].required_bits) {
             break;
         }
     }

@@ -28,7 +28,7 @@ char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int 
         vars->owner = owner;
         vars->damage = scale;
         vars->unk_20 = 0.15f;
-        moby->flags |= 0x208;
+        moby->flags |= MOBY_SEE_THROUGH | MOBY_BLENDS_ADD;
         moby->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));
         moby->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         angle = math_random_angle();

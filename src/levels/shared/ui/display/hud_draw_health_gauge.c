@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/pad.h"
@@ -96,7 +97,7 @@ void hud_draw_health_gauge(Moby *moby)
             scale = math_ease_out_quad(progress) * 2.0f + 0.5f;
             alpha = IntegerPower(3, 1.0f - progress) * 127.0f;
             fade = FloatToInt(alpha * 0.5f) << 24;
-            message = GetLocalizedString(0x2F59);
+            message = GetLocalizedString(TEXT_GOT_RARITANIUM_2F59);
             DrawCenteredScaledText(0x100, 0x20, fade | 0x80, message, 0x11, scale * 0.96f);
             fade = FloatToInt(alpha * 0.75f) << 24;
             DrawCenteredScaledText(0x100, 0x20, fade | 0x60, message, 0x11, scale * 0.98f);
@@ -104,15 +105,15 @@ void hud_draw_health_gauge(Moby *moby)
             DrawCenteredScaledText(0x100, 0x20, fade | 0x40, message, 0x11, scale);
         } else if (pvars->target != 0) {
             if (pvars->target_distance > g_hud_bar_threshold_l08) {
-                text_draw_centered_medium(0x100, 0x18, 0x80008000, GetLocalizedString(0x2F55), 10);
+                text_draw_centered_medium(0x100, 0x18, 0x80008000, GetLocalizedString(TEXT_RARITANIUM_AT), 10);
                 sprintf(text, g_str_gauge_limit_format, __extendsfdf2(pvars->target_distance));
                 text_draw_centered_large(0x100, 0x28, 0x80008000, text, 3);
-                text_draw_centered_medium(0x100, 0x38, 0x80008000, GetLocalizedString(0x2F56), 6);
+                text_draw_centered_medium(0x100, 0x38, 0x80008000, GetLocalizedString(TEXT_METERS), 6);
             } else if (g_pad_state.held & PAD_L1) {
-                DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(0x2F57), 13, 1.4f);
+                DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(TEXT_RETRIEVING), 13, 1.4f);
             } else {
                 float pulse = FastSin(math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * 0.1f)) * 0.1f + 1.2f;
-                DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(0x2F58), 0x11, pulse);
+                DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(TEXT_TO_DRILL), 0x11, pulse);
             }
         }
         if (pvars->indicator_state != 0) {
@@ -199,7 +200,7 @@ void hud_draw_health_gauge(Moby *moby)
     pvars->palette_level = level;
     if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f) {
         if ((g_level_frame_count_l08 / 90) & 1)
-            text_draw_centered_medium(0x100, 0x172, 0x80000080, GetLocalizedString(0x1149), 100);
+            text_draw_centered_medium(0x100, 0x172, 0x80000080, GetLocalizedString(TEXT_WARNING_SHIP_NEEDS_REPAIR), 100);
     }
     gfx_append_vectors_to_packet(2, 0x47, 0x5340B, 0x42, 0x8000000044ULL);
 }

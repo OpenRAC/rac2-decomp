@@ -3,6 +3,24 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum TodanoPathWanderingBehavior {
+    FLYING_HOOK_IS_FREE = 0,
+    FLYING_HOOK_HOLDS_HERO = 1
+};
+
+/* Moby.state */
+enum TodanoPathWanderingState {
+    FLYING_HOOK_HOVERS = 1,
+    FLYING_HOOK_FLIES_TO_POINT = 2,
+    FLYING_HOOK_FLIES_AWAY = 3,
+    FLYING_HOOK_FLIES_AHEAD = 4,
+    FLYING_HOOK_CARRIES_HERO = 5,
+    FLYING_HOOK_IS_LET_GO = 6,
+    FLYING_HOOK_FALLS = 7,
+    FLYING_HOOK_IS_GONE = 8
+};
+
 /*
  * Class 4457.
  * Its update: path_wandering_enemy_update.

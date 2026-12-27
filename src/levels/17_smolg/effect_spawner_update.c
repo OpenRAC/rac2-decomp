@@ -1,4 +1,7 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -218,7 +221,7 @@ void grulch_init_state_check_hits(Moby *obj)
         qzero_nc(obj->rot);
         if (vars->i428 != -1) {
             obj->position[2] = g_moby_pool_start_l17[vars->i428].position[2] + 1.4f;
-            obj->flags |= 0x41;
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             obj->collision = 0;
         }
         vars->i420 = 0;
@@ -301,9 +304,9 @@ void grulch_init_state_check_hits(Moby *obj)
    delay slot. */
 extern s32 g_current_map_index MACRO_ADDR;
 /* Per-level save nibbles, 0x400 bytes a level, two object ids a byte. */
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 /* Per-level object flags, 16 bytes a level. */
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 
 /* Paths: a count, then 16-byte points from 0x10. */
 extern LevelPath *g_paths_l17[];
@@ -322,7 +325,7 @@ typedef struct {
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
    not collected, save nibble still zero) it also hands its group to cam_lock_entry,
-   counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
+   counts the id in its save nibble and passes the linked record to moby_switch.
    With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13(6, 1). */
 /* A glowing pad that pulses its colour and reacts when the player targets it. */
 void target_pad_update(Moby *obj)
@@ -340,17 +343,17 @@ void target_pad_update(Moby *obj)
         shade = 32;
     switch (obj->state) {
     case 0:
-        if (flag_set_first_pending(obj))
+        if (moby_enters_state(obj))
             obj->flags |= MOBY_GLOWS;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        flag_set_first_pending(obj);
+        moby_enters_state(obj);
         if (g_hero.ground_moby == obj) {
             if (pad_vars->group != -1) {
                 id = (u16)obj->uid;
                 if (!g_level_checkpoint_l17.mobys.gone[(s16)id]) {
-                    nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+                    nibble = KILL_COUNT_BYTE(id);
                     nibble = ((id & 1) ? nibble >> 4 : nibble) & 7;
                     if (!nibble) {
                         u16 slot;
@@ -358,21 +361,21 @@ void target_pad_update(Moby *obj)
                         cam_lock_entry(pad_vars->group);
                         slot = (u16)obj->uid;
                         if (slot & 1) {
-                            counter = g_moby_nibble_table + (((s16)slot >> 1) + (g_current_map_index << 10));
+                            counter = &KILL_COUNT_BYTE(slot);
                             if (((*counter >> 4) & 7) != 7)
                                 *counter += 16;
                         } else {
-                            counter = g_moby_nibble_table + (((s16)slot >> 1) + (g_current_map_index << 10));
+                            counter = &KILL_COUNT_BYTE(slot);
                             if ((*counter & 7) != 7)
                                 *counter += 1;
                         }
                         if (pad_vars->linked != -1)
-                            moby_set_flag_bit(&g_moby_pool_start_l17[pad_vars->linked], 1);
+                            moby_switch(&g_moby_pool_start_l17[pad_vars->linked], 1);
                         pad_vars->group = -1;
                     }
                 }
             }
-            ForceClaimNotice(12, 0x27F7, 1);
+            ForceClaimNotice(12, TEXT_PRESS_AND_HOLD_TO_LAUNCH_THE_LEVITATOR, 1);
             obj->glow_color = (0x80 << 24) | (shade << 8);
             g_hero.levitator_timer = 2;
             if (pad_vars->speed != 0)
@@ -395,7 +398,7 @@ typedef struct {
 } L17SwitchVars;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
-   (g_moby_group_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
+   (g_saved_mission_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
    targets it in state 0 or, with the trigger set, the flag becomes set. Activating sets
    the lit colour, plays sound 0 (from state 1 only) and clears the w of every point of
    its path that equals the marker. */
@@ -413,7 +416,7 @@ void switch_update_l17(Moby *obj)
         vars->phase = math_random_angle();
         level = g_current_map_index;
         obj->position[2] -= 0.35f;
-        if (g_moby_group_flags[obj->mission + level * 16] & 0x80) {
+        if (MISSION_IS_DONE_ON(level, obj->mission)) {
             obj->command = 2;
             obj->glow_color = 0x80208020;
             obj->state = 2;
@@ -442,7 +445,7 @@ void switch_update_l17(Moby *obj)
             obj->glow_color = ((shade << 16) | green) | shade;
         }
         if ((g_hero.ground_moby == obj && !g_hero.air_frames)
-            || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
+            || (vars->trigger && MISSION_IS_DONE(obj->mission))) {
             obj->state = 2;
             obj->command = 1;
             obj->glow_color = 0x80208020;

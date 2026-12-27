@@ -126,7 +126,7 @@ void grulch_init_state_check_hits_pal(Moby *obj)
         qzero_nc(obj->rot);
         if (vars->i428 != -1) {
             obj->position[2] = g_moby_pool_start_l17[vars->i428].position[2] + 1.4f;
-            obj->flags |= 0x41;
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             obj->collision = 0;
         }
         vars->i420 = 0;

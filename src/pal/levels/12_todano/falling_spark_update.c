@@ -340,7 +340,7 @@ void todano_crate_update_pal(Moby *moby)
         }
         break;
     case 1:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->f100 = 0;
         }
         if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE &&
@@ -434,7 +434,7 @@ void todano_crate_update_pal(Moby *moby)
         }
         if (moby->group == 255) {
             moby_set_state(moby, 1, -1);
-            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             moby->collision = ((MobyClass *)moby->pclass)->collision;
             break;
         }
@@ -451,9 +451,9 @@ void todano_crate_update_pal(Moby *moby)
                     vars->above = 0;
                     moby->state = 1;
                     moby->in_view = 1;
-                    moby->flags &= 0xFFFE;
+                    moby->flags &= ~MOBY_HIDDEN;
                     moby->collision = ((MobyClass *)moby->pclass)->collision;
-                    moby->flags |= 0x1000;
+                    moby->flags |= MOBY_IS_TARGET;
                     break;
                 }
             }
@@ -465,7 +465,7 @@ void todano_crate_update_pal(Moby *moby)
             vars->above = 0;
             vars->below = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             moby->collision = ((MobyClass *)moby->pclass)->collision;
         }
         goto done;
@@ -495,7 +495,7 @@ void todano_crate_update_pal(Moby *moby)
     case 4:
         if (fast_dec_byte_timer(&moby->command)) {
             moby->state = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
         }
 done:
         moby->hit_slot = 255;

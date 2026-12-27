@@ -44,8 +44,8 @@ void snivelak_room_scene_update(void)
         Moby *entry = g_scene_playback_state_l16.objects[i];
         if (entry && entry->oclass == 0xe29)
             entry->flags |= 0x800;
-        if (entry->oclass == 0xd54)
-            UpdateEquipmentPieces(entry);
+        if (entry->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(entry);
         if (entry && entry->oclass == MOBY_CLASS_TV_SCREENS && entry->pvars)
             math_store_angle_update_result(entry, (float *)(entry->pvars + 12), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
     }

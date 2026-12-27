@@ -120,7 +120,7 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
                 int price = GetSelectedShopItemPrice();
                 if (g_player_bolts >= price) {
                     item = ROW.item;
-                    help_unlock_entry(item);
+                    give_item(item);
                     if (ROW.is_upgrade) {
                         special = 0;
                         switch (ROW.item) {
@@ -129,18 +129,18 @@ void VendorPurchaseDialogUpdate_pal(int *cancel, int *confirm)
                         if (special) {
                             VendorState *shop = &g_vendor_menu_state;
                             VendorItemRow *rows = shop->rows.items;
-                            if (help_copy_record_at_depth(&upgrade_info, rows[shop->selected].item, 1) && upgrade_info.round_price)
+                            if (weapon_copy_row_of_level(&upgrade_info, rows[shop->selected].item, 1) && upgrade_info.round_price)
                                 g_item_ammo_counts[rows[shop->selected].item] = upgrade_info.max_ammo;
                         } else {
                             VendorState *shop = &g_vendor_menu_state;
                             VendorItemRow *rows = shop->rows.items;
-                            if (help_copy_record_at_depth(&upgrade_info, rows[shop->selected].item, 2) && upgrade_info.round_price)
+                            if (weapon_copy_row_of_level(&upgrade_info, rows[shop->selected].item, 2) && upgrade_info.round_price)
                                 g_item_ammo_counts[rows[shop->selected].item] = upgrade_info.max_ammo;
                         }
                     }
                     if (item != 31 && item != 61) moby_handle_request_slot_state(item);
                     g_vendor_menu_state.bought_item = item;
-                    if (ROW.is_upgrade) help_start_entry(ROW.item);
+                    if (ROW.is_upgrade) weapon_upgrade(ROW.item);
                     script_queue_hint_for_event(g_vendor_menu_state.bought_item);
                     g_player_bolts -= price;
                     shop_build_vendor_weapon_list(0);

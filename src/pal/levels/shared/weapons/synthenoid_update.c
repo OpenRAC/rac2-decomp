@@ -53,11 +53,11 @@ void synthenoid_update_pal(Moby *object)
         return;
     if (g_current_game_mode_l00) {
         vars->is_hidden = 1;
-        object->flags |= 0x41;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         return;
     }
     if (vars->is_hidden == 1)
-        object->flags &= 0xFFBE;
+        object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     if (g_weapon_table_l00[g_kilonoid_weapon_index[0]].level &&
         object->state != 2 && kilonoid_spawn(g_hero.moby, object->position)) {
         qzero(vars->velocity);
@@ -108,7 +108,7 @@ void synthenoid_update_pal(Moby *object)
     case 1: {
         VoicePoolRow *entry;
 
-        if ((object->anim_flags & 2) && object->next_seq != 1)
+        if ((object->anim_flags & MOBY_ANIM_ENDED) && object->next_seq != 1)
             anim_start_blended_pal(object, 1, 0, 10);
         entry = VOICE_ROW(vars->sound_slot);
         if (entry->voice.moby != object || !entry->voice.state) {
@@ -133,7 +133,7 @@ void synthenoid_update_pal(Moby *object)
                 object->alpha = 128;
                 /* These scalar writes do not access the velocity vector. */
                 qzero_nc(vars->velocity);
-                object->flags &= 0xFDFF;
+                object->flags &= ~MOBY_BLENDS_ADD;
                 if (vars->slot != -1)
                     g_synthenoid_slots[vars->slot] = 0;
                 DeleteMoby(object);
@@ -141,7 +141,7 @@ void synthenoid_update_pal(Moby *object)
             }
         }
         qcopy(vars->hero_position, g_hero.motion.pos);
-        if (vars->fade_frames >= 18 && (object->anim_flags & 2)) {
+        if (vars->fade_frames >= 18 && (object->anim_flags & MOBY_ANIM_ENDED)) {
             if (object->next_seq != 1)
                 anim_start_blended_pal(object, 1, 0, PAL_FRAMES(math_random_int_range(7, 12)));
             object->anim_speed = math_random_float_range(0.95f, 1.05f);
@@ -181,7 +181,7 @@ void synthenoid_update_pal(Moby *object)
             vars->sound_slot = -1;
             object->alpha = 128;
             qzero(vars->velocity);
-            object->flags &= 0xFDFF;
+            object->flags &= ~MOBY_BLENDS_ADD;
             if (vars->slot != -1)
                 g_synthenoid_slots[vars->slot] = 0;
             DeleteMoby(object);
@@ -210,7 +210,7 @@ void synthenoid_update_pal(Moby *object)
             part_spawn_ground_effect(&vector, id, color, 2, direction, &matrix, 0,
                           scale, 0.001f, g_synthenoid_effect_size * PAL_ACCEL(PER_SEC_SQ(1)));
         }
-        object->flags |= 0x200;
+        object->flags |= MOBY_BLENDS_ADD;
         object->alpha -= 128 / g_synthenoid_fade_frames;
         object->rot[2] = FastAddRotations(object->rot[2], PAL_SPEED(PER_SEC(DEG(1440))));
         break;

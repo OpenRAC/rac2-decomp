@@ -26,9 +26,9 @@ void swingshot_hook_update_pal(Moby *hook)
         swingshot->state == MOBY_DELETED || *(unsigned char **)(swingshot->pvars + 0x14) != hook)
         goto destroy;
     if ((swingshot->flags & MOBY_HIDDEN) || g_hero.hide_item != 0)
-        hook->flags |= 0x41;
+        hook->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     else
-        hook->flags &= 0xFFBE;
+        hook->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     state = hook->state;
     switch (state) {
     case 0:

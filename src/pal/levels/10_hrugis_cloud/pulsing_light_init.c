@@ -40,6 +40,6 @@ void pulsing_light_init_pal(Moby *moby) {
     moby->update_dist = 0xFF;
     moby->state = 1;
     moby->draw_dist = 0x1FF;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     moby->scale = moby->pclass->scale * 4.1f;
 }

@@ -15,7 +15,7 @@ extern u16 *g_moby_group_lists_l04[] NOT_SDA;
 extern u8 g_str_tribesman_debug_format[] NOT_SDA, g_str_tribesman_update[] NOT_SDA, g_camera_eye_l04[] NOT_SDA;
 extern int g_moby_group_count_l04;
 extern void STUB_printf(void *, ...);
-extern void moby_set_flag_bit(void *, int), moby_set_controller_speed_limits(void *,float,float,float,float);
+extern void moby_switch(void *, int), moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void moby_set_state(void *,int,int), anim_start_blended_pal(void *,int,int,int);
 extern void refresh_moby_spatial_bounds(void *), moby_copy_joint_transform_to_object(void *,void *,int,int),DeleteMoby(void *);
 extern void moby_update_ground_check(void *),linked_children_free(void *),part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
@@ -34,7 +34,7 @@ int tribesman_update_common_pal(Moby *object) {
     if (object->state == 0) {
         data->blocks.move = ((u8 *)&data->move.radius);
         object->position[2] = coll_probe_ground_height_below(object->position,0,0.5f);
-        if (data->is_rider) { object->flags |= 0x41; object->collision=0; }
+        if (data->is_rider) { object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM; object->collision=0; }
         if (data->unk_548) {
             data->collision = path_build_route_nodes(object,data->route,data->route_nodes,16);
             STUB_printf(g_str_tribesman_debug_format,data->collision);
@@ -42,7 +42,7 @@ int tribesman_update_common_pal(Moby *object) {
         if (data->margin==0.0f) data->margin=DEG(1)*math_random_signed_float_range(15.0f,25.0f);
         else data->margin*=DEG(1);
         if (data->unk_2B4) data->margin=math_random_signed_float_range(5.0f,30.0f)*DEG(1);
-        if (math_random_int_below(2)==1) { object->flags|=0x8000; moby_set_flag_bit(object,1); }
+        if (math_random_int_below(2)==1) { object->flags|=0x8000; moby_switch(object,1); }
         data->info.look_range=FloatToInt(20.0f);
         data->info.look_height=FloatToInt(14.0f);
         data->reaction.state=25; data->reaction.behavior=4;

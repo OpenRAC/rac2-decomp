@@ -45,8 +45,8 @@ void oozla_intro_scene_update(void)
         if (actor && actor->oclass == 0xE29 /* moby class 3625 */) {
             actor->flags |= 0x800;
         }
-        if (actor->oclass == 0xD54 /* moby class 3412 */)
-            UpdateEquipmentPieces(actor);
+        if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(actor);
         if (actor && actor->oclass == MOBY_CLASS_TV_SCREENS && actor->pvars)
             math_store_angle_update_result(actor, (float *)(actor->pvars + 0xC),
                              0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));

@@ -88,7 +88,7 @@ int DrawRadialSelectorPanel(HudElement *element)
     tex = (char *)image_table_find((char *)g_ui + b2, 134);
     draw_background(tex, 0x55F0C070, minus, one, zero, scale, 0.5f);
     if (element->shown >= 0) {
-        colors[0] = math_ping_pong_blend_values(0x80442D00,0x80FFDE8D,25,0,0);
+        colors[0] = color_ping_pong(0x80442D00,0x80FFDE8D,25,0,0);
         previous = element->shown-1;
         if (previous < 0) previous = 7;
         draw_background((char *)image_table_find((char *)g_ui + b3, 16), colors[0], one, one, (float)previous, scale, 0.5f);

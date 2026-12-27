@@ -1,13 +1,13 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/moby.h"
 
-/* choice_list_draw_us2, the v2.00 copy of choice_list_draw (src/game/gameplay/item_grid_build_descriptor_second_mode.c): the same C, where the
-   menu's fields lie 0x70 bytes further in and each label slot is 88 bytes, not 72.
-   choice_list_draw draws the list menu's rows centred on the screen. The row spacing is rounded with
-   label_y after the row count is read; that block end is what gives retail's count, spacing and
-   0.5 registers. Standalone declarations, the boot's addresses. */
+/* choice_list_draw_us2, the v2.00 copy of choice_list_draw
+   (src/game/gameplay/item_grid_build_descriptor_second_mode.c): the same C, where the menu's fields lie 0x70
+   bytes further in and each label slot is 88 bytes, not 72. choice_list_draw draws the list menu's rows
+   centred on the screen. Standalone declarations, the boot's addresses. */
 
 extern float g_list_menu_label_y __attribute__((sda));
 extern float g_hud_scale[] MACRO_ADDR;
@@ -47,32 +47,13 @@ typedef struct {
 
 extern int g_hud_mode;
 
-/* label_y, the HUD label idiom (the shared definition in src/levels/15_gorn/gorn_hud_draw_sprites.c, its
-   mode word the boot's g_hud_mode). Its tests do not change the result: flow deletes their stores
-   and jump2 their jumps, but only after allocation and both scheduling passes, which see the block
-   they end. Here it rounds the list row spacing. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale[0], g_hud_mode)
 
 /* Draws the list menu's rows centred on the screen: the background pieces, then each row's highlight, label
    box and text, with the selected row brighter. (USA v2.00) */
 void choice_list_draw_us2(char *rawMenu)
 {
-    int color = math_ping_pong_blend_values(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
+    int color = color_ping_pong(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
     int startY, i, spacing, halfHeight, rowCount;
     float half, spacingF;
     ListMenu *menu = (ListMenu *)rawMenu;
@@ -85,8 +66,7 @@ void choice_list_draw_us2(char *rawMenu)
         sprite_draw(rawMenu + 0xE4);
         rowCount = menu->count;
         half = (float)rowCount * 0.5f;
-        spacing = label_y(rawMenu, g_list_menu_label_y, g_hud_scale[0], 0.5f, 1);
-        spacingF = (float)spacing;
+        spacingF = (float)hud_scale_y(g_list_menu_label_y);
         halfHeight = g_screen_height[0] >> 1;
         startY = (int)((float)halfHeight - spacingF * half);
         for (i = 0; i < menu->count; i++) {

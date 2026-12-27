@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -28,7 +29,7 @@ void progressive_scan_screen_draw(UiToggleScreen *object)
     prompt_bar_draw(&object->prompts);
     pair = g_on_off_text_ids;
     format = g_str_menu_option_format;
-    first = GetLocalizedString(0x31E5);
+    first = GetLocalizedString(TEXT_PROGRESSIVE_SCAN);
     second = GetLocalizedString(pair.ids[g_widescreen_flag != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(g_screen_width >> 1, 0x8C, 0x80F0F0F0UL, buffer, -1);
@@ -39,5 +40,5 @@ void progressive_scan_screen_draw(UiToggleScreen *object)
     else
         h = (int)(x * 379.0f + 0.5f);
     FontSetWindow(scratch, w, h, 44, 468, 254, 222, 20, 3);
-    text_draw_window_small(scratch, 0x80F0F0F0UL, GetLocalizedString(0x32A8), -1);
+    text_draw_window_small(scratch, 0x80F0F0F0UL, GetLocalizedString(TEXT_USE_DIRECTIONAL_BUTTONS_TO_ADJUST_SCREEN), -1);
 }

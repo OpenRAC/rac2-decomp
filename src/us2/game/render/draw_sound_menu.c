@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "enums/text_id.h"
 #include "names.h"
 
 
@@ -44,7 +45,7 @@ int DrawSoundMenu_us2(Menu *menu)
     /* Row 1: sound volume. */
     text_draw_right_aligned_small(label_right, row_height - 8,
                   menu->selection == 0 ? 0x8020FFFF : 0x80FFA888,
-                  (u8 *)GetLocalizedString(0x2DA5), -1);
+                  (u8 *)GetLocalizedString(TEXT_ITALIAN), -1);
     AppendScreenRectPacket(border_left, row_height - 8, menu->width - 0x3F, row_height + 8,
                   0x80696969, 0);
     AppendScreenRectPacket(slider_left, row_height - 6, menu->width - 0x41, row_height + 6,
@@ -58,7 +59,7 @@ int DrawSoundMenu_us2(Menu *menu)
     row_y = row_height + row_height;
     text_draw_right_aligned_small(label_right, row_y - 8,
                   menu->selection == 1 ? 0x8020FFFF : 0x80FFA888,
-                  (u8 *)GetLocalizedString(0x2DA6), -1);
+                  (u8 *)GetLocalizedString(TEXT_TOGGLE_HELPDESK_MESSAGES_ON_AND_OFF), -1);
     AppendScreenRectPacket(border_left, row_y - 8, menu->width - 0x3F, row_y + 8,
                   0x80696969, 0);
     AppendScreenRectPacket(slider_left, row_y - 6, menu->width - 0x41, row_y + 6,
@@ -72,9 +73,9 @@ int DrawSoundMenu_us2(Menu *menu)
     row_y += row_height;
     text_draw_right_aligned_small(label_right, row_y - 8,
                   menu->selection == 2 ? 0x8020FFFF : 0x80FFA888,
-                  (u8 *)GetLocalizedString(0x2DA7), -1);
+                  (u8 *)GetLocalizedString(TEXT_SAVE_YOUR_PROGRESS), -1);
     text_draw_small(center_x + 8, row_y - 8, 0x80FFA888,
-                  (u8 *)GetLocalizedString(g_audio_mode_option != 0 ? 0x2DA9 : 0x2DA8), -1);
+                  (u8 *)GetLocalizedString(g_audio_mode_option != 0 ? TEXT_ADJUST_VIDEO_SETTINGS : TEXT_LOAD_A_SAVED_GAME), -1);
     DoGifPaging();
     return 2;
 }

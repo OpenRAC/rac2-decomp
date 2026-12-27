@@ -20,6 +20,6 @@ void platform_respawn_timed(Moby *self)
     qzero_nc((char *)state + 0x50);
     self->in_view = 1;
     self->flags = (self->flags & ~MOBY_HIDDEN) | MOBY_IS_TARGET;
-    moby_set_flag_bit(self, 0);
+    moby_switch(self, 0);
     moby_fuse_linked_objects(self, self->position, self->rot, 0, 0);
 }

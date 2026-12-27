@@ -91,8 +91,8 @@ extern void vec_scale_to_length(float *local, float *local2, float v);
 /* Switches a moby to a new state, remembers the previous state and resets its state timer. */
 void moby_set_state(Moby *moby,s32 newState,s32 subState) {
  u8 prevState=moby->state;moby->state=(u8)newState;moby->prev_state=prevState;moby->state_time=0;
- moby->pending_flags&=~1;
- if(subState!=-1){moby->behavior=(u8)subState;moby->pending_flags&=~2;}
+ moby->state_flags&=~MOBY_STATE_STARTED;
+ if(subState!=-1){moby->behavior=(u8)subState;moby->state_flags&=~MOBY_BEHAVIOR_STARTED;}
 }
 
 /* Measured target: byte-identical across all 27 levels. */
@@ -316,9 +316,9 @@ extern char *level_moby_table MACRO_ADDR;
 
 /* rac1-decomp src/overlays/shared/mobyutil_0026E8E0.c: func_L01_0026F040 */
 // Set byte 0xBC of each entry in a negative-terminated index list.
-/* Sets one byte on every moby in a group list. */
+/* Sets the command of every moby in a group. */
 /* rac1-decomp src/overlays/shared/move_control_and_clear_path.c: set_group_command() */
-void moby_set_byte_on_group(int group, int command) {
+void moby_set_group_command(int group, int command) {
     unsigned short *list = level_moby_groups[group];
     unsigned short *number;
     if (list != 0) {

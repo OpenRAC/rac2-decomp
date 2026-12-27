@@ -3,6 +3,22 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum BeamLinkEmitterBehavior {
+    BEAM_EMITTER_IS_CALM = 1,
+    BEAM_EMITTER_FIGHTS = 2
+};
+
+/* Moby.state */
+enum BeamLinkEmitterState {
+    BEAM_EMITTER_WAITS = 1,
+    BEAM_EMITTER_OPENS = 2,
+    BEAM_EMITTER_HAS_FIRED = 3,
+    BEAM_EMITTER_CLOSES = 4,
+    BEAM_EMITTER_IS_HIT = 5,
+    BEAM_EMITTER_EXPLODES = 6
+};
+
 /*
  * Class 3306.
  * Its update: UpdateBeamLinkEmitter.

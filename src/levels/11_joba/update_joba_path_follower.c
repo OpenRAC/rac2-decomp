@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "units.h"
 #include "pvars/joba_path_follower.h"
@@ -13,7 +14,7 @@
 #include "game/hero.h"
 #include "game/math.h"
 
-extern u8 g_moby_group_flags[][16];
+extern u8 g_saved_mission_flags[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern LevelPath *g_paths_l11[];
 
@@ -54,7 +55,7 @@ void UpdateJobaPathFollower(Moby *object) {
             }
             state->camera->look_dir_lock = 1;
             object->state = 1;
-            if (g_moby_group_flags[g_current_map_index[0]][object->mission] & 0x80) {
+            if (MISSION_IS_DONE_ON(g_current_map_index[0], object->mission)) {
                 LevelPath *path;
                 cam_end_override(state->camera);
                 path = g_paths_l11[state->path];
@@ -77,7 +78,7 @@ void UpdateJobaPathFollower(Moby *object) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
                 cam_end_override(state->camera);
-                moby_set_byte_on_group(object->group, 0);
+                moby_set_group_command(object->group, 0);
             }
             slot = state->slot;
             if (slot != -1) {
@@ -93,7 +94,7 @@ void UpdateJobaPathFollower(Moby *object) {
             if (vec_distance_xy(((object->position)), point) < 0.05f) ++state->point;
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
-            moby_set_byte_on_group(object->group, 0);
+            moby_set_group_command(object->group, 0);
             vec_copy(object->position, path + 0x10);
             object->state = 0;
             state->point = 0;
@@ -111,7 +112,7 @@ void UpdateJobaPathFollower(Moby *object) {
         u8 *path;
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
             path = (unsigned char *)g_paths_l11[state->path];
-            moby_set_byte_on_group(object->group, 0);
+            moby_set_group_command(object->group, 0);
             vec_copy((position), path + 0x10);
             object->state = 0;
             state->point = 0;
@@ -165,7 +166,7 @@ void UpdateJobaPathFollower(Moby *object) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
                 state->point = 0;
-                moby_set_byte_on_group(object->group, 0);
+                moby_set_group_command(object->group, 0);
                 slot = state->slot;
                 if (slot != -1) {
                     VoicePoolRow *record = VOICE_ROW(slot);

@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/text_id.h"
 /* RideableMobyUpdate: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
  * state switch on moby+0x20, then a byte state on pvars+0x8A when the level flag is 8.
  *
@@ -66,7 +67,7 @@ typedef struct {
     f32 health;
     s32 texture_variant;
     f32 target_distance;
-    u8 *target;
+    Moby *target;
     u8 pad70[0x4];
     u8 *target_marker;
     f32 engine_power;
@@ -313,7 +314,7 @@ void RideableMobyUpdate(RideMoby *moby)
         }
         if (moby_bounds_distance(moby, g_hero.moby) < g_hover_hero_distance_limit
             && g_hero.state.current != HERO_STATE_RIDE) {
-            s32 t = TryClaimNotice(7, 0x2798, 1) != 0;
+            s32 t = TryClaimNotice(7, TEXT_ENTER_SHIP, 1) != 0;
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 mounting = t;
             } else {
@@ -665,7 +666,7 @@ void RideableMobyUpdate(RideMoby *moby)
                 break;
             }
             if (vars->indicator_state != 0 && vars->target != 0) {
-                u8 *anim = ((Moby *)vars->target)->pvars;
+                u8 *anim = vars->target->pvars;
                 vars->indicator_offset = FloatToInt(IntToFloat((g_hover_step_count - 1) << 5)
                     * IntToFloat(*(s32 *)(anim + 0x4)) / (IntToFloat(*(s32 *)(anim + 0x0)) * 60.0f));
             } else {
@@ -673,9 +674,9 @@ void RideableMobyUpdate(RideMoby *moby)
             }
             if (vars->target != 0) {
                 if (vars->target_marker == 0) {
-                    vars->target_marker = part_spawn_attached_effect(moby, vars->target + 0x10);
+                    vars->target_marker = part_spawn_attached_effect(moby, vars->target->position);
                 } else {
-                    moby_store_position_in_pvars(vars->target_marker, vars->target + 0x10);
+                    moby_store_position_in_pvars(vars->target_marker, vars->target->position);
                 }
             } else if (vars->target_marker != 0) {
                 DeleteMoby(vars->target_marker);

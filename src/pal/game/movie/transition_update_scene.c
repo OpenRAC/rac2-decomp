@@ -31,7 +31,7 @@ extern int D_001B2130_first SDATA(D_001B2130);
 
 extern int g_scene_sound_block_a[] MACRO_ADDR __attribute__((sda));         /* [0] +0, [1] +4, [3] +0xC */
 extern int g_transition_effect_list[] __attribute__((sda));
-extern int D_001B2148_first[] __asm__("D_001B2148") __attribute__((sda));         extern Moby *g_equipment_pieces[];         /* null-terminated entity list */
+extern int D_001B2148_first[] __asm__("D_001B2148") __attribute__((sda));         extern Moby *D_00214920[];         /* null-terminated entity list */
 extern int g_transition_pending_sound __attribute__((sda));
 extern int g_loader_archives;
 extern int D_001A7280_block[] __asm__("D_001A7280") MACRO_ADDR __attribute__((sda));
@@ -189,7 +189,7 @@ after:
         }
         update_moby_animation_state(actor);
         actor->draw_dist = 0x1FF;
-        if (actor->oclass == 0xD54) {
+        if (actor->oclass == MOBY_CLASS_PLAYER_SHIP) {
             if (D_001B2148_first[0] != 0) {
                 moby_transform_joint_point(actor, 0, moby_matrix);
                 {
@@ -242,17 +242,17 @@ after:
                         entity->scale = entity->pclass->scale * scale_factor;
                     }
                     actor->behavior = (int)(scale_factor * 232.0f);
-                    if (actor->oclass == 0xD54) {
+                    if (actor->oclass == MOBY_CLASS_PLAYER_SHIP) {
                         if (D_001B2148_first[0] == 0) {
                             int j;
                             g_hero_moby_default.flag = 1;
-                            if (g_equipment_pieces[0] != 0) {
+                            if (g_ship_parts[0] != 0) {
                                 j = 0;
                                 do {
-                                    Moby *entity = g_equipment_pieces[j];
+                                    Moby *entity = g_ship_parts[j];
                                     j++;
                                     entity->scale = entity->pclass->scale * scale_factor;
-                                } while (g_equipment_pieces[j] != 0);
+                                } while (g_ship_parts[j] != 0);
                             }
                         }
                     }

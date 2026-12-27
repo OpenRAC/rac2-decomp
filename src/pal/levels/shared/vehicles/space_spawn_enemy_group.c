@@ -20,7 +20,7 @@ void space_spawn_enemy_group_pal(char *object, int handler)
     if (g_moby_group_lists_l05[obj->group] == 0)
         return;
 
-    count = level_get_saved_value();
+    count = cam_is_look_skipped();
     for (i = 0; i < count; i++) {
         Moby *e = (char *)g_space_enemy_kinds[i];
 

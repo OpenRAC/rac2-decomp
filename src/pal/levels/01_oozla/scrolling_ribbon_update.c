@@ -81,7 +81,7 @@ void scrolling_ribbon_update_pal(Moby *moby)
         }
         if (vars->blend <= 0.0f) {
             moby->collision = 0;
-            moby_set_byte_on_group(moby->group, 0);
+            moby_set_group_command(moby->group, 0);
             moby_set_state(moby, 1, -1);
         }
         break;

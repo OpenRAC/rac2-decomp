@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -98,25 +99,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
     return result;
 }
 
-/* A label's y coordinate (a text line or a sprite) scaled for the display and rounded to a whole
-   pixel (label_y, as in src/levels/08_tabora/draw_level_status_hud.c). Its display-mode and handle tests
-   do not change the result: flow deletes them after allocation. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l03;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l03[0], g_hud_mode_l03)
 
 /* Draws the path puzzle's overlay: the route walked so far, a marker from the current node
    toward each neighbor already visited, two labels, a pulsing progress bar, a column of step
@@ -176,16 +159,15 @@ void DrawPathPuzzleHud(Moby *moby)
     if (g_ui_l03) {
         char *sprite;
         int y, entry = 0x8710;
-        float z, half;
+        float half;
 
         half = 0.5f;
         sprite = image_table_find((unsigned char *)((u8 *)g_ui_l03 + entry), 0xCB);
-        y = label_y(sprite, g_path_puzzle_label_size, g_hud_scale_l03[0], half, 1);
-        z = 0.0f;
-        gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, z);
+        y = hud_scale_y(g_path_puzzle_label_size);
+        gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, 0.0f);
         sprite = image_table_find((unsigned char *)((u8 *)g_ui_l03 + entry), 0xCC);
-        y = label_y(sprite, g_path_puzzle_label_size, g_hud_scale_l03[0], half, 1);
-        gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, z);
+        y = hud_scale_y(g_path_puzzle_label_size);
+        gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, 0.0f);
     }
     half = 0.5f;
     {

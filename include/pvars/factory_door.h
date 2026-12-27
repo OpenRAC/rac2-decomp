@@ -1,0 +1,13 @@
+#ifndef PVARS_FACTORY_DOOR_H
+#define PVARS_FACTORY_DOOR_H
+
+/* Moby.state */
+enum FactoryDoorState {
+    FACTORY_DOOR_IS_SHUT = 1,
+    FACTORY_DOOR_OPENS = 2,
+    FACTORY_DOOR_IS_OPEN = 3,
+    FACTORY_DOOR_SHUTS = 4,
+    FACTORY_DOOR_FLIES_OFF = 5
+};
+
+#endif /* PVARS_FACTORY_DOOR_H */

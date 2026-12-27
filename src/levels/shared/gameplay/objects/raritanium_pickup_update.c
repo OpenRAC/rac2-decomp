@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -10,9 +11,10 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "structs/pad.h"
+#include "pvars/raritanium_pickup.h"
 
 extern CheckpointState g_level_checkpoint_l08;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index[] __attribute__((sda));
 typedef struct { int duration; int timer; float progress; } PickupState;
 extern float g_hud_bar_threshold_l08 __attribute__((sda));
@@ -41,7 +43,7 @@ void raritanium_pickup_update(Moby *object)
         int saved_bits;
         if (g_level_checkpoint_l08.mobys.gone[(short)pickup_id])
             goto kill;
-        saved_bits = g_moby_nibble_table[((short)pickup_id >> 1) + (g_current_map_index[0] << 10)];
+        saved_bits = KILL_COUNT_BYTE_ON(g_current_map_index[0], pickup_id);
         if (pickup_id & 1) { if ((saved_bits >> 4) & 7) goto kill; }
         else if (saved_bits & 7) goto kill;
         }
@@ -55,13 +57,13 @@ void raritanium_pickup_update(Moby *object)
         vars->timer = vars->duration * 60;
         if (object->next_seq)
             anim_start_blended(object, 0, 0, 2);
-        object->state = 1;
+        object->state = RARITANIUM_WAITS;
         value = coll_probe_ground_height_below(object->position, 0, 200.0f);
         if (value != 0.0f)
             object->position[2] = value;
         break;
     }
-    case 1: {
+    case RARITANIUM_WAITS: {
         float value;
         vehicle = g_hero.ship_moby;
         if (vehicle == 0 || vehicle->oclass != MOBY_CLASS_MINING_VEHICLE ||
@@ -96,10 +98,10 @@ void raritanium_pickup_update(Moby *object)
         if (object->next_seq != 1)
             anim_start_blended(object, 1, 0, 30);
         ((OView *)object)->scale = vars->progress * 2.0f;
-        object->state = 2;
+        object->state = RARITANIUM_IS_DRAINED;
         break;
     }
-    case 2: {
+    case RARITANIUM_IS_DRAINED: {
         float value;
         value = vars->progress;
         value += (1.0f - value) * g_raritanium_pickup_blend;
@@ -117,11 +119,11 @@ void raritanium_pickup_update(Moby *object)
                 g_current_map_index[3]++;
                 { unsigned short pickup_id2 = (u16)object->uid;
                 if (pickup_id2 & 1) {
-                    u8 *saved_byte = &g_moby_nibble_table[((short)pickup_id2 >> 1) + (g_current_map_index[0] << 10)];
+                    u8 *saved_byte = &KILL_COUNT_BYTE_ON(g_current_map_index[0], pickup_id2);
                     if (((*saved_byte >> 4) & 7) != 7)
                         *saved_byte += 16;
                 } else {
-                    u8 *saved_byte = &g_moby_nibble_table[((short)pickup_id2 >> 1) + (g_current_map_index[0] << 10)];
+                    u8 *saved_byte = &KILL_COUNT_BYTE_ON(g_current_map_index[0], pickup_id2);
                     if ((*saved_byte & 7) != 7)
                         (*saved_byte)++;
                 } }

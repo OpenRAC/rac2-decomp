@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/vector.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -19,7 +20,7 @@ typedef struct {
     float angle, angular_speed; int counter, timer; u8 pad30[16];
     int flags, sound; float amount;
 } ObjectState;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_spherical_world_l16 MACRO_ADDR;
@@ -59,7 +60,7 @@ void moby_state_update_pal(Moby *object)
     switch (object->state) {
     case 0: {
         float speed;
-        if (g_moby_group_flags[object->mission+g_current_map_index*16]&0x80) goto remove;
+        if (MISSION_IS_DONE(object->mission)) goto remove;
         object->update_dist=255;
         object->draw_dist=0x113;
         object->flags|=MOBY_TAKES_HITS;
@@ -161,7 +162,7 @@ remove:
         break;
     case 5:
         if (fast_dec_word_timer(&state->timer)) {
-            if (object->mission!=MISSION_NONE) moby_mark_table_entry_flagged(object->mission);
+            if (object->mission!=MISSION_NONE) mission_set_done(object->mission);
             DeleteMoby(object);
             return;
         }

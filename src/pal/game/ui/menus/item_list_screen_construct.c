@@ -33,7 +33,7 @@ extern void item_list_init(void *, void *);
 extern void item_list_set_spacing(void *, float, float);
 extern void item_list_set_icon_size(void *, float);
 extern int item_list_screen_update_pal(void *, int);
-extern void item_list_screen_set_title_mode_pal(u8 *, unsigned int);
+extern void item_list_screen_set_title_mode_pal(UiItemListScreen *, unsigned int);
 
 /* item_list_screen_init_pal, the PAL copy of item_list_screen_init: the same C, where the sub-objects past +0x1F8 move,
    the text id becomes 0xB60 and label_set_alignment is called after the third label_set_text. */
@@ -82,7 +82,7 @@ void item_list_screen_init_pal(UiItemListScreen *self, UiPool *argument)
 }
 
 /* Sets the item menu's title mode when it is below 4 and clears its field at 0x1A0. */
-void item_list_screen_set_title_mode_pal(u8 *menu, u32 mode) {
-    if (mode < 4) ((UiItemListScreen *)menu)->title_mode = mode;
-    ((UiItemListScreen *)menu)->unk_1A0 = 0;
+void item_list_screen_set_title_mode_pal(UiItemListScreen *menu, u32 mode) {
+    if (mode < 4) menu->title_mode = mode;
+    menu->unk_1A0 = 0;
 }

@@ -699,7 +699,7 @@ s32 hero_set_move_state_l08_us2(s32 action, s32 animate) {
                 blend_frames_14 = g_hero.state.prev == HERO_STATE_HIGH_JUMP && g_hero.state.prev_timer < 42 ? 17 : 11;
                 set_hero_animation(HERO_ANIM_WRENCH_SLAM, 4, (f32)blend_frames_14);
                 attack_item_moby = hero_get_slot_object(0);
-                if (moby_is_class_71(attack_item_moby)) anim_start_blended(attack_item_moby, 10, 4, blend_frames_14 + 2);
+                if (moby_is_wrench(attack_item_moby)) anim_start_blended(attack_item_moby, 10, 4, blend_frames_14 + 2);
             }
             break;
         case HERO_STATE_WRENCH_THROW:
@@ -762,7 +762,7 @@ s32 hero_set_move_state_l08_us2(s32 action, s32 animate) {
             start_frame /= 2;
             set_hero_animation(combo_step + HERO_ANIM_WRENCH_COMBO, start_frame, (f32)combo_blend_frames);
             combo_item_moby = hero_get_slot_object(0);
-            if (moby_is_class_71(combo_item_moby)) anim_start_blended(combo_item_moby, combo_step + 3, start_frame, combo_blend_frames);
+            if (moby_is_wrench(combo_item_moby)) anim_start_blended(combo_item_moby, combo_step + 3, start_frame, combo_blend_frames);
         }
         break;
         case HERO_STATE_GLOVE_THROW:
@@ -787,7 +787,7 @@ s32 hero_set_move_state_l08_us2(s32 action, s32 animate) {
             still = kind == 0;
             set_hero_animation(kind + HERO_ANIM_WRENCH_COMBO, still, 5.0f);
             object = hero_get_slot_object(0);
-            if (moby_is_class_71(object)) anim_start_blended(object, kind + 0xC, still, 5);
+            if (moby_is_wrench(object)) anim_start_blended(object, kind + 0xC, still, 5);
         }
         break;
     case HERO_STATE_WALL_BONK:

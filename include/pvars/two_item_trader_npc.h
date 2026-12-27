@@ -3,6 +3,19 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum TwoItemTraderNpcState {
+    TRADER_WANTS_MORE_FOR_FIRST = 1,
+    TRADER_OFFERS_FIRST = 2,
+    TRADER_GIVES_FIRST = 3,
+    TRADER_WANTS_MORE_FOR_SECOND = 4,
+    TRADER_OFFERS_SECOND = 5,
+    TRADER_GIVES_SECOND = 6,
+    TRADER_WANTS_MOONSTONES = 7,
+    TRADER_BUYS_MOONSTONES = 8,
+    TRADER_HAS_PAID = 9
+};
+
 /*
  * Class 4883.
  * Its update: UpdateTwoItemTraderNpc.

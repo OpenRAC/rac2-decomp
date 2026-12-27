@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
@@ -96,18 +97,18 @@ void museum_projectile_tester_update(Moby *moby) {
         break;
     case 1:
         if (vars->cuboid_index_04 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
-            ForceClaimNotice(1,0x27e6,1);
+            ForceClaimNotice(1,TEXT_MAKE_YOUR_OWN_EFFECT,1);
             { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
               if ((buttons & 3) == 3) moby_set_state(moby,2,-1); }
         }
         if (vars->cuboid_index_08 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08)) {
-            ForceClaimNotice(1,0x27f1,1);
+            ForceClaimNotice(1,TEXT_EDIT_THE_EFFECTS_COLORS,1);
             { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
               if ((buttons & 3) == 3) moby_set_state(moby,3,-1); }
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_a, g_str_museum_tweak_label_a, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_b, g_str_museum_tweak_label_b, 1, 0, 1000);
@@ -126,7 +127,7 @@ void museum_projectile_tester_update(Moby *moby) {
             moby_set_state(moby,1,-1);
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, &vars->red, g_str_museum_tweak_label_l, 0, 0, 255);
             MuseumTweakMenuAddItem(vars->child, &vars->green, g_str_museum_tweak_label_m, 0, 0, 255);
@@ -164,7 +165,7 @@ void museum_projectile_tester_update(Moby *moby) {
         packed |= vars->alpha;
         g_beam_quad_color_l30 = packed;
     }
-    if (math_is_value_within_step(moby,1.0f)) {
+    if (moby_anim_passes(moby,1.0f)) {
         moby_transform_joint_point(moby,0,matrix);
         velocity[0] = FastCos(moby->rot[2]);
         velocity[1] = FastSin(moby->rot[2]);

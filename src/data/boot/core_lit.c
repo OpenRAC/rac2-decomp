@@ -133,53 +133,53 @@ s32 g_player_stats[1] DATA_SECTION(D_001A7A00) = {
 
 s32 g_current_item_slot DATA_SECTION(D_001A7A04) = 0;
 
-u8 g_extras_unlocked_flag DATA_SECTION(D_001A7A0A) = 0;
+u8 g_challenge_mode_count DATA_SECTION(D_001A7A0A) = 0;
 
 s32 g_experience_points DATA_SECTION(D_001A7A0C) = 0;
 
-s16 g_player_state_shorts[4] DATA_SECTION(D_001A7A10) = {0};
+s16 g_missed_experience[4] DATA_SECTION(D_001A7A10) = {0};
 
-s16 g_current_texture_pack DATA_SECTION(D_001A7A18) = 0;
+s16 g_armor DATA_SECTION(D_001A7A18) = 0;
 
-s16 g_orb_counter DATA_SECTION(D_001A7A1A) = 0;
+s16 g_crystals DATA_SECTION(D_001A7A1A) = 0;
 
-s32 g_mode_setting_value DATA_SECTION(D_001A7A1C) = 0;
+s32 g_moonstones DATA_SECTION(D_001A7A1C) = 0;
 
 s32 g_special_items_bought_flags DATA_SECTION(D_001A7A20) = 0;
 
 u8 g_bolt_multiplier DATA_SECTION(D_001A7A32) = 0;
 
-u8 D_001A7A40 DATA_SECTION(D_001A7A40) = 0;
+u8 g_cheats DATA_SECTION(D_001A7A40) = 0;
 
-u8 D_001A7A44 DATA_SECTION(D_001A7A44) = 0;
+u8 g_cheat_mirrored_levels DATA_SECTION(D_001A7A44) = 0;
 
-u8 D_001A7A47 DATA_SECTION(D_001A7A47) = 0;
+u8 g_cheat_big_head_enemies DATA_SECTION(D_001A7A47) = 0;
 
 u8 g_cheat_unlocked_flags[16] DATA_SECTION(D_001A7A50) = {0};
 
-u8 g_item_enabled_flags[32] DATA_SECTION(D_001A7A60) = {0};
+u8 g_skill_points[32] DATA_SECTION(D_001A7A60) = {0};
 
-u8 D_001A7A80[56] DATA_SECTION(D_001A7A80) = {0};
+u8 g_weapon_mods_owned[56] DATA_SECTION(D_001A7A80) = {0};
 
-u8 D_001A7AB8[56] DATA_SECTION(D_001A7AB8) = {0};
+u8 g_weapon_mods_for_sale[56] DATA_SECTION(D_001A7AB8) = {0};
 
 u16 g_hero_texture_bits DATA_SECTION(D_001A7AF2) = 0;
 
 u8 g_item_owned_flags[5] DATA_SECTION(D_001A7AF8) = {0};
 
-u8 g_map_overlay_flag DATA_SECTION(D_001A7AFD) = 0;
+u8 g_has_mapper DATA_SECTION(D_001A7AFD) = 0;
 
-u8 g_starting_items_granted DATA_SECTION(D_001A7AFE) = 0;
+u8 g_has_commando_suit DATA_SECTION(D_001A7AFE) = 0;
 
-u8 g_inventory_have_flags[8] DATA_SECTION(D_001A7B00) = {0};
+u8 g_has_levitator[8] DATA_SECTION(D_001A7B00) = {0};
 
-u8 g_status_flag_b[4] DATA_SECTION(D_001A7B08) = {0};
+u8 g_has_sheepinator[4] DATA_SECTION(D_001A7B08) = {0};
 
-u8 g_start_grant_flag_a DATA_SECTION(D_001A7B16) = 0;
+u8 g_has_lancer DATA_SECTION(D_001A7B16) = 0;
 
-u8 g_start_grant_flag_b DATA_SECTION(D_001A7B22) = 0;
+u8 g_has_gravity_bomb DATA_SECTION(D_001A7B22) = 0;
 
-u8 g_start_grant_flag_c DATA_SECTION(D_001A7B27) = 0;
+u8 g_has_megacorp_helmet DATA_SECTION(D_001A7B27) = 0;
 
 u8 g_help_unlocked_flags[6] DATA_SECTION(D_001A7B30) = {0};
 
@@ -239,11 +239,11 @@ u8 g_language_settings[1] DATA_SECTION(D_001A7BB0) = {0};
 
 u8 g_display_mode_flag DATA_SECTION(D_001A7BB1) = 0;
 
-u8 g_option_toggle_b DATA_SECTION(D_001A7BB2) = {
+u8 g_vibration_option DATA_SECTION(D_001A7BB2) = {
 #include "data_inc/D_001A7BB2.inc"
 };
 
-u8 g_weapon_wheel_enabled DATA_SECTION(D_001A7BB3) = {
+u8 g_quick_select_pauses DATA_SECTION(D_001A7BB3) = {
 #include "data_inc/D_001A7BB3.inc"
 };
 
@@ -255,9 +255,9 @@ s32 g_frame_counter_2[2] DATA_SECTION(D_001A7BC0) = {0};
 
 u8 g_map_visited_flags[1] DATA_SECTION(D_001A7BC8) = {0};
 
-u8 g_unlock_flag_c DATA_SECTION(D_001A7BCB) = 0;
+u8 g_visited_endako DATA_SECTION(D_001A7BCB) = 0;
 
-u8 g_menu_status_flag_2 DATA_SECTION(D_001A7BD5) = 0;
+u8 g_visited_boldan DATA_SECTION(D_001A7BD5) = 0;
 
 u8 g_map_unlocked_flags[25] DATA_SECTION(D_001A7BE8) = {0};
 

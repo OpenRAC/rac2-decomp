@@ -21,7 +21,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "globals/player_bolts.h"
-extern u8 g_removal_trigger_flag[] MACRO_ADDR;
+extern u8 g_has_tractor_beam[] MACRO_ADDR;
 extern u8 g_cheats[] MACRO_ADDR;
 extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern u8 g_level_flag_byte;
@@ -59,7 +59,7 @@ void UpdateItemVendorMoby_us2(Moby *moby)
     cutscene_scale_joint_of_class(moby, 0, 0xB1A, 2.5f);
     switch (moby->state) {
     case 0:
-        if (g_removal_trigger_flag[0])
+        if (g_has_tractor_beam[0])
             goto remove_self;
         flag = g_level_flag_byte;
         if (flag >> 7) {
@@ -92,9 +92,9 @@ void UpdateItemVendorMoby_us2(Moby *moby)
         g_weapon_wheel_slot_six_l01.busy = 1;
         if (g_current_game_mode_l01 == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
             if (g_current_game_mode_l01 == 2) {
-                state->child->flags |= 1;
+                state->child->flags |= MOBY_HIDDEN;
                 state->child->in_view = 0;
             }
         }
@@ -103,8 +103,8 @@ void UpdateItemVendorMoby_us2(Moby *moby)
             record = &g_cuboids_l01[0][state->cuboid];
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
-            state->child->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
+            state->child->flags &= ~MOBY_HIDDEN;
             state->child->in_view = 1;
             if (g_player_bolts.bolts < (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price)
                 moby_set_state(moby, 3, -1);
@@ -139,23 +139,23 @@ void UpdateItemVendorMoby_us2(Moby *moby)
         g_weapon_wheel_slot_six_l01.busy = 1;
         if (g_current_game_mode_l01 == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
             if (g_current_game_mode_l01 == 2) {
-                state->child->flags |= 1;
+                state->child->flags |= MOBY_HIDDEN;
                 state->child->in_view = 0;
             }
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_six_l01.busy = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
-            state->child->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
+            state->child->flags &= ~MOBY_HIDDEN;
             state->child->in_view = 1;
-            moby_set_byte_on_group(moby->group, 1);
-            if (!g_removal_trigger_flag[0]) {
+            moby_set_group_command(moby->group, 1);
+            if (!g_has_tractor_beam[0]) {
                 g_player_bolts.bolts = g_player_bolts.bolts - (&g_weapon_table_l01[g_item_slot_to_record[ITEM_TRACTOR_BEAM]])->price;
                 module_call_table_handler(180);
-                help_unlock_entry(ITEM_TRACTOR_BEAM);
+                give_item(ITEM_TRACTOR_BEAM);
                 moby_handle_request_slot_state(ITEM_TRACTOR_BEAM);
                 value_set_entry_by_index_us2(0x1226, -1);
                 subtitle_request_voice_line_us2(0x9BC, 19);
@@ -176,7 +176,7 @@ remove_self:
     if (moby->state) {
         if (!moby->next_seq && FastDecTimer(&state->anim_timer)) {
             state->anim_timer = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
-        } else if ((moby->anim_flags & 2) && moby->next_seq) {
+        } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq) {
             anim_start_blended(moby, 0, 0, 10);
         }
     }

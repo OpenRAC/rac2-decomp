@@ -55,7 +55,7 @@ void UpdateMuseumParticleTester_us2(Moby *moby) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);

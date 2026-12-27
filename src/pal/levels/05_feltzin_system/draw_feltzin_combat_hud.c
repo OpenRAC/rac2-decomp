@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "structs/ship_item.h"
 #include "game/text.h"
@@ -18,7 +19,7 @@
    the current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
    Ported from the matched DrawHrugisMissionHud draw_hrugis_mission_hud.c, the same routine for Hrugis Cloud.
 
-   Every text and sprite label y goes through label_y, the HUD label idiom (dead-test helper, allowed
+   Every text and sprite label y goes through hud_label_y_with, the HUD label idiom (dead-test helper, allowed
    by owner ruling). Case 1's second label passes the stage global, which is 1 in that case, as
    `active` (a value holding 1, as allowed by owner ruling): with the literal 1, both of case 0's and
    case 1's identical second-draw tails reach jump2 with equal RTL and are cross-jumped into one;
@@ -76,22 +77,8 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l05, g_label_mode)
+HUD_LABEL_Y_WITH(g_label_mode)
 
 s32 draw_feltzin_combat_hud_pal(void) {
     char text[128];
@@ -109,11 +96,11 @@ s32 draw_feltzin_combat_hud_pal(void) {
         label = GetLocalizedString(0x10E9);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         text_x = g_feltzin_hud_label_x - 60;
-        text_draw_medium(text_x, label_y((void *)text_x, g_feltzin_hud_label_y - 8, g_hud_scale_l05, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_y - 8), 0x80808080, text, 128);
         label = GetLocalizedString(0x10EA);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.wave + 1);
         text_x = g_feltzin_hud_label_alt_x - 60;
-        text_draw_medium(text_x, label_y((void *)text_x, g_feltzin_hud_label_alt_y - 8, g_hud_scale_l05, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
         break;
     case 1: {
         f32 half = 0.5f;
@@ -123,13 +110,13 @@ s32 draw_feltzin_combat_hud_pal(void) {
         label = GetLocalizedString(0x10EC);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         text_x = g_feltzin_hud_label_alt_x - 60;
-        text_draw_medium(text_x, label_y((void *)text_x, g_feltzin_hud_label_alt_y - 8, g_hud_scale_l05, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
         math_split_time_into_parts(data->time, &minutes, &seconds, &hundredths);
         label = GetLocalizedString(0xEA8);
         sprintf(text, g_str_feltzin_label_time, label, minutes, seconds, hundredths);
         text_x2 = g_feltzin_hud_icon_x - 80;
         /* active is the switch value, 1 in this case (allowed by owner ruling, 2026-11-09). */
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_feltzin_hud_icon_y - 8, g_hud_scale_l05, half, g_feltzin_menu_mode), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_label_y_with((void *)text_x2, g_feltzin_hud_icon_y - 8, g_hud_scale_l05, half, g_feltzin_menu_mode), 0x80808080, text, 128);
         break;
     }
     case 2: {
@@ -139,7 +126,7 @@ s32 draw_feltzin_combat_hud_pal(void) {
         label = GetLocalizedString(0x10E9);
         sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         text_x2 = g_feltzin_hud_label_alt_x - 60;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_feltzin_hud_label_alt_y - 8, g_hud_scale_l05, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
         break;
     }
     case 3: {
@@ -150,12 +137,12 @@ s32 draw_feltzin_combat_hud_pal(void) {
         label = GetLocalizedString(0x10EF);
         sprintf(text, g_str_feltzin_label_count, label, g_feltzin_countdown_timer);
         text_x = g_feltzin_hud_label_alt_x - 60;
-        text_draw_medium(text_x, label_y((void *)text_x, g_feltzin_hud_label_alt_y - 8, g_hud_scale_l05, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_feltzin_hud_label_alt_y - 8), 0x80808080, text, 128);
         math_split_time_into_parts(g_feltzin_timer, &minutes, &seconds, &hundredths);
         label = GetLocalizedString(0xEA8);
         sprintf(text, g_str_feltzin_label_time, label, minutes, seconds, hundredths);
         text_x2 = g_feltzin_hud_icon_x - 80;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_feltzin_hud_icon_y - 8, g_hud_scale_l05, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_feltzin_hud_icon_y - 8), 0x80808080, text, 128);
         break;
     }
     }
@@ -264,9 +251,9 @@ s32 draw_feltzin_combat_hud_pal(void) {
     sprite_a = image_table_find(g_ui_l05->images, 186);
     data = image_table_find(g_ui_l05->images, 187);
     sprite_c = image_table_find(g_ui_l05->images, 188);
-    gfx_draw_scaled_object(sprite_a, g_hud_marker_x + 4.0f, label_y(sprite_a, g_hud_marker_y + 4.0f, g_hud_scale_l05, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
-    gfx_draw_scaled_object(data, g_hud_marker_x + 4.0f, label_y(data, g_hud_marker_y + 4.0f, g_hud_scale_l05, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
-    gfx_draw_scaled_object(sprite_c, g_hud_marker_x + 4.0f, label_y(sprite_c, g_hud_marker_y + 4.0f, g_hud_scale_l05, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite_a, g_hud_marker_x + 4.0f, hud_scale_y(g_hud_marker_y + 4.0f), 0x60442d00, 0.8f, 0.0f);
+    gfx_draw_scaled_object(data, g_hud_marker_x + 4.0f, hud_scale_y(g_hud_marker_y + 4.0f), 0x60241700, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite_c, g_hud_marker_x + 4.0f, hud_scale_y(g_hud_marker_y + 4.0f), 0x55f0c070, 0.8f, 0.0f);
     hud_draw_object_markers();
     return 1;
 }

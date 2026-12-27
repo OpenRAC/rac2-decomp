@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "structs/pad.h"
@@ -72,7 +73,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         if (game_is_either_mode_two())
             break;
         if (g_glow_class_flags & 0x4000000) {
-            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             moby->collision = moby->pclass->collision;
             if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED]) {
                 text_sum_subtitle_lengths();
@@ -87,7 +88,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
             moby_reset_vars_defaults(moby);
         } else if (g_glow_class_flags & 0x1000000) {
             text_sum_subtitle_lengths();
-            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             moby->collision = moby->pclass->collision;
             if (g_player_bolts[9] < (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]))
                 moby_set_state(moby, 1, -1);
@@ -123,7 +124,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         g_weapon_wheel_slot_seven_l19[1] = 1;
         if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (vars->unk_80 != -1 && g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             companion = g_moby_pool_start_l19;
@@ -133,10 +134,10 @@ void two_item_trader_npc_update_us2(Moby *moby)
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             g_player_bolts[9] -= (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]);
             if (moby->group != MOBY_NO_GROUP)
-                moby_set_byte_on_group(moby->group, 1);
+                moby_set_group_command(moby->group, 1);
             if (vars->unk_80 != -1) {
                 DeleteMoby(&g_moby_pool_start_l19[vars->unk_80]);
                 vars->unk_80 = -1;
@@ -173,17 +174,17 @@ void two_item_trader_npc_update_us2(Moby *moby)
         g_weapon_wheel_slot_seven_l19[1] = 1;
         if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             g_player_bolts[9] -= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]);
             g_weapon_wheel_slot_seven_l19[1] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             if (moby->group != MOBY_NO_GROUP)
-                moby_set_byte_on_group(moby->group, 1);
+                moby_set_group_command(moby->group, 1);
             g_game_flag_table[PROGRESS_MOONSTONES_TRADED] = 1;
-            msg_box_show_short_text_id(0x1294, -1);
+            msg_box_show_short_text_id(TEXT_YOU_GOT_A_HYPNOMATIC_PART_1294, -1);
             remaining = 2;
             if (g_game_flag_table[PROGRESS_DISTRIBUTION_FACILITY_SEARCHED])
                 remaining--;
@@ -215,7 +216,7 @@ void two_item_trader_npc_update_us2(Moby *moby)
         if (g_player_bolts[9] < 1)
             moby_set_state(moby, 7, -1);
         else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
-            if (flag_is_byte_set()) {
+            if (is_challenge_mode()) {
                 text_print_localized_formatted(0x1333, g_player_bolts[9], g_player_bolts[9] * 30000, -1);
                 level_apply_index_for_key(moby);
                 if (g_pad_state.pressed & PAD_TRIANGLE) {

@@ -32,7 +32,7 @@ void hrugis_update_scene_effects_pal(void) {
     for(i=0;i<g_scene_playback_state_l10.count;i++) {
         Moby *object=g_scene_playback_state_l10.objects[i];
         if(object && object->oclass==0xE29) object->flags|=0x800;
-        if(object->oclass==0xD54) UpdateEquipmentPieces(object);
+        if(object->oclass==0xD54) ship_update_parts(object);
         if(object) {
             s32 type=MOBY_CLASS_TV_SCREENS;
             if(object->oclass==type && g_current_map_index!=0x33) {

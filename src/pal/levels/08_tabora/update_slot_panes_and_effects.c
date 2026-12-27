@@ -45,7 +45,7 @@ void update_slot_panes_and_effects_pal(s32 unused,s32 slot) {
     f32 (*first_row)[4],(*second_row)[4];
     s32 index=slot;
 
-    if(!level_is_resident_flag_clear()) return;
+    if(!game_is_playing()) return;
     first=index*2;
     second=first+1;
     FastVecSub(delta,g_beam_targets[index],g_slot_pane_matrices[index][3]);

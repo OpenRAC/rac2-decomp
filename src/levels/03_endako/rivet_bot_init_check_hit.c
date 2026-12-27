@@ -42,7 +42,7 @@ void rivet_bot_init_check_hit(Moby *self) {
             DeleteMoby(self);
             return;
         }
-        moby_set_state(self, 1, 0);
+        moby_set_state(self, ENDAKO_ACTOR_STANDS, ENDAKO_ACTOR_IS_CALM);
         if (self->next_seq != 0)
             anim_start_blended(self, 0, 0, 0);
     }

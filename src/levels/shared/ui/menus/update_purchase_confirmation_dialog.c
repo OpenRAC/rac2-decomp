@@ -35,7 +35,7 @@ void UpdatePurchaseConfirmationDialog(int *result, int *unused)
         if (*result) {
             if (g_player_bolts.counter >= cost) {
                 g_player_bolts.counter -= cost;
-                g_player_bolts.last_item = g_vendor_menu_state_l00.ship_look;
+                g_player_bolts.ship_parts_shown = g_vendor_menu_state_l00.ship_look;
                 g_ship_items_l00[g_vendor_menu_state_l00.rows.ship_parts[index].part].is_owned = 1;
                 shop_build_vendor_list_by_flags();
                 if (g_vendor_menu_state_l00.row_count < g_vendor_menu_state_l00.selected) g_vendor_menu_state_l00.selected = g_vendor_menu_state_l00.row_count;

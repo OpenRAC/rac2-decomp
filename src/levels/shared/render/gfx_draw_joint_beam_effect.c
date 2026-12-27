@@ -40,7 +40,7 @@ void gfx_draw_joint_beam_effect(Moby *object)
     BeamState *state = object->pvars;
     int i;
     if (*(Moby * *)&g_hero.items[3].moby == 0 ||
-        ((*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x260 && (*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x96C))
+        ((*(Moby * *)((char *)&g_hero + 0x1310))->oclass != MOBY_CLASS_THRUSTER_PACK && (*(Moby * *)((char *)&g_hero + 0x1310))->oclass != 0x96C))
         return;
     packet.tex1 = GS_TEX1_SMOOTH;
     packet.alpha = GS_BLEND_ADD | GS_BLEND_FIXED(128);

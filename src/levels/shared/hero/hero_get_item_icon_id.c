@@ -143,7 +143,7 @@ void cancel_hero_item_animation(void)
         *(int *)(g_hero_state_target_view + 0xEA4) = 1;
     } else if (*(int *)(g_hero_state_target_view + 0x2294) == 0) {
         if (*(unsigned char *)(*(int *)(g_hero_state_target_view + 0x2290) + 67) == *(int *)(g_hero_state_target_view + 0x24B0)) {
-            set_hero_animation(hero_get_weapon_or_form_id(0), 0, -2.0f);
+            set_hero_animation(hero_get_idle_anim(0), 0, -2.0f);
         }
     }
     g_hero_state_target_view[8888] = 0;

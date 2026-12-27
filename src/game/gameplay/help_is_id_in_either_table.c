@@ -23,30 +23,30 @@
  * SOFTWARE.
  */
 
-extern s16 g_menu_item_table_first[];
-extern s16 g_menu_item_table_second[];
+extern s16 g_weapons_page_items[];
+extern s16 g_gadgets_page_items[];
 
-/* Returns 1 when the help id appears in either of the two help id tables, otherwise 0. */
-s32 help_is_id_in_either_table(s32 help_id) {
+/* Returns 1 when the item is on the weapons page or the gadgets page of the menu, otherwise 0. */
+s32 item_is_on_menu_page(s32 item) {
     s16 *table_a;
     s16 *table_b;
     s16 *id_ptr;
 
-    table_a = g_menu_item_table_first;
+    table_a = g_weapons_page_items;
     if (table_a[3] != -1) {
         id_ptr = table_a + 3;
         do {
-            if (help_id == *id_ptr) {
+            if (item == *id_ptr) {
                 return 1;
             }
             id_ptr += 5;
         } while (*id_ptr != -1);
     }
-    table_b = g_menu_item_table_second;
+    table_b = g_gadgets_page_items;
     if (table_b[3] != -1) {
         id_ptr = table_b + 3;
         do {
-            if (help_id == *id_ptr) {
+            if (item == *id_ptr) {
                 return 1;
             }
             id_ptr += 5;

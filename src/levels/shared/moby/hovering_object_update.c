@@ -100,7 +100,7 @@ void hovering_object_update(Moby *object)
         break;
     }
     case 2:
-        if(flag_set_first_pending(object)) PlayMobySound(0,0,object);
+        if(moby_enters_state(object)) PlayMobySound(0,0,object);
         delta.q=0; workspace.tilt.angles.q=0;
         delta.f[2]=PER_SEC(4);
         workspace.tilt.angles.f[2]=-0.5f;

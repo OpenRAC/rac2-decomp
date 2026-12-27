@@ -14,14 +14,14 @@
 #include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 
 extern LevelPath *g_paths_l01[];
 extern float g_flying_target_speed_scale __attribute__((sda));
 extern float g_flying_target_damping __attribute__((sda));
 extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l01;
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void value_set_entry_by_index_us2(int,int);
@@ -64,8 +64,8 @@ void path_flying_target_update_us2(Moby *object)
         matrix_mul_vec3(state->up,state->up,object->rot_rows);
         count = g_flying_target_tick_count + 1;
         state->up[2] = -PER_SEC(3);
-        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
-            g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
+        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE]) {
+            g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE] = 1;
             snd_play_from_global_bank(1,0,0);
             value_set_entry_by_index_us2(0x1233,-1);
             g_scene_trigger_flag_l01 = mode;
@@ -73,7 +73,7 @@ void path_flying_target_update_us2(Moby *object)
         moby_set_state(object,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             part_spawn_explosion_with_sparks(object,object->position,-1,0.5f,13.0f);
             PlayMobySound(0,0,object);
         }
@@ -89,7 +89,7 @@ void path_flying_target_update_us2(Moby *object)
         }
         break;
     case 3:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             OozlaSpawnSplashParticles(object);
             PlayMobySound(1,0,object);
             part_spawn_scaled_bolts(object,1,0.0f);

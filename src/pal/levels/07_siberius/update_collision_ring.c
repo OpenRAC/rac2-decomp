@@ -84,7 +84,7 @@ void UpdateCollisionRing_pal(Moby *object)
     color1 = FastTweenColor(g_ring_color_b & 0xFFFFFF, g_ring_color_b, state->unk_28);
     DrawTwoLayerPolylineRibbon(frame.points, g_ring_ribbon_layer_a, g_ring_ribbon_layer_b, 33,
                      color0, color1, g_ring_edge_param_a, g_ring_edge_param_b, state->unk_2C);
-    if (!level_is_resident_flag_clear())
+    if (!game_is_playing())
         return;
     for (k = 0; (f32)k < (f32)g_ring_particle_density * state->unk_24; k++) {
         size = PAL_FRAMES(math_random_int_range(g_trail_size_range[0], g_trail_size_range[1]));

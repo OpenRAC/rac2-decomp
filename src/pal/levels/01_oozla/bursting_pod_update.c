@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/impact.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
@@ -16,7 +17,7 @@ extern CheckpointState g_level_checkpoint_l01;
 #include "pvars/bursting_pod.h"
 extern Moby *g_moby_pool_start_l01;
 extern int g_current_map_index;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern u8 g_water_height_l01[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 extern float g_pod_scale_factor_a __attribute__((sda));
@@ -47,7 +48,7 @@ void bursting_pod_update_pal(Moby *moby)
             u16 id = (u16)moby->uid;
             int bits;
             if (g_level_checkpoint_l01.mobys.gone[(short)id] ||
-                (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
+                (bits = KILL_COUNT_BYTE(id),
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)
                     DeleteMoby(&g_moby_pool_start_l01[state->child_index]);
@@ -57,7 +58,7 @@ void bursting_pod_update_pal(Moby *moby)
         }
         moby->behavior = 0;
         state->sound_index = -1;
-        switch (state->unk_50) {
+        switch (state->kind) {
         case 0:
             moby->draw_dist = 0x3FF;
             moby->update_dist = 255;
@@ -97,10 +98,10 @@ void bursting_pod_update_pal(Moby *moby)
                 update_moby_animation_state(moby);
             }
         }
-        moby_set_state(moby, 1, -1);
+        moby_set_state(moby, BURSTING_POD_WAITS, -1);
         break;
-    case 1:
-        switch (state->unk_50) {
+    case BURSTING_POD_WAITS:
+        switch (state->kind) {
         case 1:
             if (state->sound_index == -1 && !math_random_int_below(79))
                 state->sound_index = PlayMobySound(0, 0, moby);
@@ -129,7 +130,7 @@ void bursting_pod_update_pal(Moby *moby)
                 part_spawn_water_splash_pal(moby, 3, 10, 1);
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 10);
-                moby_set_state(moby, 2, -1);
+                moby_set_state(moby, BURSTING_POD_BURSTS, -1);
             }
             break;
         case 2:
@@ -165,7 +166,7 @@ void bursting_pod_update_pal(Moby *moby)
                 if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     if (moby->next_seq != 3)
                         anim_start_blended_pal(moby, 3, 0, 15);
-                    moby_set_state(moby, 2, -1);
+                    moby_set_state(moby, BURSTING_POD_BURSTS, -1);
                 }
                 break;
             }
@@ -202,10 +203,10 @@ void bursting_pod_update_pal(Moby *moby)
             break;
         }
         break;
-    case 2:
-        if (state->unk_50 == 2) {
+    case BURSTING_POD_BURSTS:
+        if (state->kind == 2) {
             part_spawn_burst_l01_pal(moby);
-        } else if (state->unk_50 == 1 && !math_random_int_below(4)) {
+        } else if (state->kind == 1 && !math_random_int_below(4)) {
             part_spawn_water_splash_pal(moby, 3, 10, 1);
             qcopy(pos, moby->position);
             pos[2] = level_get_water_height_pal();
@@ -220,7 +221,7 @@ void bursting_pod_update_pal(Moby *moby)
                         u8 *counter;
                         u32 value;
 persist_high:
-                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (g_current_map_index_gp << 10));
+                        counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, persist_id);
                         value = *counter;
                         if (((value >> 4) & 7) != 7)
                             *counter = value + 16;
@@ -228,7 +229,7 @@ persist_high:
                         u8 *counter;
                         u32 value;
 persist_low:
-                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (g_current_map_index_gp << 10));
+                        counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, persist_id);
                         value = *counter;
                         if ((value & 7) != 7)
                             *counter = value + 1;
@@ -260,12 +261,12 @@ delete_cleanup:
         if (state->persistent) {
             if (moby->mission != MISSION_NONE) {
                 if ((u16)moby->uid & 1) {
-                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index_gp << 10));
+                    u8 *counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, moby->uid);
                     u32 value = *counter;
                     if (((value >> 4) & 7) != 7)
                         *counter = value + 16;
                 } else {
-                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index_gp << 10));
+                    u8 *counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, moby->uid);
                     u32 value = *counter;
                     if ((value & 7) != 7)
                         *counter = value + 1;

@@ -49,11 +49,11 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
     packet.uv[7] = 1;
 
     size = math_random_float_range(0.3f, 0.325f);
-    if (!level_is_resident_flag_clear()) size = 0.3125f;
+    if (!game_is_playing()) size = 0.3125f;
     jitter[0] = math_random_signed_float_range(0, 0.05f);
     jitter[1] = math_random_signed_float_range(0, 0.05f);
     jitter[2] = math_random_signed_float_range(0, 0.05f);
-    if (!level_is_resident_flag_clear()) jitter[2] = jitter[1] = jitter[0] = 0.025f;
+    if (!game_is_playing()) jitter[2] = jitter[1] = jitter[0] = 0.025f;
 
     {
         s32 corner;
@@ -92,7 +92,7 @@ void DrawGlowBillboardPair(s32 unused, s32 index)
     FastVecCross(basis[2], basis[1], basis[0]);
 
     size = math_random_float_range(0.2f, 0.225f);
-    if (!level_is_resident_flag_clear()) size = 0.2225f;
+    if (!game_is_playing()) size = 0.2225f;
     packet.tag = 0xFF00000044LL;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = -1;
     {

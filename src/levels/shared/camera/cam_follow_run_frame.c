@@ -746,7 +746,7 @@ void cam_mode_noop_e(void)
 {
 }
 
-extern void gfx_configure_screen_effect(void *a, int b, int c, int d, int e);
+extern void snd_set_reverb(void *a, int b, int c, int d, int e);
 extern char g_reverb_box_data[];
 
 /* rac1-decomp src/overlays/shared/music_box_voices.c: func_L00_0042B038 */
@@ -763,13 +763,13 @@ void snd_update_reverb_box(char *moby) {
         int volume = FloatToInt(IntToFloat(*(int *)(sound_data + 4)) * blend);
         int limit = *(int *)(sound_data + 4);
         if (!(limit < volume)) limit = volume;
-        gfx_configure_screen_effect(moby, sound_data[0], limit, sound_data[1], sound_data[2]);
+        snd_set_reverb(moby, sound_data[0], limit, sound_data[1], sound_data[2]);
         sound_data[3] = 1;
     } else if (sound_data[3] != 0) {
         if (box_pos[0] > 0.0f) {
-            gfx_configure_screen_effect(0, sound_data[0], *(int *)(sound_data + 4), sound_data[1], sound_data[2]);
+            snd_set_reverb(0, sound_data[0], *(int *)(sound_data + 4), sound_data[1], sound_data[2]);
         } else {
-            gfx_configure_screen_effect(moby, 0, 0, 0, 0);
+            snd_set_reverb(moby, 0, 0, 0, 0);
         }
         sound_data[3] = 0;
     }

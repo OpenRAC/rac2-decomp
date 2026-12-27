@@ -97,7 +97,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
     secondary_state = fighter->behavior;
     switch (secondary_state) {
     case 2:
-        if (flag_set_second_pending(fighter)) {
+        if (moby_enters_behavior(fighter)) {
             fighter->anim_speed = math_random_float_range(0.5f, 1.25f);
             moby_set_controller_speed_limits(fighter, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
             if (fighter->next_seq != secondary_state) anim_start_blended_pal(fighter, 2, 0, 8);
@@ -129,7 +129,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
     }
     switch (fighter->state) {
     case 3:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             fighter->command = 0;
             if (fighter->next_seq != 0) anim_start_blended_pal(fighter, 0, 0, 0);
             fighter->state_time = 0;
@@ -144,15 +144,15 @@ void joba_combat_actor_update_pal(Moby *fighter)
         }
         break;
     case 5:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             if (fighter->next_seq != math_random_int_below(2) + 1)
                 anim_start_blended_pal(fighter, math_random_int_below(2) + 1, 0, 8);
         }
         MobySpringTurn(fighter, heading, 0.001f, 0.01f, &vars->turn_rate, 0.1f);
-        if (fighter->anim_flags & 2) fighter_choose_action(fighter);
+        if (fighter->anim_flags & MOBY_ANIM_ENDED) fighter_choose_action(fighter);
         break;
     case 6:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             moby_set_controller_speed_limits(fighter, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
             if (fighter->next_seq != 2) anim_start_blended_pal(fighter, 2, 0, 8);
         }
@@ -161,7 +161,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         else if (distance < 2.7f) fighter_choose_action(fighter);
         break;
     case 7:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             moby_set_controller_speed_limits(fighter, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
             if (fighter->next_seq != 3) anim_start_blended_pal(fighter, 3, 0, 8);
             fighter->state_time = 0;
@@ -195,7 +195,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         if (fighter->state_time > PAL_FRAMES(g_fighter_state_timeout)) moby_set_state(fighter, 6, -1);
         break;
     case 9:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             if (fighter->next_seq != 4) anim_start_blended_pal(fighter, 4, 0, 8);
             vars->step = 0.010000001f;
             moby_set_controller_speed_limits(fighter, 0.0096f, 0.24000001f, 0.00031415932f, 0.00767945f);
@@ -235,7 +235,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         if (0.38397247f < delta) moby_set_state(fighter, 8, -1);
         break;
     case 10:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             if (fighter->next_seq != 5) anim_start_blended_pal(fighter, 5, 0, 2);
             moby_set_controller_speed_limits(fighter, 0.006f, 0.040000003f, 0.00062831864f, 0.015707966f);
         }
@@ -247,10 +247,10 @@ void joba_combat_actor_update_pal(Moby *fighter)
         moby_transform_joint_to_world(fighter, 1, hit_pos);
         joba_damage_objects_in_radius(fighter, hit_pos, g_fighter_damage_radius, (float)vars->contact_damage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_d, g_fighter_hit_param_f);
-        if (fighter->anim_flags & 2) moby_set_state(fighter, 8, -1);
+        if (fighter->anim_flags & MOBY_ANIM_ENDED) moby_set_state(fighter, 8, -1);
         break;
     case 8:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             if (fighter->next_seq != 4) anim_start_blended_pal(fighter, 4, 0, 8);
         }
         scratch[0] = 4.0f * FastCos(fighter->rot[2]);
@@ -262,21 +262,21 @@ void joba_combat_actor_update_pal(Moby *fighter)
         moby_transform_joint_to_world(fighter, 1, hit_pos);
         joba_damage_objects_in_radius(fighter, hit_pos, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
                           g_fighter_hit_param_a, g_fighter_hit_param_c, g_fighter_hit_param_e);
-        if (fighter->anim_flags & 2) fighter_choose_action(fighter);
+        if (fighter->anim_flags & MOBY_ANIM_ENDED) fighter_choose_action(fighter);
         break;
     case 11:
-        if (flag_set_first_pending(fighter)) {
+        if (moby_enters_state(fighter)) {
             if (fighter->next_seq != 6) anim_start_blended_pal(fighter, 6, 0, 4);
         }
         if (fighter->seq == 6 && anim_frame >= 10.0f && anim_frame <= 15.0f)
             coll_test_hit_at_bone(fighter, 1.0f, (float)vars->melee_damage, 1, 1, 1.0f, 0, 1, 0);
-        if (fighter->anim_flags & 2) {
+        if (fighter->anim_flags & MOBY_ANIM_ENDED) {
             if (distance < 2.7f && delta < 0.3490659f) moby_set_state(fighter, 11, -1);
             else fighter_choose_action(fighter);
         }
         break;
     case 12:
-        if (fighter->anim_flags & 2) fighter_choose_action(fighter);
+        if (fighter->anim_flags & MOBY_ANIM_ENDED) fighter_choose_action(fighter);
         break;
     }
     fighter_count_frame_check_contact(fighter);

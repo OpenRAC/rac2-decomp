@@ -74,7 +74,7 @@ void smasher_robot_update_pal(Moby *object)
     }
     distance = fast_vec_dist(position, target);
     if (object->behavior == 2) {
-        if (flag_set_second_pending(object)) {
+        if (moby_enters_behavior(object)) {
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 8);
             object->command = 0;
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
@@ -105,7 +105,7 @@ void smasher_robot_update_pal(Moby *object)
     }
     switch (object->state) {
     case SMASHER_STANDS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             object->command = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object,2,0,0);
             object->state_time = 0;
@@ -122,7 +122,7 @@ void smasher_robot_update_pal(Moby *object)
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object,SMASHER_CHASES,-1);
         break;
     case SMASHER_IS_PUSHED:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != 9) anim_start_blended_pal(object,9,0,8);
             moby_set_controller_speed_limits(object,PAL_ACCEL(PER_SEC_SQ(16)),PAL_SPEED(PER_SEC(8)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         }
@@ -130,7 +130,7 @@ void smasher_robot_update_pal(Moby *object)
         if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,state->last_state,state->sub_state);
         break;
     case SMASHER_CHASES:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq!=10) anim_start_blended_pal(object,10,0,12);
         }
         if (object->seq==8 && distance>15.0f) {
@@ -192,7 +192,7 @@ void smasher_robot_update_pal(Moby *object)
         } else if (result&2) moby_set_state(object,SMASHER_CHASES,4);
         break;
     case SMASHER_IS_THROWN_OUT:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             FastVecSub(state->move.velocity,arena_get_center_point(object->parent),position);
             state->move.velocity[2]=0;
             scale=math_random_float_range(3.0f,5.0f);

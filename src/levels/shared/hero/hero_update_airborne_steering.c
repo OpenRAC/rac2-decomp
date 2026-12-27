@@ -225,7 +225,7 @@ extern MobList g_level_update_mob_list;
 /* shared callee, named by its catalogue row (04:0031D3C8) */
 
 /* Walks the list of mobs: the ones of type 0xE29 get the 0x800 flag, the ones of type
-   0xD54 are handed to UpdateEquipmentPieces, and the ones of type 0xFA0 with a 0x68 pointer
+   0xD54 are handed to ship_update_parts, and the ones of type 0xFA0 with a 0x68 pointer
    get that pointer's block (from +0xC) to math_store_angle_update_result. */
 
 /* sched1 hoists the last statement of */

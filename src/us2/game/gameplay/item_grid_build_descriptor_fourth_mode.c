@@ -132,9 +132,9 @@ int gadget_screen_update_us2(UiGadgetScreen *menu,int buttons,int *outMode)
  case 3:*outMode=mode;gadget_screen_move_pair_us2(menu,buttons);break;
  case 1:*outMode=mode;gadget_screen_move_column(menu,buttons);break;
  }
- if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values(0,0,1,0,1);
+ if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) color_ping_pong(0,0,1,0,1);
  color=widget_get_colors(&menu->cursor);
- *color=math_ping_pong_blend_values(0x60442d00,0x70fffeed,20,0,0);
+ *color=color_ping_pong(0x60442d00,0x70fffeed,20,0,0);
  widget_set_position((char *)menu+0x0,g_selection_menu_first_widget_x+menu->position[0],g_selection_menu_first_widget_y[0]+menu->position[1],0.0f,0.0f);
  widget_set_position(&menu->inner,g_selection_menu_second_widget_x+menu->position[0],g_selection_menu_second_widget_y[0]+menu->position[1],0.0f,0.0f);
  widget_set_position(&menu->frame,g_selection_menu_third_widget_x+menu->position[0],g_selection_menu_third_widget_y[0]+menu->position[1],0.0f,0.0f);
@@ -150,7 +150,7 @@ int gadget_screen_update_us2(UiGadgetScreen *menu,int buttons,int *outMode)
 }
 
 typedef struct { unsigned int lo; unsigned int hi; } Word2_462A8;
-extern char g_menu_item_table_second[];
+extern char g_gadgets_page_items[];
 extern Word2_462A8 g_info_word_pair_page __attribute__((nosda));
 extern int g_item_grid_page_desc_a __attribute__((sda));
 extern int g_item_grid_page_desc_b __attribute__((sda));
@@ -177,7 +177,7 @@ void gadget_screen_draw_page_us2(UiGadgetScreen *menu)
     local.desc[9] = (int)&g_item_grid_page_desc_g;
     local.desc[1] = g_item_grid_page_desc_a;
     local.desc[2] = g_item_grid_page_desc_b;
-    local.desc[0] = (int)g_menu_item_table_second;
+    local.desc[0] = (int)g_gadgets_page_items;
     local.desc[17] = (int)&menu->name_label;
     local.desc[10] = (int)&menu->panel;
     local.desc[12] = (int)&menu->cursor;

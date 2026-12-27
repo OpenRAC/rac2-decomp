@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/moby.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -16,7 +17,7 @@ extern int g_level_frame_count_l01 MACRO_ADDR;
 
 /* The one-shot flag byte, absolute: retail leaves the preceding bgtz slot empty, so cc1 must not
    take it for small data. */
-extern unsigned char g_oozla_intro_done __attribute__((nosda));
+extern unsigned char g_skill_point_smash_and_grab __attribute__((nosda));
 extern int g_scene_trigger_flag_l01 MACRO_ADDR;
 
 /* Once the level's mode word reaches 6 and the timer at g_oozla_intro_timer has run out, raises the
@@ -31,10 +32,10 @@ void oozla_intro_sequence_trigger(Moby *effect_object) {
         return;
     if (g_oozla_intro_timer > 0)
         return;
-    if (g_oozla_intro_done != 0)
+    if (g_skill_point_smash_and_grab != 0)
         return;
-    g_oozla_intro_done = 1;
+    g_skill_point_smash_and_grab = 1;
     snd_play_from_global_bank(1, 0, 0);
-    msg_box_show_short_text_id(0x1233, -1);
+    msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
     g_scene_trigger_flag_l01 = 1;
 }

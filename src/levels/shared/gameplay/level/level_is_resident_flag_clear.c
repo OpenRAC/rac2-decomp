@@ -23,8 +23,8 @@ typedef struct TargetVars {
 
 extern unsigned int g_current_game_mode_l02;
 
-/* Report whether the resident flag word is still clear. */
-int level_is_resident_flag_clear(void) {
+/* Tells whether the game is in play: no movie, menu or message. */
+int game_is_playing(void) {
     return g_current_game_mode_l02 == 0;
 }
 
@@ -80,9 +80,9 @@ void target_update_moving_on_path(Moby *moby) {
                 Vec4 dir;
                 float pos[4] __attribute__((aligned(16)));
 
-                ((Moby *)target)->in_view = 0;
-                ((Moby *)target)->flags |= 1;
-                ((Moby *)target)->collision = 0;
+                target->in_view = 0;
+                target->flags |= MOBY_HIDDEN;
+                target->collision = 0;
                 g_destroyed_target_count++;
                 part_explode_object_into_pieces(target, g_explode_piece_params_a, g_explode_piece_params_b, g_explode_piece_params_c, 0x3F, 2,
                                   g_explode_color, 0, 0xFFFF, 0xFF, 0);

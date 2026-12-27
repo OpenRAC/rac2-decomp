@@ -4,14 +4,14 @@
 #include "structs/moby.h"
 #include "game/moby.h"
 
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 
 extern int g_current_map_index __attribute__((sda));
 
 /* Works out a level from the current difficulty and the given value, giving 3 when the mode flag is set. */
 int level_get_difficulty_scaled(int amount)
 {
-    int mode = g_extras_unlocked_flag;
+    int mode = g_challenge_mode_count;
     int steps;
     int v;
 
@@ -31,7 +31,7 @@ void moby_scale_by_difficulty(Moby *object)
 {
     TargetInfo *glow;
 
-    if (g_extras_unlocked_flag == 0)
+    if (g_challenge_mode_count == 0)
         return;
     {
         short classId = object->oclass;

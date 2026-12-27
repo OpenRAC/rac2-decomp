@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
 
@@ -39,5 +40,5 @@ void progressive_scan_screen_draw_us2(UiToggleScreen *object)
     else
         h = (int)(x * 379.0f + 0.5f);
     FontSetWindow(scratch, w, h, 44, 468, 254, 222, 20, 3);
-    text_draw_window_small(scratch, 0x80F0F0F0UL, GetLocalizedString(0x3136), -1);
+    text_draw_window_small(scratch, 0x80F0F0F0UL, GetLocalizedString(TEXT_E3_ONLY), -1);
 }

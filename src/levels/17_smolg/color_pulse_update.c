@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "kill_counts.h"
 #include "enums/progress_flag.h"
 #include "structs/path.h"
 #include "structs/collision.h"
@@ -92,7 +94,7 @@ void fan_update_l17(Moby *moby)
     case 0:
         moby->position[2] = moby->position[2] - 0.05f;
         moby->state = 1;
-        moby->flags |= 0x41;
+        moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
     case 1:
         break;
@@ -270,7 +272,7 @@ s32 grulch_is_target_reachable(Moby *moby) {
     return g_collision_hit_l17.moby == (s32)vars->aim.moby;
 }
 
-extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
+extern unsigned char g_moby_kill_counts[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
 extern EntityBaseGp *entity_base_ptr __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern EntityBaseGp *entity_base_gp SDATA(D_L17_001B2C1C);
@@ -292,7 +294,7 @@ void UpdateProximityPickup(Moby *moby)
         id=(u16)moby->uid;
         if(g_level_checkpoint_l17.mobys.gone[(short)id]!=0) goto remove_self;
         {
-            bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
+            bits=KILL_COUNT_BYTE(id);
             if(id&1) bits=(bits>>4)&7; else bits=bits&7;
             if (!bits) {
                 position=moby->position;
@@ -319,16 +321,16 @@ void UpdateProximityPickup(Moby *moby)
                         g_grulch_reachable_flag=1;
                         pickupId=(u16)moby->uid;
                         if(pickupId&1) {
-                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_kill_counts;
                             if(((*counter>>4)&7)!=7)*counter+=16;
                         } else {
-                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_kill_counts;
                             if((*counter&7)!=7)++*counter;
                         }
                         if(vars->target_index!=-1) {
                             ((unsigned short *)moby)[0x1a]|=1;
                             moby->in_view=0;
-                            moby_set_flag_bit(&entity_base_ptr[vars->target_index],1);
+                            moby_switch(&entity_base_ptr[vars->target_index],1);
                             moby_set_state(moby,1,-1);
                         } else goto remove_self;
                     }
@@ -348,7 +350,7 @@ remove_self:
         }
     }
     {
-        msg_box_show_short_text_id(0x1292,0x78);
+        msg_box_show_short_text_id(TEXT_YOU_GOT_A_HYPNOMATIC_PART,0x78);
         count=g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN]?1:2;
         if(g_game_flag_table[PROGRESS_MOONSTONES_TRADED])--count;
         if(count>0)subtitle_request_voice_line(0xa0f,0x66);else subtitle_request_voice_line(0xa10,0x67);

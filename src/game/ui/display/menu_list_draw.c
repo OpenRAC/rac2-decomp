@@ -9,7 +9,7 @@
    check-box globals are macro-addressed. */
 typedef struct { short fields[12]; } MenuTextRectangle;
 extern char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[];
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR, g_language MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR, g_language MACRO_ADDR;
 extern void SetupGifPaging(int);
 
 
@@ -64,7 +64,7 @@ int menu_list_draw(MenuList *menu)
         FontPrintWindow(rectangle.fields, colour, text, -1, textureWord, font);
         if (selected) gfx_enable_screen_flag();
         if (menu->flags & 0x200)
-            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_item_enabled_flags[index] != 0);
+            DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_skill_points[index] != 0);
         if (menu->flags & 0x800)
             DrawMenuCheckBox(15, rectangle.fields[5] + 9, g_language == *(int *)(*(short **)(&menu->items) + index * 6 + 2));
         rectangle.fields[5] += rectangle.fields[7];

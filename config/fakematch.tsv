@@ -31,7 +31,7 @@ src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	set-once &m
 src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	set-once -1 after j = 0 puts j's daddu fp before the hoisted -1 (0x1070/0x1090)
 src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	set-once zero, hoisted first (retail preheader order)
 src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	was HCN; drops one n20 ref so n20 lands at 23/250
-src/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	label_y plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
+src/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	hud_label_y_with plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
 src/pal/game/gameplay/update_item_status_hud.c	func_PAL_0034F068	do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail
 src/pal/game/render/draw_radial_selector_panel.c	func_PAL_0028DC40	do { } while (0) group; its loop notes make the read after the last draw a
 src/pal/game/render/menu_label_draw.c	-	the #pragma rac2_sched1_order list fixes the pre-reload order of the clip and scroll
@@ -74,8 +74,8 @@ src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set-once copy: the heading is read before step_value is stored
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	set-once zero, hoisted first (retail preheader order)
 src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	func_PAL_L04_0041BC68	was HCN; drops one n20 ref so n20 lands at 23/250
-src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	label_y plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
-src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y5	label_y plus a dead test of the result: two more references to the title row's y, so it is allocated before n20
+src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	hud_label_y_with plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
+src/pal/levels/shared/ui/display/hud_draw_race_ruler.c	label_y5	hud_label_y_with plus a dead test of the result: two more references to the title row's y, so it is allocated before n20
 src/us2/game/render/draw_radial_selector_panel.c	func_US2_0028DC24	do { } while (0) group; its loop notes make the read after the last draw a
 src/us2/game/render/menu_label_draw.c	-	the #pragma rac2_sched1_order list below fixes the pre-reload order of the clip
 src/us2/game/render/menu_label_draw.c	-	the #pragma rac2_sched2_order lists below fix the post-reload order of the clip
@@ -104,4 +104,4 @@ src/us2/levels/shared/ui/display/hud_draw_race_ruler.c	func_US2_L04_004188B8	set
 src/us2/levels/shared/ui/display/hud_draw_race_ruler.c	func_US2_L04_004188B8	set-once copy: the heading is read before tmp is stored
 src/us2/levels/shared/ui/display/hud_draw_race_ruler.c	func_US2_L04_004188B8	set-once zero, hoisted first (retail preheader order)
 src/us2/levels/shared/ui/display/hud_draw_race_ruler.c	func_US2_L04_004188B8	was HCN; drops one n20 ref so n20 lands at 23/250
-src/us2/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	label_y plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
+src/us2/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	hud_label_y_with plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code

@@ -134,8 +134,8 @@ void level_script_update(void *incoming)
             object = g_scene_playback_state_l20.objects[i];
             if (object && object->oclass == 0xE29 /* moby class 3625 */)
                 object->flags |= 0x800;
-            if (object->oclass == 0xD54 /* moby class 3412 */)
-                UpdateEquipmentPieces(object);
+            if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
+                ship_update_parts(object);
             if (object && object->oclass == MOBY_CLASS_TV_SCREENS && object->pvars)
                 math_store_angle_update_result(object,(float *)((object->pvars)+0xC),
                                   0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));

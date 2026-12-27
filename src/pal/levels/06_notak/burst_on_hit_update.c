@@ -87,7 +87,7 @@ void particle_emitter_update_l06_pal(Moby *moby)
     hit = (char *)moby_get_hit(moby, 0x4010000, 0);
     if (hit && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         if (moby->state == 1) {
-            moby_set_byte_on_group(moby->group, 0);
+            moby_set_group_command(moby->group, 0);
         }
         PlayMobySound(1, 0, moby);
         *(VecQuad *)pos = 0;
@@ -119,7 +119,7 @@ void particle_emitter_update_l06_pal(Moby *moby)
             }
             vars->voice_index = -1;
             moby->state = 2;
-            moby_set_byte_on_group(moby->group, 0);
+            moby_set_group_command(moby->group, 0);
         }
         break;
     case 2:
@@ -131,7 +131,7 @@ void particle_emitter_update_l06_pal(Moby *moby)
                 vars->voice_index = PlayMobySound(0, 4, moby);
             }
             moby->state = 1;
-            moby_set_byte_on_group(moby->group, 1);
+            moby_set_group_command(moby->group, 1);
         }
         break;
     }

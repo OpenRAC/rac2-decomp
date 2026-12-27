@@ -13,7 +13,7 @@ extern void level_relocate_header_blocks();
 extern void initialize_tfrag_render_data();
 extern int fast_decompress_pal();
 extern int load_read_disc_with_pause_pal(char *, int, int);
-extern void gfx_configure_screen_effect();
+extern void snd_set_reverb();
 extern LevelChunks g_level_chunks_l00;
 extern int g_packet_buffer_table_l00[];
 extern int g_packet_buffer_index_l00 __attribute__((section(".sdata")));
@@ -23,21 +23,21 @@ extern int g_dma_packet_cursor_l00 __attribute__((section(".sdata")));
 extern unsigned char *g_tfrag_render_data __attribute__((section(".sdata")));
 
 /* Loads a scene chunk, initializes its geometry and batches tfrag lighting. */
-void load_scene_chunk_pal(int index, int argument)
+void level_load_chunk_pal(int index, int argument)
 {
     LevelChunks *chunks = &g_level_chunks_l00;
     int *block, *first, *second;
     int i;
     if (chunks->current == index)
         return;
-    gfx_configure_screen_effect(0, 0, 0, 0, 0);
+    snd_set_reverb(0, 0, 0, 0, 0);
     snd_clear_all_voices();
     snd_wait_for_music_idle();
     VU1_syncChain(CHAIN_END);
     chunks->current = index;
     block = (int *)g_packet_buffer_table_l00[0];
     g_dma_packet_cursor_l00 = g_packet_buffer_table_l00[g_packet_buffer_index_l00];
-    level_flush_table_entry_offsets();
+    level_remove_point_lights();
     load_read_disc_with_pause_pal((char *)block, g_disc_table.level_chunks[index].sector + g_disc_table.level_base, g_disc_table.level_chunks[index].size);
     first = (int *)((char *)block + block[0]);
     second = (int *)((char *)block + block[1]);

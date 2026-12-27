@@ -74,7 +74,7 @@ void UpdateBeamLink_pal(Moby *moby)
         moby_set_state((unsigned char *)moby, 1, -1);
         break;
     case 1:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 1)
                 anim_start_blended_pal((unsigned char *)moby, 1, 0, 10);
             moby->anim_speed = 2;
@@ -88,7 +88,7 @@ void UpdateBeamLink_pal(Moby *moby)
         break;
     case 2:
     case 3:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 1)
                 anim_start_blended_pal((unsigned char *)moby, 1, 0, 10);
             moby->anim_speed = 2;

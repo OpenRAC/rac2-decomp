@@ -3,6 +3,13 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum SlimCognitoState {
+    SLIM_BUTTON_WAITS = 1,
+    SLIM_BUTTON_IS_PRESSED = 2,
+    SLIM_BUTTON_IS_DONE = 3
+};
+
 /*
  * Class 3548 (MOBY_CLASS_SLIM_COGNITO_BUTTON).
  * Its update: slim_cognito_button_update.

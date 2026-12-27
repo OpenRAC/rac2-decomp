@@ -65,7 +65,7 @@ void homing_projectile_update_l22(Moby *obj)
     VecQuad *basis = obj->rot_rows;
     f32 scale, size;
     s32 color;
-    obj->flags &= 0xffbe;
+    obj->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     gravity_get_up_direction(obj->position, &local.offset, 0);
     ApproachValue(&data->turn, PER_SEC(140), PER_SEC_SQ(200));
     vec_scale_to_length(&local.velocity, basis, data->turn);

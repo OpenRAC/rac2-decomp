@@ -74,7 +74,7 @@ void UpdateMoby4070(Moby *self) {
         moby_update_empty_alt(self, vars, &vars->info.health);
         gfx_update_color_fade(self, &vars->fade);
         timer_expired = fast_dec_word_timer(&vars->timer) != 0;
-        if (vars->path_idx_a != 0 && self->state >= 7) {
+        if (vars->path_idx_a != 0 && self->state >= MOBY4070_STANDS) {
             path_data = vars->path_b;
             ray_hit = point_in_path_xy(&hit, path_data + 0x10, *(int *)path_data) != 0;
         } else {
@@ -123,7 +123,7 @@ void UpdateMoby4070(Moby *self) {
             if (vars->drift[2] < 0.0f) {
                 float_a = -float_a;
             }
-            if (self->state == 0xE || self->state == 0xC) {
+            if (self->state == MOBY4070_DIES || self->state == MOBY4070_IS_KNOCKED_BACK) {
                 float_a *= 2.0f;
             }
             self_pos_a = self->position;
@@ -151,53 +151,53 @@ void UpdateMoby4070(Moby *self) {
             if (self->next_seq != 0xD) {
                 anim_start_blended(self, 0xD, 0, 0xA);
             }
-            self->state = 0x14;
+            self->state = MOBY4070_IS_HELD;
         }
         switch (self->state) {
         case 0:
             STUB_printf(g_str_actor_debug_b);
             break;
-        case 20:
+        case MOBY4070_IS_HELD:
             cur_index = vars->anchor_idx;
             if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_pool_start_l06 + (cur_index << 8) + 0x68) + 0x14) == 0) {
-                self->state = 0x15;
+                self->state = MOBY4070_IS_LET_GO;
             }
             break;
-        case 21:
+        case MOBY4070_IS_LET_GO:
             if (self->state_time >= 0x168) {
                 if (self->next_seq != 0) {
                     anim_start_blended(self, 0, 0, 0xA);
                 }
                 self->state_time = 0;
-                self->state = 1;
+                self->state = MOBY4070_FLOATS;
             } else {
                 actor_apply_fall_move(self, vars, PER_SEC_SQ(15), PER_SEC_SQ(50), PER_SEC(8));
                 self->state_time = self->state_time + 1;
             }
             break;
-        case 1:
-            if ((self->anim_flags & 2) && self->next_seq != 0) {
+        case MOBY4070_FLOATS:
+            if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq != 0) {
                 anim_start_blended(self, 0, 0, 0xA);
             }
             if (ray_hit != 0 && hit.obj != NULL && hit.obj == g_hero.moby && group_is_member_in_state_range(self, 4, 6) == 0) {
                 if (self->next_seq != 1) {
                     anim_start_blended(self, 1, 0, 0xA);
                 }
-                self->state = 4;
+                self->state = MOBY4070_CHASES;
             }
             if (hit.obj != NULL && hit.obj == g_hero.moby && actor_probe_hits_target(self, hit.obj, 1.5f) != 0) {
                 if (self->next_seq != 2) {
                     anim_start_blended(self, 2, 0, 2);
                 }
                 PlayMobySound(1, 0, self);
-                self->state = 5;
+                self->state = MOBY4070_EATS_HERO;
             } else if (timer_expired != 0) {
                 if (self->next_seq != 1) {
                     anim_start_blended(self, 1, 0, 0xA);
                 }
                 vars->timer = rand() % 200 + 0x12C;
                 vars->target_heading = math_random_angle();
-                self->state = 2;
+                self->state = MOBY4070_SWIMS;
             }
             FastVecScale(vars->drift, vars->drift, 0.95f);
             actor_apply_fall_move(self, vars, PER_SEC_SQ(15), PER_SEC_SQ(50), PER_SEC(8));
@@ -208,8 +208,8 @@ void UpdateMoby4070(Moby *self) {
                 self->state = next_state;
             }
             break;
-        case 2:
-            if ((self->anim_flags & 2) && self->next_seq != 1) {
+        case MOBY4070_SWIMS:
+            if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq != 1) {
                 anim_start_blended(self, 1, 0, 0xA);
             }
             if (ray_hit != 0 && hit.obj != NULL && hit.obj == g_hero.moby) {
@@ -217,7 +217,7 @@ void UpdateMoby4070(Moby *self) {
                     if (self->next_seq != 1) {
                         anim_start_blended(self, 1, 0, 0xA);
                     }
-                    self->state = 4;
+                    self->state = MOBY4070_CHASES;
                 }
             } else {
                 MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, DEG_PER_SEC_SQ(100), DEG_PER_SEC_SQ(260), DEG_PER_SEC(100));
@@ -227,7 +227,7 @@ void UpdateMoby4070(Moby *self) {
                         anim_start_blended(self, 0, 0, 0xA);
                     }
                     vars->timer = rand() % 120 + 0x3C;
-                    self->state = 1;
+                    self->state = MOBY4070_FLOATS;
                 }
             }
             actor_choose_free_heading(self, vars);
@@ -236,14 +236,14 @@ void UpdateMoby4070(Moby *self) {
                     anim_start_blended(self, 0, 0, 0xA);
                 }
                 vars->timer = rand() % 120 + 0x3C;
-                self->state = 1;
+                self->state = MOBY4070_FLOATS;
             }
             if (hit.obj != NULL && hit.obj == g_hero.moby && actor_probe_hits_target(self, hit.obj, 1.5f) != 0) {
                 if (self->next_seq != 2) {
                     anim_start_blended(self, 2, 0, 2);
                 }
                 PlayMobySound(1, 0, self);
-                self->state = 5;
+                self->state = MOBY4070_EATS_HERO;
             }
             actor_apply_fall_move(self, vars, PER_SEC_SQ(15), PER_SEC_SQ(50), PER_SEC(8));
             if (next_state != 0xFF) {
@@ -253,7 +253,7 @@ void UpdateMoby4070(Moby *self) {
                 self->state = next_state;
             }
             break;
-        case 4:
+        case MOBY4070_CHASES:
             self_pos_b = self->position;
             close_enough = 1;
             float_c = fast_arc_tan(hit.pos.f[0] - self->position[0], hit.pos.f[1] - self->position[1]);
@@ -273,7 +273,7 @@ void UpdateMoby4070(Moby *self) {
                 }
                 PlayMobySound(1, 0, self);
                 self->collision = 0;
-                self->state = 5;
+                self->state = MOBY4070_EATS_HERO;
                 vars->speed_scale = 0.0f;
                 qcopy(vars->target_position, self_pos_b);
             }
@@ -283,7 +283,7 @@ void UpdateMoby4070(Moby *self) {
                 if (self->next_seq != 1) {
                     anim_start_blended(self, 1, 0, 0xA);
                 }
-                self->state = 2;
+                self->state = MOBY4070_SWIMS;
             }
             if (next_state != 0xFF) {
                 if (self->next_seq != next_anim) {
@@ -292,7 +292,7 @@ void UpdateMoby4070(Moby *self) {
                 self->state = next_state;
             }
             break;
-        case 5:
+        case MOBY4070_EATS_HERO:
             self_pos_c = self->position;
             moby_transform_joint_to_world(self, 0, vec_head.f);
             FastVecSub(&vec_delta, vec_head.f, self_pos_c);
@@ -312,18 +312,18 @@ void UpdateMoby4070(Moby *self) {
                 hero_set_move_state_l00(HERO_STATE_DYING, 1);
                 g_hero.moby->ray_collision = -1;
                 g_hero.hide_hero = 1;
-                self->state = 6;
+                self->state = MOBY4070_SWIMS_AWAY;
             } else {
                 vars->target_heading = float_b;
             }
             break;
-        case 6:
+        case MOBY4070_SWIMS_AWAY:
             actor_choose_free_heading(self, vars);
             actor_adjust_speed_facing(self, vars, vars->target_heading, DEG(12), PER_SEC_SQ(6), DEG(30), PER_SEC_SQ(4), PER_SEC(7), PER_SEC(3));
             actor_apply_fall_move(self, vars, 0.0033333334f, PER_SEC_SQ(50), PER_SEC(7));
             MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, DEG_PER_SEC_SQ(90), DEG_PER_SEC(3), PER_SEC(DEG(180)));
             self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, DEG_PER_SEC_SQ(90), DEG_PER_SEC(3), PER_SEC(DEG(180)));
-            if ((self->anim_flags & 2) && self->next_seq != 1) {
+            if ((self->anim_flags & MOBY_ANIM_ENDED) && self->next_seq != 1) {
                 anim_start_blended(self, 1, 0, 0xA);
             }
             if (next_state != 0xFF) {
@@ -333,19 +333,19 @@ void UpdateMoby4070(Moby *self) {
                 self->state = next_state;
             }
             break;
-        case 7:
+        case MOBY4070_STANDS:
             if (ray_hit != 0) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
                 }
-                self->state = 9;
+                self->state = MOBY4070_CHASES_ON_LAND;
             } else if (timer_expired != 0) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
                 }
                 vars->timer = rand() % 200 + 0x12C;
                 vars->target_heading = math_random_angle();
-                self->state = 8;
+                self->state = MOBY4070_WALKS;
             }
             vel_a = vars->drift;
             FastVecScale(vel_a, vel_a, 0.95f);
@@ -360,12 +360,12 @@ void UpdateMoby4070(Moby *self) {
                 self->state = next_state;
             }
             break;
-        case 8:
+        case MOBY4070_WALKS:
             if (ray_hit != 0) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
                 }
-                self->state = 9;
+                self->state = MOBY4070_CHASES_ON_LAND;
             } else {
                 MobySpringTurn(self, vars->target_heading, &vars->turn_velocity, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
                 self->rot[1] = math_turn_angle_toward_target(&vars->pitch_velocity, self->rot[1], 0.0f, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
@@ -374,7 +374,7 @@ void UpdateMoby4070(Moby *self) {
                         anim_start_blended(self, 3, 0, 0xA);
                     }
                     vars->timer = rand() % 120 + 0x3C;
-                    self->state = 7;
+                    self->state = MOBY4070_STANDS;
                 }
             }
             actor_choose_free_heading(self, vars);
@@ -383,7 +383,7 @@ void UpdateMoby4070(Moby *self) {
                     anim_start_blended(self, 3, 0, 0xA);
                 }
                 vars->timer = rand() % 120 + 0x3C;
-                self->state = 7;
+                self->state = MOBY4070_STANDS;
             }
             vel_b = vars->drift;
             vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
@@ -397,15 +397,15 @@ void UpdateMoby4070(Moby *self) {
                 self->state = next_state;
             }
             break;
-        case 9:
-        case 10:
+        case MOBY4070_CHASES_ON_LAND:
+        case MOBY4070_ATTACKS_ON_LAND:
             float_a = fast_arc_tan(hit.pos.f[0] - self->position[0], hit.pos.f[1] - self->position[1]);
             MobySpringTurn(self, float_a, &vars->turn_velocity, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
-            if (actor_adjust_speed_facing(self, vars, float_a, DEG(30), PER_SEC_SQ(4), DEG(90), 0.0025f, PER_SEC(1.5f), PER_SEC(1)) != 0 && vec_distance_xy(self->position, &hit) < 1.9f && self->state != 0xA) {
+            if (actor_adjust_speed_facing(self, vars, float_a, DEG(30), PER_SEC_SQ(4), DEG(90), 0.0025f, PER_SEC(1.5f), PER_SEC(1)) != 0 && vec_distance_xy(self->position, &hit) < 1.9f && self->state != MOBY4070_ATTACKS_ON_LAND) {
                 if (self->next_seq != 5) {
                     anim_start_blended(self, 5, 0, 2);
                 }
-                self->state = 0xA;
+                self->state = MOBY4070_ATTACKS_ON_LAND;
             }
             vel_c = vars->drift;
             vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
@@ -418,15 +418,15 @@ void UpdateMoby4070(Moby *self) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
                 }
-                self->state = 8;
+                self->state = MOBY4070_WALKS;
             }
             actor_try_pickup_transition(self, 17.0f, vars, 20.0f, 0xA, 5, 1.0f, 1.0f, 1.0f, 4, 4, 0xB, hit.obj);
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 if (self->next_seq != 4) {
                     anim_start_blended(self, 4, 0, 0xA);
                 }
                 vars->timer = rand() % 200 + 0x12C;
-                self->state = 8;
+                self->state = MOBY4070_WALKS;
             }
             if (next_state != 0xFF) {
                 if (self->next_seq != next_anim) {
@@ -435,23 +435,23 @@ void UpdateMoby4070(Moby *self) {
                 self->state = next_state;
             }
             break;
-        case 11:
-            if (self->anim_flags & 2) {
-                self->state = 7;
+        case MOBY4070_ENDS_ATTACK:
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
+                self->state = MOBY4070_STANDS;
             }
             break;
-        case 12:
+        case MOBY4070_IS_KNOCKED_BACK:
             if (knockback_step(self, &vars->knock) & 1) {
                 actor_start_size_anim(self, vars);
             }
             break;
-        case 13:
-            if (self->anim_flags & 2) {
+        case MOBY4070_IS_HIT:
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 actor_start_size_anim(self, vars);
             }
             break;
-        case 14:
-            if (knockback_step(self, &vars->knock) & (self->anim_flags & 2)) {
+        case MOBY4070_DIES:
+            if (knockback_step(self, &vars->knock) & (self->anim_flags & MOBY_ANIM_ENDED)) {
                 SpawnExplosionEffects(self, vars->drift, NULL, 0.0f, 0.0f, 3, 3, 5, 2.0f, 1.0f, 4.0f, 1.0f, -1, 7.0f, 0, 1, -1, 0, 0x810001);
                 DeleteMoby(self);
                 return;
@@ -462,7 +462,7 @@ void UpdateMoby4070(Moby *self) {
             FastVecScale(vel_d, vel_d, 0.95f);
             vars->drift[2] = vars->drift[2] - PER_SEC(9.8f);
             math_blend_scaled_count(self, vel_d, 0x400, 0x10, 1.0f, 0.0f);
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 actor_start_size_anim(self, vars);
             }
             break;
@@ -480,7 +480,7 @@ void UpdateMoby4070(Moby *self) {
             break;
         case 17:
             FastVecScale(vars->drift, vars->drift, 0.95f);
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 actor_start_size_anim(self, vars);
             }
             break;

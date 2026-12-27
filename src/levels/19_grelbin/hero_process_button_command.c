@@ -10,7 +10,7 @@
 
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_active_l19 __attribute__((sda));
-extern u8 g_hero_input_enabled __attribute__((sda));
+extern u8 g_has_gravity_boots __attribute__((sda));
 
 /* Same body as hero_read_button_command, with this function's own callees. */
 /* Reads the newest button command and sets the hero's jump, attack, hover and grab requests, starting an attack state when allowed. */
@@ -32,7 +32,7 @@ void hero_process_button_command(void)
     if (command == GROUND_MAGNET && !g_hero.grab_lockout &&
         (!g_hero.frames_off_ground || g_hero.ground_distance < 2.5f)) {
         g_hero.on_magnet_ground = 1;
-        if (!g_hero.vehicle_mode && g_hero_input_enabled) g_hero.magnet_mode = 1;
+        if (!g_hero.vehicle_mode && g_has_gravity_boots) g_hero.magnet_mode = 1;
     }
     if (command == GROUND_SHALLOW_WATER) {
         g_hero.in_water = 1;

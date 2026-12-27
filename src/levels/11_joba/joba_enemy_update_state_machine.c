@@ -42,7 +42,7 @@ static __inline__ unsigned long CounterPair(ArachnoidVars *state)
     return *(u32 *)state->beam_state;
 }
 /* State machine: self[0x20] picks the state and self[0xBC] holds the sub-state. Each state's
-   setup runs when flag_set_first_pending reports the object's first pending flag as newly set. */
+   setup runs when moby_enters_state reports the object's first pending flag as newly set. */
 /* Runs the enemy's main state machine: waiting, turning, attacking, taking a hit and
    dying, and switches its animations to match. */
 void joba_enemy_update_state_machine(Moby *self) {
@@ -55,21 +55,21 @@ void joba_enemy_update_state_machine(Moby *self) {
     f32 *arena_center;
     aim_get_target_heading_distances(self,target_point,&a,&target_distance,&c);
     switch (self->state) {
-    case 1:
-        if (!self->seq) self->flags |= 0x46;
+    case ARACHNOID_BEAM_READY:
+        if (!self->seq) self->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
         break;
-    case 2:
-        moby_set_state(self,4,-1);
+    case ARACHNOID_BEAM_CHARGES:
+        moby_set_state(self,ARACHNOID_BEAM_HOLDS,-1);
         joba_enemy_enter_hit_reaction(self);
         break;
-    case 3:
-        if (flag_set_first_pending(self)) { SetAnimation(self,8,0,10); }
+    case ARACHNOID_BEAM_SHOOTS:
+        if (moby_enters_state(self)) { SetAnimation(self,8,0,10); }
         if (self->anim_flags & MOBY_ANIM_ENDED) moby_set_state(self,self->prev_state,((ArachnoidVars *)self->pvars)->sub_state);
         break;
     /* Turn around the arena center. Change height (state 5) when the hero is at about the same
        height as the moby, otherwise attack when in range. */
-    case 4:
-        if (flag_set_first_pending(self)) {
+    case ARACHNOID_BEAM_HOLDS:
+        if (moby_enters_state(self)) {
             u8 *moby_position=self->position;
             arena_center = arena_get_center_point(self->parent);
             if (math_signed_triangle_area(target_point,moby_position,arena_center) > 0) {
@@ -84,13 +84,13 @@ void joba_enemy_update_state_machine(Moby *self) {
                 self->anim_speed = g_joba_state_value_b;
             }
         }
-        if (math_fabs(g_hero.motion.pos[2] - self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
+        if (math_fabs(g_hero.motion.pos[2] - self->position[2]) < g_joba_height_tolerance) moby_set_state(self,ARACHNOID_BEAM_FOLLOWS,-1);
         else if (target_distance > g_joba_attack_min_value && target_distance < g_joba_attack_max_value) joba_enemy_choose_attack_state(self);
         break;
     /* Fly to the other height while the moby angle turns half a circle; the distance from the
        arena center shrinks and grows back. */
-    case 5:
-        if (flag_set_first_pending(self)) {
+    case ARACHNOID_BEAM_FOLLOWS:
+        if (moby_enters_state(self)) {
             self->command=0; SetAnimation(self,9,0,10);
             vec_clear_128(pvars->velocity);
             if (self->behavior == 2) pvars->velocity[2]=g_joba_move_distance / (f32)g_joba_move_frame_count;
@@ -107,8 +107,8 @@ void joba_enemy_update_state_machine(Moby *self) {
             }
         } else if (self->command == 3) {
             if (moby_get_anim_value(self) < 2) {
-                if (self->position[2]>490) moby_set_state(self,4,1);
-                else moby_set_state(self,4,2);
+                if (self->position[2]>490) moby_set_state(self,ARACHNOID_BEAM_HOLDS,1);
+                else moby_set_state(self,ARACHNOID_BEAM_HOLDS,2);
             }
         }
         FastVecAdd(self->position,self->position,pvars->velocity);
@@ -121,7 +121,7 @@ void joba_enemy_update_state_machine(Moby *self) {
         pvars->move_frames++;
         break;
     case 6:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             SetAnimation(self,3,0,10); pvars->was_hit=0; self->command=0; arachnoid_ready_beams(self);
         }
         anim_frame=moby_get_anim_value(self);
@@ -135,7 +135,7 @@ void joba_enemy_update_state_machine(Moby *self) {
         break;
     /* Send fighters at intervals until the arena is full or the time limit passes. */
     case 7:
-        if (flag_set_first_pending(self)) { SetAnimation(self,4,0,10); self->command=0; arachnoid_ready_beams(self); }
+        if (moby_enters_state(self)) { SetAnimation(self,4,0,10); self->command=0; arachnoid_ready_beams(self); }
         switch (self->command) {
         case 0:
             if (self->anim_flags&MOBY_ANIM_ENDED) { SetAnimation(self,5,0,10); self->command=1; self->state_time=g_joba_slam_frame_period-1; }
@@ -157,7 +157,7 @@ void joba_enemy_update_state_machine(Moby *self) {
             if (arena_get_fighter_count(self->parent) >= g_joba_max_fighter_count || self->state_time>g_joba_charge_frame_limit) {
                 SetAnimation(self,6,0,10); self->command=2;
             }
-            if (math_fabs(g_hero.motion.pos[2]-self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
+            if (math_fabs(g_hero.motion.pos[2]-self->position[2]) < g_joba_height_tolerance) moby_set_state(self,ARACHNOID_BEAM_FOLLOWS,-1);
             break;
         case 2:
             if (self->anim_flags&MOBY_ANIM_ENDED) joba_enemy_return_state(self);
@@ -165,7 +165,7 @@ void joba_enemy_update_state_machine(Moby *self) {
         }
         break;
     case 8:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             SetAnimation(self,7,0,3);
             if (pvars->beam_state[0]<2 && pvars->beam_state[1]<2) { self->command=0; pvars->was_hit=0; arachnoid_ready_beams(self); }
             else self->command=3;
@@ -182,7 +182,7 @@ void joba_enemy_update_state_machine(Moby *self) {
         break;
     /* Death: drift toward the arena center while falling, then explode. */
     case 9:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             arena_center=arena_get_center_point(self->parent);
             FastVecSub(pvars->velocity,arena_center,self->position);
             pvars->velocity[2]=0;

@@ -29,7 +29,7 @@ void feltzin_mission_three_update_pal(u8 *moby) {
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         objects = space_get_enemy_kinds();
-        object_count = level_get_saved_value();
+        object_count = cam_is_look_skipped();
         if (object_count > 0) {
             remaining = object_count;
             do {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -15,7 +16,7 @@
 #include "structs/hero.h"
 
 extern int g_current_map_index MACRO_ADDR;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern float g_squirrel_speed_limit_a __attribute__((sda));
 extern float g_squirrel_speed_limit_b __attribute__((sda));
 extern float g_squirrel_vec[4] __attribute__((sda));
@@ -38,13 +39,13 @@ void mutant_squirrel_update_pal(Moby *moby) {
     switch(moby->behavior) {
     case 5: {
 
-        if(flag_set_second_pending(moby)) {
+        if(moby_enters_behavior(moby)) {
             moby->flags|=MOBY_HIDDEN;
             moby->collision=0;
             moby->in_view=0;
 
         }
-        if(g_moby_group_flags[moby->mission+(g_current_map_index<<4)]&0x80) {
+        if (MISSION_IS_DONE(moby->mission)) {
             if(vars->start_path==-1) {
                 moby_set_state(moby,SQUIRREL_STANDS,0);
                 if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
@@ -61,7 +62,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         break; }
     case 0:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(4)),g_squirrel_speed_limit_a*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(3)),PAL_SPEED(PER_SEC(DEG(360))));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(4)),g_squirrel_speed_limit_a*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(3)),PAL_SPEED(PER_SEC(DEG(360))));
         if(vars->sees_target==1) {
             moby_set_state(moby,SQUIRREL_NOTICES,2);
             if(moby->next_seq!=2) anim_start_blended_pal(moby,2,0,8);
@@ -73,7 +74,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         break;
     case 1:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(720))));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(720))));
         if(vars->sees_target==1) {
             moby_set_state(moby,SQUIRREL_CHASES,2);
             if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,8);
@@ -83,7 +84,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         break;
     case 2:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(720))));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(720))));
         if(vars->sees_target!=1) {
             moby_set_state(moby,SQUIRREL_LISTENS,1);
             if(moby->next_seq!=3) anim_start_blended_pal(moby,3,0,17);
@@ -119,7 +120,7 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         break; }
     case 4:
-        if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(16)),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG(0.2f)),PAL_SPEED(PER_SEC(DEG(720))));
+        if(moby_enters_behavior(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(16)),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG(0.2f)),PAL_SPEED(PER_SEC(DEG(720))));
         break;
     }
     switch(moby->state) {

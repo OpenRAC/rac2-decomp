@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -10,7 +11,7 @@ extern CheckpointState g_level_checkpoint_l19;
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
 
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 
 /* The state table has an unknown trailing extent. */
 
@@ -39,12 +40,12 @@ void UpdateRegionTriggeredObject(Moby *moby)
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)vars) != 0) {
             int uid = (u16)moby->uid;
             if (uid & 1) {
-                unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index_gp << 10)];
+                unsigned char *counter_byte = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, uid);
                 if (((*counter_byte >> 4) & 7) != 7) {
                     *counter_byte += 0x10;
                 }
             } else {
-                unsigned char *counter_byte = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index_gp << 10)];
+                unsigned char *counter_byte = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, uid);
                 if ((*counter_byte & 7) != 7) {
                     *counter_byte += 1;
                 }
@@ -59,9 +60,9 @@ void UpdateRegionTriggeredObject(Moby *moby)
             int uid = (u16)moby->uid;
 
             if (g_level_checkpoint_l19.mobys.gone[(short)uid] == 0) {
-                int saved_count = g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index[0] << 10)];
+                int saved_count = KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
 
-                if (!((uid & 1) ? ((saved_count >> 4) & 7) : (saved_count & 7)))
+                if (!KILL_COUNT_IN(saved_count, uid))
                     return;
             }
         }

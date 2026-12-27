@@ -44,7 +44,7 @@ void update_weapon_upgrade_frame_us2(void)
                 class_id = object->oclass;
                 if (class_id == 0xDC1 /* moby class 3521 */) {
                     object->update(object);
-                    if ((object->flags & 4) == 0)
+                    if ((object->flags & MOBY_NO_BOUNDS) == 0)
                         refresh_moby_spatial_bounds(object);
                 } else if (class_id == MOBY_CLASS_SYNTHENOID || class_id == MOBY_CLASS_KILONOID
                            || class_id == 0x259 /* moby class 601 */

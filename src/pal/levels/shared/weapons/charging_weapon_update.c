@@ -80,7 +80,7 @@ void charging_weapon_update_pal(Moby *moby)
     if (moby->in_view) {
         g_beam_damping_factor_l00 = 0.1f;
     }
-    if (moby->seq == moby->next_seq && (moby->anim_flags & 2)) {
+    if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED)) {
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     }
     FastVecAdd(base, base, moby->position);

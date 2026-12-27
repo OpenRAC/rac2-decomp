@@ -35,7 +35,7 @@ void grelbin_lift_update_pal(Moby *moby)
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) PlayMobySound(0, 0, moby);
+        if (moby_enters_state(moby)) PlayMobySound(0, 0, moby);
         vars->time += 1.0f / ((g_lift_rise_frames * 5.0f + 2.0f) * 0.16666667f);
         if (vars->time > 1.0f) {
             vars->time = 0;
@@ -71,7 +71,7 @@ void grelbin_lift_update_pal(Moby *moby)
         }
         break;
     case 5:
-        if (flag_set_first_pending(moby)) PlayMobySound(1, 0, moby);
+        if (moby_enters_state(moby)) PlayMobySound(1, 0, moby);
         vars->time -= 1.0f / ((g_lift_lower_frames * 5.0f + 2.0f) * 0.16666667f);
         if (vars->time <= 0.0f) {
             vars->time = 1.0f;

@@ -59,7 +59,7 @@ void transition_render_scene(void) {
         if (alpha>128) alpha = 128;
         hud_draw_planet_name(alpha);
     }
-    if (!g_transition_effect_list || g_transition_effect_list->oclass==0xD54 /* moby class 3412 */) {
+    if (!g_transition_effect_list || g_transition_effect_list->oclass==MOBY_CLASS_PLAYER_SHIP) {
         object = g_scene_playback_state.objects[0];
         if (object->behavior>16) {
             ship_draw_engine_flames(object);

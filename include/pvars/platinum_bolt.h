@@ -3,6 +3,13 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum PlatinumBoltState {
+    PLATINUM_BOLT_WAITS = 1,
+    PLATINUM_BOLT_IS_SHOWN = 2, /* the hero holds it up */
+    PLATINUM_BOLT_WAITS_FOR_LANDING = 3 /* of the hero */
+};
+
 /*
  * Class 1134 (MOBY_CLASS_PLATINUM_BOLT).
  * Its update: platinum_bolt_update.

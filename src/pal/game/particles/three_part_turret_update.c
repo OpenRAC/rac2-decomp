@@ -1,3 +1,4 @@
+#include "names.h"
 /* three_part_turret_update_pal, the PAL copy of three_part_turret_update in its own unit: the state
    routine of a hovering enemy, the same C with its timers and blends at 50 Hz.
    The steering target the turn calls read is the hero field at 0x2290 (a
@@ -82,7 +83,7 @@ void three_part_turret_update_pal(Moby *self)
     three_part_turret_init_update_pal(self);
     switch (self->behavior) {
     case TURRET_BEHAVIOR_WAIT:
-        if (flag_set_second_pending(self))
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self, 0.0032000002f, PAL_SPEED(PER_SEC(4)), 0.0016755164f, 0.12566373f);
         if (vars->mode == 2 && vars->active) {
             moby_set_state(self, TURRET_WAKES, TURRET_BEHAVIOR_ATTACK);
@@ -98,7 +99,7 @@ void three_part_turret_update_pal(Moby *self)
         }
         break;
     case TURRET_BEHAVIOR_HOVER:
-        if (flag_set_second_pending(self))
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self, 0.0032000002f, PAL_SPEED(PER_SEC(4)), 0.0016755164f, 0.12566373f);
         if (vars->mode == 2 && vars->active) {
             moby_set_state(self, TURRET_DROPS, TURRET_BEHAVIOR_ATTACK);
@@ -110,7 +111,7 @@ void three_part_turret_update_pal(Moby *self)
         }
         break;
     case TURRET_BEHAVIOR_REST:
-        if (flag_set_second_pending(self))
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self, 0.0032000002f, PAL_SPEED(PER_SEC(4)), 0.0016755164f, 0.12566373f);
         if (vars->mode == 2 && vars->active) {
             moby_set_state(self, TURRET_WAKES, TURRET_BEHAVIOR_ATTACK);
@@ -121,7 +122,7 @@ void three_part_turret_update_pal(Moby *self)
         }
         break;
     case TURRET_BEHAVIOR_ATTACK:
-        if (flag_set_second_pending(self))
+        if (moby_enters_behavior(self))
             moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
         if (vars->mode != 1 && vars->mode != HERO_NEAR) {
             if (self->state != TURRET_DROPS) {

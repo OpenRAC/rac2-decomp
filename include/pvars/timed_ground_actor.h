@@ -3,6 +3,19 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum TimedGroundActorState {
+    TIMED_GROUND_ACTOR_IS_THROWN = 1, /* and grows */
+    TIMED_GROUND_ACTOR_LANDS = 2,
+    TIMED_GROUND_ACTOR_WALKS = 3, /* the hero steers it */
+    TIMED_GROUND_ACTOR_FALLS = 4,
+    TIMED_GROUND_ACTOR_EXPLODES = 5,
+    TIMED_GROUND_ACTOR_HAS_EXPLODED = 6, /* the camera stays for a moment */
+    TIMED_GROUND_ACTOR_IS_STOPPED = 7,
+    TIMED_GROUND_ACTOR_IS_REMOVED = 8,
+    TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE = 9
+};
+
 /*
  * Class 3705 (MOBY_CLASS_TURRET_SPIDER_BOT).
  * Its update: UpdateTimedGroundActor.

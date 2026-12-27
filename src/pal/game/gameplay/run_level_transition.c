@@ -15,13 +15,13 @@
 /* RunLevelTransition_pal, the PAL copy of RunLevelTransition: the same C, where rename mc_update_state becomes mc_update_state_pal; rename snd_pump_music_and_disc_read becomes snd_pump_music_and_disc_read_pal; rename InitializeLevelRuntime becomes InitializeLevelRuntime_pal; rename pad_poll_ports becomes pad_poll_ports_pal; rename UpdatePlaybackScene becomes update_playback_scene_pal; rename transition_draw_background becomes transition_draw_background_pal; rename func_00133710 becomes snd_set_reverb_ex; rename func_00132828 becomes snd_ResolveBankXREFS; rename func_001336D0 becomes snd_StreamSafeCdCallback. */
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char g_sound_state[], g_scene_music_state[], g_hero_moby_default[], g_memcard_state[], g_view_params[], g_collision_hit[], g_visibility_bitmap[], g_str_transition_handle[], g_moby_animation_state_pool[], g_effect_record_table_2[], g_scene_playback_state[];
-extern int g_equipment_pieces[];
+extern int g_ship_parts[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
 extern s16 snd_pump_music_and_disc_read_pal(int);
 extern void *snd_StreamSafeCdCallback(void (*)(s32));
 extern int sceGsSyncV(int), update_playback_scene_pal(void), ServiceLevelArchiveLoad(void);
 extern void moby_clear_object_slots(), STUB_printf(), mc_update_state_pal(), gfx_remove_dma_handlers(), load_level_disc_table(), pad_poll_ports_pal(), InitializeLevelRuntime_pal(), transition_draw_background_pal();
-extern int g_last_map_index[] __attribute__((sda));
+extern int g_next_level[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_progress_flags_d __attribute__((nosda));
@@ -54,17 +54,17 @@ void RunLevelTransition_pal(void)
     g_current_game_mode[0]=GAME_MODE_SPACE;
     ((TransitionState *)g_hero_moby_default)->phase=0;
     ((TransitionState *)g_hero_moby_default)->scene=0;
-    if(g_last_map_index[0]==22 || g_current_map_index[0]==LEVEL_DOBBO_ORBIT) ((TransitionState *)g_hero_moby_default)->scene=1;
-    else if(g_last_map_index[0]==23 || g_current_map_index[0]==LEVEL_DAMOSEL_ORBIT) ((TransitionState *)g_hero_moby_default)->scene=1;
-    else if(g_last_map_index[0]==26 || g_current_map_index[0]==LEVEL_JAMMING_ARRAY) ((TransitionState *)g_hero_moby_default)->scene=2;
-    if(g_last_map_index[0]==14 && !g_glow_marker_flag) ((TransitionState *)g_hero_moby_default)->scene=3;
-    if(g_map_unlocked_flags[0] && g_last_map_index[0] && !(g_progress_flags_d&0x200)) g_transition_pending_sound=0xa9;
-    else if(g_map_unlocked_flags[1] && g_last_map_index[0]!=1 && !(g_progress_flags_a&0x800000))g_transition_pending_sound=23;
-    else if(g_map_unlocked_flags[5] && g_last_map_index[0]!=5 && !(g_progress_flags_d&0x800))g_transition_pending_sound=0xab;
-    else if(g_map_unlocked_flags[8] && g_last_map_index[0]!=8 && !(g_pad_button_mask&0x2000))g_transition_pending_sound=0xad;
+    if(g_next_level[0]==22 || g_current_map_index[0]==LEVEL_DOBBO_ORBIT) ((TransitionState *)g_hero_moby_default)->scene=1;
+    else if(g_next_level[0]==23 || g_current_map_index[0]==LEVEL_DAMOSEL_ORBIT) ((TransitionState *)g_hero_moby_default)->scene=1;
+    else if(g_next_level[0]==26 || g_current_map_index[0]==LEVEL_JAMMING_ARRAY) ((TransitionState *)g_hero_moby_default)->scene=2;
+    if(g_next_level[0]==14 && !g_glow_marker_flag) ((TransitionState *)g_hero_moby_default)->scene=3;
+    if(g_map_unlocked_flags[0] && g_next_level[0] && !(g_progress_flags_d&0x200)) g_transition_pending_sound=0xa9;
+    else if(g_map_unlocked_flags[1] && g_next_level[0]!=1 && !(g_progress_flags_a&0x800000))g_transition_pending_sound=23;
+    else if(g_map_unlocked_flags[5] && g_next_level[0]!=5 && !(g_progress_flags_d&0x800))g_transition_pending_sound=0xab;
+    else if(g_map_unlocked_flags[8] && g_next_level[0]!=8 && !(g_pad_button_mask&0x2000))g_transition_pending_sound=0xad;
     else if((g_map_visited_flags[10] || g_map_visited_flags[11]) && !(g_progress_flags_b&0x4000000))g_transition_pending_sound=26;
-    else if(g_last_map_index[0]==13 && !(g_progress_flags_b&0x8000000))g_transition_pending_sound=27;
-    else if(g_map_unlocked_flags[16] && g_last_map_index[0]!=16 && !(g_pad_button_mask&0x8000))g_transition_pending_sound=0xaf;
+    else if(g_next_level[0]==13 && !(g_progress_flags_b&0x8000000))g_transition_pending_sound=27;
+    else if(g_map_unlocked_flags[16] && g_next_level[0]!=16 && !(g_pad_button_mask&0x8000))g_transition_pending_sound=0xaf;
     ((TransitionArchive *)g_collision_hit)->flags|=0x80000000;
     moby_clear_object_slots();
     FlushCache(0);
@@ -96,7 +96,7 @@ void RunLevelTransition_pal(void)
     g_fog_color_red.near_value=((TransitionFog *)g_view_params)->near_intensity;
     g_fog_color_red.far_value=((TransitionFog *)g_view_params)->far_intensity;
     SetBackgroundColor(0,0,0);
-    if(g_last_map_index[0]<0) {
+    if(g_next_level[0]<0) {
         while(((TransitionAudio *)g_memcard_state)->state>=3 || ((TransitionAudio *)g_memcard_state)->request>=0){
             mc_update_state_pal();
             map_update_state_machine();
@@ -111,7 +111,7 @@ void RunLevelTransition_pal(void)
         }
         g_scene_music_state[7]=1;
         FadeToBlack(5);
-        g_current_map_index[0]=g_last_map_index[0];
+        g_current_map_index[0]=g_next_level[0];
         LoadLevelChunkFromDisc();
         snd_CheckLoadInProgress(0);
         g_scene_music_state[7]=0;
@@ -120,7 +120,7 @@ void RunLevelTransition_pal(void)
     }
     previous_map_index=g_current_map_index[0];
     if((unsigned)previous_map_index<19 && (previous_map_index || (g_progress_flags_c&2)) && previous_map_index<28)g_map_unlocked_flags[previous_map_index]=2;
-    g_current_map_index[0]=g_last_map_index[0];
+    g_current_map_index[0]=g_next_level[0];
     g_loader_archives.stage=0;
     g_loader_archives.busy=1;
     ((TransitionArchive *)g_collision_hit)->flags|=0x80000000;
@@ -142,8 +142,8 @@ void RunLevelTransition_pal(void)
     }
     else{
         int i;
-        for(i=0;g_equipment_pieces[i];i++)g_equipment_pieces[i]=0;
-        SpawnEquipmentPieces(((TransitionScene *)g_scene_playback_state)->current);
+        for(i=0;g_ship_parts[i];i++)g_ship_parts[i]=0;
+        ship_spawn_parts(((TransitionScene *)g_scene_playback_state)->current);
     }
     part_init_effect_table(g_effect_record_table_2);
     do {

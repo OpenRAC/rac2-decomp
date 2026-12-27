@@ -88,7 +88,7 @@ void blade_ball_update_pal(Moby *object)
         ground = (float *)arena_get_camera_point(object->parent);
     switch (object->state) {
     case BLADE_BALL_STANDS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             moby_set_controller_speed_limits(object, 0.024f, PAL_SPEED(PER_SEC(20)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             object->command = 0;
         }
@@ -109,7 +109,7 @@ void blade_ball_update_pal(Moby *object)
     case BLADE_BALL_WANDERS:
         {
             LevelPath *path = g_paths_l02[state->area];
-            if (flag_set_first_pending(object)) {
+            if (moby_enters_state(object)) {
                 u8 *cursor = (unsigned char *)path->points;
                 s32 closest = 0;
                 s32 index;
@@ -151,7 +151,7 @@ void blade_ball_update_pal(Moby *object)
         }
         break;
     case BLADE_BALL_COMES_CLOSER:
-        if (flag_set_first_pending(object))
+        if (moby_enters_state(object))
             moby_set_controller_speed_limits(object, 0.012f, PAL_SPEED(1.0f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (range >= 1.7f)
             moby_turn_toward_target_and_step_pal((char *)object, target.f, state->swerve);
@@ -163,7 +163,7 @@ void blade_ball_update_pal(Moby *object)
         }
         break;
     case BLADE_BALL_SHOWS_BLADES:
-        if (flag_set_first_pending(object) && object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 2);
+        if (moby_enters_state(object) && object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 2);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 4);
             moby_set_state(object, BLADE_BALL_ROLLS_AT_PLAYER, -1);
@@ -172,7 +172,7 @@ void blade_ball_update_pal(Moby *object)
         height = 0.0f;
         break;
     case BLADE_BALL_ROLLS_AT_PLAYER:
-        if (flag_set_second_pending(object)) {
+        if (moby_enters_behavior(object)) {
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             object->state_time = 0;
         }

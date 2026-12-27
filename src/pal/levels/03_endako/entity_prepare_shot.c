@@ -22,7 +22,7 @@ typedef struct EndakoEntityPrepareVars {
 
 extern f32 g_robot_speed_scale __attribute__((sda));
 extern f32 g_robot_turn_scale __attribute__((sda));
-extern s32 flag_is_third_pending_set();
+extern s32 moby_is_switched_on();
 
 /* Sets the entity up for a shot: the state's own counter, its two blend rates and the
  * frame the shot was prepared on. */
@@ -35,7 +35,7 @@ s32 entity_prepare_shot_pal(Moby *moby) {
     if (vars->unk_284 == -1) return 0;
     if (moby->state != 9) return 0;
 
-    if (flag_is_third_pending_set() == 0) {
+    if (moby_is_switched_on() == 0) {
         moby->hit_slot = MOBY_NO_HIT;
         move_speed = g_robot_speed_scale * PAL_ACCEL(PER_SEC_SQ(1));
         turn_scale = g_robot_turn_scale * PAL_SPEED(PER_SEC(1));
@@ -49,7 +49,7 @@ s32 entity_prepare_shot_pal(Moby *moby) {
         moby->hit_slot = MOBY_NO_HIT;
         moby->collision = moby->pclass->collision;
         moby_copy_hero_light(moby);
-        moby_set_flag_bit(moby, 1);
+        moby_switch(moby, 1);
         return 1;
     }
     return 0;

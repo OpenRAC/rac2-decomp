@@ -38,7 +38,7 @@ extern f32 g_tribe_fighter_spark_frame_scale __attribute__((sda));
 extern Vec4 g_zero_vector_l11 __attribute__((sda));
 
 extern s32 jobian_lieutenant_update_us2(u8 *);
-extern s32 math_is_value_within_step_us2(u8 *, f32);
+extern s32 moby_anim_passes_us2(u8 *, f32);
 extern char *SpawnStateVectorMoby(u8 *, f32 *, f32 *, f32);
 extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, void *, f32, f32, f32, s32);
 extern int coll_sweep_from_object(void *, void *, s32, f32, f32, f32, s32, s32, s32);
@@ -119,7 +119,7 @@ void tribe_fighter_update_us2(Moby *moby) {
             turn_angle = fast_subtract_rotations(fast_arc_tan(g_hero.moby->position[0] - moby->position[0],
                                             g_hero.moby->position[1] - moby->position[1]),
                               moby->rot[2]);
-            if (flag_is_third_pending_set(moby) != 0)
+            if (moby_is_switched_on(moby) != 0)
                 turn_angle = -turn_angle;
             if (turn_angle > max_turn)
                 turn_angle = max_turn;
@@ -131,7 +131,7 @@ void tribe_fighter_update_us2(Moby *moby) {
             moby->behavior = TRIBE_FIGHTER_IS_CALM;
         break;
     case TRIBE_FIGHTER_IS_CALM:
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->zone == 2) {
             if (vars->escape_path != -1) {
@@ -198,7 +198,7 @@ void tribe_fighter_update_us2(Moby *moby) {
         }
         break;
     case TRIBE_FIGHTER_IS_ALERT:
-        if (flag_set_second_pending(moby) != 0) {
+        if (moby_enters_behavior(moby) != 0) {
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(5.5f), PER_SEC(2.75f), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020));
             vars->unk_12C = 6.0f;
         }
@@ -237,7 +237,7 @@ void tribe_fighter_update_us2(Moby *moby) {
         }
         break;
     case TRIBE_FIGHTER_FIGHTS:
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020));
         if ((u16)(vars->zone - 1) >= 2 && moby->state != TRIBE_FIGHTER_RUNS_TO_FLYER && math_random_int_below(4) == 1) {
             moby->anim_speed = 1.0f;
@@ -307,7 +307,7 @@ void tribe_fighter_update_us2(Moby *moby) {
         }
         break;
     case TRIBE_FIGHTER_WARNS:
-        if (flag_set_second_pending(moby) != 0)
+        if (moby_enters_behavior(moby) != 0)
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (vars->mood == 1) {
             if (moby->next_seq != 3)
@@ -355,7 +355,7 @@ void tribe_fighter_update_us2(Moby *moby) {
         }
         break;
     case TRIBE_FIGHTER_FALLS_OFF:
-        if (flag_set_second_pending(moby) != 0) {
+        if (moby_enters_behavior(moby) != 0) {
             hurt_effect = CreateMoby(0x9AC /* moby class 2476 */);
             vars->child_29C = hurt_effect;
             if (hurt_effect != 0) {
@@ -691,12 +691,12 @@ void tribe_fighter_update_us2(Moby *moby) {
             if (moby->next_seq != 0)
                 anim_start_blended(moby, 0, 0, 5);
         } else if (linked_moby->seq == 1) {
-            if (math_is_value_within_step_us2(linked_moby, 6.0f) != 0 || math_is_value_within_step_us2(linked_moby, 12.0f) != 0 || math_is_value_within_step_us2(linked_moby, 0.0f) != 0) {
+            if (moby_anim_passes_us2(linked_moby, 6.0f) != 0 || moby_anim_passes_us2(linked_moby, 12.0f) != 0 || moby_anim_passes_us2(linked_moby, 0.0f) != 0) {
                 moby_transform_joint_to_world(linked_moby, 1, work_vec);
                 FastVecSub(offset_vec, g_hero.motion.near_ground_point, work_vec);
                 vec_scale_to_length(offset_vec, offset_vec, 0.5f);
                 SpawnStateVectorMoby(linked_moby, offset_vec, work_vec, 1.0f);
-            } else if (math_is_value_within_step_us2(linked_moby, 3.0f) != 0 || math_is_value_within_step_us2(linked_moby, 9.0f) != 0 || math_is_value_within_step_us2(linked_moby, 15.0f) != 0) {
+            } else if (moby_anim_passes_us2(linked_moby, 3.0f) != 0 || moby_anim_passes_us2(linked_moby, 9.0f) != 0 || moby_anim_passes_us2(linked_moby, 15.0f) != 0) {
                 moby_transform_joint_to_world(linked_moby, 0, work_vec);
                 FastVecSub(offset_vec, g_hero.motion.near_ground_point, work_vec);
                 vec_scale_to_length(offset_vec, offset_vec, 0.5f);
@@ -706,12 +706,12 @@ void tribe_fighter_update_us2(Moby *moby) {
         break;
     case TRIBE_FIGHTER_HOVERS:
         linked_moby2 = g_moby_pool_start_l11[0] + (vars->linked_moby_3 << 8);
-        if (math_is_value_within_step_us2(linked_moby2, 6.0f) != 0 || math_is_value_within_step_us2(linked_moby2, 12.0f) != 0 || math_is_value_within_step_us2(linked_moby2, 0.0f) != 0) {
+        if (moby_anim_passes_us2(linked_moby2, 6.0f) != 0 || moby_anim_passes_us2(linked_moby2, 12.0f) != 0 || moby_anim_passes_us2(linked_moby2, 0.0f) != 0) {
             moby_transform_joint_to_world(linked_moby2, 1, work_vec);
             FastVecSub(offset_vec, g_hero.motion.near_ground_point, work_vec);
             vec_scale_to_length(offset_vec, offset_vec, 0.5f);
             SpawnStateVectorMoby(linked_moby2, offset_vec, work_vec, 1.0f);
-        } else if (math_is_value_within_step_us2(linked_moby2, 3.0f) != 0 || math_is_value_within_step_us2(linked_moby2, 9.0f) != 0 || math_is_value_within_step_us2(linked_moby2, 15.0f) != 0) {
+        } else if (moby_anim_passes_us2(linked_moby2, 3.0f) != 0 || moby_anim_passes_us2(linked_moby2, 9.0f) != 0 || moby_anim_passes_us2(linked_moby2, 15.0f) != 0) {
             moby_transform_joint_to_world(linked_moby2, 0, work_vec);
             FastVecSub(offset_vec, g_hero.motion.near_ground_point, work_vec);
             vec_scale_to_length(offset_vec, offset_vec, 0.5f);
@@ -875,7 +875,7 @@ void tribe_fighter_update_us2(Moby *moby) {
         moby_step_controller(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                        g_hero.motion.pos[1] - moby->position[1]));
         vars->has_shot = 0;
-        if (math_is_value_within_step_us2(moby, 1.0f) != 0 || math_is_value_within_step_us2(moby, 7.0f) != 0 || math_is_value_within_step_us2(moby, 14.0f) != 0) {
+        if (moby_anim_passes_us2(moby, 1.0f) != 0 || moby_anim_passes_us2(moby, 7.0f) != 0 || moby_anim_passes_us2(moby, 14.0f) != 0) {
             if (FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                                   g_hero.motion.pos[1] - moby->position[1])) < DEG(45)) {
                 moby_transform_joint_to_world(vars->child_278, 0, work_vec);
@@ -887,7 +887,7 @@ void tribe_fighter_update_us2(Moby *moby) {
                 vec_copy(vars->beam_start, work_vec);
                 FastVecSub(vars->beam_step, g_hero.motion.near_ground_point, work_vec);
                 vars->unk_578 = 0;
-                moby_set_flag_bit(moby, 0);
+                moby_switch(moby, 0);
                 vec_copy(start_vec, vars->beam_start);
                 vec_copy(end_vec, vars->beam_step);
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->shot_damage);
@@ -907,7 +907,7 @@ void tribe_fighter_update_us2(Moby *moby) {
                 FastVecAdd(offset_vec, offset_vec, moby->position);
                 FastVecSub(vars->beam_step, offset_vec, work_vec);
                 vars->unk_578 = 0;
-                moby_set_flag_bit(moby, 0);
+                moby_switch(moby, 0);
                 vec_copy(start_vec, vars->beam_start);
                 vec_copy(end_vec, vars->beam_step);
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->shot_damage);
@@ -946,7 +946,7 @@ void tribe_fighter_update_us2(Moby *moby) {
             part_spawn_ground_effect(work_vec, 2, g_tribe_fighter_spark_color_b, 1, -spark_sign2, &g_zero_vector_l11, spark_size2 * 0.04f, spark_size2 * 0.4f, 0.0f, 0);
             vars->beam_frames = vars->beam_frames + 1.0f;
         }
-        if (math_is_value_within_step_us2(moby, 11.0f) != 0) {
+        if (moby_anim_passes_us2(moby, 11.0f) != 0) {
             if (FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                                   g_hero.motion.pos[1] - moby->position[1])) < DEG(45)) {
                 moby_transform_joint_to_world(vars->child_278, 0, work_vec);
@@ -958,7 +958,7 @@ void tribe_fighter_update_us2(Moby *moby) {
                 vec_copy(vars->beam_start, work_vec);
                 FastVecSub(vars->beam_step, g_hero.motion.near_ground_point, work_vec);
                 vars->unk_578 = 0;
-                moby_set_flag_bit(moby, 0);
+                moby_switch(moby, 0);
                 vec_copy(start_vec, vars->beam_start);
                 vec_copy(end_vec, vars->beam_step);
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->shot_damage);
@@ -976,7 +976,7 @@ void tribe_fighter_update_us2(Moby *moby) {
                 FastVecAdd(offset_vec, offset_vec, moby->position);
                 FastVecSub(vars->beam_step, offset_vec, work_vec);
                 vars->unk_578 = 0;
-                moby_set_flag_bit(moby, 0);
+                moby_switch(moby, 0);
                 vec_copy(start_vec, vars->beam_start);
                 vec_copy(end_vec, vars->beam_step);
                 SpawnStateVectorMoby(moby, start_vec, end_vec, vars->shot_damage);

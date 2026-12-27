@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "units.h"
 #include "enums/level.h"
 #include "enums/hero_state.h"
@@ -11,6 +12,7 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "structs/gs_packet.h"
+#include "pvars/door_vertical.h"
 
 /* Three 0x90-byte quad packets (the RAC1 layout: four positions, four colours,
    eight UVs, then tag, TEX0, TEX1 and ALPHA register words). */
@@ -44,7 +46,7 @@ extern float g_flare_wave_speed __attribute__((sda));
 extern float g_flare_wave_amplitude __attribute__((sda));
 extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index;
 
 /* The four measured state floats occupy one 16-byte parameter block. */
@@ -111,32 +113,32 @@ void door_update_vertical(Moby *moby)
                     ((unsigned long)g_flare_tex_bits_n << 6)) |
                     (long)((unsigned long)g_flare_tex_bits_o << 32));
         g_effect_quad_packets_c.alpha = alpha;
-        ((Moby *)moby)->in_view = 0;
-        ((Moby *)moby)->flags |= 1;
-        if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
+        moby->in_view = 0;
+        moby->flags |= MOBY_HIDDEN;
+        if (MISSION_IS_DONE(moby->mission)) {
             data->z = PI;
-            moby->behavior = 3;
+            moby->behavior = DOOR_VERTICAL_IS_OPEN;
         } else {
-            moby->behavior = 1;
+            moby->behavior = DOOR_VERTICAL_IS_SHUT;
         }
         break;
-    case 1:
-        if ((g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) || flag_is_third_pending_set(moby)) {
+    case DOOR_VERTICAL_IS_SHUT:
+        if (MISSION_IS_DONE(moby->mission) || moby_is_switched_on(moby)) {
             if (g_current_map_index == LEVEL_GRELBIN)
                 snd_start_in_slot(18, 0, moby);
-            moby->behavior = 2;
+            moby->behavior = DOOR_VERTICAL_OPENS;
         }
         break;
-    case 2:
+    case DOOR_VERTICAL_OPENS:
         phase = data->z;
         if (phase >= PI || phase < -3.0f) {
             data->z = PI;
-            moby->behavior = 3;
+            moby->behavior = DOOR_VERTICAL_IS_OPEN;
         }
         break;
     }
     rate = data->w;
-    if (moby->behavior != 2 || data->z >= PI || data->z < -3.0f)
+    if (moby->behavior != DOOR_VERTICAL_OPENS || data->z >= PI || data->z < -3.0f)
         data->w = 0;
     half = (data->x - data->y) * 0.5f;
     phase = FastCos(fast_subtract_rotations(data->z, PI));

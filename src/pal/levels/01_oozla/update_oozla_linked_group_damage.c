@@ -45,12 +45,12 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
     s32 particle_color;
     u16 class_id;
 
-    if (moby->behavior == 1 || ((moby->behavior >= 5 && moby->behavior <= 6) && 0.0f < state->info.health)) {
+    if (moby->behavior == SWAMP_ARM_SLEEPS || ((moby->behavior >= SWAMP_ARM_WAITS && moby->behavior <= SWAMP_ARM_HITS) && 0.0f < state->info.health)) {
         effect = moby_get_hit(moby, 0x10000, 0);
         if (state->info.hit_timer >= 1)
             effect = 0;
         damage = moby_update_aim_target_strength_pal(moby, effect);
-        if (effect && 0.0f < damage && moby->behavior >= 5) {
+        if (effect && 0.0f < damage && moby->behavior >= SWAMP_ARM_WAITS) {
             if (state->body_index != -1) {
                 state->rest_delay = 200;
                 if (moby->group != MOBY_NO_GROUP) {
@@ -83,7 +83,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
             state->fade.color[0] = FloatToInt(damage * 20.0f) + 100;
             gfx_start_color_fade_pal(moby, &state->fade);
         }
-        if (moby->behavior == 1 && effect) {
+        if (moby->behavior == SWAMP_ARM_SLEEPS && effect) {
             state->attack_delay = 0;
             if (moby->state == 0)
                 moby_set_state(moby, 1, -1);
@@ -95,7 +95,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                     anim_start_blended_pal(moby, 4, 0, 10);
                 state->info.health = 0;
                 moby->flags &= ~MOBY_IS_TARGET;
-                moby_set_state(moby, 0, 7);
+                moby_set_state(moby, 0, SWAMP_ARM_IS_HIT);
             } else {
                 ignores_hit = 0;
                 if (effect && *(u8 **)(&effect->source))
@@ -113,7 +113,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                             anim_start_blended_pal(moby, 3, 2, 10);
                         }
                         moby->flags &= ~MOBY_IS_TARGET;
-                        moby_set_state(moby, 0, 7);
+                        moby_set_state(moby, 0, SWAMP_ARM_IS_HIT);
                     }
                     if (0.1f < damage) {
                         FastVecSub(state->push, moby->position, g_hero.motion.pos);
@@ -130,7 +130,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
         moby->hit_slot = MOBY_NO_HIT;
     }
     gfx_update_color_fade_pal(moby, &state->fade);
-    if (0.0f < moby->anim_speed && moby->behavior != 2 && moby->in_view && math_random_int_below(9) == 0) {
+    if (0.0f < moby->anim_speed && moby->behavior != SWAMP_ARM_GOES_DOWN && moby->in_view && math_random_int_below(9) == 0) {
         qcopy(pos, moby->position);
         vec_add_random_offset(&pos, 0.15f);
         ((f32 *)pos)[2] = level_get_water_height_pal();
@@ -138,7 +138,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
         particle_color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
         part_spawn_ripple(&pos, g_water_height_l01, particle_color, damage, PAL_SPEED(12000.0f));
     }
-    weapon_select_aim_target(moby, state->aim_target, 0, moby->behavior < 5, 0.0f, 0.0f);
+    weapon_select_aim_target(moby, state->aim_target, 0, moby->behavior < SWAMP_ARM_WAITS, 0.0f, 0.0f);
     other_state = moby->in_view;
     if (other_state && fast_vec_dist(moby->position, g_camera_l01.pos) < 48.0f) {
         moby_update_ground_check(moby);
@@ -146,6 +146,6 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
     }
     moby->height_max = 1.0f;
     moby->height_min = 109.0f - moby->position[2];
-    if (moby->behavior >= 3 && moby->behavior <= 7)
+    if (moby->behavior >= SWAMP_ARM_COMES_UP && moby->behavior <= SWAMP_ARM_IS_HIT)
         g_lancer_vertical_arc_l01 = DEG(12);
 }

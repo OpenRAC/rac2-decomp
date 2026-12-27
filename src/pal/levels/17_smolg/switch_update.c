@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -42,7 +43,7 @@ void grulch_init_state_check_hits(u8 *obj);
 extern s32 g_current_map_index MACRO_ADDR;
 /* Per-level save nibbles, 0x400 bytes a level, two object ids a byte. */
 /* Per-level object flags, 16 bytes a level. */
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 
 /* Paths: a count, then 16-byte points from 0x10. */
 extern LevelPath *g_paths_l17[];
@@ -52,7 +53,7 @@ extern LevelPath *g_paths_l17[];
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
    not collected, save nibble still zero) it also hands its group to cam_lock_entry,
-   counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
+   counts the id in its save nibble and passes the linked record to moby_switch.
    With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13(6, 1). */
 void target_pad_update(u8 *obj);
 
@@ -65,7 +66,7 @@ typedef struct {
 } L17SwitchVars;
 
 /* Starts at a random phase and goes straight to the active state when its level flag
-   (g_moby_group_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
+   (g_saved_mission_flags, bit 0x80) is set; otherwise it pulses its grey until the player block
    targets it in state 0 or, with the trigger set, the flag becomes set. Activating sets
    the lit colour, plays sound 0 (from state 1 only) and clears the w of every point of
    its path that equals the marker. */
@@ -81,7 +82,7 @@ void switch_update_l17_pal(Moby *obj)
         vars->phase = math_random_angle();
         level = g_current_map_index;
         obj->position[2] -= 0.35f;
-        if (g_moby_group_flags[obj->mission + level * 16] & 0x80) {
+        if (MISSION_IS_DONE_ON(level, obj->mission)) {
             obj->command = 2;
             obj->glow_color = 0x80208020;
             obj->state = 2;
@@ -110,7 +111,7 @@ void switch_update_l17_pal(Moby *obj)
             obj->glow_color = ((shade << 16) | green) | shade;
         }
         if ((g_hero.ground_moby == obj && !g_hero.air_frames)
-            || (vars->trigger && (g_moby_group_flags[obj->mission + g_current_map_index * 16] & 0x80))) {
+            || (vars->trigger && MISSION_IS_DONE(obj->mission))) {
             obj->state = 2;
             obj->command = 1;
             obj->glow_color = 0x80208020;

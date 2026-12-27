@@ -113,7 +113,7 @@ Moby *debris_spawn_piece_l11(void *unused, f32 *position, f32 *motion) {
         Piece *vars;
         s32 low;
 
-        piece->flags |= 0x1000;
+        piece->flags |= MOBY_IS_TARGET;
         piece->update_dist = 0x40;
         piece->draw_dist = 0x20;
         piece->in_view = 1;

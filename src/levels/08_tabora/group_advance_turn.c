@@ -45,13 +45,13 @@ void creature_release_sounds(Moby *moby) {
     DesertDuneMonsterVars *vars;
     vars = moby->pvars;
     if (moby->group != 0xFF) {
-        moby_set_byte_on_group(moby->group, 1);
+        moby_set_group_command(moby->group, 1);
     }
     if (vars->dig_sound != -1) {
-        moby_set_byte_on_group(vars->dig_sound, 1);
+        moby_set_group_command(vars->dig_sound, 1);
     }
     if (vars->dig_effect != -1) {
-        moby_set_byte_on_group(vars->dig_sound, 1);
+        moby_set_group_command(vars->dig_sound, 1);
     }
     moby->command = 1;
 }

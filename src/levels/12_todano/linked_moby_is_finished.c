@@ -19,7 +19,7 @@ s32 linked_moby_is_finished(Moby *self) {
     return self->state == 3;
 }
 extern int g_current_map_index __attribute__((sda));
-extern char g_moby_nibble_table[];
+extern char g_moby_kill_counts[];
 extern void part_spawn_masked_debris(void *, s32, void *, f32, f32, f32, f32, s32);
 
 /* Sets off the moby: spawns a small burst, adds one to the saved progress counter and plays a sound. */
@@ -35,13 +35,13 @@ void linked_moby_trigger_burst(u8 *moby) {
 
     raw_id = (u16)self->uid;
     if (raw_id & 1) {
-        u8 *counter = (u8 *)(((s16)raw_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        u8 *counter = (u8 *)(((s16)raw_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
         u8 packed = *counter;
 
         if (((packed >> 4) & 7) != 7)
             *counter = packed + 0x10;
     } else {
-        u8 *counter = (u8 *)(((s16)raw_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        u8 *counter = (u8 *)(((s16)raw_id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
         u8 packed = *counter;
 
         if ((packed & 7) != 7)

@@ -72,7 +72,7 @@ void water_patch_update(Moby *object)
         child = (int *)state->children;
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
-                moby_set_flag_bit(&g_moby_pool_start_l20[*child], state->is_frozen);
+                moby_switch(&g_moby_pool_start_l20[*child], state->is_frozen);
         }
         break;
     }

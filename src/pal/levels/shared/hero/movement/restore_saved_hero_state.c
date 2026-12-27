@@ -1,7 +1,7 @@
 #include "names.h"
 #include "game/moby.h"
 #include "structs/checkpoint.h"
-/* RestoreSavedHeroState_pal, the PAL copy of RestoreSavedHeroState: the same C, where rename load_scene_chunk becomes load_scene_chunk_pal; rename SetHeroMode becomes SetHeroMode_pal. */
+/* RestoreSavedHeroState_pal, the PAL copy of RestoreSavedHeroState: the same C, where rename level_load_chunk becomes level_load_chunk_pal; rename SetHeroMode becomes SetHeroMode_pal. */
 #include "common.h"
 #include "structs/music.h"
 #include "structs/voice.h"
@@ -25,7 +25,7 @@ extern float g_fog_near_intensity_l00[] __attribute__((sda));
 extern float g_fog_far_intensity_l00;
 extern Moby *g_moby_pool_start_l00[] __attribute__((sda));
 extern Moby *g_moby_pool_end_l00[] __attribute__((sda));
-extern void load_scene_chunk_pal(int, int);
+extern void level_load_chunk_pal(int, int);
 extern void SetHeroMode_pal(int, int, void *);
 
 void RestoreSavedHeroState_pal(void) {
@@ -49,7 +49,7 @@ void RestoreSavedHeroState_pal(void) {
     g_sound_state.reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
     g_music_state.primary.track = g_level_checkpoint_l00.music_track;
     if (((int *)&g_level_chunks_l00)[0] != g_level_checkpoint_l00.map_mode)
-        load_scene_chunk_pal(g_level_checkpoint_l00.map_mode, g_level_checkpoint_l00.music_track);
+        level_load_chunk_pal(g_level_checkpoint_l00.map_mode, g_level_checkpoint_l00.music_track);
     g_fog_color_red_l00[0] = g_level_checkpoint_l00.fog_color[0];
     g_fog_color_green_l00[0] = g_level_checkpoint_l00.fog_color[1];
     g_fog_color_blue_l00[0] = g_level_checkpoint_l00.fog_color[2];

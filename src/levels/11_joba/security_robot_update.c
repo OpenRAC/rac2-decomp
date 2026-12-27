@@ -66,7 +66,7 @@ void security_robot_update(Moby *self)
     distance=fast_vec_dist(point,target);
     switch (self->behavior) {
     case SECURITY_ROBOT_WANDERS:
-        if (flag_set_second_pending(self)) {
+        if (moby_enters_behavior(self)) {
             p=arena_get_center_point(self->parent);
             if (self->next_seq!=3) anim_start_blended(self,3,0,10);
             self->command=0;
@@ -145,7 +145,7 @@ void security_robot_update(Moby *self)
     }
     switch (self->state) {
     case SECURITY_ROBOT_STANDS:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->command=0;
             if (self->next_seq!=0) anim_start_blended(self,0,0,0);
             self->state_time=0;
@@ -163,7 +163,7 @@ void security_robot_update(Moby *self)
         }
         break;
     case SECURITY_ROBOT_RUNS:
-        if (flag_set_first_pending(self)) self->state_time=0;
+        if (moby_enters_state(self)) self->state_time=0;
         if (distance<4.0f || self->state_time>450 || state->move.blocked_frames>=31) moby_start_anim_fast(self);
         break;
     case SECURITY_ROBOT_WALKS:
@@ -225,7 +225,7 @@ void security_robot_update(Moby *self)
         }
         break;
     case SECURITY_ROBOT_BACKS_AWAY:
-        if (flag_set_first_pending(self) && self->next_seq!=1) anim_start_blended(self,1,0,10);
+        if (moby_enters_state(self) && self->next_seq!=1) anim_start_blended(self,1,0,10);
         if (state->active) coll_check_move_to_point(self,target);else moby_step_at_own_position_factor(self,angle);
     case 15: case 16:
         if (flags&2) security_robot_play_idle(self);
@@ -241,7 +241,7 @@ void security_robot_update(Moby *self)
         security_robot_damage_along_arm_swing(self);
         break;
     case 18:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             FastVecSub(state->move.velocity,arena_get_center_point(self->parent),point);
             state->move.velocity[2]=0;
             vec_scale_to_length(state->move.velocity,state->move.velocity,math_random_float_range(3.0f,5.0f)*PER_SEC(1));

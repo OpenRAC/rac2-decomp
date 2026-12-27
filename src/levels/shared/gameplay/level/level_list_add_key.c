@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "pvars/guard.h"
@@ -107,11 +108,11 @@ void levitator_pad_update_l13(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        moby->flags |= 0x10;
+        moby->flags |= MOBY_GLOWS;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             cam_lock = pvars->cam_lock;
             if (cam_lock != -1) {
                 cam_lock_entry(cam_lock);
@@ -120,7 +121,7 @@ void levitator_pad_update_l13(Moby *moby)
         }
         if (g_hero.ground_moby == moby && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
-                ForceClaimNotice(0xC, 0x27F7, 1);
+                ForceClaimNotice(0xC, TEXT_PRESS_AND_HOLD_TO_LAUNCH_THE_LEVITATOR, 1);
                 g_hero.levitator_timer = 0xA;
                 turn = pvars->turn;
                 if (turn != 0.0f)

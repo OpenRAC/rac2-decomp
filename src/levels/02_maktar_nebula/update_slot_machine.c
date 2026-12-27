@@ -69,7 +69,7 @@ void UpdateSlotMachine(Moby *actor) {
     actor->flags |= MOBY_TAKES_HITS;
         break;
     case 2:
-    if (flag_set_first_pending(actor)) {
+    if (moby_enters_state(actor)) {
         if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 1);
         module_call_table_handler(0xF0);
         if (g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] < 0x7F) g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS]++;
@@ -85,7 +85,7 @@ void UpdateSlotMachine(Moby *actor) {
             actor->state_time = 0;
             anim_start_blended(actor, 0, 0, 1);
             moby_set_state(actor, 3, -1);
-        } else if (math_is_value_within_step(actor, 10.0f)) {
+        } else if (moby_anim_passes(actor, 10.0f)) {
             VoicePoolRow *slot = VOICE_ROW(state->sound);
             if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
                 state->sound = PlayMobySound(1, 4, actor);
@@ -96,7 +96,7 @@ void UpdateSlotMachine(Moby *actor) {
     slot_machine_update_reels(actor);
         break;
     case 4:
-    if (flag_set_first_pending(actor)) {
+    if (moby_enters_state(actor)) {
         VoicePoolRow *slot;
         index = state->sound;
         state->unk_50 = 60;

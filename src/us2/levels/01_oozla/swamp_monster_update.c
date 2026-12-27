@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ extern void camera_pose_trigger_update_us2(void *);
 #define NULL (0)
 extern void SetDeathBits_us2(void *, int, int);
 extern s32 coll_test_hit_at_bone(void *, f32, f32, s32, s32, f32, s32, s32, s32);
-extern s32 math_is_value_within_step_us2(u8 *, f32);
+extern s32 moby_anim_passes_us2(u8 *, f32);
 extern s32 SetHeroMoveState_us2(s32 action, s32 animate);
 extern float level_get_water_height(void);
 
@@ -78,7 +79,7 @@ extern f32 g_swamp_monster_shot_speed __attribute__((sda));
 extern f32 g_swamp_monster_shot_gravity __attribute__((sda));
 extern u8 *D_L01_001B255C_sda __attribute__((sda));
 extern u8 *D_L01_001B264C_sda __attribute__((sda));
-extern u8 g_moby_group_flags[] NOT_SDA;
+extern u8 g_saved_mission_flags[] NOT_SDA;
 extern Moby *g_moby_pool_start_l01;
 extern Cuboid *g_cuboids_l01;
 
@@ -145,7 +146,7 @@ void swamp_monster_update_us2(Moby *moby) {
     moby_state = moby->behavior;
     switch (moby_state) {
     case 0:
-        if ((moby->mission != 0xFF) && (g_moby_group_flags[moby->mission + (g_current_map_index * 0x10)] & 0x80)) {
+        if ((moby->mission != MISSION_NONE) && MISSION_IS_DONE(moby->mission)) {
             int_val_v1_3 = vars->linked_moby_id;
             if (int_val_v1_3 != -1) {
                 D_L01_001B255C_sda[(int_val_v1_3 << 8) + 0xBC] = 1;
@@ -446,7 +447,7 @@ block_112:
                 }
                 break;
             }
-            if ((moby->seq == 0x16) && (moby->anim_flags & 2)) {
+            if ((moby->seq == 0x16) && (moby->anim_flags & MOBY_ANIM_ENDED)) {
                 vars->anim_index = 0;
                 moby_set_animation_and_speed(moby, 0, 0, 0xA);
             }
@@ -482,7 +483,7 @@ block_112:
             break;
         case 2:
             moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0], g_hero.motion.pos[1] - moby->position[1]));
-            if (math_is_value_within_step_us2((u8 *) moby, 16.0f) != 0) {
+            if (moby_anim_passes_us2((u8 *) moby, 16.0f) != 0) {
                 moby_transform_joint_to_world(moby, 0xA, scratch);
                 FastVecSub((scratch + 4), vars->aim.moby->position, scratch);
                 vec_scale_to_length((scratch + 4), (scratch + 4), g_swamp_monster_shot_speed * PER_SEC(1));
@@ -524,7 +525,7 @@ block_149:
         }
         if (vars->has_grabbed != 0) {
             swamp_monster_hold_hero_us2(moby);
-            if (moby->anim_flags & 2) {
+            if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 if (g_hero.health.hp < 2) {
                     hero_record_play_counters();
                 } else {
@@ -536,7 +537,7 @@ block_149:
                 moby_set_state(moby, 0, SWAMP_MONSTER_GRABS);
             }
         } else {
-            if (moby->anim_flags & 2) {
+            if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 moby->ray_collision = (s32) (moby->ray_collision & ~0x30);
                 moby_set_state(moby, 0, SWAMP_MONSTER_FIGHTS);
                 moby_set_animation_and_speed(moby, 0, 0, 0x14);
@@ -587,7 +588,7 @@ block_149:
                     SetHeroMoveState_us2(0x16, 1);
                 }
             }
-            if (moby->anim_flags & 2) {
+            if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 moby->ray_collision = (s32) (moby->ray_collision & ~0x30);
                 moby->collision = (s32) moby->pclass->collision;
                 moby_set_animation_and_speed(moby, 0xC, 0, 0x14);
@@ -606,7 +607,7 @@ block_149:
         }
         break;
     case 5:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(moby, 0, SWAMP_MONSTER_FIGHTS);
             moby_set_animation_and_speed(moby, (s32) vars->attack_stage, 0, 0x14);
             moby->hit_slot = 0xFF;
@@ -687,12 +688,12 @@ block_149:
         if ((held_moby == NULL) || (held_moby->oclass != MOBY_CLASS_GOLD_BOLT) || (held_state = held_moby->state, (held_state == 0xFE)) || (held_state == 0xFD)) {
             SetDeathBits_us2(moby, 0, 3);
 
-            if (moby->mission != 0xFF) {
-                moby_mark_table_entry_flagged((u32) moby->mission);
+            if (moby->mission != MISSION_NONE) {
+                mission_set_done((u32) moby->mission);
             }
             if (vars->home_cuboid != -1) {
                 FadeToBlack(0x10);
-                load_scene_chunk(0, 0);
+                level_load_chunk(0, 0);
                 region_row = &g_cuboids_l01[vars->home_cuboid];
                 hero_reset_position_and_direction(region_row->position, region_row->rotation, 0, 1);
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);

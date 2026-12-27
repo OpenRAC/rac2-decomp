@@ -23,10 +23,10 @@ extern int g_part_kind_range[] __attribute__((sda));
 extern int g_part_kind_range_gp SDATA(D_L26_001A9430);
 extern int g_part_duration_range[] __attribute__((sda));
 extern int g_part_size_range[] __attribute__((sda));
-extern void UpdateEquipmentPieces_us2(void *);
+extern void ship_update_parts_us2(void *);
 
 /* hero_update_part_objects_us2, the USA v2.00 copy of hero_update_part_objects: the same C, where the id 4000 call
-   to math_store_angle_update_result also requires g_current_map_index != 51, and UpdateEquipmentPieces becomes UpdateEquipmentPieces_us2. */
+   to math_store_angle_update_result also requires g_current_map_index != 51, and ship_update_parts becomes ship_update_parts_us2. */
 void hero_update_part_objects_us2(void) {
     Vec4 transform[4];
     Vec4 position;
@@ -51,7 +51,7 @@ void hero_update_part_objects_us2(void) {
         if (object && ((Moby *)object)->oclass == 0xE29 /* moby class 3625 */) {
             ((Moby *)object)->flags |= 0x800;
         }
-        if (((Moby *)object)->oclass == 0xD54) UpdateEquipmentPieces_us2(object);
+        if (((Moby *)object)->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(object);
         if (object && ((Moby *)object)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && ((Moby *)object)->pvars)
             math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, PER_SEC(DEG(210)));

@@ -49,14 +49,14 @@ void zone_color_pulse_update_pal(Moby *self)
                 rec->glow_color = 0x80A02020;
                 moby_set_state(self, 2, -1);
                 if (vars->linked_moby_2 != -1)
-                    moby_set_flag_bit(&g_moby_pool_start_l12[vars->linked_moby_2], 1);
+                    moby_switch(&g_moby_pool_start_l12[vars->linked_moby_2], 1);
             }
         } else if (second_tracked_object_is_open()) {
             if (IsPointInCuboid(g_second_tracked_object + 0x10, vars->cuboid_index)) {
                 rec->glow_color = 0x80A02020;
                 moby_set_state(self, 2, -1);
                 if (vars->linked_moby_2 != -1)
-                    moby_set_flag_bit(&g_moby_pool_start_l12[vars->linked_moby_2], 1);
+                    moby_switch(&g_moby_pool_start_l12[vars->linked_moby_2], 1);
             }
         }
         break;

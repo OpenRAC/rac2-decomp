@@ -57,7 +57,7 @@ void camera_console_update_pal(Moby *obj)
             matrix_from_basis_rows(mat, obj->rot_rows);
             FastVecSub(local_pos, g_hero.motion.pos, obj->position);
             matrix_mul_vec3(local_pos, local_pos, mat);
-            if (obj->state == 1 && flag_is_third_pending_set(obj))
+            if (obj->state == 1 && moby_is_switched_on(obj))
                 moby_set_state(obj, 2, -1);
             if (local_pos[0] < 4.0f && local_pos[0] > 0.0f && local_pos[1] < 2.5f && local_pos[1] > -2.5f) {
                 if (obj->state == 1) {
@@ -101,7 +101,7 @@ void camera_console_update_pal(Moby *obj)
             if (vars->shot_moby != -1
                 && entity_prepare_shot_pal(&g_moby_record_base_gp[vars->shot_moby])) {
                 if (vars->moby_to_flag != -1)
-                    moby_set_flag_bit(&g_moby_record_base_gp[vars->moby_to_flag], 1);
+                    moby_switch(&g_moby_record_base_gp[vars->moby_to_flag], 1);
             }
             ui_set_late_hook_pal(g_str_camera_console_entry, menu_draw_two_line_panel, 0);
         }

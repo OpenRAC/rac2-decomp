@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -86,7 +87,7 @@ void widescreen_screen_draw(UiToggleScreen *object)
     prompt_bar_draw(&object->prompts);
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0x31E4);
+    first = GetLocalizedString(TEXT_16_9_WIDESCREEN);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x001A7BB1 != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0xAA, 0x80F0F0F0UL, buffer, -1);

@@ -116,8 +116,8 @@ void level_process_mob_list(void) {
 
         if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54 /* moby class 3412 */)
-            UpdateEquipmentPieces(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
             math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
@@ -473,7 +473,7 @@ void moby_wake_children(Moby *moby) {
         Moby *child = *slot;
 
         if (child != 0 && *(int *)((int)child->pvars + 0x2E0) != 0) {
-            moby_set_flag_bit(child, 1);
+            moby_switch(child, 1);
         }
         slot++;
     }
@@ -527,7 +527,7 @@ void lift_update_l14(Moby *moby)
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             state->speed = 0.0f;
             state->unk_70++;
         }
@@ -546,7 +546,7 @@ void lift_update_l14(Moby *moby)
         } else math_step_value_toward_target(&moby->position[2], &state->speed, state->upper_z, state->acceleration, state->acceleration, PER_SEC(6));
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             state->speed = 0.0f;
             state->unk_70++;
         }
@@ -749,7 +749,7 @@ void group_steering_update(Moby *self) {
         vars->voice_slot = -1;
         break;
     case 1:
-        if (flag_is_third_pending_set(self) != 0) {
+        if (moby_is_switched_on(self) != 0) {
             moby_set_state(self, 2, -1);
         }
         break;
@@ -796,7 +796,7 @@ typedef struct {
 
 /* Steps the object by its state byte: 0 copies the six halfwords at +0x40 of its state into the
    state of every class-0xB19 entity of its group and calls moby_store_pos_lookup_links; 1 and 2 test
-   flag_set_first_pending and call their handlers (the cases are in retail's block order, 0, 2, 1). Then,
+   moby_enters_state and call their handlers (the cases are in retail's block order, 0, 2, 1). Then,
    while the key word (+0x34) is set: when FastDecTimer has run down the key counter (+0x14)
    the current key is reloaded from the key word and the key index of every class-0xB19 entity
    of the group is cleared; finally the current key is copied into each of them. Two pointers:
@@ -831,13 +831,13 @@ void keyed_group_update(Moby *self)
         moby_store_pos_lookup_links(self);
         break;
     case 2:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             moby_set_child_fade_colors(self);
             moby_clear_linked_flag(self);
         }
         break;
     case 1:
-        if (flag_set_first_pending(self) != 0)
+        if (moby_enters_state(self) != 0)
             moby_send_colors_to_linked(self);
         moby_update_keyframe_span_blend(self);
         break;
@@ -968,7 +968,7 @@ void scrolling_texture_update_l14(Moby *moby) {
     if (vars->offset_v >= 8.0f) {
         vars->offset_v = vars->offset_v - 8.0f;
     }
-    if (flag_is_third_pending_set(self) != 0) {
+    if (moby_is_switched_on(self) != 0) {
         vars->has_started = 0;
     }
     if (vars->has_started != 0) {

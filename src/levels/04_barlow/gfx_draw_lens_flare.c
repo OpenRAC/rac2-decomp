@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "enums/progress_flag.h"
 #include "structs/impact.h"
 #include "structs/cuboid.h"
@@ -31,13 +32,13 @@ extern u8 g_barlow_start_trigger_data;
 extern void func_40A090(int a0, u8 *a1, u8 *a2, u8 *a3, u8 *a4, u8 *a5);
 
 /* barlow_item_pickup_trigger_update: the sda incomplete arrays keep retail's absolute macro loads
-   (lui into the destination register); g_inventory_have_flags is the inventory have-flag table. */
-extern u8 g_inventory_have_flags[] __attribute__((sda));
+   (lui into the destination register); g_has_levitator is the inventory have-flag table. */
+extern u8 g_has_levitator[] __attribute__((sda));
 extern u8 g_game_flag_table[];
 extern s32 g_level_frame_count_l04[] __attribute__((sda));
 extern Cuboid *g_cuboids_l04[] __attribute__((sda));
 
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern RequestQueue g_request_queue_l04;
@@ -243,7 +244,7 @@ void barlow_init_animation_paths(void) {
 void barlow_start_trigger_update(Moby *object) {
     if (object->state != 0)
         return;
-    if (((int (*)(void))flag_is_third_pending_set)() != 0) {
+    if (((int (*)(void))moby_is_switched_on)() != 0) {
         STUB_printf(&g_barlow_start_trigger_data);
         g_barlow_trigger_started = 1;
         moby_set_state(object, 1, -1);
@@ -275,7 +276,7 @@ void enemy_turn_toward_hero(Moby *object) {
             if (angle < negLimit)
                 angle = negLimit;
         }
-        if (object->flags & 0x8000)
+        if (object->flags & MOBY_MIRRORED)
             angle = -angle;
         angle = FastAddRotations(angle, vars->joint1_turn.goal[2]);
         vars->joint1_turn.goal[2] = angle;
@@ -387,15 +388,15 @@ void barlow_encounter_trigger_update(Moby *object) {
     BarlowEncounterTriggerVars *links = object->pvars;
 
     if (object->state == 0) {
-        if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
+        if (MISSION_IS_DONE(object->mission)) {
             DeleteMoby(object);
             return;
         }
         object->state = 1;
     }
     if (object->state == 1) {
-        if (flag_is_third_pending_set(&g_moby_pool_start_l04[links->watched_moby])) {
-            moby_mark_table_entry_flagged(object->mission);
+        if (moby_is_switched_on(&g_moby_pool_start_l04[links->watched_moby])) {
+            mission_set_done(object->mission);
             req_push_queue(&g_request_queue_l04, 0x38);
             req_launch_queued(&g_request_queue_l04);
             game_set_slowdown_factor();
@@ -413,10 +414,10 @@ void barlow_item_pickup_trigger_update(Moby *object) {
     BarlowItemPickupVars *vars = object->pvars;
     Cuboid *record;
     if (object->state == 0) {
-        if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] == 0 && g_level_frame_count_l04[0] < 5) {
+        if (g_has_levitator[0x1F] != 0 && g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] == 0 && g_level_frame_count_l04[0] < 5) {
             record = &g_cuboids_l04[0][vars->cuboid];
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
-        } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] != 0) {
+        } else if (g_has_levitator[0x1F] != 0 && g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] != 0) {
             DeleteMoby(object);
             return;
         } else {
@@ -426,7 +427,7 @@ void barlow_item_pickup_trigger_update(Moby *object) {
     }
     if (object->state == 1) {
         if (IsPointInCuboid(g_hero.motion.pos, vars->volume) != 0) {
-            if (g_inventory_have_flags[0x1F] != 0) {
+            if (g_has_levitator[0x1F] != 0) {
                 g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] = 1;
                 DeleteMoby(object);
             }

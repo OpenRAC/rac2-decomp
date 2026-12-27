@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ void homing_pickup_slot1_update_pal(Moby *object)
         if (distance < 0.5f) {
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             ship_item_add_ammo(1, 10);
-            resident_msg_box_init_localized_pal(0x1286, 10, -1);
+            resident_msg_box_init_localized_pal(TEXT_GOT_SHIP_MISSILE_AMMO, 10, -1);
             DeleteMoby(object);
             return;
         }

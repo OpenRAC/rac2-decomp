@@ -22,7 +22,7 @@ extern Moby *g_target_list_l20[];
 extern unsigned char g_hero_timer_records_l20[];
 extern int g_current_game_mode_l20;
 extern float g_black_fade_l20, g_white_fade_l20;
-extern unsigned char g_hero_event_flags[] __attribute__((sda));
+extern unsigned char g_skill_points_from_16[] __attribute__((sda));
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
 extern s32 hero_set_move_state_l20_pal(int, int);
 
@@ -174,7 +174,7 @@ history_done:
             g_hero.reach_height = 1.25f;
             break;
         default:
-            if (g_hero_event_flags[0x8F]) {
+            if (g_skill_points_from_16[0x88 + ITEM_ARMOR_MAGNETIZER]) {
                 g_hero.reach_distance = 14;
                 g_hero.reach_height = 4.5f;
             }

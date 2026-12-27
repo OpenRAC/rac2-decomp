@@ -1,5 +1,5 @@
 #include "names.h"
-/* UpdateObjectPreviewSequence_us2, the USA v2.00 copy of UpdateObjectPreviewSequence: the same C, where rename help_show_message_for_id becomes help_show_message_for_id_us2. */
+/* UpdateObjectPreviewSequence_us2, the USA v2.00 copy of UpdateObjectPreviewSequence: the same C, where rename item_show_message becomes item_show_message_us2. */
 #include "common.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -38,7 +38,7 @@ extern float g_fov_tangent;
 extern void gfx_register_final_draw_callback(void (*)(void), int);
 /* Retail passes the object in $a0; the matched body does not read it. */
 extern void EmitParticlesBeforeCamera(char *);
-extern void help_show_message_for_id_us2(int);
+extern void item_show_message_us2(int);
 
 /* Steps the object preview through its eight states: wait for the subtitle
    owner (at most 181 frames), set up the camera and the object, show it,
@@ -77,7 +77,7 @@ void UpdateObjectPreviewSequence_us2(void)
             tangent = sine / FastCos(angle);
             g_fov_tangent = tangent;
             UpdateViewContext();
-            object->flags &= ~0x41;
+            object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         } else {
             gfx_register_final_draw_callback(shop_draw_preview_fade_overlay, 0);
         }
@@ -142,7 +142,7 @@ void UpdateObjectPreviewSequence_us2(void)
             shop_setup_preview_object();
             g_object_preview_state.object = 0;
             menu_advance_chain_entry(g_object_preview_state.item);
-            help_show_message_for_id_us2(g_object_preview_state.item);
+            item_show_message_us2(g_object_preview_state.item);
             if (g_object_preview_state.spin)
                 moby_handle_request_slot_state(g_object_preview_state.item);
             g_object_preview_state.state = 7;

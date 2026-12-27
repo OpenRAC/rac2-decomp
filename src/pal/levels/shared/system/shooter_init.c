@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "structs/checkpoint.h"
@@ -14,7 +15,7 @@ extern CheckpointState g_level_checkpoint_l18;
 #include "game/hero.h"
 extern ShooterMotionDefaults g_shooter_motion_defaults __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern void moby_apply_pending_speed_limits_pal(unsigned char *);
 extern void moby_start_or_forward_anim_pal(unsigned char *,int,int,float);
 /* Sets up a new shooter enemy: speeds, turn rates, sight angles and starting state (idle, hidden or active) (PAL). */
@@ -23,8 +24,8 @@ int shooter_init_pal(Moby *object)
     ReceiverBotVars *vars;
     float randomAngle;
     unsigned int ownerClass;
-    if(object->mission!=0xff) {
-        if((g_moby_group_flags[object->mission+g_current_map_index*16]&0x80)!=0) {
+    if(object->mission != MISSION_NONE) {
+        if(MISSION_IS_DONE(object->mission)!=0) {
             if(g_level_checkpoint_l18.mobys.gone[object->uid]!=0) return 1;
         }
     }
@@ -109,12 +110,12 @@ int shooter_init_pal(Moby *object)
     }
     moby_start_or_forward_anim_pal(object,rand()&1,0,1.0f);
     if(vars->waits_asleep!=0) {
-        moby_set_state(object,0,1);
+        moby_set_state(object,0,RECEIVER_BOT_LIES);
         object->anim_speed=0;
     } else if(vars->is_linked!=0) {
         object->in_view=0;
         object->flags|=1;
-        moby_set_state(object,0,2);
-    } else moby_set_state(object,2,2);
+        moby_set_state(object,0,RECEIVER_BOT_SLEEPS);
+    } else moby_set_state(object,RECEIVER_BOT_STANDS,RECEIVER_BOT_SLEEPS);
     return 0;
 }

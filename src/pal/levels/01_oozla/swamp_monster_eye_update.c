@@ -116,7 +116,7 @@ void swamp_monster_eye_update_pal(Moby *moby)
         break;
     case SWAMP_EYE_DIES:
         script_queue_keyed_request(state->request_key_D4,state->request_DC);
-        if (state->group!=-1) moby_set_byte_on_group(state->group,1);
+        if (state->group!=-1) moby_set_group_command(state->group,1);
         SetDeathBits_pal(moby,0x200,3);
         if (state->linked_index!=-1) DeleteMoby(g_moby_pool_start_l01[0]+(state->linked_index<<8));
         state->linked_index=-1;

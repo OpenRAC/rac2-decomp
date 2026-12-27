@@ -28,7 +28,7 @@ void scene_start_count_views_pal(Moby *moby, int sceneKind) {
     if (sceneKind == 0 && g_game_flag_table[arena_get_challenge_save_index(0)] == 0) {
         savedWord = g_hero.pending_item[0];
         arena_start_announcer_message(moby, 7);
-        help_unlock_entry(0x26);
+        give_item(0x26);
         moby_handle_request_slot_state(0x26);
         g_hero.pending_item[0] = savedWord;
     } else {

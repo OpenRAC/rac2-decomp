@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -14,7 +15,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern unsigned char g_game_flag_table;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern Cuboid *g_cuboids_l00 __attribute__((sda));
@@ -36,19 +37,19 @@ void triggered_turn_update_pal(Moby *obj) {
             return;
         }
         if(moby_count_group_not_in_state(ctx->watched_group,-1)==0) {
-            if((g_moby_group_flags[(unsigned char)obj->mission+g_current_map_index*16]&0x80)==0) {
+            if(MISSION_IS_DONE((unsigned char)obj->mission)==0) {
                 obj->state=1;
                 if(!ctx->is_done) return;
                 g_game_flag_table=1;
                 cam_lock_entry(ctx->camera);
-                moby_mark_table_entry_flagged((unsigned char)obj->mission);
+                mission_set_done((unsigned char)obj->mission);
                 first.q=*(VecQuad *)g_cuboids_l00[ctx->camera_cuboid].position;
                 second.q=*(VecQuad *)g_cuboids_l00[ctx->camera_cuboid].rotation;
                 level_capture_checkpoint_state(&first,&second);
                 return;
             }
             obj->state=3;
-        } else if(g_moby_group_flags[(unsigned char)obj->mission+g_current_map_index*16]&0x80) obj->state=3;
+        } else if (MISSION_IS_DONE((unsigned char)obj->mission)) obj->state=3;
     }
     if((unsigned char)obj->state==1) {
         if(ctx->camera) {
@@ -57,7 +58,7 @@ void triggered_turn_update_pal(Moby *obj) {
                 qcopy_nc(g_hero.motion.pos,bank->position);
                 qcopy_nc(g_hero.motion.rot,bank->rotation);
                 obj->state=3;
-                moby_set_flag_bit(obj,1);
+                moby_switch(obj,1);
             }
         }
     }
@@ -70,7 +71,7 @@ void triggered_turn_update_pal(Moby *obj) {
     }
     if((unsigned char)obj->state!=4) return;
     if(g_current_game_mode_l00) return;
-    if(flag_set_first_pending(obj)) {
+    if(moby_enters_state(obj)) {
         PlayMobySound(1,0,obj);
         qcopy(&second,g_hero.motion.pos);
         euler_to_matrix(&g_hero,g_hero.motion.rot);

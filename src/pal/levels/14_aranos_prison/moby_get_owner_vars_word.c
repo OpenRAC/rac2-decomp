@@ -19,7 +19,7 @@ extern void gfx_draw_scrolling_surface_quad(void *);
 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 /* True once the gadget in slot 10 has been upgraded. */
 
@@ -50,7 +50,7 @@ unsigned int moby_get_owner_vars_word_pal(Moby *moby)
 /* Restarts the owner's animation: two timed fades, the counter, then the panic state. */
 /* The 0x100-byte entity record (PrisonEntity, declared further down), with only the
    fields this function uses. */
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
  /* the parameter is unused */
 extern void snd_queue_level_jingle(char *);

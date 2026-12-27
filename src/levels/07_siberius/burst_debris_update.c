@@ -38,7 +38,7 @@ void burst_debris_update(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_is_third_pending_set(moby)) {
+        if (moby_is_switched_on(moby)) {
             matrix_mul_vec3(velocity, g_debris_velocity_matrix, moby->rot_rows);
             FastVecAdd(velocity, velocity, moby->position);
             part_spawn_blast_effect_moby(moby, velocity, moby->rot_rows[1], 0.0f);
@@ -46,7 +46,7 @@ void burst_debris_update(Moby *moby)
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             PlayMobySound(0, 0, moby);
         for (i = 0; i < 9; i++) {
             velocity[0] = math_random_float_range(g_debris_velocity_range[0], g_debris_velocity_range[4]) * PER_SEC(1);
@@ -65,7 +65,7 @@ void burst_debris_update(Moby *moby)
         DeleteMoby(moby);
         break;
     case 3:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             moby->state_time = math_random_int_range(0, 60);
         cam_moby_update(moby);
         if (moby->state_time == 0 || --moby->state_time == 0) {

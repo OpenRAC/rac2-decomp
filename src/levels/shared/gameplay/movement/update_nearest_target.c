@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "globals/scene_playback_state.h"
 #include "globals/request_queue.h"
@@ -36,7 +37,7 @@ extern void *SpawnDirectedEffectObject(void *, void *, void *, int);
 
 /* A resident word: the same address and the same value in every program.  It is
    read as a symbol here (the `sda` declaration leaves the one- or two-instruction
-   choice to the assembler) and as a literal in mode_get_setting, whose two
+   choice to the assembler) and as a literal in count_crystals_or_moonstones, whose two
    conditional loads the literal address form is what reproduces. */
 extern s32 g_current_map_index __attribute__((sda));
 
@@ -255,12 +256,12 @@ void UpdateItemTraderNpc(Moby *mystic)
     mystic_handle_entity_list((L08Thing *)mystic);
     if (g_current_game_mode_l08[0] == 6) {
         mystic->in_view = 0;
-        mystic->flags |= 1;
+        mystic->flags |= MOBY_HIDDEN;
         mystic->rot[1] = -PI;
     } else {
         mystic->in_view = 1;
         mystic->rot[1] = 0;
-        mystic->flags &= 0xFFFE;
+        mystic->flags &= ~MOBY_HIDDEN;
     }
     if (g_level_frame_count_l08 == 5)
         level_get_saved_count();
@@ -275,32 +276,32 @@ void UpdateItemTraderNpc(Moby *mystic)
         level_get_saved_count();
         moby_reset_vars_defaults(mystic);
         if (g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) {
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
-                moby_set_state(mystic, 6, -1);
+            if (g_player_stats.crystals <= 0)
+                moby_set_state(mystic, MYSTIC_WANTS_CRYSTALS, -1);
             else
-                moby_set_state(mystic, 7, -1);
+                moby_set_state(mystic, MYSTIC_BUYS_CRYSTALS, -1);
         } else if (g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND]) {
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < PRICE)
-                moby_set_state(mystic, 3, -1);
+            if (g_player_stats.crystals < PRICE)
+                moby_set_state(mystic, MYSTIC_WANTS_MORE_CRYSTALS, -1);
             else
-                moby_set_state(mystic, 4, -1);
+                moby_set_state(mystic, MYSTIC_OFFERS_TRADE, -1);
         } else
-            moby_set_state(mystic, 1, -1);
+            moby_set_state(mystic, MYSTIC_WAITS_TO_MEET, -1);
         break;
-    case 1:
+    case MYSTIC_WAITS_TO_MEET:
         if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             level_apply_index_for_key(mystic);
             if (req_push_queue(&g_request_queue_l08, 0x59)) {
                 g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND] = 1;
                 req_launch_queued(&g_request_queue_l08);
-                moby_set_state(mystic, 2, -1);
+                moby_set_state(mystic, MYSTIC_FIRST_SCENE, -1);
             }
         }
         break;
-    case 2:
+    case MYSTIC_FIRST_SCENE:
         if (g_current_game_mode_l08[0] == 2) {
             mystic->in_view = 0;
-            mystic->flags |= 1;
+            mystic->flags |= MOBY_HIDDEN;
         }
         if (vars->moby_to_delete != -1 && g_current_game_mode_l08[0] == 2) {
             g_moby_pool_start_l08[vars->moby_to_delete].flags |= 1;
@@ -310,43 +311,43 @@ void UpdateItemTraderNpc(Moby *mystic)
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l08[1] = 0;
             mystic->in_view = 1;
-            mystic->flags &= 0xFFFE;
+            mystic->flags &= ~MOBY_HIDDEN;
             if (vars->moby_to_delete != -1) {
                 g_moby_pool_start_l08[vars->moby_to_delete].flags &= 0xFFFE;
                 g_moby_pool_start_l08[vars->moby_to_delete].in_view = 1;
             }
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < PRICE)
-                moby_set_state(mystic, 3, -1);
+            if (g_player_stats.crystals < PRICE)
+                moby_set_state(mystic, MYSTIC_WANTS_MORE_CRYSTALS, -1);
             else
-                moby_set_state(mystic, 4, -1);
+                moby_set_state(mystic, MYSTIC_OFFERS_TRADE, -1);
         }
         break;
-    case 3:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) >= PRICE)
-            moby_set_state(mystic, 4, -1);
+    case MYSTIC_WANTS_MORE_CRYSTALS:
+        if (g_player_stats.crystals >= PRICE)
+            moby_set_state(mystic, MYSTIC_OFFERS_TRADE, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
-            text_print_localized_formatted(0x27A4, PRICE, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_10_CRYSTALS_TO_REPAIR_THE_SHIP, PRICE, -1);
             level_apply_index_for_key(mystic);
         }
         break;
-    case 4:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < PRICE)
-            moby_set_state(mystic, 3, -1);
+    case MYSTIC_OFFERS_TRADE:
+        if (g_player_stats.crystals < PRICE)
+            moby_set_state(mystic, MYSTIC_WANTS_MORE_CRYSTALS, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
-            text_print_localized_formatted(0x2796, PRICE, -1);
+            text_print_localized_formatted(TEXT_TRADE_10_CRYSTALS_TO_REPAIR_SHIP, PRICE, -1);
             level_apply_index_for_key(mystic);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l08, 0x5A);
-                (*(s16 *)((u8 *)&g_player_stats + 0x1A)) -= PRICE;
+                g_player_stats.crystals -= PRICE;
                 req_launch_queued(&g_request_queue_l08);
-                moby_set_state(mystic, 5, -1);
+                moby_set_state(mystic, MYSTIC_TRADE_SCENE, -1);
             }
         }
         break;
-    case 5:
+    case MYSTIC_TRADE_SCENE:
         if (g_current_game_mode_l08[0] == 2) {
             mystic->in_view = 0;
-            mystic->flags |= 1;
+            mystic->flags |= MOBY_HIDDEN;
         }
         if (vars->moby_to_delete != -1 && g_current_game_mode_l08[0] == 2) {
             DeleteMoby(&g_moby_pool_start_l08[vars->moby_to_delete]);
@@ -356,9 +357,9 @@ void UpdateItemTraderNpc(Moby *mystic)
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l08[1] = 0;
             mystic->in_view = 1;
-            mystic->flags &= 0xFFFE;
+            mystic->flags &= ~MOBY_HIDDEN;
             if (mystic->group != MOBY_NO_GROUP)
-                moby_set_byte_on_group(mystic->group, 1);
+                moby_set_group_command(mystic->group, 1);
             g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
@@ -369,53 +370,53 @@ void UpdateItemTraderNpc(Moby *mystic)
             if (vars->moby_to_switch_on != -1)
                 g_moby_pool_start_l08[vars->moby_to_switch_on].command = 1;
             MemcardSave(0, -1);
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
-                moby_set_state(mystic, 6, -1);
+            if (g_player_stats.crystals <= 0)
+                moby_set_state(mystic, MYSTIC_WANTS_CRYSTALS, -1);
             else
-                moby_set_state(mystic, 7, -1);
+                moby_set_state(mystic, MYSTIC_BUYS_CRYSTALS, -1);
         }
         break;
-    case 6:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) > 0)
-            moby_set_state(mystic, 7, -1);
+    case MYSTIC_WANTS_CRYSTALS:
+        if (g_player_stats.crystals > 0)
+            moby_set_state(mystic, MYSTIC_BUYS_CRYSTALS, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             if (!g_saved_entity_count)
-                text_print_localized_formatted(0x27D0, 0, -1);
+                text_print_localized_formatted(TEXT_THERE_ARE_CRYSTALS_REMAINING_IN_THE_DESERT, 0, -1);
             else
-                text_print_localized_formatted(0x27A7, -1);
+                text_print_localized_formatted(TEXT_YOU_NEED_CRYSTALS_TO_TRADE_FOR_BOLTS, -1);
             level_apply_index_for_key(mystic);
         }
         break;
-    case 7:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
-            moby_set_state(mystic, 6, -1);
+    case MYSTIC_BUYS_CRYSTALS:
+        if (g_player_stats.crystals <= 0)
+            moby_set_state(mystic, MYSTIC_WANTS_CRYSTALS, -1);
         else {
-            pay_multiplier = g_player_stats.enabled ? 10 : 1;
+            pay_multiplier = g_player_stats.challenge_mode_count ? 10 : 1;
             if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
                 pay_multiplier *= 1000;
-                text_print_localized_formatted(0x2797, (*(s16 *)((u8 *)&g_player_stats + 0x1A)), (*(s16 *)((u8 *)&g_player_stats + 0x1A)) * pay_multiplier, -1);
+                text_print_localized_formatted(TEXT_TRADE_CRYSTALS_FOR_BOLTS, g_player_stats.crystals, g_player_stats.crystals * pay_multiplier, -1);
                 level_apply_index_for_key(mystic);
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_get_saved_count();
-                    g_player_bolts += (*(s16 *)((u8 *)&g_player_stats + 0x1A)) * pay_multiplier;
+                    g_player_bolts += g_player_stats.crystals * pay_multiplier;
                     snd_play_from_class_bank(0, 0, mystic, math_random_int_range(13, 17));
-                    (*(s16 *)((u8 *)&g_player_stats + 0x1A)) = 0;
+                    g_player_stats.crystals = 0;
                     module_call_table_handler(180);
-                    moby_set_state(mystic, 8, -1);
+                    moby_set_state(mystic, MYSTIC_HAS_PAID, -1);
                 }
             }
         }
         break;
-    case 8:
+    case MYSTIC_HAS_PAID:
         mystic->state_time++;
         if (mystic->state_time > 0x7FF8)
             mystic->state_time = 0x7FF8;
         if (mystic->state_time > 40 && mystic->state_time < 90 && mystic->state_time % 4 == 0)
             snd_play_from_class_bank(0, 0, mystic, math_random_int_range(13, 17));
         if (hero_is_reachable_for_count(mystic, 10, 2.5f))
-            text_print_localized_formatted(0x27D0, g_saved_entity_count, -1);
+            text_print_localized_formatted(TEXT_THERE_ARE_CRYSTALS_REMAINING_IN_THE_DESERT, g_saved_entity_count, -1);
         else
-            moby_set_state(mystic, 6, -1);
+            moby_set_state(mystic, MYSTIC_WANTS_CRYSTALS, -1);
         break;
     }
     if (mystic->state) {

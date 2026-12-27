@@ -803,9 +803,8 @@ void vec_pack_to_word(float *direction, int *packed_out)
 
 extern float moby_get_anim_value(void *);
 extern float math_round_to_decimal_places(int, float);
-/* Returns true when the moby's animation value has reached mark but is less than one frame's
-   step past it, so it probably fires once as the animation passes that point. */
-int math_is_value_within_step(Moby *moby, float mark)
+/* Returns 1 in the one frame in which the animation passes the mark. */
+int moby_anim_passes(Moby *moby, float mark)
 {
     float current = math_round_to_decimal_places(4, moby_get_anim_value(moby));
     float overshoot = current - mark;

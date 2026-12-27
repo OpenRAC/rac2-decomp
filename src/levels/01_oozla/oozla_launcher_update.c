@@ -85,7 +85,7 @@ void oozla_launcher_update(Moby *moby)
         break;
     case 3:
         g_moby_pool_start_l01[state->running_moby].command = 0;
-        moby_set_byte_on_group(moby->group, 0);
+        moby_set_group_command(moby->group, 0);
         moby_set_state(moby, 1, -1);
         break;
     }

@@ -63,7 +63,7 @@ unsigned char *CreateTrailOwnerMoby(int mode)
     if (owner != 0) {
         state = owner->pvars;
         g_trail_owner = (char *)owner;
-        owner->flags |= 0x41;
+        owner->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         owner->update_dist = 0xFF;
         owner->state = 1;
         euler_rotation_basis(owner->rot_rows[0], owner->rot);

@@ -36,7 +36,7 @@ char *SpawnEA7Moby_pal(char *owner, float *direction, char *position, int unused
         p->owner = q;
         p->damage = speed;
         *(float *)(&p->pad_18[8]) = 0.15f;
-        ((Moby *)entity)->flags |= 0x208;
+        entity->flags |= MOBY_SEE_THROUGH | MOBY_BLENDS_ADD;
 
         entity->rot[2] =
             FastAddRotations(fast_arc_tan(direction[0], direction[1]), DEG(90));
@@ -48,9 +48,9 @@ char *SpawnEA7Moby_pal(char *owner, float *direction, char *position, int unused
         math_apply_axis_rotation_to_quat(q, q, entity->rot_rows[1], angle);
         euler_rotation_basis(q, entity->rot);
 
-        ((Moby *)entity)->alpha = 0x80;
-        ((Moby *)entity)->flags |= 0x100;
-        ((Moby *)entity)->scale = g_effect_object_scale;
+        entity->alpha = 0x80;
+        entity->flags |= MOBY_OWN_MATRIX;
+        entity->scale = g_effect_object_scale;
         p->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_a, scale * 0.3f, 0, 0xA,

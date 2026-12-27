@@ -36,7 +36,7 @@ int robot_turn_toward_target_pal(Moby *self) {
             return 0;
         if (moby_get_busy_flag(target) == 0)
             continue;
-        if (!(vec_distance_xy(((Moby *)self)->position, target->position) < g_robot_aim_distance_limit))
+        if (!(vec_distance_xy(self->position, target->position) < g_robot_aim_distance_limit))
             continue;
         if (!(FastDiffRots(self->rot[2], fast_arc_tan(target->position[0] - self->position[0], target->position[1] - self->position[1])) < g_robot_aim_tolerance_degrees * DEG(1)))
             continue;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -201,7 +202,7 @@ void UpdateHoverbikeRace(Moby *self)
             random_values[k] = math_random_float_range(0.0f, 1.0f);
         }
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
-            help_unlock_entry(0x36);
+            give_item(0x36);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
             moby_mark_flag_and_append_to_list(5);
         }
@@ -211,7 +212,7 @@ void UpdateHoverbikeRace(Moby *self)
         return;
     case 1:
         ready = g_race_voice_busy_flag != 0;
-        if (pvars->finish_moby == -1 || flag_is_third_pending_set(MOBY(I(pvars, 0x238))) != 0) {
+        if (pvars->finish_moby == -1 || moby_is_switched_on(MOBY(I(pvars, 0x238))) != 0) {
             math_step_angle_offset(self, pvars, 0.02f, 0.00029f);
             ready = 1;
             F(self, 0x18) = pvars->unk_2D0[2] + FastSin(pvars->angle) * 0.04f;
@@ -245,7 +246,7 @@ void UpdateHoverbikeRace(Moby *self)
                 snd_set_slot_field(pvars->sound, FloatToInt(IntToFloat(0x400) * 0.75f));
             }
         }
-        TryClaimNotice(4, 0x27A1, 1);
+        TryClaimNotice(4, TEXT_ENTER_HOVERBIKE_RACE, 1);
         if (g_race_voice_busy_flag == 0 && g_race_voice_pending == 0 && !(g_pad_state.pressed & PAD_TRIANGLE)) {
             return;
         }
@@ -276,7 +277,7 @@ void UpdateHoverbikeRace(Moby *self)
                 Q(self, 0xF0) = Q(NODE(I(pvars, 0x198)), 0x70);
             }
             hero_set_move_state_l04(HERO_STATE_RIDE, 1);
-            load_scene_chunk(1, pvars->request_key);
+            level_load_chunk(1, pvars->request_key);
             pvars->move.flags |= 1;
             pvars->finish_count = 0;
             pvars->move.max_step_up = 2.0f;
@@ -634,7 +635,7 @@ void UpdateHoverbikeRace(Moby *self)
                 Q(self, 0xF0) = Q(pvars, 0x2E0);
                 self->state = 1;
                 F(self, 0x2C) = F(P(self, 0x24), 0x24);
-                load_scene_chunk(0, scene_chunk);
+                level_load_chunk(0, scene_chunk);
                 {
                     float q = FastSin(0.56217057f) / FastCos(0.56217057f);
 

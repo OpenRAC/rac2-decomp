@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/message_mode.h"
 #include "globals/subtitle_state.h"
 #include "structs/usage_stat.h"
@@ -49,12 +50,12 @@ void tutorial_prompt_trigger_update_us2(Moby *object) {
             else subtitle_request_voice_line(0x9b2,9);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_08) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1) {
-            if(flag_is_byte_set() && !g_subtitle_history[120].count) {
+            if(is_challenge_mode() && !g_subtitle_history[120].count) {
                 int first,second;
                 g_subtitle_history[120].count=1;
-                first=GetLocalizedString(0x31B7);second=GetLocalizedString(0xa21);
+                first=GetLocalizedString(0x31B7);second=GetLocalizedString(TEXT_BOLT_MULTIPLIER_HELP);
                 settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK,MESSAGE_NOTICE,0,0);
-            } else if(!flag_is_byte_set() && !g_subtitle_history[5].count && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
+            } else if(!is_challenge_mode() && !g_subtitle_history[5].count && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[10].count) subtitle_request_voice_line(0x9b3,10);
         break;

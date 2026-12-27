@@ -42,7 +42,7 @@ void UpdateReturningWaypointMover(Moby *object)
         moby_set_state(object,1,-1);
         break;
     case 1:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state->sound != -1) {
                 slot = VOICE_ROW(state->sound);
                 if (slot->voice.moby == object && slot->voice.state)
@@ -57,7 +57,7 @@ void UpdateReturningWaypointMover(Moby *object)
             moby_set_state(object,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state->sound != -1) {
                 slot = VOICE_ROW(state->sound);
                 if (slot->voice.moby == object && slot->voice.state)
@@ -75,7 +75,7 @@ void UpdateReturningWaypointMover(Moby *object)
             moby_set_state(object,3,-1);
         break;
     case 3:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state->sound != -1) {
                 slot = VOICE_ROW(state->sound);
                 if (slot->voice.moby == object && slot->voice.state)
@@ -90,7 +90,7 @@ void UpdateReturningWaypointMover(Moby *object)
             moby_set_state(object,4,-1);
         break;
     case 4: {
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state->sound != -1) {
                 if (VOICE_ROW(state->sound)->voice.moby == object && VOICE_ROW(state->sound)->voice.state)
                     snd_stop_voice(state->sound);

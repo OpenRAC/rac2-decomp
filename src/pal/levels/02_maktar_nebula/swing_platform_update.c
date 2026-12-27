@@ -39,7 +39,7 @@ void swing_platform_update_pal(Moby *actor) {
     case 2:
     if (g_swing_platform_initialized == 0) {
         unsigned int timer, next;
-        if (!flag_is_third_pending_set(actor)) return;
+        if (!moby_is_switched_on(actor)) return;
         next = actor->state_time;
         timer = next;
         next++;
@@ -62,7 +62,7 @@ void swing_platform_update_pal(Moby *actor) {
     return;
     case 4:
     speed = 0.024f;
-    if (flag_set_first_pending(actor)) speed = 60.0f;
+    if (moby_enters_state(actor)) speed = 60.0f;
     qzero(angles);
     angles[2] = state->unk_30[3];
     euler_rotation_basis(rotation, angles);
@@ -78,7 +78,7 @@ void swing_platform_update_pal(Moby *actor) {
     FastVecAdd(actor->position, state->unk_30, offset);
     return;
     case 5:
-    if (flag_set_first_pending(actor)) {
+    if (moby_enters_state(actor)) {
         qcopy(state->unk_40, actor->position);
         state->unk_10 = 0;
         state->unk_0C = 0;

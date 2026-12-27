@@ -6,7 +6,7 @@
 typedef struct { unsigned int lo; unsigned int hi; } Word2_462A8;
 
 
-extern char g_menu_item_table_second[];
+extern char g_gadgets_page_items[];
 
 extern Word2_462A8 g_info_word_pair_page __attribute__((nosda));
 
@@ -44,7 +44,7 @@ void gadget_screen_draw_page(UiGadgetScreen *menu)
     page.f[9] = (int)&g_item_grid_page_desc_g;
     page.f[1] = g_item_grid_page_desc_a;
     page.f[2] = g_item_grid_page_desc_b;
-    page.f[0] = (int)g_menu_item_table_second;
+    page.f[0] = (int)g_gadgets_page_items;
     page.f[17] = (int)&menu->name_label;
     page.f[10] = (int)&menu->panel;
     page.f[12] = (int)&menu->cursor;

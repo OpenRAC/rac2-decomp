@@ -16,13 +16,13 @@ extern float g_endako_boss_health_ratio __attribute__((sda));
 void endako_boss_play_voice_lines_pal(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
     float ratio = state->info.health / (float)state->info.max_health;
-    if (entity->state == 2 && !state->voice_13_done) endako_boss_start_voice_line_pal(entity, 13);
-    if (entity->state == 6 && !state->voice_3_done) {
+    if (entity->state == ENDAKO_BOSS_FLIES_ALONG_PATH && !state->voice_13_done) endako_boss_start_voice_line_pal(entity, 13);
+    if (entity->state == ENDAKO_BOSS_STANDS && !state->voice_3_done) {
         if (math_random_float_range(0, 1) > 0.3f) endako_boss_start_voice_line_pal(entity, 1);
         else endako_boss_start_voice_line_pal(entity, 0);
     }
-    if (entity->state >= 6) {
-        if (entity->state == 15 && !state->voice_3_done_2) endako_boss_start_voice_line_pal(entity, 3);
+    if (entity->state >= ENDAKO_BOSS_STANDS) {
+        if (entity->state == ENDAKO_BOSS_DIES && !state->voice_3_done_2) endako_boss_start_voice_line_pal(entity, 3);
         if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer) {
             int choice = math_random_int_below(3);
             if (choice == 0) endako_boss_start_voice_line_pal(entity, 8);

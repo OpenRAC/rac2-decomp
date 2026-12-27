@@ -68,7 +68,7 @@ typedef struct VendorModRow {
 typedef struct VendorShipRow {
     /* 0x00 */ s32 icon_frame;
     /* 0x04 */ s32 price;
-    /* 0x08 */ s32 mask; /* the bits of the part in g_equipment_bits */
+    /* 0x08 */ s32 mask; /* the bits of the part in g_ship_parts_shown */
     /* 0x0C */ s32 bits; /* what they become */
     /* 0x10 */ s32 part; /* row of g_ship_items_l00 */
     /* 0x14 */ char *name;
@@ -101,7 +101,7 @@ typedef struct VendorState {
     /* 0x040 */ u8 pad_040[0x4];
     /* 0x044 */ s32 voice_language;
     /* 0x048 */ s32 unk_048;
-    /* 0x04C */ s32 ship_look; /* g_equipment_bits with the chosen part */
+    /* 0x04C */ s32 ship_look; /* g_ship_parts_shown with the chosen part */
     /* 0x050 */ s32 mode; /* enum VendorMode */
     /* 0x054 */ s32 chosen_models[2]; /* the chosen part of the ship, left and right */
     /* 0x05C */ u8 pad_05C[0x4];

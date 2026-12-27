@@ -39,7 +39,7 @@ void scene_trigger_update_us2(void *moby) {
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         list = space_get_enemy_kinds();
-        n = level_get_saved_value();
+        n = cam_is_look_skipped();
         for (i = 0; i < n; i++) {
             if (list[i]->oclass == MOBY_CLASS_SPACE_ENEMY) {
                 space_spawn_enemy_group(list[i], 1);

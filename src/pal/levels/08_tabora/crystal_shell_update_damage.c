@@ -18,7 +18,7 @@ extern CheckpointState g_level_checkpoint_l08;
 
 #include "pvars/crystal_shell.h"
 extern CameraSystem g_camera_l08;
-extern char g_moby_nibble_table[];
+extern char g_moby_kill_counts[];
 extern Vec4 g_zero_vector_l08 __attribute__((sda));
 extern int g_current_map_index;
 extern int g_current_game_mode_l08 __attribute__((sda));
@@ -44,10 +44,10 @@ void crystal_shell_update_damage_pal(Moby *moby) {
     if(moby->in_view && fast_vec_dist(moby->position,g_camera_l08.pos)<48.0f) {
         moby_update_ground_check(moby); moby->shadow_range=45;
     }
-    if(moby->mission!=255) {
+    if(moby->mission != MISSION_NONE) {
         unsigned short index=((u16)moby->uid);
         if(g_level_checkpoint_l08.mobys.gone[(short)index]) {DeleteMoby(moby);return;}
-        save_bits=(*(u8 *)((char *)g_moby_nibble_table+(((short)index>>1)+(g_current_map_index<<10))));
+        save_bits=(*(u8 *)((char *)g_moby_kill_counts+(((short)index>>1)+(g_current_map_index<<10))));
         if((index&1) ? ((save_bits>>4)&7) : (save_bits&7)) {DeleteMoby(moby);return;}
     }
     if(!moby_is_in_selected_zone(moby->position)) return;
@@ -62,7 +62,7 @@ void crystal_shell_update_damage_pal(Moby *moby) {
     }
     if(!p)return;
     if(moby->in_view)gfx_draw_glowing_spark_rings_pal(moby);
-    health=((char *)&((CrystalShellVars *)p)->info.health);color_fade=p->pad_50;
+    health=((char *)&p->info.health);color_fade=p->pad_50;
     hit_record=moby_get_hit(moby,0x230000,0);
     damage=moby_update_aim_target_strength_pal(moby,hit_record);
     if(damage>0) {
@@ -70,7 +70,7 @@ void crystal_shell_update_damage_pal(Moby *moby) {
         (*(u8 *)((char *)color_fade+7))=255;(*(u8 *)((char *)color_fade+8))=255;(*(u8 *)((char *)color_fade+9))=255;
         gfx_start_color_fade_pal(moby,color_fade);
         moby_transform_joint_to_world(moby,0,effect_vec);
-        anim_start_immediate(moby,3,FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)health+0)))<16 ? FloatToInt(IntToFloat((((CrystalShellVars *)p)->info.max_health))-(*(float *)((char *)health+0))) : 15);
+        anim_start_immediate(moby,3,FloatToInt(IntToFloat(p->info.max_health)-(*(float *)((char *)health+0)))<16 ? FloatToInt(IntToFloat(p->info.max_health)-(*(float *)((char *)health+0))) : 15);
         moby->anim_speed=0;
         z=moby->anim_speed;
         SpawnExplosionEffects_pal(moby,&g_zero_vector_l08,effect_vec,z,z,4,2,5,2,1,9,1,-1,z,0,0,-1,0,0x810001);
@@ -86,14 +86,14 @@ void crystal_shell_update_damage_pal(Moby *moby) {
         else {qcopy(target,moby->position);target[2]+=2;}
         spawned=CreateMoby(MOBY_CLASS_ORB);
         if(spawned) {
-            (spawned->alpha)=80;(spawned->flags)|=0x800;
-            (spawned->scale)=((spawned->pclass)->scale)*0.65f;
-            (spawned->update_dist)=255;((u16)spawned->draw_dist)=255;
-            (spawned->in_view)=1;(spawned->state)=0;
-            (spawned->command)=0;
+            spawned->alpha=80;spawned->flags|=0x800;
+            spawned->scale=spawned->pclass->scale*0.65f;
+            spawned->update_dist=255;((u16)spawned->draw_dist)=255;
+            spawned->in_view=1;spawned->state=0;
+            spawned->command=0;
             qcopy(spawned->position,moby->position);
             refresh_moby_spatial_bounds(spawned);moby_copy_hero_light(spawned);
-            (*(char * *)((char *)((spawned->pvars))+4))=moby;
+            (*(char * *)((char *)(spawned->pvars)+4))=moby;
             SpawnExplosionEffects_pal(moby,effect_vec,target,0,0,20,6,32,6,4,3,2,-1,20,1,3,-1,0,0x810001);
             part_spawn_effect_burst(moby,0x96D,3,0,0,0,0,&g_zero_vector_l08);
             PlayMobySound(3,0,moby);

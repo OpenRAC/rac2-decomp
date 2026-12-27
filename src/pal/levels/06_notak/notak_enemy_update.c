@@ -88,7 +88,7 @@ void notak_enemy_update_pal(Moby *moby)
             if (moby->next_seq != 10)
                 anim_start_blended_pal(moby, 10, 0, 0);
         } else {
-            moby_set_state(moby, 1, 0);
+            moby_set_state(moby, NOTAK_CREATURE_STANDS, NOTAK_CREATURE_IS_CALM);
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0);
         }
@@ -107,7 +107,7 @@ void notak_enemy_update_pal(Moby *moby)
         SetDeathBits_pal(moby, 0, 3);
         part_spawn_explosion_with_sparks_pal(moby, moby->position, -1, 1.0f, 13.0f);
         DeleteMoby(moby);
-    } else if (moby->behavior != 3 && moby->behavior != 4) {
+    } else if (moby->behavior != NOTAK_CREATURE_WAS_HIT && moby->behavior != 4) {
         H(0x314) = weapon_select_aim_target(moby, I(0x210), 16.0f, 0.0f, 0, 0);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -72,7 +73,7 @@ void mission_screen_init(UiMissionScreen *screen, UiPool *parent)
     sprite_set_image(planet, g_mission_screen_resource_table + 0x8710, 0x6d);
     sprite_set_image(mission, g_mission_screen_resource_table + 0x8710, 0x6e);
     label_set_text(name, g_mission_screen_title_text);
-    label_set_text(description, GetLocalizedString(0x2d4f));
+    label_set_text(description, GetLocalizedString(TEXT_EXIT));
     label_set_text(details, screen->name);
     mission_screen_place_parts(screen, 0);
 }

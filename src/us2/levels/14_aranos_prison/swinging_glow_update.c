@@ -80,10 +80,10 @@ void swinging_glow_update_us2(Moby *self) {
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->rot[2] = PI;
             if (vars->pivot_moby) {
-                moby_set_flag_bit(vars->pivot_moby, 1);
+                moby_switch(vars->pivot_moby, 1);
             }
         }
         self->glow_color = vars->glow | 0x80000000;

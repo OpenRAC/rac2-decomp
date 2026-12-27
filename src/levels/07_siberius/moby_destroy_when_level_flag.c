@@ -52,7 +52,7 @@ char *SpawnBallisticMoby(char *parent, char *owner, char *spawn_pos, char *targe
         obj->rot[2] = math_random_angle();
         obj->rot[0] = math_random_angle();
         euler_rotation_basis(obj->rot_rows[0], obj->rot);
-        obj->flags |= 0x100;
+        obj->flags |= MOBY_OWN_MATRIX;
         vars = (F43E0Vars *)(char *)obj->pvars;
         obj->scale = obj->pclass->scale * g_debris_scale_factor_l07;
         speed = g_debris_speed * (1.0f / 60.0f);

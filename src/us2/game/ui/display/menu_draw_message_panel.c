@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/text_id.h"
 /* menu_draw_message_panel_us2 (3,472 bytes): the USA v2.00 copy of menu_draw_message_panel (src/game/ui/display/menu_draw_message_panel.c), the
  * HUD panel with eleven cases, with the release's text ids. Its first
  * accept test also passes while g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF) and pending_request_get_us2() hold, as in the
@@ -128,7 +129,7 @@ void menu_draw_message_panel_us2(void)
 
         box = g_message_box_primary;
         spr = SPR;
-        strncpy(spr, GetLocalizedString(0x9B4), 0x400);
+        strncpy(spr, GetLocalizedString(TEXT_AUTOSAVE_HELP), 0x400);
         p = spr;
         while (*p >= 2)
             p++;
@@ -144,7 +145,7 @@ void menu_draw_message_panel_us2(void)
         for (i = 4; i >= 0; i--)
             spr[len + i] = 1;
         spr[len + 5] = 0;
-        level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(0x31C3), 0, 0);
+        level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(TEXT_STANDARD_NOSE), 0, 0);
         x = box.unk_000 + h;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);
         y = x + 8;
@@ -356,7 +357,7 @@ void menu_draw_message_panel_us2(void)
             id = 0x2DBF;
             break;
         case 3:
-            text_draw_centered_small(0x100, 0x118, promptColor, GetLocalizedString(0x31C3), -1);
+            text_draw_centered_small(0x100, 0x118, promptColor, GetLocalizedString(TEXT_STANDARD_NOSE), -1);
             id = 0x2DC0;
             break;
         default:
@@ -417,7 +418,7 @@ void menu_draw_message_panel_us2(void)
         case 1: {
             char *icon2;
 
-            icon1 = GetLocalizedString(0x31C3);
+            icon1 = GetLocalizedString(TEXT_STANDARD_NOSE);
             icon2 = GetLocalizedString(0x1BCA);
             sprintf(buf2, GetLocalizedString(0x307C), 15);
             level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1, icon2, 0);

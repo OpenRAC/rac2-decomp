@@ -68,7 +68,7 @@ void tilting_platform_update_pal(Moby *moby)
         break;
     case 2: {
         float progress;
-        if(flag_set_first_pending(moby))PlayMobySound(0,0,moby);
+        if(moby_enters_state(moby))PlayMobySound(0,0,moby);
         if(state->b0==50)PlayMobySound(0,0,moby);
         if(fast_dec_word_timer(&state->b0)) {
             state->b4=FloatToInt((g_tilt_platform_tilt_seconds*300.0f+2.0f)*0.16666667f);

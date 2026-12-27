@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/water_pool.h"
 #include "structs/path.h"
 #include "structs/camera.h"
@@ -25,7 +26,7 @@ extern Moby *g_moby_pool_start_l06 __attribute__((sda));
 
 extern u8 *g_moby_group_lists_l06[];
 extern int g_current_map_index;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern LevelPath *g_paths_l06[];
 extern int actor_choose_path_goal(char *);
 extern void trigger_linked_object(char *);
@@ -364,7 +365,7 @@ int follower_init_and_check_hits(Moby *moby)
     NotakPathGunnerVars *vars = moby->pvars;
     int hit_result, old_mode;
     if (moby->state == 0) {
-        if ((g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) && vars->unk_33C) return 1;
+        if (MISSION_IS_DONE(moby->mission) && vars->unk_33C) return 1;
         vars->shot_count = 0;
         moby->flags |= 0x800;
         vars->sound = -1;
@@ -399,7 +400,7 @@ int follower_init_and_check_hits(Moby *moby)
         trigger_linked_object(moby);
         if (hit_result < 4) PlayMobySound(2, 0, moby);
         if (old_mode == 1) vars->attack_delay = math_random_int_range(300, 360);
-        if ((unsigned int)(hit_result - 4) < 2) moby_set_state(moby, 8, -1);
+        if ((unsigned int)(hit_result - 4) < 2) moby_set_state(moby, PATH_GUNNER_EXPLODES, -1);
     }
     if (vars->reaction.flags & 3) moby->collision = 0;
     moby_bob(moby, &vars->pad_27C[4], &vars->pad_27C[8], .3f, .02327106148f, -1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -75,7 +76,7 @@ extern Vec4 g_zero_vector_l08 MACRO_ADDR;
 extern char g_str_vehicle_debug_printf[];
 extern char g_str_vehicle_debug_message_a[];
 extern char g_str_vehicle_debug_message_b[];
-extern u8 g_level_flag_byte_2;
+extern u8 g_has_glider;
 extern CollisionBoxEntry *g_cuboids_l08;
 
 extern void STUB_printf(void *, ...);
@@ -137,7 +138,7 @@ void glider_flight_update(Moby *obj)
         break;
     /* Waiting for the hero to come near or stand on the pad. */
     case 1:
-        if (g_level_flag_byte_2 == 0)
+        if (g_has_glider == 0)
             return;
         {
             if (DI(0x6C) < 0) {
@@ -167,7 +168,7 @@ void glider_flight_update(Moby *obj)
             DF(8) = DF(8) + g_vehicle_df8_step;
             moby_set_state(obj, 1, -1);
         }
-        can_grab = TryClaimNotice(7, 0x279E, 1) != 0;
+        can_grab = TryClaimNotice(7, TEXT_TO_LAUNCH_THE_GLIDER, 1) != 0;
         if (obj->state == 2 && (g_pad_state.pressed & PAD_CROSS)) {
             if (can_grab && g_hero.ground_moby == g_moby_pool_start_l08[DI(0x6C)].bytes && g_hero.grounded_frames != 0
                 && g_hero.air_frames == 0) {
@@ -190,7 +191,7 @@ void glider_flight_update(Moby *obj)
     /* Take-off run. Bits of the word at 0x9C collect the launch conditions; all three (7) start
        the flight. */
     case 3: {
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             if (DI(0xBC) != -1) {
                 STUB_printf(g_str_vehicle_debug_message_a);
                 script_queue_keyed_request(DI(0xBC), DI(0xB8));
@@ -208,7 +209,7 @@ void glider_flight_update(Moby *obj)
             DF(0x28) = DF(0x28) - g_vehicle_decel_c * PER_SEC_SQ(1);
             if (DF(0x28) < -(g_vehicle_reverse_limit * PER_SEC(1)))
                 DI(0x9C) = DI(0x9C) | 1;
-            if (g_hero.anim_flags & 2) {
+            if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
                 DI(0x9C) = DI(0x9C) | 2;
                 set_hero_animation(HERO_ANIM_GLIDER_FLY, 0, 15.0f);
             }
@@ -467,7 +468,7 @@ void glider_flight_update(Moby *obj)
     /* Spins down and explodes. */
     case 9: {
         cam_update_aim_values(d->aim_values, obj);
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             if (DI(0xAC) != -1) {
                 if ((void *)g_sound_state.voices[DI(0xAC)].moby == obj
                     && g_sound_state.voices[DI(0xAC)].state != VOICE_FREE)
@@ -526,7 +527,7 @@ void glider_flight_update(Moby *obj)
         }
         qcopy(d, d->goal);
         DF(0x94) = 0.0f;
-        if (g_hero.anim_flags & 2) {
+        if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
             g_hero.ship_moby = 0;
             g_weapon_anim_blend_a_end_l08 = g_vehicle_saved_x;
             g_weapon_anim_blend_b_end_l08 = g_vehicle_saved_y;

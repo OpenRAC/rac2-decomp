@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/moby.h"
 #include "game/audio.h"
 /* Set the initial state, then trigger the event when no active class 0xD3D remains. */
@@ -7,7 +8,7 @@
 
 extern s32 g_trigger_event_list_head __attribute__((sda));
 
-extern u8 g_trigger_event_flags __attribute__((nosda));
+extern u8 g_skill_points_from_24 __attribute__((nosda));
 
 extern s32 g_trigger_event_flag __attribute__((sda));
 
@@ -33,10 +34,10 @@ void moby_wait_no_active_trigger_event(Moby *moby)
         }
         if (active_found != 0)
             break;
-        if (g_trigger_event_flags == 0) {
-            g_trigger_event_flags = 1;
+        if (g_skill_points_from_24 == 0) {
+            g_skill_points_from_24 = 1;
             snd_play_from_global_bank(1, 0, 0);
-            msg_box_show_short_text_id(0x1233, -1);
+            msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
             g_trigger_event_flag = 1;
         }
         break;

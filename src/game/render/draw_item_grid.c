@@ -16,7 +16,7 @@ extern unsigned char g_item_slot_to_record[];
 extern u8 g_game_flag_table[];
 extern WeaponEntryData g_weapon_table[];
 extern MenuSystem g_menu_system;
-extern int g_help_entry_state[];
+extern int g_weapon_experience[];
 extern int g_grid_labels[4], g_grid_offset[2];
 
 typedef struct { int value[4]; } GridLabels;
@@ -137,7 +137,7 @@ void DrawItemGrid(Grid *grid)
                         Vec2i offset = *(Vec2i *)g_grid_offset;
                         unsigned int a, b, color;
                         bar_set_max(grid->meter, WEAPON(grid->cells[index].item)->max_experience);
-                        bar_set_value(grid->meter, g_help_entry_state[grid->cells[index].item] >> 5);
+                        bar_set_value(grid->meter, g_weapon_experience[grid->cells[index].item] >> 5);
                         widget_set_position(grid->meter,
                             ((grid->iconStep[0] * (float)col + grid->iconOrigin[0]) + (float)offset.x) + grid->origin[0],
                             ((grid->iconStep[1] * (float)row + grid->iconOrigin[1]) + (float)offset.y) + grid->origin[1], 0.0f, 0.0f);

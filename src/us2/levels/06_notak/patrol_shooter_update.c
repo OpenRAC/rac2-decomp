@@ -23,7 +23,7 @@ extern void part_emit_spark_burst_remove(char *);
 extern int actor_find_path_area_point(char *, char *);
 extern int actor_steer_toward_goal(char *, char *, float, float, float, float);
 extern CollisionHit g_collision_hit_l06;
-extern int math_is_value_within_step_us2(char *, float);
+extern int moby_anim_passes_us2(char *, float);
 extern void *g_child_slot_used[6];
 extern void part_spawn_colored_burst(float *, int);
 extern int coll_sweep_from_object(char *, void *, int, int, int, int, float, float, float);
@@ -300,7 +300,7 @@ void patrol_shooter_update_us2(Moby *moby)
                 anim_start_blended(moby, 10, 0, math_random_int_range(10, 30));
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(8.0f);
-        } else if (math_is_value_within_step_us2(moby, 2.0f)) {
+        } else if (moby_anim_passes_us2(moby, 2.0f)) {
             moby_transform_joint_to_world(moby, 0, pos);
             qcopy(target, vars->aim.position);
             FastVecSub(direction, target, pos);

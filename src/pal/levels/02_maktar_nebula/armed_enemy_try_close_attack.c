@@ -28,15 +28,15 @@ int armed_enemy_try_close_attack_pal(Moby *object) {
     if (dist < 4.0f) {
         if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {
             if (math_random_int_below(5) == 0) {
-                moby_set_state(object, 0xC, 5);
+                moby_set_state(object, ARMED_ENEMY_LAUGHS, ARMED_ENEMY_GESTURES);
                 if (object->next_seq != 7)
                     anim_start_blended_pal(object, 7, 0, 0x8);
             } else if (state->child != 0) {
-                moby_set_state(object, 0x12, 6);
+                moby_set_state(object, ARMED_ENEMY_ENDS_SWING, ARMED_ENEMY_IS_PUSHED);
                 if (object->next_seq != 0xD)
                     anim_start_blended_pal(object, 0xD, 8, 0xC);
             } else {
-                moby_set_state(object, 0xF, 6);
+                moby_set_state(object, ARMED_ENEMY_ENDS_SPIN, ARMED_ENEMY_IS_PUSHED);
                 if (object->next_seq != 0xA)
                     anim_start_blended_pal(object, 0xA, 8, 0xC);
             }

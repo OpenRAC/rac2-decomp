@@ -111,7 +111,7 @@ void ResolveLinkedMobyMovementCollisions(Camera *obj, void *target)
             {
                 float facing;
 
-                if (((Moby *)g_collision_hit_l05.moby)->flags & 0x100) {
+                if (((Moby *)g_collision_hit_l05.moby)->flags & MOBY_OWN_MATRIX) {
                     facing = FastVecDot(g_collision_hit_l05.moby->rot_rows[0], moby->rot_rows[0]);
                 } else {
                     euler_rotation_basis(event.rotation, g_collision_hit_l05.moby->rot);

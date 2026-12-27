@@ -41,7 +41,7 @@ void spin_shrink_update(Moby *obj) {
             f32 end[4];
         } collision;
     } scratch __attribute__((aligned(16)));
-    if (flag_set_first_pending(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
+    if (moby_enters_state(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
     if (obj->in_view) {
         f = fast_vec_dist(g_hero.motion.pos, obj->position);
         ctl->dist = f;
@@ -58,7 +58,7 @@ void spin_shrink_update(Moby *obj) {
         qzero_nc(rot);
         rot[2] = ((45.0f - (f32)obj->state_time) * 22.0f + 155.0f) * DEG_PER_SEC(1);
         euler_rotation_basis(scratch.transform.mat, rot);
-        if (flag_set_first_pending(obj)) { obj->alpha = 127; obj->scale *= 1.2f; }
+        if (moby_enters_state(obj)) { obj->alpha = 127; obj->scale *= 1.2f; }
         if (obj->alpha >= 3) obj->alpha--;
         if (obj->alpha >= 11 && obj->state == 0x10) {
             switch (obj->state_time & 3) {

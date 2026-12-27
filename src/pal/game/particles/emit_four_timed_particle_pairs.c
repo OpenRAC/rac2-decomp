@@ -94,7 +94,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
                 ANGLE(float_offset) += 255.0f;
 
             mix = math_fabs(0.5f - IntToFloat(span - TIMER(timer_offset)) * 0.004716981f);
-            if (vars->uses_second_colors)
+            if (vars->is_purple)
                 color = FastTweenColor(g_spark_color_b_from, g_spark_color_b_to, mix);
             else
                 color = FastTweenColor(g_spark_color_a_from, g_spark_color_a_to, mix);

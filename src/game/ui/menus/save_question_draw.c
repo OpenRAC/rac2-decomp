@@ -2,6 +2,7 @@
  * (GPL-3.0), retaining its Lombyte-derived menu/font source provenance.
  * RAC2 adds inset bounds, the corner-color cache and the backdrop draw. */
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/menu.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -40,10 +41,10 @@ int save_question_draw(PromptMenuPrefix *menu)
     case 0:
     case 1:
     case 2:
-        text = (unsigned char *)GetLocalizedString(0x2DF9);
+        text = (unsigned char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_QUESTION);
         break;
     case 3:
-        text = (unsigned char *)GetLocalizedString(0x2DFC);
+        text = (unsigned char *)GetLocalizedString(TEXT_SAVING);
         break;
     }
     {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/weapon_row.h"
@@ -13,11 +14,12 @@
 #include "structs/usage_stat.h"
 #include "game/gameplay.h"
 #include "globals/player_bolts.h"
+#include "enums/skill_point.h"
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern int g_scene_trigger_flag_l00 MACRO_ADDR;
-extern unsigned char g_hero_event_flags[] __attribute__((sda));
-extern unsigned int g_equipment_bits MACRO_ADDR;
+extern unsigned char g_skill_points_from_16[] __attribute__((sda));
+extern unsigned int g_ship_parts_shown MACRO_ADDR;
 extern UsageStat g_subtitle_history[];
 extern UsageStat g_progress_statistics[];
 extern unsigned short g_tutorial_stat_flag[];
@@ -33,10 +35,10 @@ void hero_update_stat_trackers_pal(void)
     float stick[4], stick_magnitude;
     int is_negative,i,item_count;
     Hero *hero_state;
-    if((g_equipment_bits&0xbb50)==0xbb50 && !g_hero_event_flags[0xD]) {
-        g_hero_event_flags[0xD]=1;
+    if((g_ship_parts_shown&0xbb50)==0xbb50 && !g_skill_points_from_16[SKILL_POINT_NICE_RIDE - 16]) {
+        g_skill_points_from_16[SKILL_POINT_NICE_RIDE - 16]=1;
         (void)snd_play_from_global_bank(1,0,0);
-        msg_box_show_short_text_id(0x1233,-1);
+        msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT,-1);
         g_scene_trigger_flag_l00=1;
     }
     if(!g_subtitle_history[33].count && g_current_map_index<5 && !g_progress_statistics[39].count && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
@@ -97,10 +99,10 @@ void hero_update_stat_trackers_pal(void)
         }
         if(g_hero.state.control_mode==HERO_MODE_SWIM && g_hero.control_mode_timer>250 && !g_hero.pack_disabled && !g_subtitle_history[122].count && !g_hero.dive_lockout && *(int *)(((char *)g_hero.moby->pclass)+0x134)) subtitle_request_voice_line(0xa23,0x7a);
         if(((int *)&g_player_bolts)[2]==80 && !g_subtitle_history[137].count) {
-            if(!g_hero_event_flags[7]) {
-                g_hero_event_flags[7]=1;
+            if(!g_skill_points_from_16[SKILL_POINT_NANO_TO_THE_MAX - 16]) {
+                g_skill_points_from_16[SKILL_POINT_NANO_TO_THE_MAX - 16]=1;
                 (void)snd_play_from_global_bank(1,0,0);
-                msg_box_show_short_text_id(0x1233,-1);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                 g_scene_trigger_flag_l00=1;
             }
             subtitle_request_voice_line(0xa32,0x89);

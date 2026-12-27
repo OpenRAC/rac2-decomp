@@ -5,6 +5,16 @@
 
 struct Moby;
 
+/* Moby.state */
+enum DecoyState {
+    DECOY_IS_THROWN = 1,
+    DECOY_LANDS = 2,
+    DECOY_STANDS = 3,
+    DECOY_SHRINKS = 4,
+    DECOY_STARTS_TO_SHRINK = 5,
+    DECOY_IS_GONE = 6
+};
+
 /*
  * Class 203 (MOBY_CLASS_DECOY).
  * Its update: decoy_update.

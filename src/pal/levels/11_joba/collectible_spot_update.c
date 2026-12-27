@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/checkpoint.h"
@@ -16,9 +17,9 @@ extern CheckpointState g_level_checkpoint_l11;
 /* collectible_spot_update_pal, the PAL copy of collectible_spot_update: the same C, where hero_reset_position_and_direction
    becomes hero_reset_position_and_direction_pal. */
 
-extern u8 g_focus_lock_flag;
+extern u8 g_has_infiltrator;
 extern int g_current_map_index;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern Moby *g_moby_pool_start_l11 __attribute__((sda));
 extern void hero_reset_position_and_direction_pal(float *, float *, int, int);
 
@@ -31,11 +32,11 @@ void collectible_spot_update_pal(Moby *moby) {
     VoicePoolRow *record;
     u8 *counter;
     if (moby->state == 0) {
-        if (g_focus_lock_flag) {
+        if (g_has_infiltrator) {
             u16 id = (u16)moby->uid;
             int bits;
             if (g_level_checkpoint_l11.mobys.gone[(short)id] == 0) {
-                bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
+                bits = KILL_COUNT_BYTE(id);
                 if ((u16)moby->uid & 1) bits = (bits >> 4) & 7;
                 else bits &= 7;
                 if (bits == 0 && moby_is_in_selected_zone(moby->position)) {
@@ -66,11 +67,11 @@ void collectible_spot_update_pal(Moby *moby) {
         }
         childIds->slot = -1;
     }
-    if (!flag_is_third_pending_set(moby)) {
+    if (!moby_is_switched_on(moby)) {
         u16 id = (u16)moby->uid;
         int bits;
         if (!g_level_checkpoint_l11.mobys.gone[(short)id]) {
-            bits = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400];
+            bits = KILL_COUNT_BYTE(id);
             if (!(((u16)moby->uid & 1)
                 ? ((bits >> 4) & 7) != 0
                 : (bits & 7) != 0)) {
@@ -84,10 +85,10 @@ void collectible_spot_update_pal(Moby *moby) {
     {
         int counter_id = (u16)moby->uid;
         if (counter_id & 1) {
-            counter = &g_moby_nibble_table[((short)counter_id >> 1) + g_current_map_index * 0x400];
+            counter = &KILL_COUNT_BYTE(counter_id);
             if (((*counter >> 4) & 7) != 7) *counter += 16;
         } else {
-            counter = &g_moby_nibble_table[((short)counter_id >> 1) + g_current_map_index * 0x400];
+            counter = &KILL_COUNT_BYTE(counter_id);
             if ((*counter & 7) != 7) ++*counter;
         }
     }

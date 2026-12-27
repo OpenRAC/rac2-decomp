@@ -19,7 +19,7 @@ char *linked_scaled_object_spawn_spinning_effect(char *owner, VecQuad *pos, int 
             g_linked_object_spawn_counter = counter + 1;
             created->state_time = (counter + 2) % 31;
         }
-        created->flags |= 0x108;
+        created->flags |= MOBY_SEE_THROUGH | MOBY_OWN_MATRIX;
         created->update_dist = 0xFF;
         created->draw_dist = 0x50;
         created->in_view = 1;

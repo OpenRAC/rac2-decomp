@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -21,10 +22,10 @@ extern int g_current_game_mode_l04;
 extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern u8 g_cheats;
 extern u32 g_object_state_flags_a __attribute__((nosda));
-extern u8 g_level_event_flag_3;
+extern u8 g_visited_feltzin_system;
 extern u8 g_bike_variant_flag __attribute__((nosda));
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern void snd_play_indexed_us2(int);
 
 /* Advances the conversation states and turns the two manipulators toward the
@@ -40,7 +41,7 @@ void UpdateBarlowConversationNpc_us2(Moby *object) {
     state = object->state;
     switch (state) {
     case 0:
-    if (g_level_event_flag_3) {
+    if (g_visited_feltzin_system) {
         DeleteMoby(object);
         return;
     }
@@ -67,7 +68,7 @@ void UpdateBarlowConversationNpc_us2(Moby *object) {
         g_weapon_wheel_slot_seven_l04[1] = 0;
         object->in_view = 1;
         object->flags &= ~MOBY_HIDDEN;
-        level_set_flag();
+        cam_skip_look_once();
         moby_set_state(object, 3, -1);
     }
     break;
@@ -94,12 +95,12 @@ void UpdateBarlowConversationNpc_us2(Moby *object) {
         object->in_view = 1;
         object->flags &= ~MOBY_HIDDEN;
         moby_mark_flag_and_append_to_list(5);
-        help_unlock_entry(0x30);
+        give_item(0x30);
         snd_play_indexed_us2(5);
         if (object->mission != MISSION_NONE) {
             int channel = object->mission;
-            if (!(g_moby_group_flags[channel + g_current_map_index * 16] & 0x80))
-                moby_mark_table_entry_flagged(channel);
+            if (!MISSION_IS_DONE(channel))
+                mission_set_done(channel);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         } else {
             MemcardSave(0, -1);

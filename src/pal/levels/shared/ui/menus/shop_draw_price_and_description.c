@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
@@ -35,7 +36,7 @@ void shop_draw_price_and_description_pal(void) {
     unsigned long long color;
     if (price > 0) {
         text_draw_right_aligned_medium(140, (int)(g_pal_aspect_scale_l00 * 290.0f + 0.5f), 0x80F0F0F0ULL,
-                      (unsigned char *)GetLocalizedString(0x114E), -1);
+                      (unsigned char *)GetLocalizedString(TEXT_COST), -1);
         colors[0] = 0x60F0F0B0;
         colors[1] = 0x60F0F0B0;
         colors[2] = 0x60F0F0B0;
@@ -109,25 +110,25 @@ void draw_selected_item_purchase_panel_pal(void) {
     if (g_vendor_menu_state_l00.buy_step != 0) {
         if (g_vendor_menu_state_l00.rows.ship_parts[index].price <= g_bolt_count) {
             text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
-                              (unsigned char *)GetLocalizedString(0x113B), -1, 82, 0.7f);
+                              (unsigned char *)GetLocalizedString(TEXT_YES), -1, 82, 0.7f);
             text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
-                              (unsigned char *)GetLocalizedString(0x1138), -1, 82, 0.7f);
+                              (unsigned char *)GetLocalizedString(TEXT_NO), -1, 82, 0.7f);
         } else {
             int top;
             mode = g_is_pal_video;
             y = (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f);
             top = mode ? y - 11 : y;
             text_draw_centered_small_fitted(444, top, 0x80F0F0F0ULL,
-                              (unsigned char *)GetLocalizedString(0x1124), -1, 82, 0.7f);
+                              (unsigned char *)GetLocalizedString(TEXT_BACK), -1, 82, 0.7f);
         }
     } else if (g_language == 2) {
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0x1125), -1, 82, 0.7f);
+                          (unsigned char *)GetLocalizedString(TEXT_BUY), -1, 82, 0.7f);
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
                           (unsigned char *)GetLocalizedString(0xB60), -1, 82, 0.7f);
     } else {
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
-                          (unsigned char *)GetLocalizedString(0x1125), -1, 82, 0.7f);
+                          (unsigned char *)GetLocalizedString(TEXT_BUY), -1, 82, 0.7f);
         text_draw_centered_small_fitted(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
                           (unsigned char *)GetLocalizedString(0xB60), -1, 82, 0.7f);
     }

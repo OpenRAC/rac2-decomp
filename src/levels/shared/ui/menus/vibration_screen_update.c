@@ -7,7 +7,7 @@
 extern void prompt_bar_set_position_l00(float x, float y, char *p);
 #include "game/camera.h"
 
-extern volatile unsigned char g_option_toggle_b __attribute__((sda));
+extern volatile unsigned char g_vibration_option __attribute__((sda));
 
 void* list_page_construct_l00(void* param_1);
 
@@ -26,7 +26,7 @@ int vibration_screen_update_l00(char *page, int buttons)
     if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (buttons >> 6) & 1;
@@ -52,7 +52,7 @@ int single_toggle_d_update_l00(char *page, int buttons)
     if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (buttons >> 6) & 1;
@@ -78,7 +78,7 @@ int single_toggle_e_update_l00(char *page, int buttons)
     if ((buttons & 0x40) && *(int *)(page + 0x2A8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (buttons >> 6) & 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/level_chunks.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -16,7 +17,7 @@ extern CheckpointState g_level_checkpoint_l08;
 
 extern void moby_store_ground_height(void *);
 extern int g_current_map_index __attribute__((sda));
-extern char g_moby_nibble_table[];
+extern char g_moby_kill_counts[];
 
 extern LevelChunks g_level_chunks_l08;
 typedef struct {
@@ -60,11 +61,11 @@ void herd_animal_init(Moby *object)
         if (((InitEntry *)linked_entry)->fB0 != 255) {
             linked_flag = ((InitEntry *)linked_entry)->fB2;
             if (g_level_checkpoint_l08.mobys.gone[(short)linked_flag] ||
-                ((flag_bits = (u8)g_moby_nibble_table[((short)linked_flag >> 1) + (g_current_map_index << 10)]),
+                ((flag_bits = (u8)KILL_COUNT_BYTE(linked_flag)),
                  (linked_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7)) {
                 unsigned short saved_flag = (u16)object->uid;
-                flag_bits = (u8)g_moby_nibble_table[((short)saved_flag >> 1) + (g_current_map_index << 10)];
-                if ((saved_flag & 1) ? (flag_bits >> 4) & 7 : flag_bits & 7) {
+                flag_bits = (u8)KILL_COUNT_BYTE(saved_flag);
+                if KILL_COUNT_IN(flag_bits, saved_flag) {
                     DeleteMoby(object);
                     return;
                 }
@@ -130,7 +131,7 @@ void herd_animal_init(Moby *object)
         moby_set_state(object, CRAWLER_WAITS, -1);
         object->in_view = 0;
         object->collision = 0;
-        object->flags = (object->flags & 0xEFFF) | 1;
+        object->flags = (object->flags & ~MOBY_IS_TARGET) | 1;
         break;
     case 1:
     case 3:

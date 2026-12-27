@@ -83,7 +83,7 @@ void lava_gun_update_blobs_pal(Moby *object)
                 vec_clear_128(&angles);
                 target = g_collision_hit_l00.moby;
                 if (target && target != hero->moby
-                    && ((target->flags & 0x1000)
+                    && ((target->flags & MOBY_IS_TARGET)
                         || target->pclass->type == 5)) {
                     nextIndex = index - 1;
                     FastVecSub(&direction, target->position, object->position);

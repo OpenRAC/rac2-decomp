@@ -38,7 +38,7 @@ void actor_aim_body_at_target_pal(Moby *moby)
     if (FastDiffRots(moby->rot[2],
                       fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                     vars->aim.position[1] - moby->position[1]))
-            <= DEG(150) && (unsigned char)(s8)moby->behavior == 2) {
+            <= DEG(150) && (unsigned char)(s8)moby->behavior == PATROL_SHOOTER_FIGHTS) {
         angle = fast_subtract_rotations(
             fast_arc_tan(vars->aim.position[0] - moby->position[0],
                           vars->aim.position[1] - moby->position[1]),

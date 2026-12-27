@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "units.h"
 #include "pvars/ship_part_pickup.h"
@@ -64,7 +65,7 @@ void ship_part_pickup_update(Moby *obj) {
         u32 old = timer++;
         obj->state_time = timer;
         if (old > 40) {
-            msg_box_show_short_text_id(0x1293, 120);
+            msg_box_show_short_text_id(TEXT_YOU_GOT_A_HYPNOMATIC_PART_1293, 120);
             n = g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] ? 1 : 2;
             if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED]) n--;
             if (n > 0) subtitle_request_voice_line(0xa0f, 0x66);

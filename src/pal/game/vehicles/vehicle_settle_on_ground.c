@@ -56,7 +56,7 @@ void vehicle_settle_on_ground_pal(Moby *object)
         if (CollLine(probe, a, 18, object, 0)) {
             hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
-                object->state = 9;
+                object->state = TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE;
                 state->timer = 8;
                 continue;
             }

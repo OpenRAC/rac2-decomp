@@ -795,7 +795,7 @@ int menu_handle_step_with_reset(int step)
         result = menu_send_request(3, g_page_options);
         break;
     case 2:
-        level_set_dependent_value();
+        level_leave_orbit();
         result = 1;
         break;
     }
@@ -844,12 +844,12 @@ extern MenuList g_menu_widget_d;
 extern MenuList g_menu_widget_e;
 extern MenuList g_menu_widget_f;
 extern int g_level_is_over __attribute__((sda)); /* the choice is made */
-extern int g_last_map_index __attribute__((sda)); /* the number of the choice */
-extern u8 g_unlock_flag_a __attribute__((sda));
-extern u8 g_unlock_flag_b __attribute__((sda));
-extern u8 g_unlock_flag_c __attribute__((sda));
-extern u8 g_unlock_flag_d __attribute__((sda));
-extern u8 g_unlock_flag_e __attribute__((sda));
+extern int g_next_level __attribute__((sda)); /* the number of the choice */
+extern u8 g_visited_oozla __attribute__((sda));
+extern u8 g_visited_maktar_nebula __attribute__((sda));
+extern u8 g_visited_endako __attribute__((sda));
+extern u8 g_visited_barlow __attribute__((sda));
+extern u8 g_visited_notak __attribute__((sda));
 extern int menu_list_update(MenuList *list);
 
 /* Handles a button press on a list of the menu. On an entry that opens a page, Cross makes the choice that belongs to
@@ -866,7 +866,7 @@ int menu_entry_button_update(MenuList *list)
     if (((s32)g_pad_state.pressed_unmasked & ~PAD_CROSS) && (list == &g_menu_widget_a)) {
         return 0;
     }
-    old_choice = g_last_map_index;
+    old_choice = g_next_level;
     if (g_level_is_over) {
         return menu_list_update(list);
     }
@@ -878,28 +878,28 @@ int menu_entry_button_update(MenuList *list)
     }
     if (list == &g_menu_widget_a) {
         g_level_is_over = 1;
-        g_last_map_index = 1;
+        g_next_level = 1;
         return 0;
     }
     if (g_pad_state.pressed_unmasked & PAD_CROSS) {
         if (list == &g_menu_widget_b) {
-            g_level_is_over = g_unlock_flag_a != 0;
-            g_last_map_index = 1;
+            g_level_is_over = g_visited_oozla != 0;
+            g_next_level = 1;
         } else if (list == &g_menu_widget_c) {
-            g_level_is_over = g_unlock_flag_b != 0;
-            g_last_map_index = 2;
+            g_level_is_over = g_visited_maktar_nebula != 0;
+            g_next_level = 2;
         } else if (list == &g_menu_widget_d) {
-            g_level_is_over = g_unlock_flag_c != 0;
-            g_last_map_index = 3;
+            g_level_is_over = g_visited_endako != 0;
+            g_next_level = 3;
         } else if (list == &g_menu_widget_e) {
-            g_level_is_over = g_unlock_flag_d != 0;
-            g_last_map_index = 4;
+            g_level_is_over = g_visited_barlow != 0;
+            g_next_level = 4;
         } else if (list == &g_menu_widget_f) {
-            g_level_is_over = g_unlock_flag_e != 0;
-            g_last_map_index = 6;
+            g_level_is_over = g_visited_notak != 0;
+            g_next_level = 6;
         }
         if (!g_level_is_over) {
-            g_last_map_index = old_choice;
+            g_next_level = old_choice;
         }
         return 0;
     }

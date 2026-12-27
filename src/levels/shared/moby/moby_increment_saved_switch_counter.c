@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
@@ -22,7 +23,7 @@
 
 extern int g_current_map_index __attribute__((sda));
 
-extern char g_moby_nibble_table[];
+extern char g_moby_kill_counts[];
 
 /* Counts one more press on the saved switch counter for this moby, then moves it to its next state. */
 void moby_increment_saved_switch_counter(Moby *moby)
@@ -30,13 +31,13 @@ void moby_increment_saved_switch_counter(Moby *moby)
     unsigned short index_word = (u16)moby->uid;
 
     if (index_word & 1) {
-        char *counter_ptr = (char *)(((short)index_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        char *counter_ptr = (char *)(((short)index_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
         unsigned char counter_byte = *(unsigned char *)counter_ptr;
 
         if (((counter_byte >> 4) & 7) != 7)
             *(unsigned char *)counter_ptr = counter_byte + 0x10;
     } else {
-        char *counter_ptr = (char *)(((short)index_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+        char *counter_ptr = (char *)(((short)index_word >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
         unsigned char counter_byte = *(unsigned char *)counter_ptr;
 
         if ((counter_byte & 7) != 7)
@@ -55,7 +56,7 @@ void moby_hide_with_linked_parts(Moby *moby)
     int i;
     char **part;
 
-    moby->flags |= 1;
+    moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;
     moby->collision = 0;
     part = (char **)(moby->pvars + 0x14);
@@ -140,7 +141,7 @@ void moby_release_and_reset_impact_slot(Moby *moby)
         if ((char *)owner_target != 0) {
             if (owner_target->oclass == MOBY_CLASS_DYNAMO) {
                 if (moby->group != 0xFF)
-                    moby_set_byte_on_group(moby->group, 2);
+                    moby_set_group_command(moby->group, 2);
             }
         }
     }
@@ -149,7 +150,7 @@ void moby_release_and_reset_impact_slot(Moby *moby)
 }
 
 extern void STUB_printf(void *, int);
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 
 /* Level data, at another address in each level that has this function. The trigger flag is
    read at an offset from its owner: retail never moves it into a delay slot. */
@@ -176,8 +177,8 @@ void activation_trigger_update(Moby *moby)
             STUB_printf(g_switch_debug_format, moby->uid);
         if (vars->scene == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
-        if (moby->mission != 255) {
-            if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
+        if (moby->mission != MISSION_NONE) {
+            if (MISSION_IS_DONE(moby->mission)) {
                 DeleteMoby(moby);
                 break;
             }
@@ -202,7 +203,7 @@ void activation_trigger_update(Moby *moby)
                 hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0x6F, 1);
             }
             if (vars->scene != -1)
-                load_scene_chunk(vars->scene, 0);
+                level_load_chunk(vars->scene, 0);
             ready = 1;
             if (g_current_map_index == LEVEL_TABORA && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {
@@ -230,11 +231,11 @@ void activation_trigger_update(Moby *moby)
         }
         break;
     case 4:
-        if (moby->mission != 255) {
+        if (moby->mission != MISSION_NONE) {
             int n = moby->mission;
 
-            if (!(g_moby_group_flags[n + (g_current_map_index << 4)] & 128)) {
-                moby_mark_table_entry_flagged(n);
+            if (!MISSION_IS_DONE(n)) {
+                mission_set_done(n);
                 level_capture_checkpoint_state(moby->position, moby->rot);
             }
         }
@@ -291,9 +292,9 @@ void part_update_attached_glow_effects(Moby *moby) {
         slot = &g_health_drain_slots_l01[i];
         *(float *)&slot->unk_000[12] = FastAddRotations(*(float *)&slot->unk_000[12], 0.20943955f);
         dead = 0;
-        if (*(signed char *)(slot->target + 0x20) < 0)
+        if (*(signed char *)(((u8 *)slot->target) + 0x20) < 0)
             dead = 1;
-        if (!*(int *)(slot->target + 0x98))
+        if (!*(int *)(((u8 *)slot->target) + 0x98))
             dead = 1;
         if (fast_dec_word_timer(slot))
             dead = 1;
@@ -317,7 +318,7 @@ void part_update_attached_glow_effects(Moby *moby) {
 
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(slot->target + 0xC) * scale;
+                float x = *(float *)(((u8 *)slot->target) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 
@@ -325,7 +326,7 @@ void part_update_attached_glow_effects(Moby *moby) {
             }
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(slot->target + 0xC) * scale;
+                float x = *(float *)(((u8 *)slot->target) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "globals/request_queue.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -34,14 +35,14 @@ typedef struct JobaDialogueActorUpdateVars {
 extern void game_set_slowdown_factor_pal(void);
 extern void value_set_entry_by_index_pal(int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern unsigned char g_action_flag, g_cheats;
+extern unsigned char g_has_charge_boots, g_cheats;
 extern int g_object_state_flags_e NOT_SDA;
 extern unsigned char g_level_event_flag_c NOT_SDA;
 extern int g_current_game_mode_l11;
 /* Both dialogue states set the gate g_level_state_flags[2] before polling and clear it on exit. */
 extern int g_level_state_flags[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_moby_group_flags[][16];
+extern unsigned char g_saved_mission_flags[];
 extern RequestQueue g_request_queue_l11;
 
 /* Updates the Joba Deser Rider who talks with the player. It waits until the player is near, plays two
@@ -57,7 +58,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
     moby_reset_matching_effects(moby);
     switch (moby->state) {
     case 0:
-        if (g_action_flag) {
+        if (g_has_charge_boots) {
             DeleteMoby(moby);
             return;
         }
@@ -112,13 +113,13 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
             g_level_state_flags[2] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
-            if (!g_action_flag) {
-                help_unlock_entry(0x36);
+            if (!g_has_charge_boots) {
+                give_item(0x36);
                 moby_handle_request_slot_state(0x36);
                 value_set_entry_by_index_pal(0x1232, -1);
                 if (moby->mission != MISSION_NONE) {
-                    if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
-                        moby_mark_table_entry_flagged(moby->mission);
+                    if (!MISSION_IS_DONE(moby->mission))
+                        mission_set_done(moby->mission);
                     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 } else {
                     MemcardSave(0, -1);

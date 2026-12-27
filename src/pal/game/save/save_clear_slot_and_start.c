@@ -32,13 +32,13 @@ void save_clear_slot_and_start_pal(int saveName, int slotIndex)
 extern UnlockEntrySlots g_unlock_entry_slots[];
 extern int g_unlock_text_ids[4] MACRO_ADDR;
 extern int g_menu_object_flag MACRO_ADDR;
-extern int save_count_nonzero_flags(void);
+extern int count_skill_points(void);
 
 /* Unlock levels for the counts the player has collected. */
 void menu_update_unlock_entries_pal(void)
 {
-    int reached_first = save_count_nonzero_flags() >= 15;
-    int reached_second = save_count_nonzero_flags() >= 30;
+    int reached_first = count_skill_points() >= 15;
+    int reached_second = count_skill_points() >= 30;
     int reached_third = save_count_entries_above_threshold() >= 10;
     g_unlock_entry_slots[5].state = reached_first ? 3 : 2;
     g_unlock_entry_slots[6].state = reached_second ? 3 : 2;

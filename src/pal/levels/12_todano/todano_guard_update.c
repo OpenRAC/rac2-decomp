@@ -152,17 +152,17 @@ void todano_guard_update_pal(Moby *moby)
 
             moby->collision = 0;
             moby->in_view = 0;
-            moby->flags = moby->flags | 1;
+            moby->flags = moby->flags | MOBY_HIDDEN;
             head = vars->torso;
             if (head != 0 && head->oclass == MOBY_CLASS_TROOPER_TORSO && head->state != MOBY_FREE && head->state != MOBY_DELETED) {
-                head->flags = head->flags | 1;
+                head->flags = head->flags | MOBY_HIDDEN;
                 vars->torso->in_view = 0;
                 vars->torso->collision = 0;
             }
             for (i = 0; i < 2; i++) {
                 Moby *hand = vars->arms[i];
                 if (hand != 0 && hand->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && hand->state != MOBY_FREE && hand->state != MOBY_DELETED) {
-                    hand->flags = hand->flags | 1;
+                    hand->flags = hand->flags | MOBY_HIDDEN;
                     vars->arms[i]->in_view = 0;
                 }
             }
@@ -178,19 +178,19 @@ void todano_guard_update_pal(Moby *moby)
 
             STUB_printf(g_str_guard_alarm_debug, g_level_frame_count_l12, moby->uid, alarm);
             moby->in_view = 1;
-            moby->flags = moby->flags & 0xFFFE;
+            moby->flags = moby->flags & ~MOBY_HIDDEN;
             moby->collision = ((MobyClass *)moby->pclass)->collision;
             set_moby_color(moby, g_guard_color_red, g_guard_color_green, g_guard_color_blue);
             head = vars->torso;
             if (head != 0 && head->oclass == MOBY_CLASS_TROOPER_TORSO && head->state != MOBY_FREE && head->state != MOBY_DELETED) {
-                head->flags = head->flags & 0xFFFE;
+                head->flags = head->flags & ~MOBY_HIDDEN;
                 vars->torso->in_view = 1;
                 vars->torso->collision = ((MobyClass *)vars->torso->pclass)->collision;
             }
             for (i = 0; i < 2; i++) {
                 Moby *hand = vars->arms[i];
                 if (hand != 0 && hand->oclass == MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && hand->state != MOBY_FREE && hand->state != MOBY_DELETED) {
-                    hand->flags = hand->flags & 0xFFFE;
+                    hand->flags = hand->flags & ~MOBY_HIDDEN;
                     vars->arms[i]->in_view = 1;
                 }
             }
@@ -204,7 +204,7 @@ void todano_guard_update_pal(Moby *moby)
 
     guard_clear_hit_value(moby);
     moby->in_view = 1;
-    moby->flags = moby->flags & 0xFFFE;
+    moby->flags = moby->flags & ~MOBY_HIDDEN;
     guard_handle_hit_handover(moby);
 
     switch (moby->behavior) {
@@ -225,7 +225,7 @@ void todano_guard_update_pal(Moby *moby)
         }
         break;
     case TROOPER_WAKES:
-        if (flag_set_second_pending(moby) != 0 && vars->wake_delay < 4 && !(vars->wake_flags & TROOPER_WOKEN))
+        if (moby_enters_behavior(moby) != 0 && vars->wake_delay < 4 && !(vars->wake_flags & TROOPER_WOKEN))
             vars->wake_delay = PAL_FRAMES(math_random_int_range(0, 0x78));
         if (FastDecTimer(&vars->wake_delay) != 0) {
             vars->area = vars->awake_area;
@@ -331,23 +331,23 @@ void todano_guard_update_pal(Moby *moby)
     case 0:
         break;
     case 1:
-        if (moby->anim_flags & 2)
+        if (moby->anim_flags & MOBY_ANIM_ENDED)
             guard_switch_animation(moby, 0xE, 0, math_random_int_range(7, 0xC));
         break;
     case TROOPER_JUMPS:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             guard_switch_animation(moby, 0xE, 0, math_random_int_range(7, 0xC));
             moby_set_state(moby, TROOPER_FOLLOWS_PATH, -1);
         }
         break;
     case TROOPER_TURNS_TO_PATH:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             guard_switch_animation(moby, 0xB, 0, math_random_int_range(7, 0xC));
             moby_set_state(moby, TROOPER_CHOOSES, -1);
         }
         break;
     case TROOPER_STANDS:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->behavior == TROOPER_FIGHTS) {
                 guard_switch_animation(moby, 0xB, 0, math_random_int_range(7, 0xC));
                 moby_set_state(moby, TROOPER_CHOOSES, -1);
@@ -358,7 +358,7 @@ void todano_guard_update_pal(Moby *moby)
         }
         break;
     case TROOPER_FOLLOWS_PATH:
-        if (moby->anim_flags & 2)
+        if (moby->anim_flags & MOBY_ANIM_ENDED)
             guard_switch_animation(moby, 0xE, 0, math_random_int_range(7, 0xC));
         if (enemy_walk_to_next_path_point(moby, vars->path) != 0) {
             vars->move.flags = vars->move.flags & ~4;
@@ -371,7 +371,7 @@ void todano_guard_update_pal(Moby *moby)
         guard_update_attack_sequence(moby);
         break;
     case TROOPER_ENDS_PATH:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vars->leaves_entry != 0) {
                 guard_switch_animation(moby, 4, 0, math_random_int_range(7, 0xC));
                 moby_set_state(moby, TROOPER_TURNS_TO_PATH, TROOPER_FIGHTS);
@@ -422,13 +422,13 @@ void todano_guard_update_pal(Moby *moby)
                 shared_counter_acquire(moby);
                 guard_switch_animation(moby, 8, 0, 7);
                 moby_set_state(moby, TROOPER_AIMS, -1);
-            } else if (moby->anim_flags & 2) {
+            } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 guard_switch_animation(moby, 6, 0, math_random_int_range(7, 0xC));
             }
             if (tried != 0 && picked == 0)
                 vars->checks_other_arm = ~vars->checks_other_arm;
         } else {
-            if (moby->anim_flags & 2)
+            if (moby->anim_flags & MOBY_ANIM_ENDED)
                 guard_switch_animation(moby, 6, 0, math_random_int_range(7, 0xC));
             if (close != 0 || (vars->rest_timer == 0 && near != 0 && ahead != 0)) {
                 guard_switch_animation(moby, 0xB, 0, math_random_int_range(7, 0xC));
@@ -438,7 +438,7 @@ void todano_guard_update_pal(Moby *moby)
         break;
     }
     case TROOPER_AIMS:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vars->shoots_up != 0)
                 guard_switch_animation(moby, 0xA, 0, 1);
             else
@@ -459,13 +459,13 @@ void todano_guard_update_pal(Moby *moby)
         }
         break;
     case TROOPER_REACTS:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             guard_switch_animation(moby, 0xB, 0, math_random_int_range(7, 0xC));
             moby_set_state(moby, TROOPER_CHOOSES, TROOPER_FIGHTS);
         }
         break;
     case TROOPER_SHOOTS_WILDLY:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             int anim = (rand() & 1) ? 0xA : 0x13;
             guard_switch_animation(moby, anim, 0, math_random_int_range(0x19, 0x2D));
         }

@@ -24,11 +24,11 @@ typedef struct {
 
 extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
 extern Cuboid *g_cuboids_l01 MACRO_ADDR;
-extern unsigned char g_hero_input_enabled[];
-extern unsigned char g_hero_override_flag[];
+extern unsigned char g_has_gravity_boots[];
+extern unsigned char g_has_box_breaker[];
 
 /* Eases into its table pose once its command byte is set, its linked moby is
-   missing or dying (state 0xFE/0xFD), g_hero_input_enabled is clear or g_hero_override_flag set;
+   missing or dying (state 0xFE/0xFD), g_has_gravity_boots is clear or g_has_box_breaker set;
    then sets bit 2 of its flags. */
 /* Moves the object smoothly to a set position and angle when triggered, then keeps it there. */
 void move_to_pose_update(Moby *moby)
@@ -51,7 +51,7 @@ void move_to_pose_update(Moby *moby)
         if (moby->command || p->link == -1 ||
             g_moby_pool_start_l01[p->link].bytes[0x20] == 0xfe ||
             g_moby_pool_start_l01[p->link].bytes[0x20] == 0xfd ||
-            !g_hero_input_enabled[0] || g_hero_override_flag[0])
+            !g_has_gravity_boots[0] || g_has_box_breaker[0])
             moby_set_state(moby, 2, -1);
         moby->hit_slot = 255;
         break;
@@ -68,7 +68,7 @@ void move_to_pose_update(Moby *moby)
         if (p->t >= 1.0f) moby_set_state(moby, 3, -1);
         break;
     case 3:
-        moby->flags |= 2;
+        moby->flags |= MOBY_NO_UPDATE;
         break;
     }
     if (moby->state < 3) {

@@ -45,9 +45,9 @@ void moby_wake_linked_enemy_pal(Moby *object)
         link_index = state->carrier_slot;
         *(u8 **)((LinkEntityPrefix *)((link_index << 8) + (u32)entities))->state = object;
         object->anim_speed = 1.0f;
-        moby_set_state(object, 0, 11);
+        moby_set_state(object, 0, RECEIVER_BOT_IS_CARRIED);
     } else {
         moby_fuse_linked_objects(object, object->position, object->rot, 0, 0);
-        moby_set_state(object, 0, 14);
+        moby_set_state(object, 0, RECEIVER_BOT_GROWS);
     }
 }

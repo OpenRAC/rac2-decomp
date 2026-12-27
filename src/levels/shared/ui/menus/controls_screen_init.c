@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -32,9 +33,9 @@ void controls_screen_init_l00(char *object, UiPool *value)
     ((float *) *(int *)(object + 0x2AC))[0] = 255.0f;
     ((float *) *(int *)(object + 0x2AC))[1] = 195.0f;
     prompt_bar_init(child, value, &g_prompt_bar_params_a);
-    first = GetLocalizedString(0x2D61);
-    second = GetLocalizedString(0x2D4E);
-    prompt_bar_set_texts(child, first, second, GetLocalizedString(0x2D4F));
+    first = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts(child, first, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(child, 0.4f);
     *(int *)(object + 0x2A8) = 0;

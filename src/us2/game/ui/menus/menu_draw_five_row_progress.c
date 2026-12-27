@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/gs_packet.h"
 #include "game/text.h"
 #include "game/render.h"
@@ -17,7 +18,7 @@ extern float g_menu_alpha_scale;
 extern int sprintf(char *, char *, ...);
 extern int g_skill_points_cursor __attribute__((sda));
 extern int g_menu_title_y_c __attribute__((sda));
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern short g_skill_text_entries[][3];
 
 int menu_draw_five_row_progress_us2(void) {
@@ -37,8 +38,8 @@ int menu_draw_five_row_progress_us2(void) {
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_c, 1.0f, g_menu_alpha_scale, depth);
     gfx_disable_screen_flag();
     text_draw_centered_small(0xB9, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(0x2CA6), -1);
-    text = GetLocalizedString(0x2DC5);
-    sprintf(buf, text, save_count_nonzero_flags(), 30);
+    text = GetLocalizedString(TEXT_MISSIONS);
+    sprintf(buf, text, count_skill_points(), 30);
     text_draw_small(0x92, 0x177, 0x80F0F0F0ULL, buf, -1);
     gfx_enable_screen_flag();
     text_draw_centered_small(0x1AD, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0x2BE5), -1);
@@ -56,7 +57,7 @@ int menu_draw_five_row_progress_us2(void) {
         if (index >= 30) index -= 30;
         color = 0x80F0F0F0;
         label = GetLocalizedString(g_skill_text_entries[index][0]);
-        if (g_item_enabled_flags[index]) color = 0x7029A1FF;
+        if (g_skill_points[index]) color = 0x7029A1FF;
         color &= 0xFFFFFF;
         if (i == 0 || i == 4) color |= 0x10000000;
         else if (i == 1 || i == 3) color |= VIF_DIRECT(0);

@@ -131,9 +131,9 @@ spawned:
     }
     moby->scale = moby->pclass->scale * s->barrel_scale;
     if (s->target_7C0)
-        s->target_7C0->scale = *(float *)(*(u8 **)(((u8 *)s->target_7C0) + 0x24) + 0x24) * s->barrel_scale;
+        s->target_7C0->scale = ((Moby *)s->target_7C0)->pclass->scale * s->barrel_scale;
     if (s->child_7C8)
-        s->child_7C8->scale = *(float *)(*(u8 **)(((u8 *)s->child_7C8) + 0x24) + 0x24) * s->barrel_scale;
+        s->child_7C8->scale = ((Moby *)s->child_7C8)->pclass->scale * s->barrel_scale;
     if (s->child_7C4)
-        s->child_7C4->scale = *(float *)(*(u8 **)(((u8 *)s->child_7C4) + 0x24) + 0x24) * s->barrel_scale;
+        s->child_7C4->scale = ((Moby *)s->child_7C4)->pclass->scale * s->barrel_scale;
 }

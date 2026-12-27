@@ -55,7 +55,7 @@ extern float g_small_list_row_spacing __attribute__((sda));
 extern float g_small_list_text_x_offset __attribute__((sda));
 extern int small_list_menu_get_selected_pal(void *);
 extern void option_list_draw_rows_pal(void *);
-extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
+extern int color_ping_pong_pal(int, int, int, int, int);
 
 /* Draws the rows of the small list menu, highlighting the selected one (PAL). */
 void small_list_menu_draw_rows_pal(UiSmallListMenu *self)
@@ -65,7 +65,7 @@ void small_list_menu_draw_rows_pal(UiSmallListMenu *self)
     int *slot;
 
     if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
-        math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
+        color_ping_pong_pal(0, 0, 1, 0, 1);
     for (i = 0; i < count; i++) {
         float step = (float)i;
         widget_set_position(&self->back, self->position[0] + g_small_list_text_x_offset,
@@ -73,7 +73,7 @@ void small_list_menu_draw_rows_pal(UiSmallListMenu *self)
         widget_set_position(&self->frame, self->position[0] + g_small_list_text_x_offset,
                       self->position[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
         slot = widget_get_colors(&self->frame);
-        *slot = small_list_menu_get_selected_pal(self) == i ? math_ping_pong_blend_values_pal(0x20FFFEED, 0x70FFFEED, 0x14, 0, 0) : 0x55F0C070;
+        *slot = small_list_menu_get_selected_pal(self) == i ? color_ping_pong_pal(0x20FFFEED, 0x70FFFEED, 0x14, 0, 0) : 0x55F0C070;
         sprite_draw(&self->back);
         sprite_draw(&self->frame);
     }

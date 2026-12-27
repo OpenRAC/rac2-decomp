@@ -47,7 +47,7 @@ void hero_reset_carried_objects(void) {
     {
         Moby *oldActor = g_hero.vehicle_moby;
         if (oldActor != 0)
-            oldActor->flags &= 0xFFF9;
+            oldActor->flags &= ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
     }
     g_hero.vehicle_moby = 0;
     hero_clear_tracked_slots();

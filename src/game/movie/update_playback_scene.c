@@ -65,7 +65,7 @@ extern char g_robot_part_ids_c[] __attribute__((sda));
 extern Moby *g_moby_pool_end[] __attribute__((sda));
 extern Moby *g_transition_effect_list;
 extern Cuboid *g_cuboids[] __attribute__((sda));
-extern Moby *g_equipment_pieces[];
+extern Moby *g_ship_parts[];
 typedef struct { int count; char pad04[0xC]; Vec4f points[1]; } PlaybackCurve;
 typedef struct { char pad00[0x10]; unsigned char n10; char pad11[2]; unsigned char n13; char pad14[8]; int a1C[1]; } PlaybackBones;
 extern LevelPath *g_paths[];
@@ -75,7 +75,7 @@ extern int g_is_pal_video __attribute__((sda));
 extern int g_mode_change_flag __attribute__((sda));
 extern int g_level_is_over __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
-extern unsigned int g_equipment_bits[] __attribute__((sda));
+extern unsigned int g_ship_parts_shown[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
 extern void stub_empty_17(void *);
@@ -175,7 +175,7 @@ int UpdatePlaybackScene(void)
             state->object->flags&=0xFFFE;
             {
                 int resetIndex;
-                for (resetIndex=0;g_equipment_pieces[resetIndex];resetIndex++) if (g_equipment_pieces[resetIndex]->metal_dist) g_equipment_pieces[resetIndex]->metal_dist=8;
+                for (resetIndex=0;g_ship_parts[resetIndex];resetIndex++) if (g_ship_parts[resetIndex]->metal_dist) g_ship_parts[resetIndex]->metal_dist=8;
             }
             {
                 char *scan_moby;
@@ -253,18 +253,18 @@ int UpdatePlaybackScene(void)
                 if (object->shadow_range) moby_run_ground_check(object);
                 if (object->oclass==MOBY_CLASS_CLANK_2) stub_empty_17(object);
                 if (object->oclass==MOBY_CLASS_RATCHET) stub_empty_16(object,0);
-                if (object->oclass==0xD54 /* moby class 3412 */) {
+                if (object->oclass==MOBY_CLASS_PLAYER_SHIP) {
                     Moby *cast_moby;
                     int j, cast;
                     object->metal_dist=4;
-                    UpdateEquipmentPieces(object);
-                    if (!g_transition_effect_list || g_transition_effect_list->oclass==0xD54 /* moby class 3412 */) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
+                    ship_update_parts(object);
+                    if (!g_transition_effect_list || g_transition_effect_list->oclass==MOBY_CLASS_PLAYER_SHIP) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
                     gfx_register_world_draw_callback(gfx_draw_ground_shadow,object);
                     cast_moby=0;
-                    j=*(short *)((u8 *)g_robot_part_ids_c + (((g_equipment_bits[0]>>3)&2)));
-                    for(cast=0;g_equipment_pieces[cast];cast++) {
-                        if(g_equipment_pieces[cast]->metal_dist>=5) g_equipment_pieces[cast]->metal_dist=4;
-                        if(j==g_equipment_pieces[cast]->oclass) {cast_moby=g_equipment_pieces[cast];break;}
+                    j=*(short *)((u8 *)g_robot_part_ids_c + (((g_ship_parts_shown[0]>>3)&2)));
+                    for(cast=0;g_ship_parts[cast];cast++) {
+                        if(g_ship_parts[cast]->metal_dist>=5) g_ship_parts[cast]->metal_dist=4;
+                        if(j==g_ship_parts[cast]->oclass) {cast_moby=g_ship_parts[cast];break;}
                     }
                     if(cast_moby) {
                         if(state->mode==0) {
@@ -487,7 +487,7 @@ int UpdatePlaybackScene(void)
             g_level_is_over=1;
             g_black_fade=1.0f;
         }
-        UpdateEquipmentPieces(state->object);
+        ship_update_parts(state->object);
         gfx_register_overlay_draw_callback(ship_draw_engine_flames,state->object);
         cam_update_state();
         UpdateSoundVoices();

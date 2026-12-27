@@ -719,7 +719,7 @@ s32 hero_set_move_state_l09(s32 action, s32 animate) {
                 throw_blend = g_hero.state.prev == HERO_STATE_HIGH_JUMP && g_hero.state.prev_timer < 42 ? 17 : 11;
                 set_hero_animation(HERO_ANIM_WRENCH_SLAM, 4, (f32)throw_blend);
                 throw_weapon_moby = hero_get_slot_object(0);
-                if (moby_is_class_71(throw_weapon_moby)) anim_start_blended(throw_weapon_moby, 10, 4, throw_blend + 2);
+                if (moby_is_wrench(throw_weapon_moby)) anim_start_blended(throw_weapon_moby, 10, 4, throw_blend + 2);
             }
             break;
         case HERO_STATE_WRENCH_THROW:
@@ -782,7 +782,7 @@ s32 hero_set_move_state_l09(s32 action, s32 animate) {
             combo_start_frame /= 2;
             set_hero_animation(combo_step + HERO_ANIM_WRENCH_COMBO, combo_start_frame, (f32)combo_blend);
             combo_weapon_moby = hero_get_slot_object(0);
-            if (moby_is_class_71(combo_weapon_moby)) anim_start_blended(combo_weapon_moby, combo_step + 3, combo_start_frame, combo_blend);
+            if (moby_is_wrench(combo_weapon_moby)) anim_start_blended(combo_weapon_moby, combo_step + 3, combo_start_frame, combo_blend);
         }
         break;
         case HERO_STATE_GLOVE_THROW:

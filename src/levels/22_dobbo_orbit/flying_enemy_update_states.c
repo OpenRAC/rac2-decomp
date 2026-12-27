@@ -24,7 +24,7 @@ void flying_enemy_update_states(Moby *obj) {
     FlyingEnemyVars *ctx = obj->pvars;
     if (state == 0) {
         obj->draw_dist=80; obj->update_dist=255; obj->flags|=MOBY_OWN_MATRIX;
-        ctx->reaction.state=5; ctx->reaction.behavior=3;
+        ctx->reaction.state=FLYING_ENEMY_IS_HIT; ctx->reaction.behavior=3;
         ctx->reaction.bounce=0.15f; ctx->reaction.radius=0.5f; ctx->reaction.height=0.5f;
         if (ctx->info.max_health==0) { ctx->info.max_health=1; ctx->info.health=1.0f; }
         ctx->move.flags|=5;
@@ -35,10 +35,10 @@ void flying_enemy_update_states(Moby *obj) {
         moby_set_controller_speed_limits(obj,0.006666667f,PER_SEC(12),DEG_PER_SEC(6),PER_SEC(DEG(720)));
         ctx->ship_mode=0; ctx->has_crashed=1; obj->collision=0;
         obj->flags=(obj->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
-        moby_set_state(obj,1,4);
+        moby_set_state(obj,FLYING_ENEMY_STARTS,4);
     } else if (state == 1) {
         if (g_space_ship_owner_moby) {
-            moby_set_state(obj,6,4);
+            moby_set_state(obj,FLYING_ENEMY_IS_OFF,4);
             if (math_random_int_below(2)) {
                 ctx->reaction.flags=0;
                 obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
@@ -55,7 +55,7 @@ void flying_enemy_update_states(Moby *obj) {
                 }
                 qcopy(ctx->target,obj->position);
                 ctx->mode=0;
-                moby_set_state(obj,2,0);
+                moby_set_state(obj,FLYING_ENEMY_PATROLS,FLYING_ENEMY_IS_CALM);
                 if (obj->next_seq!=1) anim_start_blended(obj,1,0,0);
             } else ctx->mode=state;
         }
@@ -65,9 +65,9 @@ void flying_enemy_update_states(Moby *obj) {
             if (state == 6) goto respawn;
             {
                 distance=fast_vec_dist(g_flying_enemy_target_point,obj->position);
-                if (obj->state!=6 && distance<55.0f) ctx->ship_mode=g_space_ship_mode;
+                if (obj->state!=FLYING_ENEMY_IS_OFF && distance<55.0f) ctx->ship_mode=g_space_ship_mode;
             }
-            if (obj->state==6 || distance>55.0f) {
+            if (obj->state==FLYING_ENEMY_IS_OFF || distance>55.0f) {
 respawn:
                 if (g_flying_enemy_spawn_count<16 && !g_flying_enemy_spawn_blocked) {
                     g_flying_enemy_spawn_count++;
@@ -75,14 +75,14 @@ respawn:
                     obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
                     obj->collision=obj->pclass->collision;
                     qcopy(obj->position,g_flying_enemy_home_point);
-                    moby_set_state(obj,8,5);
+                    moby_set_state(obj,FLYING_ENEMY_APPEARS,5);
                     g_flying_enemy_spawn_blocked=g_flyer_default_state;
                     ctx->ship_mode=g_space_ship_mode;
                 }
             }
         }
     }
-    if (obj->state!=6) {
+    if (obj->state!=FLYING_ENEMY_IS_OFF) {
         obj->scale=obj->pclass->scale*0.4f;
         moby_apply_damage_to_object(obj,&ctx->reaction.fade.timer,0);
         gravity_get_up_direction(obj->position,ctx->up,0);

@@ -52,7 +52,7 @@ extern char g_gate_flag_c;
 
 extern GateArmFlags g_gate_arm_flags;
 
-extern void moby_set_byte_on_group(int, int);
+extern void moby_set_group_command(int, int);
 extern Impact *moby_get_hit(char *, int, int);
 /* Throws out a set of small debris particles around the object, one for each bit set in the mask. */
 extern void part_spawn_debris_mask(Moby *, int, void *, int, float, float, float, float);
@@ -72,7 +72,7 @@ void actor_choose_idle_anim(Moby *moby)
     if (vars->is_firing == 1) {
         if (vars->path == -1) {
             if (fast_dec_word_timer(&vars->alert_timer)) {
-                moby_set_state(moby, 7, 2);
+                moby_set_state(moby, PATROL_SHOOTER_LANDS, PATROL_SHOOTER_FIGHTS);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended(moby, 0x13, 0, 20);
                 }
@@ -80,7 +80,7 @@ void actor_choose_idle_anim(Moby *moby)
                 vars->info.look_height = FloatToInt(24.0f);
             }
         } else {
-            moby_set_state(moby, 8, 2);
+            moby_set_state(moby, PATROL_SHOOTER_FOLLOWS_PATH, PATROL_SHOOTER_FIGHTS);
             if (moby->next_seq != 0x12) {
                 anim_start_blended(moby, 0x12, 0, 20);
             }
@@ -89,7 +89,7 @@ void actor_choose_idle_anim(Moby *moby)
         }
     } else if (vars->is_alert != 0 && fast_dec_word_timer(&vars->alert_timer)) {
         vars->is_alert = 0;
-        moby_set_state(moby, 7, 2);
+        moby_set_state(moby, PATROL_SHOOTER_LANDS, PATROL_SHOOTER_FIGHTS);
         if (!math_random_int_below(2)) {
             if (moby->next_seq != 0x11) {
                 anim_start_blended(moby, 0x11, 0, 20);
@@ -104,7 +104,7 @@ void actor_choose_idle_anim(Moby *moby)
             vars->info.look_height = FloatToInt(24.0f);
         }
     } else if (vars->is_alert == 0 && fast_dec_word_timer(&vars->alert_timer)) {
-        moby_set_state(moby, 9, 2);
+        moby_set_state(moby, PATROL_SHOOTER_NOTICES, PATROL_SHOOTER_FIGHTS);
         if (moby->next_seq != 0x12) {
             anim_start_blended(moby, 0x12, 0, 20);
         }
@@ -221,7 +221,7 @@ void breakable_object_alt_update(Moby *moby)
 void trigger_linked_object(Moby *moby)
 {
     if (moby->group != 0xFF)
-        moby_set_byte_on_group(moby->group, 1);
+        moby_set_group_command(moby->group, 1);
 }
 
 extern char g_str_actor_hit_debug[];
@@ -287,7 +287,7 @@ void actor_init_and_check_hits(Moby *moby)
         I(0x498) = -1;
         I(0x5A0) = H(0x490);
         qzero_nc(((PatrolShooterVars *)v)->goal);
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, PATROL_SHOOTER_STANDS, PATROL_SHOOTER_IS_CALM);
         if (moby->next_seq != 1)
             anim_start_blended(moby, 1, 0, 0);
         B(0x48) = FloatToInt(20.0f);
@@ -527,7 +527,7 @@ void five_state_mechanism_update(char *moby)
         restore:
             obj->collision = obj->pclass->collision;
             vars->unk_00 = 0x5DC;
-            moby_set_byte_on_group(obj->group, 0);
+            moby_set_group_command(obj->group, 0);
             return;
             return;
     default:
@@ -632,7 +632,7 @@ void gate_trigger_flag_c_update(Moby *moby)
         return;
     if (IsPointInCuboid(g_hero.motion.pos, handle) == 0)
         return;
-    if (flag_is_byte_set() == 0)
+    if (is_challenge_mode() == 0)
         return;
     g_gate_flag_c = 1;
     moby_set_state(moby, 1, -1);
@@ -673,7 +673,7 @@ void part_spawn_debris_mask(Moby *object, int mask, void *offset, int color,
                                 object->position, object->rot, velocity, shade,
                                 life, size);
         if (particle)
-            particle->flags |= 0x10;
+            particle->flags |= MOBY_GLOWS;
     }
 }
 
@@ -687,7 +687,7 @@ void wake_actors_trigger_update(Moby *moby)
     PatrolShooterVars *actor_vars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
-        moby->state = 1;
+        moby->state = PATROL_SHOOTER_STANDS;
     }
     vars = moby->pvars;
     hit_moby = (char *)moby_get_hit((char *)moby, 0x10000, 0);

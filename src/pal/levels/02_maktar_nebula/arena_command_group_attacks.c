@@ -141,7 +141,7 @@ extern s32 arena_get_challenge_save_index(s32);
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
-   12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
+   12 on also pass is_challenge_mode, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_table_l02 that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
    g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
    runs; if neither test holds the callback arena_draw_info_panel is registered for the object. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -11,16 +12,9 @@ typedef struct { u8 bytes[16]; } HudFadingIconBlock;
 /* hud_draw_fading_icon_pairs_pal, the PAL copy of hud_draw_fading_icon_pairs: the same C. */
 
 /* hud_draw_fading_icon_pairs_pal, this level's copy of DrawFadingHudIconPairs (DrawFadingHudIconPairs, in
-   src/levels/10_hrugis_cloud/draw_fading_hud_icon_pairs.c): the same C, with this level's data, the timer
-   at +0x30 and 1.1f for the last two pairs' scale. Two sprite pairs, the timed pair (faded in and
-   out over its first and last ten frames, otherwise drawn in full with its icon and count), and two
-   more pairs.
-
-   Every sprite and text label y goes through label_y, the HUD label idiom (see its comment), and the
-   icon y through screen_coord. label_y's tests have no effect on the result and leave no
-   instruction, but retail shows them: after each y conversion retail ends a block (the x and y
-   conversions are made before it, the remaining draw arguments after it), the display-mode compare
-   holds a 1 in a saved register, and its last use leaves the unused saved $s2. */
+   src/levels/10_hrugis_cloud/draw_fading_hud_icon_pairs.c): the same C, with this level's data, the timer at
+   +0x30 and 1.1f for the last two pairs' scale. Two sprite pairs, the timed pair (faded in and out over its
+   first and last ten frames, otherwise drawn in full with its icon and count), and two more pairs. */
 
 extern u8 *g_mission_moby __attribute__((sda));
 extern int g_hud_icon_pairs_initialized __attribute__((sda));
@@ -49,33 +43,14 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l25;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_LABEL_Y(g_hud_scale_l25, g_hud_mode_l25)
 
 /* One sprite of a pair at (x, y): its y scaled for the display. */
 #define HUD_SPRITE(id, color, x, y, scale, alpha, angle)                                       \
     {                                                                                          \
         sprite = image_table_find(D_L25_001A904C + 0x8710, id);                                   \
         gfx_draw_scaled_object_two_axes(sprite, color, (f32)(x),                                                 \
-                      (f32)label_y(sprite, (f32)(y), D_L25_001B2904, 0.5f, 1), scale, alpha, angle); \
+                      (f32)hud_label_y(sprite, (f32)(y)), scale, alpha, angle); \
     }
 
 /* Draws the HUD icon pairs: the first, the timed pair (faded in and out over its first and last ten frames), and two more. */
@@ -125,7 +100,7 @@ void hud_draw_fading_icon_pairs_pal(s32 first, s32 second, s32 third, s32 fourth
                               screen_coord(g_hud_mode_l25, (f32)(g_hud_icon_pair_y_second - 13), 1.0f), 28, 28, &color);
                 sprintf(text, g_str_hud_map_index_format, g_current_map_index[3]);
                 textX = g_hud_icon_pair_x_second + 5;
-                text_draw_medium(textX, label_y((void *)textX, (f32)(g_hud_icon_pair_y_second + 2), g_hud_scale_l25, 0.5f, 1),
+                text_draw_medium(textX, hud_label_y((void *)textX, (f32)(g_hud_icon_pair_y_second + 2)),
                               0x80808080, text, 128);
             }
         } else {

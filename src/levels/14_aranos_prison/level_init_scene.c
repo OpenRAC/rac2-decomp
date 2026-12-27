@@ -155,7 +155,7 @@ void swinging_mover_update(Moby *self)
         }
         break;
     case 1:
-        flag_set_first_pending(self);
+        moby_enters_state(self);
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             moby_set_state(self, 2, -1);
         }
@@ -164,7 +164,7 @@ void swinging_mover_update(Moby *self)
         moby_set_state(self, 3, -1);
     case 3:
     case 4:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             moby_wake_children(self);
             vars->timer = 100;
         }
@@ -188,7 +188,7 @@ void swinging_mover_update(Moby *self)
         }
         break;
     case 5:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
         if (vars->swing_time > 0.0f) {
@@ -209,7 +209,7 @@ void swinging_mover_update(Moby *self)
         }
         break;
     case 6:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
         if (vars->swing_time < (PI / 2)) {
@@ -328,7 +328,7 @@ void flying_away_update(Moby *moby) {
         }
         break;
     case 1:
-        if (flag_is_third_pending_set(moby) != 0) {
+        if (moby_is_switched_on(moby) != 0) {
             if (vars->link != -1) {
                 moby_forward_transform_to_handler(moby, 1);
             }
@@ -349,7 +349,7 @@ void flying_away_update(Moby *moby) {
             float step[4];
             float direction[4];
 
-            if (flag_set_first_pending(moby) != 0) {
+            if (moby_enters_state(moby) != 0) {
                 PlayMobySound(0, 0, moby);
             }
             set_vector_unit_z(direction);

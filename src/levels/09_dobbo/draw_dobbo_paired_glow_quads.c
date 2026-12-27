@@ -37,12 +37,12 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     packet.uv[0][0] = 0; packet.uv[0][1] = 0; packet.uv[1][0] = 0; packet.uv[1][1] = 1;
     packet.uv[2][0] = 1; packet.uv[2][1] = 0; packet.uv[3][0] = 1; packet.uv[3][1] = 1;
     scale = math_random_float_range(0.3f, 0.325f);
-    if (!level_is_resident_flag_clear())
+    if (!game_is_playing())
         scale = 0.3125f;
     jitter.f[0] = math_random_signed_float_range(0, 0.05f);
     jitter.f[1] = math_random_signed_float_range(0, 0.05f);
     jitter.f[2] = math_random_signed_float_range(0, 0.05f);
-    if (!level_is_resident_flag_clear()) {
+    if (!game_is_playing()) {
         jitter.f[0] = 0.025f;
         jitter.f[1] = 0.025f;
         jitter.f[2] = 0.025f;
@@ -74,7 +74,7 @@ void DrawDobboPairedGlowQuads(void *unused, int slot, int alpha)
     vec_scale_to_length(&basis[1], &basis[1], -1.0f);
     FastVecCross(&basis[2], &basis[1], basis);
     scale = math_random_float_range(0.3f, 0.325f);
-    if (!level_is_resident_flag_clear())
+    if (!game_is_playing())
         scale = 0.3125f;
     packet.alpha = 0xFF00000044ULL;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;

@@ -64,14 +64,14 @@ void prison_glow_marker_update_pal(Moby *object)
             PlayMobySound(2, 0, object);
             g_glow_marker_flag = 1;
             if (*(int *)state != -1) {
-                moby_set_flag_bit(&g_moby_pool_start_l14[*(int *)state], 1);
+                moby_switch(&g_moby_pool_start_l14[*(int *)state], 1);
                 {
                     int child = state->child;
                     unsigned char *base = D_L14_001B259C_1[0];
-                    moby_set_flag_bit(base + (child << 8), 1);
+                    moby_switch(base + (child << 8), 1);
                 }
             }
-            moby_mark_table_entry_flagged(state->unk_10);
+            mission_set_done(state->unk_10);
         }
         object->glow_color = glow_value | (int)0x80000000;
     } else if (object->state == 2) {

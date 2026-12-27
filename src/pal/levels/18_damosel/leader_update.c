@@ -97,7 +97,7 @@ void leader_update_pal(Moby *moby) {
         vars->state = 1;
         ReleaseVoice(moby, vars);
         mobys = g_level_base_pointer;
-        moby->flags |= 0x1000;
+        moby->flags |= MOBY_IS_TARGET;
         all_gone = 1;
         for (i = 0; i < 6; i++) {
             u8 *piece;
@@ -125,7 +125,7 @@ void leader_update_pal(Moby *moby) {
         break;
     case 2: {
         float anim_frame = moby_get_anim_value(moby);
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             int i;
             moby->command = 0;
             moby->anim_speed = 1.0f;
@@ -163,7 +163,7 @@ void leader_update_pal(Moby *moby) {
         break;
     }
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->waypoint = path_measure_moby_against_entry(moby->position, vars->paths[vars->group], 0.0f);
             break;
         } else {
@@ -182,7 +182,7 @@ void leader_update_pal(Moby *moby) {
         leader_steer_pal(moby, 1, 1);
         break;
     case 4:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->waypoint = path_measure_moby_against_entry(moby->position, vars->escapePath, 0.0f);
             break;
         } else if (!path_step_along_point(moby, vars->movement, vars->escapePath, &vars->waypoint, 0, 2.0f)) {

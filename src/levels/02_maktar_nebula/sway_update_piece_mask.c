@@ -741,7 +741,7 @@ void arena_update_group_enemies(Moby *actor) {
             continue;
         if (entityState < 3)
             continue;
-        if (entity->flags & 2)
+        if (entity->flags & MOBY_NO_UPDATE)
             continue;
         if (coll_point_inside_record_volume(entity->position, state->outside_volume) == 0 &&
             coll_point_inside_record_volume(entity->position, state->arena_volume) != 0)
@@ -790,7 +790,7 @@ void arena_cancel_challenge_menu(Moby *actor) {
         state->camera = 0;
     }
     if (g_level_chunks_l02.current != 0)
-        load_scene_chunk(0, state->request_key);
+        level_load_chunk(0, state->request_key);
     vec_clear_128(heroPos);
     if (g_game_flag_table[arena_get_challenge_save_index(0)] != 0) {
         heroPos[2] = -1.59f;

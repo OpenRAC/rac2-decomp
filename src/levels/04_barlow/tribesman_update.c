@@ -48,7 +48,7 @@ void tribesman_update_l04(Moby *object)
     if (tribesman_update_common(object)) { DeleteMoby(object); return; }
     switch (object->behavior) {
     case BARLOW_TRIBESMAN_IS_CALM:
-        if (flag_set_second_pending(object))
+        if (moby_enters_behavior(object))
             moby_set_controller_speed_limits(object, PER_SEC_SQ(6), PER_SEC(3), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((state->sees_near == 1 || (state->is_rider != 0 && state->zone == 2)) &&
             math_fabs(state->aim.moby->position[2] - object->position[2]) < 2.0f) {
@@ -102,7 +102,7 @@ void tribesman_update_l04(Moby *object)
         }
         break;
     case BARLOW_TRIBESMAN_IS_ALERT:
-        if (flag_set_second_pending(object)) {
+        if (moby_enters_behavior(object)) {
             moby_set_controller_speed_limits(object, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             state->effect_size = 6.0f; state->target_effect_size = 6.0f;
         }
@@ -127,7 +127,7 @@ void tribesman_update_l04(Moby *object)
         }
         break;
     case BARLOW_TRIBESMAN_FIGHTS:
-        if (flag_set_second_pending(object))
+        if (moby_enters_behavior(object))
             moby_set_controller_speed_limits(object, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (state->sees_near == 1 || state->sees_far == 1 || state->is_rider != 0) break;
         random = math_random_int_below(4);
@@ -169,7 +169,7 @@ void tribesman_update_l04(Moby *object)
         }
         break;
     case BARLOW_TRIBESMAN_WARNS:
-        if (flag_set_second_pending(object))
+        if (moby_enters_behavior(object))
             moby_set_controller_speed_limits(object, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (state->unk_2A4 == 1) {
             if (object->next_seq != 12) anim_start_blended(object, 12, 0, 10);
@@ -214,7 +214,7 @@ void tribesman_update_l04(Moby *object)
         }
         break;
     case BARLOW_TRIBESMAN_FALLS_OFF:
-        if (flag_set_second_pending(object)) {
+        if (moby_enters_behavior(object)) {
             state->child_2AC = CreateMoby(0x9AC /* moby class 2476 */);
             if (!(void *)state->child_2AC) { DeleteMoby(object); return; }
             (((u8 *)(void *)state->child_2AC))[0x30] = object->update_dist; state->child_2AC->draw_dist = (u16)object->draw_dist;
@@ -314,7 +314,7 @@ void tribesman_update_l04(Moby *object)
             float limit = DEG(90);
             angle = fast_arc_tan(state->mount->position[0] - object->position[0], state->mount->position[1] - object->position[1]);
             turn = fast_subtract_rotations(angle, object->rot[2]);
-            if (flag_is_third_pending_set(object)) turn = -turn;
+            if (moby_is_switched_on(object)) turn = -turn;
             if (turn > limit) turn = limit;
             else if (turn < -limit) turn = -limit;
             state->joint_turn.goal[2] = turn;

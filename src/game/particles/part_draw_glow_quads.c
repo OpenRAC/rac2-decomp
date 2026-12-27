@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -14,10 +15,10 @@ typedef struct {
 } Corner;
 
 
-#define EQUIPMENT_GLOW_VARIANT 4 /* a bit number of g_equipment_bits: which of the two lists is used (assumed) */
+#define EQUIPMENT_GLOW_VARIANT 4 /* a bit number of g_ship_parts_shown: which of the two lists is used (assumed) */
 #define GLOW_COLOR 0x2058B0 /* orange */
 
-extern u32 g_equipment_bits MACRO_ADDR;
+extern u32 g_ship_parts_shown MACRO_ADDR;
 extern s32 g_glow_quad_counts[2] __attribute__((sda));
 extern GlowSpot *g_glow_quad_tables[2] __attribute__((sda));
 extern Corner corner_template[4] SDATA(D_001AC050);
@@ -35,7 +36,7 @@ void part_draw_glow_quads(Moby *moby)
     int count;
     int i, j;
     u32 rgb;
-    int variant = (g_equipment_bits >> EQUIPMENT_GLOW_VARIANT) & 1;
+    int variant = (g_ship_parts_shown >> EQUIPMENT_GLOW_VARIANT) & 1;
 
     spots = g_glow_quad_tables[variant];
     count = g_glow_quad_counts[variant];

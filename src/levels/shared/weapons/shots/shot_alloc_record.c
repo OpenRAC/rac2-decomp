@@ -126,8 +126,8 @@ extern unsigned char g_targeted_weapon_index __attribute__((nosda));
 
 typedef struct ProjectileState {
     /* 0x00 */ float last_target[3];
-    /* 0x0C */ void *owner;
-    /* 0x10 */ void *target;
+    /* 0x0C */ Moby *owner;
+    /* 0x10 */ Moby *target;
     /* 0x14 */ float height;
     /* 0x18 */ float speed;
     /* 0x1C */ float yaw;
@@ -162,7 +162,7 @@ char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *colo
         m->in_view = 1;
         m->state = 0;
         m->draw_dist = 255;
-        m->flags |= 0x100;
+        m->flags |= MOBY_OWN_MATRIX;
         s = m->pvars;
         s->sound = -1;
         if ((unsigned)g_shot_record_next_index > 32)

@@ -134,13 +134,13 @@ void moby_update_sound(Moby *moby)
         if ((int)soundSlot->voice.moby != (int)moby) {
             moby->sound_slot = 0xFF;
         } else if (soundSlot->voice.sound != moby->loop_sound ||
-                   (moby->flags & 0x40) != 0 ||
+                   (moby->flags & MOBY_NO_ANIM) != 0 ||
                    (moby->parts_left & 0x8000) != 0) {
             snd_stop_voice(moby->sound_slot);
             moby->sound_slot = 0xFF;
         }
     } else if (moby->loop_sound != 0xFF &&
-               (moby->flags & 0x40) == 0 &&
+               (moby->flags & MOBY_NO_ANIM) == 0 &&
                (moby->parts_left & 0x8000) == 0) {
         moby->sound_slot = (u8)PlayMobySound(moby->loop_sound, 4, moby);
     }

@@ -20,7 +20,7 @@ extern Impact g_impact_queue_l18[];
 extern s32 g_current_game_mode_l18 __attribute__((sda));
 extern s32 g_target_lock_disabled_l18 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
-extern u8 g_contact_hit_flag __attribute__((sda));
+extern u8 g_multiplier_kills __attribute__((sda));
 extern float fade_reduce_value_pal(float);
 extern s32 hero_set_move_state_l18_pal(s32, s32);
 extern void AdjustPlayerHealth_pal(s32);
@@ -62,7 +62,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
         return 0;
     }
     if (entry->damage != 0.0f) {
-        g_contact_hit_flag = 0;
+        g_multiplier_kills = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {

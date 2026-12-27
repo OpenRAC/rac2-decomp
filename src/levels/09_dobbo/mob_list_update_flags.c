@@ -95,8 +95,8 @@ void mob_list_update_flags(void) {
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54)
-            UpdateEquipmentPieces(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
             math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
@@ -434,18 +434,18 @@ void UpdateBeamLinkEmitter(Moby *object)
     case 3:
     case 4:
         break;
-    case 1:
+    case BEAM_EMITTER_IS_CALM:
         if (state->aim.found == 1) {
             state->color = state->on_color;
-            moby_set_state(object, 1, 2);
+            moby_set_state(object, BEAM_EMITTER_WAITS, BEAM_EMITTER_FIGHTS);
         }
         break;
-    case 2:
-        if (state->aim.found != 1 && object->state == 1) {
+    case BEAM_EMITTER_FIGHTS:
+        if (state->aim.found != 1 && object->state == BEAM_EMITTER_WAITS) {
             state->color = state->off_color;
             if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
-            moby_set_state(object, 0, 1);
+            moby_set_state(object, 0, BEAM_EMITTER_IS_CALM);
         }
         break;
     }
@@ -453,14 +453,14 @@ void UpdateBeamLinkEmitter(Moby *object)
     switch (object->state) {
     case 0:
         break;
-    case 1:
+    case BEAM_EMITTER_WAITS:
         if (!state->timer) {
             if (object->next_seq != 1)
                 anim_start_blended(object, 1, 0, 3);
-            moby_set_state(object, 2, -1);
+            moby_set_state(object, BEAM_EMITTER_OPENS, -1);
         }
         break;
-    case 2:
+    case BEAM_EMITTER_OPENS:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             state->timer = state->on_frames;
             if (object->next_seq != 2)
@@ -487,34 +487,34 @@ void UpdateBeamLinkEmitter(Moby *object)
                         DeleteMoby(first);
                 }
             }
-            moby_set_state(object, 3, -1);
+            moby_set_state(object, BEAM_EMITTER_HAS_FIRED, -1);
         }
         break;
-    case 3:
+    case BEAM_EMITTER_HAS_FIRED:
         if (!state->timer) {
             state->timer = state->off_frames;
             if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 3);
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, BEAM_EMITTER_CLOSES, -1);
         }
         break;
-    case 4:
+    case BEAM_EMITTER_CLOSES:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
-            moby_set_state(object, 1, -1);
+            moby_set_state(object, BEAM_EMITTER_WAITS, -1);
         }
         break;
-    case 5:
+    case BEAM_EMITTER_IS_HIT:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             state->color = state->on_color;
             state->timer = state->off_frames;
             if (object->next_seq != 3)
                 anim_start_blended(object, 3, 0, 1);
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, BEAM_EMITTER_CLOSES, -1);
         }
         break;
-    case 6:
+    case BEAM_EMITTER_EXPLODES:
         SetDeathBits(object, 0, 3);
         moby_transform_joint_to_world(object, 6, &direction);
         FastVecSub(&point, &direction, object->position);
@@ -580,7 +580,7 @@ Moby *SpawnBeamLink(void *position, void *direction, Moby *owner, Moby *partner,
             anim_start_blended(moby, 0, 0, 1);
         moby->in_view = 0;
         moby->anim_speed = 0.5f;
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
         moby_set_state(moby, 0, -1);
     }
     return moby;
@@ -699,7 +699,7 @@ int UpdateBeamLinkRecord(unsigned char *object, void *src)
 }
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
-   quad per link, with a per-link scroll offset that advances while level_is_resident_flag_clear() is true. */
+   quad per link, with a per-link scroll offset that advances while game_is_playing() is true. */
 void DrawBeamLinks(Moby *moby)
 {
     Vec4 sphere, midpoint;
@@ -722,7 +722,7 @@ void DrawBeamLinks(Moby *moby)
         big = i * 2;
         small = big + 1;
         fade = g_sound_slot_ptrs[i][0][0x23];
-        if (level_is_resident_flag_clear()) {
+        if (game_is_playing()) {
             g_beam_slot_uv_scroll[i] -= 0.2f;
             if (g_beam_slot_uv_scroll[i] <= -8.0f)
                 g_beam_slot_uv_scroll[i] += 8.0f;

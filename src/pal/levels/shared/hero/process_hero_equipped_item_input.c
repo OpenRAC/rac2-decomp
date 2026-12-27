@@ -16,7 +16,7 @@
 #include "structs/vector.h"
 #include "game/hero.h"
 #include "enums/item_id.h"
-extern u8 g_status_flag_b[0x40] __attribute__((sda));
+extern u8 g_has_sheepinator[0x40] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_button_hold_timer __attribute__((sda));
 extern HeroAttack g_hero_state_params[];
@@ -61,7 +61,7 @@ int ProcessHeroEquippedItemInput_pal(void)
     if ((u32)g_hero.state.control_mode < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)) {
         if (PadPressedWithin(mask, 8, &scratch.input_age)) {
             object = g_hero.items[0].moby;
-            if (object && moby_is_class_71((unsigned char *)object) && !object->state) {
+            if (object && moby_is_wrench((unsigned char *)object) && !object->state) {
                 if ((g_pad_state.held & PAD_R1) ||
                     ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 18)) {
                     if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 18)
@@ -269,7 +269,7 @@ clear_action:
     }
     }
 
-    if (g_hero.state_timer == previous_frame && g_status_flag_b[0x26] && g_frame_counter[3] == 54 &&
+    if (g_hero.state_timer == previous_frame && g_has_sheepinator[0x26] && g_frame_counter[3] == 54 &&
         g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK &&
         (*(u64 *)&g_hero.ledge_ahead_timer & 0xffffffff00000000ULL) == 0) {
         fast_dec_word_timer(&g_button_hold_timer);

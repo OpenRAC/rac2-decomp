@@ -47,9 +47,9 @@ int gadget_screen_update(UiGadgetScreen *menu,int buttons,int *outMode)
  case 3:*outMode=mode;gadget_screen_move_pair(menu,buttons);break;
  case 1:*outMode=mode;gadget_screen_move_column(menu,buttons);break;
  }
- if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values(0,0,1,0,1);
+ if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) color_ping_pong(0,0,1,0,1);
  color=widget_get_colors(&menu->cursor);
- *color=math_ping_pong_blend_values(0x60442d00,0x70fffeed,20,0,0);
+ *color=color_ping_pong(0x60442d00,0x70fffeed,20,0,0);
  widget_set_position((char *)menu+0x0,g_selection_menu_first_widget_x+menu->position[0],g_selection_menu_first_widget_y[0]+menu->position[1],0.0f,0.0f);
  widget_set_position(&menu->inner,g_selection_menu_second_widget_x+menu->position[0],g_selection_menu_second_widget_y[0]+menu->position[1],0.0f,0.0f);
  widget_set_position(&menu->frame,g_selection_menu_third_widget_x+menu->position[0],g_selection_menu_third_widget_y[0]+menu->position[1],0.0f,0.0f);

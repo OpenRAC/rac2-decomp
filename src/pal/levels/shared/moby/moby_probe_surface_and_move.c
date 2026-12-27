@@ -85,7 +85,7 @@ void moby_probe_surface_and_move_l00_pal(Moby *self)
             FastVecAdd(total, total, hit);
             result = &g_collision_hit;
             if ((char *)result->moby != 0
-                && *(short *)(*(char **)((char *)result->moby + 0x24) + 0x46) == 5) {
+                && ((Moby *)result->moby)->pclass->type == 5) {
                 self->state = 9;
                 state->unk_20 = 8;
             }

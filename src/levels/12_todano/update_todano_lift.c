@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -34,7 +35,7 @@ void UpdateTodanoLift(Moby *object)
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (!flag_is_third_pending_set(object)) break;
+        if (!moby_is_switched_on(object)) break;
         if (data->direction)
             target = g_cuboids_l12[data->cuboid_index].position[2];
         else
@@ -42,7 +43,7 @@ void UpdateTodanoLift(Moby *object)
         if (math_fabs(target - object->position[2]) < 2.0f) {
             reference = g_cuboids_l12[data->cuboid_index].position[2];
             if (g_hero.ground_moby == object && g_hero.grounded_frames) {
-                TryClaimNotice(8, 0x279a, 1);
+                TryClaimNotice(8, TEXT_ACTIVATE_ELEVATOR, 1);
                 if (g_pad_state.pressed & PAD_TRIANGLE)
                     data->direction = (data->direction + 1) & 1;
             } else if (data->direction) {

@@ -6,7 +6,7 @@
 #include "game/gameplay.h"
 
 extern u8 *g_moby_list_head_l00 __attribute__((sda));
-extern unsigned char g_hero_override_flag __attribute__((sda));
+extern unsigned char g_has_box_breaker __attribute__((sda));
 typedef struct Kind {
     unsigned char pad00[0x46];
     short type;
@@ -22,7 +22,7 @@ extern int moby_is_ammo(char *object);
 extern int pickup_check_stock_increase(char *value);
 
 /* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
- * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
+ * compared with the limit (2.7, or 10.0 when g_has_box_breaker is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
 void moby_trigger_nearby_response_pal(Moby *object)
@@ -36,7 +36,7 @@ void moby_trigger_nearby_response_pal(Moby *object)
     Kind *kind;
 
     limit = 2.7f;
-    if (g_hero_override_flag != 0)
+    if (g_has_box_breaker != 0)
         limit = 10.0f;
     node = (MobyTriggerNearbyNode *)g_moby_list_head_l00;
     if (node == 0)

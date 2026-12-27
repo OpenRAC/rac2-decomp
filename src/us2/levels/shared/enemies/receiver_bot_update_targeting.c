@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "game/moby.h"
@@ -26,7 +27,7 @@ extern UsageStat g_statistics_table[];
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern CameraSystem g_camera_l18;
 extern int g_target_lock_disabled_l18 __attribute__((sda));
 extern int g_current_map_index_gp SDATA(D_001A79F0);
@@ -77,7 +78,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
             int id = s->aim.moby->oclass;
             s->target_is_bot = id == MOBY_CLASS_RECEIVER_BOT_2 || id == 0xED4 || id == MOBY_CLASS_RECEIVER_BOT;
         }
-        if (!o->command && o->behavior != RECEIVER_BOT_IS_TAKEN && flag_is_third_pending_set(o)) {
+        if (!o->command && o->behavior != RECEIVER_BOT_IS_TAKEN && moby_is_switched_on(o)) {
             o->update_dist = 255;
             level_store_value_pair_us2(0,0);
             moby_apply_pending_speed_limits(o);
@@ -93,7 +94,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
             if (g_frame_counter[0] > g_statistics_table[55].last_time)
                 g_statistics_table[55].last_time = g_frame_counter[0];
             g_statistics_table[55].level_mask = (g_statistics_table[55].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
-            moby_set_flag_bit(o,0);
+            moby_switch(o,0);
             s->take_over_timer = g_receiver_targeting_frames;
             moby_start_or_forward_anim(o,16,0,10.0f);
             g_target_lock_disabled_l18 = 1;
@@ -104,7 +105,7 @@ void receiver_bot_update_targeting_us2(Moby *o) {
     o->hit_slot = MOBY_NO_HIT;
     if (!s->move.ground_material)
         moby_set_state(o, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
-    if (s->dies_with_mission && (g_moby_group_flags[o->mission+(g_current_map_index_gp<<4)] & 0x80))
+    if (s->dies_with_mission && MISSION_IS_DONE_ON(g_current_map_index_gp, o->mission))
         moby_set_state(o, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
     if (s->info.morph == 2) {
         moby_apply_pending_speed_limits(o);

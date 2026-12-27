@@ -162,7 +162,7 @@ void moby_reset_idle_clear_links(Moby *moby) {
     pvars->target_moby->collision = 0;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
-    moby_set_state(moby, 0xD, 4);
+    moby_set_state(moby, DAMOSEL_WALKER_IS_OFF, 4);
     pvars->unk_25C = 0;
     if (pvars->sound != none) {
         snd_stop_voice(pvars->sound);

@@ -48,7 +48,7 @@ void hero_detach_from_object_pal(s32 keep)
     hud_set_slot_contents(35, 0, menu_init_panel_layout_pal, weapon_wheel_update_select_pal, weapon_wheel_draw_pal, 0, 0);
     hud_init_element(3);
     attached = g_hero.vehicle_moby;
-    if (attached) attached->flags &= ~6;
+    if (attached) attached->flags &= ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS);
     g_hero.vehicle_moby = 0;
     hero_clear_tracked_slots();
     restored = g_hero.own_moby;

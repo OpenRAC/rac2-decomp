@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "pvars/enemy_hoverbike.h"
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
@@ -84,34 +86,8 @@ typedef struct { char pad[0x1C4]; s32 m1C4, m1C8, m1CC, m1D0; float m1D4; s32 m1
 #define CLAMP01(x) do { if ((x) > 1.0f) (x) = 1.0f; if ((x) < 0.0f) (x) = 0.0f; } while (0)
 
 extern int g_race_hud_mode;
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-
-static __inline__ int label_y2(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l04, g_race_hud_mode)
+HUD_LABEL_Y_WITH(g_race_hud_mode)
 
 static __inline__ int label_y3(void *handle, float value, float scale, float half, int active)
 {
@@ -142,41 +118,9 @@ static __inline__ int hud_coord(float value, float scale, float half)
         scaled = half;
     return result;
 }
-static __inline__ int hud_coord_a(float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    int copy;
+HUD_SCALE_Y_WITH(g_race_hud_mode)
 
-    if (mode == active)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-static __inline__ int hud_coord_ah(float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    int copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (scaled == half)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-/* FAKEMATCH: label_y plus a second dead mode test (g_race_hud_mode + 1 == active): one more n20 reference, no code */
+/* FAKEMATCH: hud_label_y_with plus a second dead mode test (g_race_hud_mode + 1 == active): one more n20 reference, no code */
 static __inline__ int label_y4(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_race_hud_mode;
@@ -203,9 +147,9 @@ static __inline__ int hud_y3(float value)
     return (int)y;
 }
 #define HC(k) hud_coord((k), D_L04_001B2D44, 0.5f)
-#define HCN(k) hud_coord_a((k), D_L04_001B2D44, 0.5f, n20)
-#define LY2(hd, k) label_y2((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
-#define LY(hd, k) label_y((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
+#define HCN(k) hud_scale_y_with((k), D_L04_001B2D44, 0.5f, n20)
+#define LY2(hd, k) hud_label_y_with((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
+#define LY(hd, k) hud_label_y_with((void *)(hd), (k), D_L04_001B2D44, 0.5f, 1)
 
 /* FAKEMATCH: order hint (owner ruling, 14 November 2026): the marker heading and the -1.0 constant
    are loaded before the heading call's result is copied out of $f0, so local-alloc gives them $f2
@@ -284,7 +228,7 @@ s32 hud_draw_race_ruler_us2(void)
                       (float)(g_screen_width - 0xAF));
         {
             int x, y, len;
-            do { s = GetLocalizedString(0x2E2B); x = g_screen_width / 2; y = label_y((void *)x, 118.0f, g_hud_scale_l04, 0.5f, 1); } while (0); len = strlen(s);
+            do { s = GetLocalizedString(TEXT_HOW_FAST_WAS_THAT); x = g_screen_width / 2; y = hud_label_y_with((void *)x, 118.0f, g_hud_scale_l04, 0.5f, 1); } while (0); len = strlen(s);
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
         if (vars->unk_76C == 0) {
@@ -365,8 +309,8 @@ s32 hud_draw_race_ruler_us2(void)
         gfx_draw_screen_rectangle(0x1A, hud_y3((float)(0x62 - (int)(fa * 74.0f))), 0x26, hud_y3(98.0f), 0xFFFFF0,
                       &vF0);
         }
-        { void *spr = (void *)(u32)image_table_find(g_ui_l04->images, 0x3F); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60442D00, (float)label_y(spr, 10.0f, g_hud_scale_l04, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
-        { void *spr = (void *)(u32)image_table_find(g_ui_l04->images, 0x40); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)label_y(spr, 10.0f, g_hud_scale_l04, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
+        { void *spr = (void *)(u32)image_table_find(g_ui_l04->images, 0x3F); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60442D00, (float)hud_label_y_with(spr, 10.0f, g_hud_scale_l04, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
+        { void *spr = (void *)(u32)image_table_find(g_ui_l04->images, 0x40); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)hud_label_y_with(spr, 10.0f, g_hud_scale_l04, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)image_table_find(g_ui_l04->images, 0x41); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         if (g_current_map_index == LEVEL_BARLOW)
             { void *spr = (void *)(u32)image_table_find(g_ui_l04->images, 0x42); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
@@ -445,8 +389,8 @@ s32 hud_draw_race_ruler_us2(void)
             mcol = FastTweenColor(0x10F0C070, 0x25F0C070, fr);
             {
                 /* FAKEMATCH: set-once copy: sy is read after the top row */
-                int y1 = hud_coord_a(21.0f, g_hud_scale_l04, rh, one3);
-                AppendScreenRectPacket(screen_x, y1, screen_x + 1, hud_coord_a(55.0f, g_hud_scale_l04, rh, one3), mcol, 0);
+                int y1 = hud_scale_y_with(21.0f, g_hud_scale_l04, rh, one3);
+                AppendScreenRectPacket(screen_x, y1, screen_x + 1, hud_scale_y_with(55.0f, g_hud_scale_l04, rh, one3), mcol, 0);
             }
         }
         FastVecSub(&vE0, hp, g_route_frame_origin);
@@ -524,7 +468,7 @@ s32 hud_draw_race_ruler_us2(void)
                         euler_to_matrix(arrow_matrix, &vD0);
                         FastVecScale(arrow_matrix, arrow_matrix, *(float *)(arrow_icon + 0xC));
                         FastVecScale(&arrow_matrix[2], &arrow_matrix[2], *(float *)(arrow_icon + 0xC));
-                        DrawNativeQuads(arrow_icon, (float)OM(racer_vars)->m1CC, (float)label_y(racer_vars, (float)OM(racer_vars)->m1D0, g_hud_scale_l04, half, one2),
+                        DrawNativeQuads(arrow_icon, (float)OM(racer_vars)->m1CC, (float)hud_label_y_with(racer_vars, (float)OM(racer_vars)->m1D0, g_hud_scale_l04, half, one2),
                                       mcol, 0.0f, arrow_matrix);
                     } else {
                         OM(racer_vars)->m1D0 = none;
@@ -536,7 +480,7 @@ s32 hud_draw_race_ruler_us2(void)
                     }
                     GetAnimationPathPoint(psy, psy2, racer_vars->anim_id, racer_vars->anim_frame, racer_vars->pad_1C4, &racer_vars->pad_1C4[4],
                                       vars);
-                    AppendScreenRectPacket(screen_x - 2, hud_coord_a((float)(screen_y - 1), g_hud_scale_l04, half, one2), screen_x + 2, hud_coord_a((float)(screen_y + 3), g_hud_scale_l04, half, one2),
+                    AppendScreenRectPacket(screen_x - 2, hud_scale_y_with((float)(screen_y - 1), g_hud_scale_l04, half, one2), screen_x + 2, hud_scale_y_with((float)(screen_y + 3), g_hud_scale_l04, half, one2),
                                   0x600040E4, 0);
                 }
             }
@@ -562,7 +506,7 @@ s32 hud_draw_race_ruler_us2(void)
         euler_to_matrix(m, &vD0);
         FastVecScale(m, m, *(float *)(arrow_icon + 0xC));
         FastVecScale(m2, m2, *(float *)(arrow_icon + 0xC));
-        DrawNativeQuads(arrow_icon, (float)*(s32 *)(&vars->unk_49C), (float)label_y(arrow_icon, (float)*(s32 *)(&vars->unk_4A0), g_hud_scale_l04, 0.5f, 1), 0x8000A6E4, 0.0f, m);
+        DrawNativeQuads(arrow_icon, (float)*(s32 *)(&vars->unk_49C), (float)hud_scale_y((float)*(s32 *)(&vars->unk_4A0)), 0x8000A6E4, 0.0f, m);
         GetAnimationPathPoint(psy, psy2, vars->anim_id, vars->anim_frame, player_path, player_segment, vars);
         AppendScreenRectPacket(screen_x, HC((float)screen_y), screen_x + 4, HC((float)(screen_y + 4)), 0x8000A6E4, 0);
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

@@ -533,7 +533,7 @@ s32 SetHeroMoveState_pal(s32 action, s32 animate) {
                 selected_14 = g_hero.state.prev == HERO_STATE_HIGH_JUMP && g_hero.state.prev_timer < 35 ? 14 : 9;
                 set_hero_animation_pal(HERO_ANIM_WRENCH_SLAM, 4, (f32)selected_14);
                 animation_14 = hero_get_slot_object(0);
-                if (moby_is_class_71(animation_14)) anim_start_blended_pal((u8 *)animation_14, 10, 4, selected_14 + 2);
+                if (moby_is_wrench(animation_14)) anim_start_blended_pal((u8 *)animation_14, 10, 4, selected_14 + 2);
             }
             break;
         case HERO_STATE_WRENCH_THROW:
@@ -596,7 +596,7 @@ s32 SetHeroMoveState_pal(s32 action, s32 animate) {
             current /= 2;
             set_hero_animation_pal(mode + HERO_ANIM_WRENCH_COMBO, current, (f32)selected_13);
             animation_13 = hero_get_slot_object(0);
-            if (moby_is_class_71(animation_13)) anim_start_blended_pal((u8 *)animation_13, mode + 3, current, selected_13);
+            if (moby_is_wrench(animation_13)) anim_start_blended_pal((u8 *)animation_13, mode + 3, current, selected_13);
         }
         break;
         case HERO_STATE_GLOVE_THROW:
@@ -621,7 +621,7 @@ s32 SetHeroMoveState_pal(s32 action, s32 animate) {
             still = kind == 0;
             set_hero_animation_pal(kind + HERO_ANIM_WRENCH_COMBO, still, 4.0f);
             object = hero_get_slot_object(0);
-            if (moby_is_class_71(object)) anim_start_blended_pal((u8 *)object, kind + 0xC, still, 4);
+            if (moby_is_wrench(object)) anim_start_blended_pal((u8 *)object, kind + 0xC, still, 4);
         }
         break;
     case 0x77:

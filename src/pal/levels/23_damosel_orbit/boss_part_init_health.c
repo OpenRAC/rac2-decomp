@@ -36,12 +36,12 @@ void boss_part_init_health_pal(Moby *moby) {
     if (state == 0) {
         moby->draw_dist = 0xFF;
         moby->update_dist = 0xFF;
-        moby->flags = moby->flags | 0x100;
+        moby->flags = moby->flags | MOBY_OWN_MATRIX;
         vars->info.health = 2000.0f;
         vars->info.max_health = 2000;
         moby->parts_left = 0x3FF;
         moby_set_state(moby, 1, 0);
-        moby->flags = moby->flags | 0x4000;
+        moby->flags = moby->flags | MOBY_TAKES_HITS;
     } else if (state == 1) {
         float t = g_mothership_max_health;
 

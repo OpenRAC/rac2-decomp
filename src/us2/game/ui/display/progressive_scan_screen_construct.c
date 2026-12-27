@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui_us2.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
@@ -162,18 +163,18 @@ void sound_screen_draw_us2(UiSoundScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_sound_screen_text_pair;
     format = g_str_sound_screen_format;
-    first = GetLocalizedString(0x2DA5);
+    first = GetLocalizedString(TEXT_ITALIAN);
     sprintf(buffer, format, first);
     text_draw_right_aligned_medium(0x100, 0x91, color, buffer, -1);
     bar_draw(&object->first_bar);
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
-    middle = GetLocalizedString(0x2DA6);
+    middle = GetLocalizedString(TEXT_TOGGLE_HELPDESK_MESSAGES_ON_AND_OFF);
     sprintf(buffer, format, middle);
     text_draw_right_aligned_medium(0x100, 0xBE, color, buffer, -1);
     bar_draw(&object->second_bar);
     color = object->selected == 2 ? (int)0x80D0D0D0 : 0x70808080;
     format2 = g_str_menu_option_format_l00;
-    last = GetLocalizedString(0x2DA7);
+    last = GetLocalizedString(TEXT_SAVE_YOUR_PROGRESS);
     second = GetLocalizedString(pair.ids[*(int *)0x1A7BA0 != 0]);
     sprintf(buffer, format2, last, second);
     text_draw_centered_medium(0x100, 0xE1, color, buffer, -1);

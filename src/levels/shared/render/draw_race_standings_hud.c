@@ -1,4 +1,7 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
+#include "pvars/hoverbike_racer.h"
 #include "globals/race_challenge_entry.h"
 #include "structs/ui.h"
 #include "globals/view_params.h"
@@ -13,8 +16,8 @@
 #include "globals/water_camera.h"
 /* DrawRaceStandingsHud (the race HUD: lap panels, record time and the ranking list) needs -G8,
  * so it has a unit of its own.
- * label_y and hud_coord are the HUD rounding helpers with dead display-mode tests (allowed by
- * owner ruling). The ranking list's 175 row passes the colour as label_y's handle (an int cast
+ * hud_label_y_with and hud_scale_y are the HUD rounding helpers with dead display-mode tests (allowed by
+ * owner ruling). The ranking list's 175 row passes the colour as hud_label_y_with's handle (an int cast
  * to (void *), allowed by owner ruling) and `one`, a local holding 1, as `active` (allowed by
  * owner ruling); a literal 1 there is shared by cse with the later g_race_status_message_phase == 1 test.
  * `half` holds the 0.5f rounding offset per row, so loop.c does not hoist it. */
@@ -33,7 +36,7 @@ extern f32 g_hud_bottom_scroll_pos __attribute__((sda));
 extern f32 g_hud_scale_l04;
 extern s32 g_race_time_ticks;
 extern s32 g_screen_width, g_is_pal_video;
-extern u8 g_extras_unlocked_flag;
+extern u8 g_challenge_mode_count;
 extern UiState *g_ui_l04;
 extern ViewParams g_view_params_l04;
 extern RaceChallengeEntry g_race_challenge_table[] NOT_SDA;
@@ -45,49 +48,17 @@ extern char g_str_race_time_format[] NOT_SDA, g_str_race_time_format_alt[] NOT_S
 extern s32 sprintf(char *, char *, ...);
 
 extern int g_race_hud_mode;
-/* Returns value * scale + half truncated to a whole screen coordinate. The other arguments and
-   the HUD mode only feed tests that do not change the result. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
+HUD_SCALE_Y(g_hud_scale_l04, g_race_hud_mode)
+HUD_LABEL_Y(g_hud_scale_l04, g_race_hud_mode)
+HUD_LABEL_Y_WITH(g_race_hud_mode)
 
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-
-/* Returns value * scale + half truncated to a whole screen coordinate; the HUD mode tests do not
-   change the result. */
-static __inline__ int hud_coord(float value, float scale, float half)
-{
-    int mode = g_race_hud_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    int copy;
-
-    if (mode == 1)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y_WITH(g_race_hud_mode)
 
 /* Draws the race screen: the lap panel, the record time, and the list of racer ranks with their times. */
 s32 DrawRaceStandingsHud(void) {
     char text[64];
     Moby *object = g_race_controller;
-    u8 *state = object->pvars;
+    HoverbikeRacerVars *state = object->pvars;
     s32 row = 0, bottom, ahead, playerSeen = 0;
     s32 rank, time, y, lap, flag;
     Moby *racer;
@@ -100,7 +71,7 @@ s32 DrawRaceStandingsHud(void) {
     f32 half;
     s32 one;
     if (g_race_extra_ticks < 10) g_hud_racer_ahead_flag = 0;
-    if (*(s32 *)(state + 0x320) >= 10) {
+    if (state->unk_320 >= 10) {
         if (g_race_extra_ticks < 601) {
             g_hud_top_scroll_pos = 0;
             g_hud_bottom_scroll_pos = 0;
@@ -128,24 +99,24 @@ tick:
     angle = 0.56217057f;
     g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
     UpdateViewContext();
-    flag = *(s32 *)(state + 0x320);
+    flag = state->unk_320;
     if (flag == 1) {
         lap = race_get_course_win_count(g_current_race_index);
         if (lap > 2) lap = 2;
         sprite = image_table_find(g_ui_l04->images, 0x39);
-        gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
+        gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)hud_scale_y(194.0f), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
         sprite = image_table_find(g_ui_l04->images, 0x38);
-        gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
-        { char *str_ = GetLocalizedString(0x2F93); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 32.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(str_); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, len_); }
+        gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)hud_scale_y(194.0f), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
+        { char *str_ = GetLocalizedString(TEXT_CONGRATULATIONS_2F93); int x_ = g_screen_width / 2; int row_ = hud_label_y((void *)x_, 32.0f); int len_ = strlen(str_); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, len_); }
         if (g_race_hud_message_timer > 0) {
-            { int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_hud_scale_l04, 0.5f, 1); char *str_ = GetLocalizedString(0x1233); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, -1); }
+            { int x_ = g_screen_width / 2; int row_ = hud_label_y((void *)x_, 65.0f); char *str_ = GetLocalizedString(TEXT_YOU_GOT_A_SKILL_POINT); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, -1); }
             g_race_hud_message_timer--;
         } else if (g_race_challenge_table[g_current_race_index].rewards[lap - 1]) {
             s32 recordTime;
-            char *recordFormat = GetLocalizedString(0x2FC6);
+            char *recordFormat = GetLocalizedString(TEXT_YOU_WON_BOLTS);
             recordTime = g_race_challenge_table[g_current_race_index].rewards[lap - 1];
-            if (g_extras_unlocked_flag) recordTime *= 10;
-            { int n_ = sprintf(text, recordFormat, recordTime); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
+            if (g_challenge_mode_count) recordTime *= 10;
+            { int n_ = sprintf(text, recordFormat, recordTime); int x_ = g_screen_width / 2; int row_ = hud_label_y((void *)x_, 65.0f); int len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
         }
     }
     bottom = 315 - (s32)g_hud_bottom_scroll_pos;
@@ -155,16 +126,16 @@ tick:
     fbottom = (f32)bottom;
     alpha = (1.0f - (315.0f - fbottom) * 0.006329114f) * 0.72f + 0.08f;
     sprite = image_table_find(g_ui_l04->images, 0x47);
-    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)hud_scale_y(196.0f), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
     sprite = image_table_find(g_ui_l04->images, 0x46);
-    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_hud_scale_l04, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
-    { int x_, row_, len_; sprintf(text, g_str_race_label_format, GetLocalizedString(0x2F7F),
-        GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0x2F80));
-      x_ = g_screen_width / 2; row_ = label_y((void *)x_, 106.0f, g_hud_scale_l04, 0.5f, 1); len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
-    { int row_ = hud_coord(fbottom, g_hud_scale_l04, 0.5f); char *str_ = GetLocalizedString(0x2F42); text_draw_medium(339, row_, 0x80F0F0F0ULL, str_, -1); }
+    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)hud_scale_y(196.0f), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
+    { int x_, row_, len_; sprintf(text, g_str_race_label_format, GetLocalizedString(TEXT_YOU_GOT),
+        GetLocalizedString(g_race_rank_string_ids[state->unk_320 - 1]), GetLocalizedString(TEXT_PLACE));
+      x_ = g_screen_width / 2; row_ = hud_label_y((void *)x_, 106.0f); len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
+    { int row_ = hud_scale_y(fbottom); char *str_ = GetLocalizedString(TEXT_EXIT_2F42); text_draw_medium(339, row_, 0x80F0F0F0ULL, str_, -1); }
     y = 138;
     ahead = 0;
-    racer = *(u8 **)(state + 0x39C);
+    racer = state->first_racer;
     g_hud_racer_ahead_flag = flag;
     while (racer) {
         s32 scroll = (s32)g_hud_top_scroll_pos - 138;
@@ -175,17 +146,17 @@ tick:
         y = row * 15 - scroll;
         if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             if (y <= 138) { y = 138; g_hud_top_scroll_stopped = 1; }
-            rank = *(s32 *)(state + 0x320);
+            rank = state->unk_320;
             time = g_race_time_ticks;
             playerSeen = 1;
-            racer = *(u8 **)(state + 0x3A0);
+            racer = state->next_racer;
         } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
-            u8 *rs = racer->pvars;
-            rank = *(u8 *)(rs + 0xA2);
-            time = *(s32 *)(rs + 0x1A0);
-            racer = *(u8 **)(rs + 0x1A4);
+            HoverbikeRacerVars *rs = racer->pvars;
+            rank = *(u8 *)((u8 *)rs + 0xA2);
+            time = rs->last_route_cuboid;
+            racer = rs->shortcut_moby;
             if (rank > 10) continue;
-            if (*(s32 *)(state + 0x320) < rank) {
+            if (state->unk_320 < rank) {
                 s32 projected = g_race_time_ticks + g_race_extra_ticks;
                 if (projected < time) { g_hud_racer_ahead_flag = 0; ahead++; }
                 if (time == projected) PlayMobySound(22, 17, object);
@@ -193,48 +164,48 @@ tick:
         }
         if (y < 128) { if (rank <= 10) row++; continue; }
         if (y > bottom - 10) continue;
-        if (rank == *(s32 *)(state + 0x320)) { color2 = 0x8000C0C0; color1 = 0x8000C0C0; }
+        if (rank == state->unk_320) { color2 = 0x8000C0C0; color1 = 0x8000C0C0; }
         else { color2 = 0x80F0F0F0; color1 = 0xF0F0F0; }
         if (y < 138) {
             color = FastTweenColor(color1, color2, ((f32)y - 128.0f) * fade);
         }
-        else if (*(s32 *)(state + 0x320) < rank && bottom - y <= 20)
+        else if (state->unk_320 < rank && bottom - y <= 20)
         {
             color = FastTweenColor(color1, color2, (f32)(bottom - y - 10) * fade);
         }
         else { color = color2; }
         fy = (f32)y;
-        sprintf(text, g_str_race_rank_format, GetLocalizedString(g_race_rank_string_ids[rank - 1]), GetLocalizedString(0x2F81));
+        sprintf(text, g_str_race_rank_format, GetLocalizedString(g_race_rank_string_ids[rank - 1]), GetLocalizedString(TEXT_PLACE_2F81));
         half = 0.5f;
-        text_draw_centered_medium(175, label_y((void *)color, fy, g_hud_scale_l04, half, one), (s64)color, text, -1);
+        text_draw_centered_medium(175, hud_label_y_with((void *)color, fy, g_hud_scale_l04, half, one), (s64)color, text, -1);
         if (ahead > 0) {
-            if (g_race_status_message_phase == 3 || ahead >= 2) sprintf(text, g_str_race_message_format_a, GetLocalizedString(0x2FB0));
-            else if (g_race_status_message_phase == 2) sprintf(text, g_str_race_message_format_b, GetLocalizedString(0x2FB0));
-            else if (g_race_status_message_phase == 1) sprintf(text, g_str_race_message_format_c, GetLocalizedString(0x2FB0));
-            else sprintf(text, g_str_race_message_format_d, GetLocalizedString(0x2FB0));
+            if (g_race_status_message_phase == 3 || ahead >= 2) sprintf(text, g_str_race_message_format_a, GetLocalizedString(TEXT_RUNNING));
+            else if (g_race_status_message_phase == 2) sprintf(text, g_str_race_message_format_b, GetLocalizedString(TEXT_RUNNING));
+            else if (g_race_status_message_phase == 1) sprintf(text, g_str_race_message_format_c, GetLocalizedString(TEXT_RUNNING));
+            else sprintf(text, g_str_race_message_format_d, GetLocalizedString(TEXT_RUNNING));
         } else {
             if (time / 60 % 60 < 10)
-                sprintf(text, g_str_race_time_format, GetLocalizedString(0x2F83), time / 216000, time / 3600 % 60, time / 60 % 60, time / 6 % 10);
+                sprintf(text, g_str_race_time_format, GetLocalizedString(TEXT_TIME), time / 216000, time / 3600 % 60, time / 60 % 60, time / 6 % 10);
             else
-                sprintf(text, g_str_race_time_format_alt, GetLocalizedString(0x2F83), time / 216000, time / 3600 % 60, time / 60 % 60, time / 6 % 10);
+                sprintf(text, g_str_race_time_format_alt, GetLocalizedString(TEXT_TIME), time / 216000, time / 3600 % 60, time / 60 % 60, time / 6 % 10);
         }
         half = 0.5f;
-        text_draw_medium(220, hud_coord(fy, g_hud_scale_l04, half), (s64)color, text, -1); row++;
+        text_draw_medium(220, hud_scale_y(fy), (s64)color, text, -1); row++;
         if (row >= 10) break;
     }
-    if (*(s32 *)(state + 0x320) > 10 && !g_hud_top_scroll_stopped && !playerSeen) {
-        sprintf(text, g_str_race_rank_format, GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0x2F81));
+    if (state->unk_320 > 10 && !g_hud_top_scroll_stopped && !playerSeen) {
+        sprintf(text, g_str_race_rank_format, GetLocalizedString(g_race_rank_string_ids[state->unk_320 - 1]), GetLocalizedString(TEXT_PLACE_2F81));
         y += 15;
-        { int row_ = hud_coord((f32)y, g_hud_scale_l04, 0.5f); text_draw_centered_medium(175, row_, 0x8000C0C0ULL, text, -1); }
+        { int row_ = hud_scale_y((f32)y); text_draw_centered_medium(175, row_, 0x8000C0C0ULL, text, -1); }
         if (g_race_time_ticks / 60 % 60 < 10)
-            sprintf(text, g_str_race_time_format, GetLocalizedString(0x2F83), g_race_time_ticks / 216000, g_race_time_ticks / 3600 % 60, g_race_time_ticks / 60 % 60, g_race_time_ticks / 6 % 10);
+            sprintf(text, g_str_race_time_format, GetLocalizedString(TEXT_TIME), g_race_time_ticks / 216000, g_race_time_ticks / 3600 % 60, g_race_time_ticks / 60 % 60, g_race_time_ticks / 6 % 10);
         else
-            sprintf(text, g_str_race_time_format_alt, GetLocalizedString(0x2F83), g_race_time_ticks / 216000, g_race_time_ticks / 3600 % 60, g_race_time_ticks / 60 % 60, g_race_time_ticks / 6 % 10);
-        { int row_ = hud_coord((f32)y, g_hud_scale_l04, 0.5f); text_draw_medium(220, row_, 0x8000C0C0ULL, text, -1); }
+            sprintf(text, g_str_race_time_format_alt, GetLocalizedString(TEXT_TIME), g_race_time_ticks / 216000, g_race_time_ticks / 3600 % 60, g_race_time_ticks / 60 % 60, g_race_time_ticks / 6 % 10);
+        { int row_ = hud_scale_y((f32)y); text_draw_medium(220, row_, 0x8000C0C0ULL, text, -1); }
     }
     if (object->state != 3) {
         f32 angle;
-        angle = *(f32 *)(state + 0x28C) * DEG_PER_SEC(30);
+        angle = state->unk_28C * DEG_PER_SEC(30);
         g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
         UpdateViewContext();
     }

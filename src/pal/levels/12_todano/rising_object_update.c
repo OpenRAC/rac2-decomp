@@ -14,7 +14,7 @@
 void rising_object_update_pal(Moby *object) {
     switch (object->state) {
     case 0:
-        if (flag_is_third_pending_set(object) != 0)
+        if (moby_is_switched_on(object) != 0)
             moby_set_state(object, 1, -1);
         break;
     case 1:

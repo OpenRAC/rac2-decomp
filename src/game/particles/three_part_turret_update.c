@@ -59,7 +59,7 @@ void three_part_turret_update(Moby *moby)
     three_part_turret_init_update(moby);
     switch (moby->behavior /* 0x95: the behavior */) {
     case TURRET_BEHAVIOR_WAIT:
-        if (flag_set_second_pending(moby)) {
+        if (moby_enters_behavior(moby)) {
             moby_set_controller_speed_limits(moby, WALK_SPEEDS);
         }
         if ((vars->hero_zone == HERO_NEAR) && vars->may_attack) {
@@ -82,7 +82,7 @@ void three_part_turret_update(Moby *moby)
         }
         break;
     case TURRET_BEHAVIOR_HOVER:
-        if (flag_set_second_pending(moby)) {
+        if (moby_enters_behavior(moby)) {
             moby_set_controller_speed_limits(moby, WALK_SPEEDS);
         }
         if ((vars->hero_zone == HERO_NEAR) && vars->may_attack) {
@@ -99,7 +99,7 @@ void three_part_turret_update(Moby *moby)
         }
         break;
     case TURRET_BEHAVIOR_REST:
-        if (flag_set_second_pending(moby)) {
+        if (moby_enters_behavior(moby)) {
             moby_set_controller_speed_limits(moby, WALK_SPEEDS);
         }
         if ((vars->hero_zone == HERO_NEAR) && vars->may_attack) {
@@ -115,7 +115,7 @@ void three_part_turret_update(Moby *moby)
         }
         break;
     case TURRET_BEHAVIOR_ATTACK:
-        if (flag_set_second_pending(moby)) {
+        if (moby_enters_behavior(moby)) {
             moby_set_controller_speed_limits(moby, RUN_SPEEDS);
         }
         if ((vars->hero_zone != HERO_FAR) && (vars->hero_zone != HERO_NEAR)) {

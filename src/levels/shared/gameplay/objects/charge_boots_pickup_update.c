@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -14,7 +15,7 @@
 #include "game/gameplay.h"
 #include "game/weapons.h"
 
-extern unsigned char g_action_flag __attribute__((sda));
+extern unsigned char g_has_charge_boots __attribute__((sda));
 
 /* two-state update on a record: state 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-object field is non-zero, or plays a mode/value pair plus a call; state 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-object field */
 /* Updates the Charge Boots pickup (moby class 3696): when Ratchet walks up to it, the pickup sound plays and it is collected. */
@@ -26,7 +27,7 @@ void charge_boots_pickup_update(Moby *arg)
     switch (state) {
     case 0:
         arg->update_dist = 255;
-        if (g_action_flag != 0 && object->message != 0) {
+        if (g_has_charge_boots != 0 && object->message != 0) {
             DeleteMoby((char *)object->message);
             DeleteMoby(arg);
             return;
@@ -39,8 +40,8 @@ void charge_boots_pickup_update(Moby *arg)
         glow_ring_effect_update(arg);
         if (vec_distance_xy(arg->position, g_hero.motion.pos) < 2.0f) {
             if (math_fabs(arg->position[2] - g_hero.motion.pos[2]) < 2.0f) {
-                msg_box_show_short_text_id(4658, -1);
-                help_unlock_entry(54);
+                msg_box_show_short_text_id(TEXT_YOU_GOT_THE_CHARGE_BOOTS, -1);
+                give_item(54);
                 moby_handle_request_slot_state(54);
                 if (object->message != 0) {
                     DeleteMoby((char *)object->message);

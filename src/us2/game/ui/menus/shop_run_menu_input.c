@@ -32,7 +32,7 @@ extern unsigned short g_shop_bolts_level_alt __attribute__((sda)), g_shop_saved_
 extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern ShopCloseTable g_shop_close_table;
 extern HeroMobyDefault g_hero_moby_default;
-extern int g_equipment_bits;
+extern int g_ship_parts_shown;
 extern unsigned short g_hero_texture_bits;
 extern void tex_load_level_pack_us2(int);
 extern void msg_box_panel_init_short_us2(int, int);
@@ -59,19 +59,19 @@ void shop_close_sub_menu_us2(void)
     g_shop_color_g = 96;
     g_shop_color_b = 85;
     if (g_vendor_menu_state.mode == 3) {
-        if (g_shop_bolts_level_override) g_player_bolts.level = g_shop_bolts_level_alt; else g_player_bolts.level = g_shop_saved_bolts_level;
-        tex_load_level_pack_us2(g_player_bolts.level);
+        if (g_shop_bolts_level_override) g_player_bolts.armor = g_shop_bolts_level_alt; else g_player_bolts.armor = g_shop_saved_bolts_level;
+        tex_load_level_pack_us2(g_player_bolts.armor);
         table = g_shop_close_table;
-        if (g_shop_bolts_level_override) msg_box_panel_init_short_us2(GetLocalizedString(table.texts[g_player_bolts.level]), -1);
+        if (g_shop_bolts_level_override) msg_box_panel_init_short_us2(GetLocalizedString(table.texts[g_player_bolts.armor]), -1);
     }
     if (g_vendor_menu_state.mode == 2) {
-        if (g_hero_moby_default.format != g_equipment_bits) {
+        if (g_hero_moby_default.format != g_ship_parts_shown) {
             Moby *m;
-            load_disc_table_entry_for_draw(g_equipment_bits & 3);
+            load_disc_table_entry_for_draw(g_ship_parts_shown & 3);
             m = g_hero_moby_default.object;
             if (m && m->collision) m->collision = *(int *)(*(char **)((char *)m + 0x24) + 0x10);
         }
         if (g_hero_moby_default.audio != (g_hero_texture_bits & 31)) LoadDiscTableTexture(g_hero_texture_bits & 31);
-        SpawnEquipmentPieces(0);
+        ship_spawn_parts(0);
     }
 }

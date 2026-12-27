@@ -10,7 +10,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-extern u8 g_level_progress_flags[] MACRO_ADDR;
+extern u8 g_platinum_bolts[] MACRO_ADDR;
 extern int g_current_map_index_word;
 extern float g_collectible_spin_x __attribute__((sda));
 extern float g_collectible_spin_y __attribute__((sda));
@@ -25,7 +25,7 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
     Moby *moby;
     SpinningCollectibleVars *vars;
     Moby *listed;
-    u8 *collected = g_level_progress_flags;
+    u8 *collected = g_platinum_bolts;
 
     if (kind >= 4 || collected[kind + (g_current_map_index_word << 2)] != 0)
         return 0;

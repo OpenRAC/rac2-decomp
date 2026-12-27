@@ -66,7 +66,7 @@
 #define ALIGN64(address) ((char *)(((int)(address) + 0x3F) & 0xFFFFFFC0))
 /* The part of the level file at the offset with this name. */
 #define PART(name) ((char *)file + file->name)
-#define SAVE_CELL(uid) g_moby_nibble_table[((uid) >> 1) + (g_current_map_index << 10)]
+#define SAVE_CELL(uid) D_0019B4A8[((uid) >> 1) + (g_current_map_index << 10)]
 
 typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } SoundInstance;
 typedef struct {
@@ -183,7 +183,7 @@ extern int g_tfrag_count MACRO_ADDR;
 typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } TfragInstance;   /* 0x40 */
 extern char *g_tfrag_render_data MACRO_ADDR;
 extern SubtitleState g_subtitle_state_l00;
-extern unsigned char g_option_toggle_b[] MACRO_ADDR; extern LevelTextEntry *g_subtitle_entries_l00 MACRO_ADDR;
+extern unsigned char g_vibration_option[] MACRO_ADDR; extern LevelTextEntry *g_subtitle_entries_l00 MACRO_ADDR;
 extern int g_tie_count MACRO_ADDR;
 extern TieInstance *g_tie_table_l00 MACRO_ADDR;
 extern TieInstance *g_tie_table_end MACRO_ADDR;
@@ -214,8 +214,8 @@ extern Moby *g_moby_pool_last_l00 MACRO_ADDR;
 extern char *g_moby_memory_end_l00 MACRO_ADDR;
 extern short g_moby_index_table[];
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_moby_group_flags[];
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_saved_mission_flags[];
+extern unsigned char g_moby_kill_counts[];
 extern CheckpointState g_level_checkpoint_l00;
 extern unsigned char g_mission_flags_l00[] MACRO_ADDR;
 extern int g_moby_group_lists_l00[];
@@ -235,7 +235,7 @@ extern short g_moby_index_list_head NOT_SDA;
 extern short g_homing_moby_index_list MACRO_ADDR;
 extern short g_decoy_moby_index_list_l00 MACRO_ADDR;
 extern short g_dark_sheep_moby_index_list_l00 MACRO_ADDR;
-extern int g_equipment_pieces_l00[];
+extern int g_ship_parts_l00[];
 extern int g_level_frame_count_l00 MACRO_ADDR;
 extern Moby *g_nanotech_ball_moby MACRO_ADDR;
 extern int g_render_state_word MACRO_ADDR;
@@ -419,9 +419,9 @@ char *LoadLevelData(int reload)
     }
     g_level_memory_l00.help_texts = (s32)heap;
 
-    /* The help texts of the current language (g_option_toggle_b[2]). */
+    /* The help texts of the current language (g_vibration_option[2]). */
     if (file->help_texts[0]) {
-        int lang = g_option_toggle_b[2] * 4;
+        int lang = g_vibration_option[2] * 4;
         char *section = (char *)file + *(int *)((char *)file + lang + 16);
         int size;
         int i;
@@ -795,7 +795,7 @@ char *LoadLevelData(int reload)
     g_level_memory_l00.mobys = (s32)heap;
     {
         char *p = PART(mobys);
-        int group_flags = (int)g_moby_group_flags;
+        int group_flags = (int)g_saved_mission_flags;
         int n2;
         int count = 0;
         int n;
@@ -979,7 +979,7 @@ char *LoadLevelData(int reload)
             g_moby_spare_start_l00 = tail;
             moby_init_instance(tail, 0);
             heap += total;
-            tail->state = 0xFD;
+            tail->state = MOBY_DELETED;
             g_moby_pool_end_l00 = g_moby_spare_start_l00 + 1;
             g_moby_pool_end_l00->state = 0xFF;
             g_moby_memory_end_l00 = heap;
@@ -1357,7 +1357,7 @@ char *LoadLevelData(int reload)
     if (g_current_map_index >= 0) {
         g_hero_moby_default.object = 0;
         if (0.0f < start_pos[0]) {
-            Moby *m = CreateMoby(0xD54);
+            Moby *m = CreateMoby(MOBY_CLASS_PLAYER_SHIP);
 
             m->position[0] = start_pos[0];
             m->position[1] = start_pos[1];
@@ -1637,7 +1637,7 @@ char *LoadLevelData(int reload)
         int i;
 
         for (i = 0x13; i >= 0; i--)
-            g_equipment_pieces_l00[i] = 0;
+            g_ship_parts_l00[i] = 0;
     }
     g_level_frame_count_l00 = 0;
     g_nanotech_ball_moby = 0;

@@ -98,7 +98,7 @@ grounded:
     object->command = 0;
     state->aim_target = state->far_record;
     state->attack_distance = state->range;
-    moby_set_state(object,1,3);
+    moby_set_state(object,1,SWAMP_BEAST_IS_ON_LAND);
     if (object->next_seq != 0) anim_start_blended_pal(object,0,0,2);
 next:
     if (state->patrol_index != -1) {
@@ -106,7 +106,7 @@ next:
         state->move.area_path = state->chase_path;
         state->aim_target = state->near_record;
         state->attack_distance = state->range;
-        moby_set_state(object,6,3);
+        moby_set_state(object,6,SWAMP_BEAST_IS_ON_LAND);
     }
     qcopy(((state->home)), object->position);
     hit_relay_create(object,object->position,5,0.2f,2.0f);

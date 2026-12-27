@@ -66,7 +66,7 @@ void todano_creature_update_pal(Moby *moby) {
         vars->route_end = path_build_route_nodes(moby, vars->unk_510, vars->route_nodes, 32);
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, TOURIST_IS_GONE, 0);
         if (moby->next_seq)anim_start_blended_pal(moby, 0, 0, 0);
         g_tourist_wait_counter = 0;
     }
@@ -75,5 +75,5 @@ void todano_creature_update_pal(Moby *moby) {
         moby->shadow_range = 22;
     }
     moby_apply_damage_to_object_pal(moby, &vars->reaction, 0);
-    if (moby->state != 8 && moby->state != 1)gfx_add_draw_callback_third(gfx_add_two_glow_sprites, moby);
+    if (moby->state != TOURIST_EXPLODES && moby->state != TOURIST_IS_GONE)gfx_add_draw_callback_third(gfx_add_two_glow_sprites, moby);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -31,7 +32,7 @@ extern Moby *g_moby_pool_start_l17 __attribute__((sda));
    delay slot. */
 extern s32 g_current_map_index MACRO_ADDR;
 /* Per-level save nibbles, 0x400 bytes a level, two object ids a byte. */
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 /* Per-level object flags, 16 bytes a level. */
 
 /* Paths: a count, then 16-byte points from 0x10. */
@@ -50,7 +51,7 @@ typedef struct {
 /* Pulses the object's colour. While the player block's target is this object it shows
    the lit colour and sets the player's status and speed; the first time (group set, id
    not collected, save nibble still zero) it also hands its group to cam_lock_entry,
-   counts the id in its save nibble and passes the linked record to moby_set_flag_bit.
+   counts the id in its save nibble and passes the linked record to moby_switch.
    With the player inside its cuboid in mode 0x82 it calls hero_set_move_state_l13_pal(6, 1). */
 void target_pad_update_pal(Moby *obj)
 {
@@ -67,17 +68,17 @@ void target_pad_update_pal(Moby *obj)
         shade = 32;
     switch (obj->state) {
     case 0:
-        if (flag_set_first_pending(obj))
+        if (moby_enters_state(obj))
             obj->flags |= MOBY_GLOWS;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        flag_set_first_pending(obj);
+        moby_enters_state(obj);
         if (g_hero.ground_moby == obj) {
             if (pad_vars->group != -1) {
                 id = (u16)obj->uid;
                 if (!g_level_checkpoint_l17.mobys.gone[(s16)id]) {
-                    nibble = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+                    nibble = KILL_COUNT_BYTE(id);
                     nibble = ((id & 1) ? nibble >> 4 : nibble) & 7;
                     if (!nibble) {
                         u16 slot;
@@ -85,16 +86,16 @@ void target_pad_update_pal(Moby *obj)
                         cam_lock_entry(pad_vars->group);
                         slot = (u16)obj->uid;
                         if (slot & 1) {
-                            counter = g_moby_nibble_table + (((s16)slot >> 1) + (g_current_map_index << 10));
+                            counter = &KILL_COUNT_BYTE(slot);
                             if (((*counter >> 4) & 7) != 7)
                                 *counter += 16;
                         } else {
-                            counter = g_moby_nibble_table + (((s16)slot >> 1) + (g_current_map_index << 10));
+                            counter = &KILL_COUNT_BYTE(slot);
                             if ((*counter & 7) != 7)
                                 *counter += 1;
                         }
                         if (pad_vars->linked != -1)
-                            moby_set_flag_bit(&g_moby_pool_start_l17[pad_vars->linked], 1);
+                            moby_switch(&g_moby_pool_start_l17[pad_vars->linked], 1);
                         pad_vars->group = -1;
                     }
                 }

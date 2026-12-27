@@ -17,7 +17,7 @@ extern MenuSystem g_menu_system;
 extern PreviewDisplay g_preview_display;
 typedef struct { int selection; } PreviewSelection;
 extern PreviewSelection g_preview_selection __attribute__((sda));
-extern unsigned int g_equipment_bits;
+extern unsigned int g_ship_parts_shown;
 
 /* Lets the player move through the model preview list with left and right, turns the shown model toward a set angle (or by the stick) and highlights the matching part. */
 int ship_page_update(void)
@@ -36,7 +36,7 @@ int ship_page_update(void)
         for (;;) {
             selection = --g_preview_selection.selection;
             if (selection < 0) goto previous_failed;
-            if ((g_equipment_bits & g_preview_choices[selection].selection_mask) == g_preview_choices[selection].required_bits) break;
+            if ((g_ship_parts_shown & g_preview_choices[selection].selection_mask) == g_preview_choices[selection].required_bits) break;
         }
         snd_play_from_global_bank(3, 0, 0);
         goto previous_done;
@@ -50,7 +50,7 @@ previous_done:
         for (;;) {
             selection = ++g_preview_selection.selection;
             if (selection >= 13) goto next_failed;
-            if ((g_equipment_bits & g_preview_choices[selection].selection_mask) == g_preview_choices[selection].required_bits) break;
+            if ((g_ship_parts_shown & g_preview_choices[selection].selection_mask) == g_preview_choices[selection].required_bits) break;
         }
         snd_play_from_global_bank(3, 0, 0);
         goto next_done;
@@ -86,7 +86,7 @@ default_rotation:
     }
     if (old_selection != g_preview_selection.selection) {
         g_menu_system.preview_timer = 0;
-        math_ping_pong_blend_values(-1, 0xff606060, 30, 1, 1);
+        color_ping_pong(-1, 0xff606060, 30, 1, 1);
         g_preview_display.timer = -580;
     }
     dx = g_pad_state.analog_unmasked[0] * 0.02f;
@@ -96,7 +96,7 @@ default_rotation:
     pos.f[0] = 270.0f;
     pos.f[1] = 257.0f;
     pos.f[2] = 65.0f;
-    color = math_ping_pong_blend_values(0xffffff, 0x606060, 30, 1, 0);
+    color = color_ping_pong(0xffffff, 0x606060, 30, 1, 0);
     for (i = 0; i < g_menu_system.preview_part_count; i++) {
         float step = 0.0057142857f;
         preview_obj = (char *)g_menu_system.preview_parts + i * 0x100;

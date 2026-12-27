@@ -12,7 +12,7 @@ int menu_handle_step_with_reset_pal(int step)
     switch (step) {
     case 0: g_hero.move_lock_timer = 8; result = 1; break;
     case 1: result = menu_send_request_pal(3, g_page_options); break;
-    case 2: level_set_dependent_value(); result = 1; break;
+    case 2: level_leave_orbit(); result = 1; break;
     }
     return result;
 }

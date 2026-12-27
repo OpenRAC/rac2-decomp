@@ -27,7 +27,7 @@ void megaturret_find_target(Moby *obj)
         params = g_megaturret_spawn_params;
         vars->target = SelectBestTargetInCone(&muzzle_pos, obj->rot_rows, 2 * PI, 2 * PI, &target_info, 0, 0, 0, g_megaturret_target_range, 0.0f, 0.0f, 0, &params);
         if (vars->target) {
-            obj->state = 4;
+            obj->state = MEGATURRET_SHOOTS;
             vars->recoil = 0.0f;
         }
     }

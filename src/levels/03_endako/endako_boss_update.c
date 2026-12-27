@@ -11,7 +11,7 @@
 #include "game/particles.h"
 #include "globals/hero_state_block_data.h"
 
-extern int flag_set_first_pending(struct Moby *moby);
+extern int moby_enters_state(struct Moby *moby);
 extern int req_launch_queued(void *queue);
 extern int req_push_queue(void *queue, int value);
 extern void script_queue_keyed_request(int request_key, int request_value);
@@ -119,12 +119,12 @@ void endako_boss_update(Moby *moby) {
             moby->rot[2]=vars->base_rotation[2];
             {u8 *linked_moby=g_moby_pool_start_l03+(vars->linked_moby_2<<8);
             vars->blend=PER_SEC(10); vars->timer_2E0=60; vars->base_position[2]-=7.0f;
-            moby_set_flag_bit(linked_moby,0);}
+            moby_switch(linked_moby,0);}
             script_queue_keyed_request(vars->request_key_B0,-1);
         }
         break;
     case ENDAKO_BOSS_STANDS:
-        if(flag_set_first_pending(moby)) {
+        if(moby_enters_state(moby)) {
             if(moby->next_seq!=0) anim_start_blended(moby,0,0,5);
             if(moby->prev_state!=4) endako_boss_pick_pose(moby,moby->prev_state!=8);
         }
@@ -167,7 +167,7 @@ void endako_boss_update(Moby *moby) {
     }
     case 9: break;
     case ENDAKO_BOSS_PREPARES_THROW:
-        if(flag_set_first_pending(moby)) {
+        if(moby_enters_state(moby)) {
             switch(vars->lane) {
             case 3: vars->timer_33C=math_random_int_range(4,6); break;
             case 2: vars->timer_33C=math_random_int_range(3,5); break;
@@ -179,8 +179,8 @@ void endako_boss_update(Moby *moby) {
         break;
     case ENDAKO_BOSS_THROWS: {
         int n;
-        if(flag_set_first_pending(moby) && moby->next_seq!=6) anim_start_blended(moby,6,0,5);
-        if(math_is_value_within_step(moby,2.0f)) {
+        if(moby_enters_state(moby) && moby->next_seq!=6) anim_start_blended(moby,6,0,5);
+        if(moby_anim_passes(moby,2.0f)) {
             moby_transform_joint_to_world(moby,4,a);qcopy(b,moby->rot_rows);b[2]=0;
             vec_scale_to_length(b,b,g_endako_boss_move_speed_b*PER_SEC(1));
             n=vars->info.attack_damage[1];PlayMobySound(4,0,moby);
@@ -210,12 +210,12 @@ void endako_boss_update(Moby *moby) {
         break;
     }
     case ENDAKO_BOSS_IS_HIT:
-        if(flag_set_first_pending(moby) && moby->next_seq!=8) anim_start_blended(moby,8,0,5);
+        if(moby_enters_state(moby) && moby->next_seq!=8) anim_start_blended(moby,8,0,5);
         if(moby->anim_flags&MOBY_ANIM_ENDED) {moby_set_state(moby,ENDAKO_BOSS_PREPARES_THROW,4);endako_boss_pick_pose(moby,1);vars->blend=0;}
         break;
     /* States 14 and 15 are the death sequence: explosions, then the boss sinks and is removed. */
     case ENDAKO_BOSS_FALLS:
-        if(flag_set_first_pending(moby)) {if(moby->next_seq!=8)anim_start_blended(moby,8,0,5);}
+        if(moby_enters_state(moby)) {if(moby->next_seq!=8)anim_start_blended(moby,8,0,5);}
         else if(moby->next_seq!=0)anim_start_blended(moby,0,0,5);
         if(moby->state_time%45==0) {
             *(VecQuad *)(b)=0;b[0]=math_random_float_range(-2,2);b[1]=math_random_float_range(-4,4);b[2]=math_random_float_range(-1,3);
@@ -241,9 +241,9 @@ void endako_boss_update(Moby *moby) {
         state_time=IntToFloat(moby->state_time);vars->blend-=state_time*0.0000925926f;vars->base_position[2]+=vars->blend;
         if(!vars->has_fallen && vars->base_position[2]<vars->fall_start_z-1) {vars->has_fallen=1;SetDeathBits(moby,0,3);}
         if(vars->base_position[2]<vars->fall_start_z-12) {
-            cam_end_override(vars->camera_override);moby_set_flag_bit(g_moby_pool_start_l03+(vars->linked_moby<<8),0);script_queue_keyed_request(vars->request_key_B4,vars->request);
+            cam_end_override(vars->camera_override);moby_switch(g_moby_pool_start_l03+(vars->linked_moby<<8),0);script_queue_keyed_request(vars->request_key_B4,vars->request);
             if((s32)vars->eased_child)DeleteMoby(vars->eased_child);
-            g_endako_boss_flags[1]=1;moby_mark_table_entry_flagged(moby->mission);n=vars->sound;
+            g_endako_boss_flags[1]=1;mission_set_done(moby->mission);n=vars->sound;
             if(n!=-1) {if(g_sound_state.voices[n].moby==moby && g_sound_state.voices[n].state)snd_stop_voice(n);}
             vars->sound=-1;DeleteMoby(moby);return;
         }

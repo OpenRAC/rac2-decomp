@@ -236,7 +236,7 @@ void slot_machine_roll_result(Moby *moby) {
     }
 }
 
-extern unsigned char g_barlow_hint_inside_flag;
+extern unsigned char g_has_heli_pack;
 extern void hero_trigger_spawn_effect(void);
 
 /* Per-frame update for moby class 2647. It sets itself up once, then keeps checking the hero for a special trigger. */
@@ -246,7 +246,7 @@ void trigger_update_l02(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        if (g_barlow_hint_inside_flag == 0)
+        if (g_has_heli_pack == 0)
             g_hero.pack_disabled = 1;
         moby_set_state(moby, 1, -1);
         break;

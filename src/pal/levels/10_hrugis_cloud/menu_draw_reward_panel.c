@@ -1,23 +1,21 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "vector_math.h"
 #include "game/render.h"
 
-/* menu_draw_reward_panel_pal, the PAL copy of menu_draw_reward_panel: the same C with PAL's string ids, where the
-   last option label's x depends on the language byte g_pal_region_mode (260 for 5, 268 for 4, 256 for 2,
-   274 otherwise), each arm drawing the label as USA does. It draws a Hrugis Cloud HUD panel: two
-   sprites, the counter line, a wrapped text box, the count line (its own text when the count is zero)
-   and two option labels.
+/* menu_draw_reward_panel_pal, the PAL copy of menu_draw_reward_panel: the same C with PAL's string ids, where
+   the last option label's x depends on the language byte g_pal_region_mode (260 for 5, 268 for 4, 256 for 2,
+   274 otherwise), each arm drawing the label as USA does. It draws a Hrugis Cloud HUD panel: two sprites, the
+   counter line, a wrapped text box, the count line (its own text when the count is zero) and two option
+   labels.
 
-   Every sprite and box label y goes through label_y, the HUD label idiom (see its comment). Its
-   tests have no effect on the result and leave no instruction, but retail shows them: after each y
-   conversion retail ends a block, and the display-mode compare holds the 1 that the next real
-   screen_coord mode test reads. The box text goes to text_print_wrapped_default, which returns the height
-   used. */
+   The box text goes to text_print_wrapped_default, which returns the height used. */
 
 extern s32 g_screen_width MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
+extern u8 g_challenge_mode_count MACRO_ADDR;
 extern UiState *g_ui_l10 MACRO_ADDR;
 extern f32 g_hud_scale_l10;
 extern s32 g_hud_mode_l10 MACRO_ADDR;
@@ -39,40 +37,18 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l10;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l10, g_hud_mode_l10)
 
 /* Draws the Hrugis Cloud mission reward panel (PAL). */
 s32 menu_draw_reward_panel_pal(void) {
     char buf[128];
     f32 center = IntToFloat(g_screen_width) * 0.5f;
-    void *sprite;
     char *text;
     s32 x, y, count, index;
 
     if ((unsigned char *)g_ui_l10 != 0) {
-        sprite = image_table_find(g_ui_l10->images, 0x45);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = image_table_find(g_ui_l10->images, 0x44);
-        gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui_l10->images, 0x45), center, (f32)hud_scale_y(200.0f), 0x60442D00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(image_table_find(g_ui_l10->images, 0x44), center, (f32)hud_scale_y(200.0f), 0x55F0C070, 1.0f, 0.0f);
         sprintf(buf, GetLocalizedString(0xe97), g_feltzin_selected_entry_l10 + 1);
         text = GetLocalizedString(0xeb8);
         x = FloatToInt(center);
@@ -80,22 +56,22 @@ s32 menu_draw_reward_panel_pal(void) {
         text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x10e3);
         {
-            s32 ty = label_y(text, 131.0f, g_hud_scale_l10, 0.5f, 1);
+            s32 ty = hud_scale_y(131.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         index = g_feltzin_challenge_data_l10[g_reward_kind] - 1;
         if (index >= 3)
             index = 2;
         count = g_reward_table_first[g_reward_kind][index];
-        if (g_extras_unlocked_flag != 0)
+        if (g_challenge_mode_count != 0)
             count *= 10;
         text = buf;
         if (count == 0)
-            sprintf(buf, GetLocalizedString(0x11FB));
+            sprintf(buf, GetLocalizedString(TEXT_COORDINATES_FOR_TODANO));
         else
             sprintf(buf, GetLocalizedString(0xeeb), count);
         {
-            s32 ty = label_y(text, 210.0f, g_hud_scale_l10, 0.5f, 1);
+            s32 ty = hud_scale_y(210.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         y = screen_coord(g_hud_mode_l10, 294.0f, 3.0f);

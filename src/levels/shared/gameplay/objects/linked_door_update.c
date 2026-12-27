@@ -24,43 +24,43 @@ void linked_door_update_l03(Moby *object)
         if (vars->starts_open != 0)
             object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         if (vars->first_part == -1 || vars->second_part == -1)
-            moby_set_state(object, 2, -1);
+            moby_set_state(object, LINKED_DOOR_IS_UNLOCKED, -1);
         else
-            moby_set_state(object, 1, -1);
+            moby_set_state(object, LINKED_DOOR_IS_LOCKED, -1);
     case 1:
         index = vars->first_part;
         if (index != -1) {
             other = &g_moby_pool_start_l03[index];
-            if (other != 0 && other->state != 0xFE && other->state != 0xFD)
+            if (other != 0 && other->state != MOBY_FREE && other->state != MOBY_DELETED)
                 break;
         }
         index = vars->second_part;
         if (index != -1) {
             other = &g_moby_pool_start_l03[index];
-            if (other != 0 && other->state != 0xFE && other->state != 0xFD)
+            if (other != 0 && other->state != MOBY_FREE && other->state != MOBY_DELETED)
                 break;
         }
-        moby_set_state(object, 2, -1);
+        moby_set_state(object, LINKED_DOOR_IS_UNLOCKED, -1);
         break;
     case 3:
         other = vars->other_door;
         if (other == 0)
             break;
-        if (other->state != 0xFE) {
-            if (other->state != 0xFD)
+        if (other->state != MOBY_FREE) {
+            if (other->state != MOBY_DELETED)
                 break;
         }
         index = vars->first_door;
         if (index != -1)
-            moby_set_flag_bit(&g_moby_pool_start_l03[index], 1);
+            moby_switch(&g_moby_pool_start_l03[index], 1);
         index = vars->second_door;
         if (index != -1)
-            moby_set_flag_bit(&g_moby_pool_start_l03[index], 1);
+            moby_switch(&g_moby_pool_start_l03[index], 1);
         if (g_current_map_index[0] == state)
             g_game_flag_table[PROGRESS_DOORS_OPENED] |= 1;
         if (g_current_map_index[0] == LEVEL_ARANOS_PRISON)
             g_game_flag_table[PROGRESS_DOORS_OPENED] |= 2;
-        moby_set_state(object, 4, -1);
+        moby_set_state(object, LINKED_DOOR_IS_OPEN, -1);
         break;
     }
     if (vars->effect_kind != 0 && object->in_view != 0)

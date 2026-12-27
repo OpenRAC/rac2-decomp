@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/hero.h"
@@ -18,7 +19,7 @@ extern int g_current_map_index __attribute__((sda));
 extern void STUB_printf(void *, int);
 extern void snd_play_indexed_us2(int);
 extern void ref_US2_L01_0040153C_00(int, int);
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 
 /* Level data, at another address in each level that has this function. The trigger flag is
    read at an offset from its owner: retail never moves it into a delay slot. */
@@ -45,8 +46,8 @@ void activation_trigger_update_us2(Moby *moby)
             STUB_printf(g_switch_debug_format, moby->uid);
         if (vars->scene == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
-        if (moby->mission != 255) {
-            if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
+        if (moby->mission != MISSION_NONE) {
+            if (MISSION_IS_DONE(moby->mission)) {
                 DeleteMoby(moby);
                 break;
             }
@@ -71,7 +72,7 @@ void activation_trigger_update_us2(Moby *moby)
                 hero_reset_position_and_direction(entry + 0x30, entry + 0x70, -1, 1);
             }
             if (vars->scene != -1)
-                load_scene_chunk(vars->scene, 0);
+                level_load_chunk(vars->scene, 0);
             ready = 1;
             if (g_current_map_index == LEVEL_TABORA && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {
@@ -99,11 +100,11 @@ void activation_trigger_update_us2(Moby *moby)
         }
         break;
     case 4:
-        if (moby->mission != 255) {
+        if (moby->mission != MISSION_NONE) {
             int n = moby->mission;
 
-            if (!(g_moby_group_flags[n + (g_current_map_index << 4)] & 128)) {
-                moby_mark_table_entry_flagged(n);
+            if (!MISSION_IS_DONE(n)) {
+                mission_set_done(n);
                 level_capture_checkpoint_state(moby->position, moby->rot);
             }
         }

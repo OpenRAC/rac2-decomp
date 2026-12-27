@@ -57,16 +57,16 @@ void flying_vehicle_update(Moby *moby)
   break;
  }
  case 2:
-  if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
+  if (moby_is_switched_on(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
   else {float heading = fast_arc_tan(g_paths_l04[vars->path]->points[1].x - moby->position[0], g_paths_l04[vars->path]->points[1].y - moby->position[1]); moby_step_controller(moby, moby->position, heading);}
   break;
  case 4:
-  if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
+  if (moby_is_switched_on(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
   else if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_194)) moby_set_state(moby, 5, -1);
   else {float heading = fast_arc_tan(g_paths_l04[vars->path]->points[0].x - moby->position[0], g_paths_l04[vars->path]->points[0].y - moby->position[1]); MobySpringTurn(moby, heading, &vars->turn_velocity, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));}
   break;
  case 3:
-  if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
+  if (moby_is_switched_on(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
   else if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_190)) moby_set_state(moby, 6, -1);
   else {float heading = fast_arc_tan(g_paths_l04[vars->path]->points[1].x - moby->position[0], g_paths_l04[vars->path]->points[1].y - moby->position[1]); MobySpringTurn(moby, heading, &vars->turn_velocity, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));}
   break;
@@ -90,7 +90,7 @@ void flying_vehicle_update(Moby *moby)
   if (vec_distance_xy(moby->position, g_paths_l04[vars->path]->points) <= 0.5f) {
    moby_set_state(moby, 3, -1);
    PlayMobySound(1, 0, moby);
-   moby_set_flag_bit(entry, 0);
+   moby_switch(entry, 0);
    path_set_follower_nodes(moby, g_paths_l04[vars->path], 1, 0);
   }
   break;

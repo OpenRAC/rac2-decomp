@@ -46,7 +46,7 @@ extern CameraSystem g_camera_l05;
 extern LevelPath *g_paths_l05[];
 extern Moby *g_moby_pool_start_l05;
 extern s32 g_current_map_index;
-extern u8 g_level_progress_flags[];
+extern u8 g_platinum_bolts[];
 extern void UpdateFeltzinMissionReward_us2(u8 *actor, s32 mission);
 extern void feltzin_mission_handle_failure_us2(u8 *a0, s32 a1);
 
@@ -91,16 +91,16 @@ void UpdateFeltzinGateCourse_us2(Moby *actor)
         g_space_mission_state_l05.race_path = state->path;
         space_set_no_enemies(0);
         objects = space_get_enemy_kinds();
-        found = level_get_saved_value();
+        found = cam_is_look_skipped();
         for (n = 0; n < found; n++) {
-            if (((Moby *)objects[n])->oclass == 0xF82) {
+            if (((Moby *)objects[n])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) {
                 space_spawn_enemy_group(objects[n], 1);
             }
         }
         path = (GatePath *)g_paths_l05[state->path];
         while ((!g_feltzin_record_a || !g_feltzin_record_b) && g_feltzin_path_index != path->count) {
             if (path->points[g_feltzin_path_index].f[3] != -1.0f) {
-                gate = CreateMoby(0x114A);
+                gate = CreateMoby(MOBY_CLASS_COURSE_GATE);
                 gate->opacity = 255;
                 gate->mode = 0x1FF;
                 gate->flags |= 0x100;
@@ -172,7 +172,7 @@ void UpdateFeltzinGateCourse_us2(Moby *actor)
         g_feltzin_record_b = 0;
         while (!g_feltzin_record_b && g_feltzin_path_index != path->count) {
             if (path->points[g_feltzin_path_index].f[3] != -1.0f) {
-                gate = CreateMoby(0x114A);
+                gate = CreateMoby(MOBY_CLASS_COURSE_GATE);
                 gate->opacity = 255;
                 gate->mode = 0x1FF;
                 gate->flags |= 0x100;
@@ -210,7 +210,7 @@ void UpdateFeltzinGateCourse_us2(Moby *actor)
     if (g_feltzin_record_b) {
         effect_set_enabled((void *)g_feltzin_record_b, 1);
         effect_set_color((void *)g_feltzin_record_b, 0x40808000);
-    } else if (!g_feltzin_countdown_timer && !g_feltzin_record_c && !g_level_progress_flags[g_current_map_index * 4]) {
+    } else if (!g_feltzin_countdown_timer && !g_feltzin_record_c && !g_platinum_bolts[g_current_map_index * 4]) {
         g_feltzin_record_c = pickup_spawn_if_not_taken(&g_feltzin_record_a->position, 0, -1, -1);
     }
 }

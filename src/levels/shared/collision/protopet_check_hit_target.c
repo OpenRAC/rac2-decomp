@@ -15,8 +15,8 @@ void protopet_check_hit_target(Moby *object)
     u64 mode;
     contact = moby_get_hit(object, 0x10000, 1);
     if (contact && *(u8 **)(contact + 0x20) && ((Moby *)(*(u8 **)(contact + 0x20)))->oclass == MOBY_CLASS_FIREBALL) {
-        if (object->state < 6 || object->state == 19 || object->state == 18) return;
-        moby_set_state(object, 18, -1);
+        if (object->state < PROTOPET_STANDS || object->state == 19 || object->state == PROTOPET_IS_CAUGHT) return;
+        moby_set_state(object, PROTOPET_IS_CAUGHT, -1);
         return;
     }
     saved = object->prev_state;
@@ -45,5 +45,5 @@ stop:
     }
     state->sees_target = weapon_select_aim_target(object, state->aim_target, state->range, 0.0f, 0, 0);
     if (state->linked_pet) protopet_set_ready_flag(state->linked_pet);
-    if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, 6, -1);
+    if (g_hero.state.current == HERO_STATE_STAND_STILL && (u32)(object->state - 9) < 4) moby_set_state(object, PROTOPET_STANDS, -1);
 }

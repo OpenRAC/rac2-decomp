@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "pvars/siberius_ship.h"
 #include "structs/level_chunks.h"
 #include "pal_units.h"
@@ -24,14 +25,14 @@ extern void ship_run_sequence_events_pal(void *);
 extern void ship_update_attached_parts_pal(void *);
 extern void boss_enter_second_phase_pal(void *);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
-extern void load_scene_chunk_pal(int, int);
+extern void level_load_chunk_pal(int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern int g_ship_update_pending_flag __attribute__((sda));
 extern LevelChunks g_level_chunks_l07 NOT_SDA;
 extern int g_ship_update_done_flag;
-extern u8 g_moby_update_inhibit_flag;
+extern u8 g_visited_tabora;
 extern int g_current_map_index;
-extern u8 g_moby_group_flags[][16];
+extern u8 g_saved_mission_flags[];
 extern float g_black_fade_l07;
 extern CameraSystem g_camera_l07;
 extern float g_ship_fade_seconds_param __attribute__((sda));
@@ -60,7 +61,7 @@ void siberius_ship_update_pal(Moby *ship)
 
     switch (ship->state) {
     case 0:
-        ship->flags |= 1;
+        ship->flags |= MOBY_HIDDEN;
         ship->in_view = 0;
         path_compute_centers_and_radii(ship);
         vars->sound = -1;
@@ -94,12 +95,12 @@ void siberius_ship_update_pal(Moby *ship)
         ship_run_sequence_events_pal(ship);
         break;
     case 3:
-        if (flag_set_first_pending(ship))
+        if (moby_enters_state(ship))
             PlayMobySound(1, 0, ship);
         ship_update_attached_parts_pal(ship);
-        if (g_moby_update_inhibit_flag || (g_moby_group_flags[g_current_map_index][ship->mission] & 0x80)) {
+        if (g_visited_tabora || MISSION_IS_DONE(ship->mission)) {
             ship_update_attached_parts_pal(ship);
-            ship->flags |= 2;
+            ship->flags |= MOBY_NO_UPDATE;
             break;
         }
         if (g_hero.ground_moby == ship) {
@@ -116,7 +117,7 @@ void siberius_ship_update_pal(Moby *ship)
                     saved_pos.f[1] = 501.15f;
                     saved_pos.f[2] = 457.69f;
                     saved_rot.f[2] = PI;
-                    load_scene_chunk_pal(1, 0);
+                    level_load_chunk_pal(1, 0);
                     hero_reset_position_and_direction_pal(&saved_pos, &saved_rot, 0, 1);
                 }
             }

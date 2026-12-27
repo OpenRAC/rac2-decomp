@@ -22,7 +22,7 @@ extern int g_feltzin_menu_opened __attribute__((sda));
 extern int g_feltzin_intro_done __attribute__((sda));
 extern int g_feltzin_selected_entry __attribute__((sda));
 extern int g_feltzin_mission;
-extern u8 g_extras_unlocked_flag;
+extern u8 g_challenge_mode_count;
 extern int g_player_bolts;
 extern int g_player_bolts_gp SDATA(D_001A79F8);
 extern int hud_draw_feltzin_mission_reward(void);
@@ -33,7 +33,7 @@ extern void feltzin_challenge_reset(void *);
 typedef struct { u8 pad[0x270]; int id; } MissionState;
 
 /* Once per mission slot: pays the bolt reward for this completion (the table's column is capped
-   at the third, times ten when g_extras_unlocked_flag is set), then waits for the prompt's buttons. */
+   at the third, times ten when g_challenge_mode_count is set), then waits for the prompt's buttons. */
 void UpdateFeltzinMissionReward(Moby *actor, int mission)
 {
     FeltzinChallengeVars *state = actor->pvars;
@@ -65,7 +65,7 @@ void UpdateFeltzinMissionReward(Moby *actor, int mission)
         g_feltzin_menu_opened = 0;
         g_feltzin_intro_done = 0;
         reward = g_feltzin_reward_table_gp[mission][rank];
-        if (g_extras_unlocked_flag != 0)
+        if (g_challenge_mode_count != 0)
             reward *= 10;
         g_player_bolts_gp = g_player_bolts + reward;
         *count = previous + 1;

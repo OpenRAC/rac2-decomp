@@ -18,7 +18,7 @@ extern unsigned char g_hero_timer_records_l22[];
 extern int g_game_mode_l22;
 extern float g_hero_reach_timer_left, g_hero_reach_timer_right;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
-extern unsigned char g_hero_event_flags[] __attribute__((sda));
+extern unsigned char g_skill_points_from_16[] __attribute__((sda));
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
  * src/overlays/shared/hero_vehicle_and_collision.c. */
@@ -157,7 +157,7 @@ history_done:
             g_hero.reach_height = 3;
             break;
         default:
-            if (g_hero_event_flags[0x8F]) {
+            if (g_skill_points_from_16[0x88 + ITEM_ARMOR_MAGNETIZER]) {
                 g_hero.reach_distance = 14;
                 g_hero.reach_height = 4.5f;
             }

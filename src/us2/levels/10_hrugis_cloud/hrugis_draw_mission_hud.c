@@ -1,4 +1,5 @@
 #include "names.h"
+#include "hud_scale.h"
 /* hrugis_draw_mission_hud_us2, the USA v2.00 copy of DrawHrugisMissionHud: the same C, where rename ui_show_help_short_l00 becomes ui_show_help_short_l00_us2; rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename ui_draw_help_box_l00 becomes hud_draw_scaled_us2. */
 #include "common.h"
 #include "structs/ui_us2.h"
@@ -15,12 +16,7 @@
 #include "structs/space_mission.h"
 
 /* hrugis_draw_mission_hud_us2 (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
-   current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
-
-   Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests
-   have no effect on the result and leave no instruction, but retail shows them: after each y
-   conversion retail ends a block (the x and y conversions are made before it, the remaining draw
-   arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
+   current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites. */
 
 typedef struct { u8 bytes[16]; } HrugisMissionHudBlock;
 
@@ -81,26 +77,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l10;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l10, g_hud_mode_l10)
 
 s32 hrugis_draw_mission_hud_us2(void) {
     char text[128];
@@ -124,7 +101,7 @@ s32 hrugis_draw_mission_hud_us2(void) {
         label = GetLocalizedString(0x306e);
         sprintf(text, g_str_hud_score_format, label, score);
         text_x = g_hud_panel_third_x - 65;
-        text_draw_medium(text_x, label_y((void *)text_x, g_hud_panel_third_y - 8, g_hud_scale_l10, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
         if (hrugis_take_boss_flag_a() && g_hud_boss_flag_latched) {
             g_hud_boss_flag_latched = 0;
             g_hud_blink_timer_first = 180;
@@ -149,11 +126,11 @@ s32 hrugis_draw_mission_hud_us2(void) {
         fmt = g_str_hud_score_format;
         sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_FLYING_ENEMY_4)));
         text_x = g_hud_panel_second_x - 65;
-        text_draw_medium(text_x, label_y((void *)text_x, g_hud_panel_second_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_hud_panel_second_y - 8), 0x80808080, text, 128);
         label = GetLocalizedString(0x3072);
         sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_HRUGIS_BEAM)));
         text_x = g_hud_panel_third_x - 65;
-        text_draw_medium(text_x, label_y((void *)text_x, g_hud_panel_third_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
         break;
     }
     case 2: {
@@ -165,7 +142,7 @@ s32 hrugis_draw_mission_hud_us2(void) {
         fmt = g_str_hud_score_format;
         sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_MISSION_TARGET_SHIP)));
         text_x2 = g_hud_panel_third_x - 70;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_hud_panel_third_y - 8, g_hud_scale_l10, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
         break;
     }
     case 3: {
@@ -176,12 +153,12 @@ s32 hrugis_draw_mission_hud_us2(void) {
         label = GetLocalizedString(0x306d);
         sprintf(text, g_str_hud_score_format, label, g_gate_frame_counter);
         text_x = g_hud_panel_third_x - 65;
-        text_draw_medium(text_x, label_y((void *)text_x, g_hud_panel_third_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_hud_panel_third_y - 8), 0x80808080, text, 128);
         math_split_time_into_parts(g_mission_time_value, &time_part0, &time_part1, &time_part2);
         label = GetLocalizedString(0x2e19);
         sprintf(text, g_str_hud_time_format, label, time_part0, time_part1, time_part2);
         text_x2 = g_hud_panel_first_x - 80;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_hud_panel_first_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_hud_panel_first_y - 8), 0x80808080, text, 128);
         break;
     }
     }
@@ -296,9 +273,9 @@ s32 hrugis_draw_mission_hud_us2(void) {
     /* data, done with, holds the second sprite. */
     data = image_table_find(g_ui_l10->images, 187);
     sprite2 = image_table_find(g_ui_l10->images, 188);
-    gfx_draw_scaled_object(sprite0, g_hud_marker_x_l10 + 4.0f, label_y(sprite0, g_hud_marker_y_l10 + 4.0f, g_hud_scale_l10, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
-    gfx_draw_scaled_object(data, g_hud_marker_x_l10 + 4.0f, label_y(data, g_hud_marker_y_l10 + 4.0f, g_hud_scale_l10, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
-    gfx_draw_scaled_object(sprite2, g_hud_marker_x_l10 + 4.0f, label_y(sprite2, g_hud_marker_y_l10 + 4.0f, g_hud_scale_l10, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite0, g_hud_marker_x_l10 + 4.0f, hud_scale_y(g_hud_marker_y_l10 + 4.0f), 0x60442d00, 0.8f, 0.0f);
+    gfx_draw_scaled_object(data, g_hud_marker_x_l10 + 4.0f, hud_scale_y(g_hud_marker_y_l10 + 4.0f), 0x60241700, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite2, g_hud_marker_x_l10 + 4.0f, hud_scale_y(g_hud_marker_y_l10 + 4.0f), 0x55f0c070, 0.8f, 0.0f);
     hud_draw_object_markers();
     return 1;
 }

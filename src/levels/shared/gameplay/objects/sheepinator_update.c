@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/pad.h"
@@ -9,7 +10,6 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/audio.h"
@@ -22,10 +22,11 @@
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
 #include "game/particles.h"
+#include "enums/skill_point.h"
 
 typedef struct {
     Vec4 position;
-    char *target;
+    Moby *target;
     float health, remaining;
     short timer, active;
     char pad20[0x24];
@@ -50,7 +51,7 @@ extern float g_sheepinator_beam_rates[2];
 extern int g_sheepinator_beam_angles[2];
 extern int D_L00_001AFFB0_sda __attribute__((sda));
 extern int g_sheepinator_shot_counter[] __attribute__((sda));
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l00[] MACRO_ADDR;
 extern PointLight g_point_lights_l00[];
 extern CameraSystem g_camera_l00;
@@ -68,7 +69,7 @@ void sheepinator_update(Moby *owner)
     BeamContext *context = owner->pvars;
     int special;
     int allowed;
-    char *target;
+    Moby *target;
     TargetInfo *definition;
     char *weapon;
     int upgraded;
@@ -104,7 +105,7 @@ void sheepinator_update(Moby *owner)
         if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l00(HERO_STATE_LOOK_WITH_WEAPON, 1);
         direction.q = 0;
         if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON &&
-            (g_hero.moby->flags & 1)) {
+            (g_hero.moby->flags & MOBY_HIDDEN)) {
             copy_matrix3x4(work.aim.matrix, ((Vec4 *)&g_camera_l00));
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
@@ -163,10 +164,10 @@ have_target:
             int target_class = (((Moby *)(context->target))->oclass);
             if (g_current_map_index == LEVEL_TODANO && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 g_sheepinator_shot_counter[0] = g_sheepinator_shot_counter[0] + 1;
-                if (g_sheepinator_shot_counter[0] >= 16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
-                    g_item_enabled_flags[ITEM_CHOPPER] = 1;
+                if (g_sheepinator_shot_counter[0] >= 16 && !g_skill_points[SKILL_POINT_TRY_TO_SLEEP]) {
+                    g_skill_points[SKILL_POINT_TRY_TO_SLEEP] = 1;
                     snd_play_from_global_bank(1, 0, 0);
-                    msg_box_show_short_text_id(0x1233, -1);
+                    msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
                     g_scene_trigger_flag_l00[0] = 1;
                 }
             }
@@ -239,7 +240,7 @@ have_target:
             }
             g_sheepinator_sound_l00 = -1;
         }
-        if (owner->anim_flags & 2) anim_start_blended_with_flags(owner, 1, 0, 1, 0);
+        if (owner->anim_flags & MOBY_ANIM_ENDED) anim_start_blended_with_flags(owner, 1, 0, 1, 0);
         cancel_hero_item_animation();
     }
     if (special && g_sheepinator_light_l00 >= 0) {

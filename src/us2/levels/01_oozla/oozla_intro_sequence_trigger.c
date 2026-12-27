@@ -4,7 +4,7 @@
 #include "structs/moby.h"
 extern int g_oozla_intro_timer __attribute__((sda));
 extern int g_level_frame_count_l01 MACRO_ADDR;
-extern unsigned char g_oozla_intro_done __attribute__((nosda));
+extern unsigned char g_skill_point_smash_and_grab __attribute__((nosda));
 extern int g_scene_trigger_flag_l01 MACRO_ADDR;
 extern void value_set_entry_by_index_us2(int, int);
 
@@ -20,9 +20,9 @@ void oozla_intro_sequence_trigger_us2(Moby *effect_object) {
         return;
     if (g_oozla_intro_timer > 0)
         return;
-    if (g_oozla_intro_done != 0)
+    if (g_skill_point_smash_and_grab != 0)
         return;
-    g_oozla_intro_done = 1;
+    g_skill_point_smash_and_grab = 1;
     snd_play_from_global_bank(1, 0, 0);
     value_set_entry_by_index_us2(0x1233, -1);
     g_scene_trigger_flag_l01 = 1;

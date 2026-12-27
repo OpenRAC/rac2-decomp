@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/text.h"
@@ -29,26 +30,26 @@ int monsterpedia_page_draw(void)
     int active = 1;
     float alpha, zero = 0.0f;
 
-    dim_color = math_ping_pong_blend_values(0x60442D00, 0x80FFDE8D, 25, 0, 0);
+    dim_color = color_ping_pong(0x60442D00, 0x80FFDE8D, 25, 0, 0);
     SetupGifPaging(0);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAE), 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAF), 0x60241700, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xB0), 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xB1), 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
-    text_draw_medium(31, 62, 0x80F0F0F0ULL, GetLocalizedString(0x31F3), -1);
-    text_draw_medium(31, 92, 0x80F0F0F0ULL, GetLocalizedString(0x31F4), -1);
-    text_draw_medium(31, 122, 0x80F0F0F0ULL, GetLocalizedString(0x31F2), -1);
-    text_draw_medium(31, 152, 0x80F0F0F0ULL, GetLocalizedString(0x31F5), -1);
+    text_draw_medium(31, 62, 0x80F0F0F0ULL, GetLocalizedString(TEXT_HEALTH), -1);
+    text_draw_medium(31, 92, 0x80F0F0F0ULL, GetLocalizedString(TEXT_ARMOR), -1);
+    text_draw_medium(31, 122, 0x80F0F0F0ULL, GetLocalizedString(TEXT_TOUGHNESS), -1);
+    text_draw_medium(31, 152, 0x80F0F0F0ULL, GetLocalizedString(TEXT_DAMAGE), -1);
 
     line_format = g_str_menu_line_fmt;
-    sprintf(text, line_format, GetLocalizedString(0x31F6));
+    sprintf(text, line_format, GetLocalizedString(TEXT_SIZE));
     count = strlen(text);
     text_draw_medium(31, 184, 0x80F0F0F0ULL, text, count);
-    sprintf(text, line_format, GetLocalizedString(0x31F7));
+    sprintf(text, line_format, GetLocalizedString(TEXT_HOME_PLANET));
     count = strlen(text);
     text_draw_medium(31, 201, 0x80F0F0F0ULL, text, count);
-    text_draw_medium(429, 373, 0x80F0F0F0ULL, GetLocalizedString(0x2F42), -1);
-    text_draw_centered_small(154, 26, 0x80F0F0F0ULL, GetLocalizedString(0x31C6), -1);
+    text_draw_medium(429, 373, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT_2F42), -1);
+    text_draw_centered_small(154, 26, 0x80F0F0F0ULL, GetLocalizedString(TEXT_MONSTERPEDIA), -1);
 
     if (g_kill_event_counts[g_monsterpedia_cursor][0] != 0 || g_kill_event_counts[g_monsterpedia_cursor][1] != 0) {
         bar_width = (int)((float)g_monsterpedia_entries[g_monsterpedia_cursor].stats[0] * 2.44f);
@@ -79,7 +80,7 @@ int monsterpedia_page_draw(void)
                     alpha += -0.05f;
                 gfx_draw_scaled_object_two_axes(sprite, button_color, 316.0f, 278.0f, 1.0f, alpha, zero);
             }
-            text_draw_medium(432, 276, 0x80F0F0F0ULL, GetLocalizedString(0x2F41), -1);
+            text_draw_medium(432, 276, 0x80F0F0F0ULL, GetLocalizedString(TEXT_NEXT), -1);
         }
         if (g_monsterpedia_cursor >= 2) {
             button_color = (g_pad_state.held_unmasked & PAD_LEFT) ? 0x80F0F0F0 : dim_color;
@@ -93,7 +94,7 @@ int monsterpedia_page_draw(void)
                     alpha += -0.05f;
                 gfx_draw_scaled_object_two_axes(sprite, button_color, 207.0f, 278.0f, 1.0f, alpha, zero);
             }
-            text_draw_medium(55, 276, 0x80F0F0F0ULL, GetLocalizedString(0x2F40), -1);
+            text_draw_medium(55, 276, 0x80F0F0F0ULL, GetLocalizedString(TEXT_PREV), -1);
         }
         gfx_disable_screen_flag();
         center_x = g_screen_width / 2;
@@ -109,7 +110,7 @@ int monsterpedia_page_draw(void)
         }
         count = g_kill_event_counts[g_monsterpedia_cursor][0];
         count_format = g_str_count_fmt;
-        sprintf(text, count_format, count, GetLocalizedString(0x2F61));
+        sprintf(text, count_format, count, GetLocalizedString(TEXT_ENEMIES_KILLED));
         count = strlen(text);
         text_draw_centered_medium(152, 228, 0x80F0F0F0ULL, text, count);
     }

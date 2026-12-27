@@ -49,7 +49,7 @@ void gorn_ship_update_pal(Moby *moby) {
             moby->state = 4;
             vars->timer_274 = 500;
             moby->alpha = 128;
-            moby->flags &= 0xFFF7;
+            moby->flags &= ~MOBY_SEE_THROUGH;
         }
         break;
     case 4:
@@ -58,7 +58,7 @@ void gorn_ship_update_pal(Moby *moby) {
             moby->collision = 0;
             moby->state = 5;
             vars->timer_274 = 150;
-            moby->flags |= 8;
+            moby->flags |= MOBY_SEE_THROUGH;
         }
         break;
     case 5:

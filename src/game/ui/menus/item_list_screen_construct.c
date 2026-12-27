@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/hero.h"
 #include "game/particles.h"
@@ -43,7 +44,7 @@ extern void widget_set_scale(void *, float, float, float, float);
 extern void item_list_init(void *, void *);
 extern void item_list_set_spacing(void *, float, float);
 extern void item_list_set_icon_size(void *, float);
-extern void item_list_screen_set_title_mode(u8 *, u32);
+extern void item_list_screen_set_title_mode(UiItemListScreen *, u32);
 
 /* constructor: stores the owner at +0x28C, allocates the 16-byte position at +0x288 and initialises the
    sub-objects at +0x0, +0x4C, +0x98, +0xE4, +0x1B0, +0x1F8, +0x240 and +0x298 */
@@ -80,7 +81,7 @@ void item_list_screen_init(UiItemListScreen *self, UiPool *argument)
     sprite_set_image(&self->frame, g_ui[0]->images, 0x9B);
     label_set_text(&self->title_label, self->title);
     label_set_text(&self->text_label, self->text);
-    label_set_text(&self->hint, (void *)GetLocalizedString(0x2D4F));
+    label_set_text(&self->hint, (void *)GetLocalizedString(TEXT_EXIT));
     item_list_screen_set_title_mode((u8 *)self, 0);
     widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
     item_list_init(&self->list, argument);
@@ -118,7 +119,7 @@ void item_list_screen_set_extra_value(UiItemListScreen *menu, void *value) { men
 s32 item_list_screen_get_extra_value(UiItemListScreen *menu) { return menu->extra_value; }
 
 /* Sets which of the four title modes the menu uses and clears a field. */
-void item_list_screen_set_title_mode(u8 *menu, u32 mode) {
-    if (mode < 4) ((UiItemListScreen *)menu)->title_mode = mode;
-    ((UiItemListScreen *)menu)->unk_1A0 = 0;
+void item_list_screen_set_title_mode(UiItemListScreen *menu, u32 mode) {
+    if (mode < 4) menu->title_mode = mode;
+    menu->unk_1A0 = 0;
 }

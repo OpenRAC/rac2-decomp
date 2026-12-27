@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/cuboid.h"
 #include "pal_units.h"
 #include "moby_classes.h"
@@ -19,7 +20,7 @@ extern CheckpointState g_level_checkpoint_l03;
 #include "structs/vector.h"
 #include "structs/impact.h"
 extern s32 g_current_map_index MACRO_ADDR;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern Cuboid *g_cuboids_l03 MACRO_ADDR;
 extern s32 g_level_frame_count_l03 MACRO_ADDR;
 extern CameraSystem g_camera_l03;
@@ -55,7 +56,7 @@ void explosive_crate_update_pal(Moby *moby)
         if (actor->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3) {
             id=(u16)actor->uid;
             if (g_level_checkpoint_l03.mobys.gone[(s16)id] ||
-                ((g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)] >> ((id&1)?4:0))&7)) {
+                ((KILL_COUNT_BYTE(id) >> ((id&1)?4:0))&7)) {
                 qcopy(actor->position,g_cuboids_l03[vars->index].position);
             }
         }
@@ -85,10 +86,10 @@ void explosive_crate_update_pal(Moby *moby)
                 qcopy(actor->position,g_cuboids_l03[vars->index].position);
                 id=(u16)actor->uid;
                 if (id&1) {
-                    u8 *packed_byte=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
+                    u8 *packed_byte=&KILL_COUNT_BYTE(id);
                     if (((*packed_byte>>4)&7)!=7) *packed_byte+=16;
                 } else {
-                    u8 *packed_byte=&g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
+                    u8 *packed_byte=&KILL_COUNT_BYTE(id);
                     if ((*packed_byte&7)!=7) *packed_byte+=1;
                 }
             } else path_push_point_away(vars->effect,actor->position,actor->position,2.5f);
@@ -131,7 +132,7 @@ void explosive_crate_update_pal(Moby *moby)
         break;
     }
     case 4:
-        if (flag_set_first_pending(moby) && !vars->delay) vars->delay=108;
+        if (moby_enters_state(moby) && !vars->delay) vars->delay=108;
         if (FastDecTimer((char *)&vars->delay)) moby_set_state(moby,5,-1);
         if (vars->delay%50<8) {
             snd_play_from_class_bank(0,0,moby,0xCFC);
@@ -156,7 +157,7 @@ void explosive_crate_update_pal(Moby *moby)
         break;
     }
     case 6:
-        if (flag_set_first_pending(moby)) vars->respawnDelay=50;
+        if (moby_enters_state(moby)) vars->respawnDelay=50;
         if (FastDecTimer((char *)&vars->respawnDelay)) {
             qcopy(actor->position,(char *)&vars->home);
             qcopy(temp_pos,actor->position);

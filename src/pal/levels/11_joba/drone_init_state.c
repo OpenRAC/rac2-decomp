@@ -75,11 +75,11 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
     cache = definition->collision;
     moby->collision = cache;
     if (vars->mode != 0) {
-        moby_set_state(moby, 7, 3);
+        moby_set_state(moby, JOBA_DRONE_FOLLOWS_PATH, JOBA_DRONE_FIGHTS);
         moby->flags |= MOBY_OWN_MATRIX;
         moby_spawn_linked(moby, 0, 2.0f, 2.0f);
     } else {
-        moby_set_state(moby, 3, 1);
+        moby_set_state(moby, JOBA_DRONE_ENTERS, 1);
         moby->in_view = 1;
         moby->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
@@ -121,7 +121,7 @@ void drone_reset_to_idle_pal(Moby *moby)
     }
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
-    moby_set_state(moby, 1, 0);
+    moby_set_state(moby, JOBA_DRONE_IS_OFF, 0);
     moby->flags = (moby->flags & ~MOBY_IS_TARGET) | MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM;
     moby->collision = 0;
     moby->in_view = 0;
@@ -166,7 +166,7 @@ void fighter_update_contacts_pal(Moby *obj)
     }
 
     if (obj->in_view) {
-        if (obj->state >= 3) {
+        if (obj->state >= JOBA_DRONE_ENTERS) {
             hit = moby_get_hit(obj, 0x10000, 1);
             if (hit && (other = hit->source) && !obj->in_view) {
                 if (other->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR || other->oclass == MOBY_CLASS_BEAM_HAZARD)

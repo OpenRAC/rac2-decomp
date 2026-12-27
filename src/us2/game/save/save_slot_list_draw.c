@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/save_screen.h"
 #include "structs/memcard.h"
 #include "game/text.h"
@@ -71,7 +72,7 @@ int save_slot_list_draw_us2(MenuSlotList *list)
         } else if (record->state == -1) {
             y += g_save_slot_line_height;
             text_draw_centered_medium(list->screen.x + list->screen.width / 2, y + g_save_slot_text_y_offset, 0x80F0F0F0UL,
-                          GetLocalizedString(0x2DAA), -1);
+                          GetLocalizedString(TEXT_ADJUST_SOUND_SETTINGS), -1);
             y += g_save_slot_line_height;
             y += g_save_slot_line_height;
         } else {

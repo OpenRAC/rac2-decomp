@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/save.h"
@@ -41,7 +42,7 @@ void shop_draw_upgrade_price_lines_pal(void) {
                       0x80F0F0F0ULL, (unsigned char *)first, -1);
     }
     text_format_number_with_separators_pal(first, g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].price);
-    sprintf(second, g_str_shop_price_line_format, (unsigned char *)GetLocalizedString(0x114E), first,
+    sprintf(second, g_str_shop_price_line_format, (unsigned char *)GetLocalizedString(TEXT_COST), first,
         (unsigned char *)GetLocalizedString(0x1B30));
     text_draw_centered_medium(g_shop_price_line_x, (int)((float)g_shop_price_line_y * g_pal_aspect_scale_l00 + 0.5f),
                   0x80F0F0F0ULL, (unsigned char *)second, -1);
@@ -55,7 +56,7 @@ void shop_draw_upgrade_price_lines_pal(void) {
                   (int)((float)g_shop_price_line_extra_y * g_pal_aspect_scale_l00 + 0.5f), 16,
                   (int)(g_pal_aspect_scale_l00 * 16.0f + 0.5f), colors);
     sprintf(first, g_str_shop_upgrade_format, (unsigned char *)GetLocalizedString(0xE52),
-        save_count_items_above_baseline(), (unsigned char *)GetLocalizedString(0x1B30));
+        count_free_platinum_bolts(), (unsigned char *)GetLocalizedString(0x1B30));
     text_draw_centered_medium(g_shop_price_third_x, (int)((float)g_shop_price_third_y * g_pal_aspect_scale_l00 + 0.5f),
                   0x80F0F0F0ULL, (unsigned char *)first, -1);
     handle = GetIconFrame(0xEAA2, 0);

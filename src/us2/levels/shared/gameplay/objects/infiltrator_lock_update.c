@@ -1,5 +1,6 @@
 /* infiltrator_lock_update_us2, the USA v2.00 copy of infiltrator_lock_update: the same C, where rename hero_set_move_state_l03 becomes hero_set_move_state_l03_us2. */
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
@@ -11,6 +12,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "pvars/infiltrator_lock.h"
 #include "enums/item_id.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -44,9 +46,9 @@ typedef struct MuseumExhibit {
 } MuseumExhibit;
 
 extern CheckpointState g_level_checkpoint_l03;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_focus_lock_flag;
+extern unsigned char g_has_infiltrator;
 
 extern WeaponRow g_weapon_table_l03[];
 extern int g_infiltrator_lock_timer;
@@ -79,23 +81,23 @@ void infiltrator_lock_update_us2(Moby *obj) {
         unsigned short id = (unsigned short)obj->uid;
         Moby *display_moby;
         if (g_level_checkpoint_l03.mobys.gone[(short)id]
-            || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
-            moby_set_state(obj,8,-1);
-            moby_set_flag_bit(obj,1);
-            for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
+            || (state = KILL_COUNT_BYTE(id), (id & 1) ? (state>>4)&7 : state&7)) {
+            moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
+            moby_switch(obj,1);
+            for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
         } else {
-            moby_set_state(obj,1,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
             infiltrator_ball_spawn_for_moby(obj);
             display_moby=(char *)lock_vars->display;
             qcopy(display_moby->position,obj->position);
             display_moby->position[2]+=1.0f;
-            *(unsigned short *)((u8 *)lock_vars->display + 0x34)|=1;
-            *(unsigned char *)((u8 *)lock_vars->display + 0x31)=0;
+            ((Moby *)lock_vars->display)->flags|=1;
+            ((Moby *)lock_vars->display)->in_view=0;
         }
         break;
     }
-    case 1:
-        if (g_hero.ground_moby!=obj || g_infiltrator_lock_timer<16 || !g_focus_lock_flag) break;
+    case INFILTRATOR_LOCK_WAITS:
+        if (g_hero.ground_moby!=obj || g_infiltrator_lock_timer<16 || !g_has_infiltrator) break;
         ForceClaimNotice(12,0x1342,1);
         if (!load_is_class_cached((&g_weapon_table_l03[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
             LoadClassIntoFreeCacheSlot((&g_weapon_table_l03[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
@@ -104,24 +106,24 @@ void infiltrator_lock_update_us2(Moby *obj) {
         if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
             lock_vars->saved=g_hero.items[0].item_id;
             g_hero.pending_item[0]=ITEM_INFILTRATOR;
-            moby_set_state(obj,2,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_TAKES_HERO,-1);
         }
         break;
-    case 2: {
+    case INFILTRATOR_LOCK_TAKES_HERO: {
         unsigned int cameraState;
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             matrix_mul_vec3(vec,g_level_data_block_d_gp,obj->rot_rows);
             FastVecAdd(vec,vec,obj->position);
             hero_start_target_state(vec,0,FastAddRotations(obj->rot[2],PI));
         }
         cameraState=hero_get_target_state_kind();
-        if (cameraState==2) moby_set_state(obj,3,-1);
-        else if ((AdvanceMuseumTimer(obj)>=301)) {gadget_reset_state(obj);hero_start_loader_state(0);moby_set_state(obj,1,-1);}
-        else if (!cameraState) {gadget_reset_state(obj);moby_set_state(obj,1,-1);}
+        if (cameraState==2) moby_set_state(obj,INFILTRATOR_LOCK_TURNS_VIEW,-1);
+        else if ((AdvanceMuseumTimer(obj)>=301)) {gadget_reset_state(obj);hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
+        else if (!cameraState) {gadget_reset_state(obj);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
         break;
     }
-    case 3:
-        if (flag_set_first_pending(obj)) {
+    case INFILTRATOR_LOCK_TURNS_VIEW:
+        if (moby_enters_state(obj)) {
             PlayMobySound(0,0,obj);
             hero_set_move_state_l03_us2(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
             FastVecSub(vec,(char *)g_camera_l03.pos,g_hero.motion.pos);
@@ -137,7 +139,7 @@ void infiltrator_lock_update_us2(Moby *obj) {
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(obj->rot[2],PI),PER_SEC(DEG(60)));
         g_hero.gadget_hold_timer=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==HERO_ANIM_INFILTRATOR_START) set_hero_animation(HERO_ANIM_INFILTRATOR_LOOP,0,7.0f);
-        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,1,-1);}
+        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
         matrix_mul_vec3(pos,g_level_data_block_e_gp,((Hero *)&g_hero));
         FastVecAdd(pos,pos,g_hero.motion.pos);
         qzero_nc(rot);
@@ -147,20 +149,20 @@ void infiltrator_lock_update_us2(Moby *obj) {
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
         object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);
         if ((AdvanceMuseumTimer(obj)>=61)) {
-            moby_set_state(obj,4,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_STARTS_PUZZLE,-1);
             lock_vars->resume=g_music_state.requested_track==-1?g_music_state.primary.track:g_music_state.requested_track;
             script_queue_keyed_request(lock_vars->music,lock_vars->volume);
         }
         break;
-    case 4: {
+    case INFILTRATOR_LOCK_STARTS_PUZZLE: {
         unsigned int elapsed;
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             PlayMobySound(0,0,obj);
             g_camera_l03.fov_goal=DEG(1);
             cam_set_fov(30,CAM_FOV_LINEAR,DEG(1),0.005f,0.2f,0.0f);
         }
         g_hero.gadget_hold_timer=3;
-        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,1,-1);break;}
+        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);break;}
         if ((AdvanceMuseumTimer(obj)<21)) break;
         ApproachValue(&lock_vars->fade,1.0f,PER_SEC(7));
         elapsed=obj->state_time;
@@ -168,10 +170,10 @@ void infiltrator_lock_update_us2(Moby *obj) {
         if (elapsed<31) break;
         g_camera_l03.fov_goal=CAM_DEFAULT_FOV;
         cam_set_fov(1,CAM_FOV_SET,CAM_DEFAULT_FOV,0.005f,0.2f,0.0f);
-        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,5,-1);
+        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,INFILTRATOR_LOCK_WAITS_FOR_PUZZLE,-1);
         break;
     }
-    case 5:
+    case INFILTRATOR_LOCK_WAITS_FOR_PUZZLE:
         if (g_current_game_mode_l03==GAME_MODE_PUZZLE) {
             int i;
             qzero_nc((char *)g_camera_l03.pos);
@@ -187,45 +189,45 @@ void infiltrator_lock_update_us2(Moby *obj) {
                 g_path_puzzle_limit=lock_vars->limit;
                 lock_vars->display->vars->settings=lock_vars->settings;
             }
-            *(unsigned short *)((u8 *)lock_vars->display + 0x34)&=~1;
-            *(unsigned char *)((u8 *)lock_vars->display + 0x31)=1;
-            *(unsigned short *)((u8 *)lock_vars->display + 0x34)&=~0x80;
+            ((Moby *)lock_vars->display)->flags&=~1;
+            ((Moby *)lock_vars->display)->in_view=1;
+            ((Moby *)lock_vars->display)->flags&=~0x80;
             set_identity_rotation_rows((char *)g_camera_l03.matrix[0]);
             vec_clear_128((char *)lock_vars->display+0xF0);
-            *(float *)((u8 *)lock_vars->display + 0xF4)=-1.5707964f;
+            ((Moby *)lock_vars->display)->rot[1]=-1.5707964f;
             euler_rotation_basis((char *)lock_vars->display+0xC0,(char *)lock_vars->display+0xF0);
-            moby_set_state(obj,6,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_PUZZLE_RUNS,-1);
         } else if ((AdvanceMuseumTimer(obj)>=6)) {
             gadget_reset_state(obj);
             script_queue_keyed_request(lock_vars->resume,lock_vars->volume);
-            moby_set_state(obj,1,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
         }
         break;
-    case 6:
+    case INFILTRATOR_LOCK_PUZZLE_RUNS:
         if (g_current_game_mode_l03==GAME_MODE_PUZZLE) {set_identity_rotation_rows((char *)g_camera_l03.matrix[0]);moby_update_attached_child(obj);break;}
         gadget_reset_state(obj);
         script_queue_keyed_request(lock_vars->resume,lock_vars->volume);
         if (lock_vars->cleanupId!=-1) cam_reset_entry(lock_vars->cleanupId);
         if (lock_vars->completed) {
-            moby_set_state(obj,7,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_IS_SOLVED,-1);
             if (obj->mission!=MISSION_NONE) {
                 unsigned short id;
                 unsigned char *saved_byte;
                 id=(unsigned short)obj->uid;
-                if (id&1) {saved_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if (((*saved_byte>>4)&7)!=7) *saved_byte+=16;}
-                else {saved_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if ((*saved_byte&7)!=7) ++*saved_byte;}
+                if (id&1) {saved_byte=&KILL_COUNT_BYTE(id);if (((*saved_byte>>4)&7)!=7) *saved_byte+=16;}
+                else {saved_byte=&KILL_COUNT_BYTE(id);if ((*saved_byte&7)!=7) ++*saved_byte;}
             }
             if (g_current_map_index==LEVEL_GRELBIN) {
                 int j;
-                for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
+                for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
             }
-        } else {hero_start_loader_state(0);moby_set_state(obj,1,-1);}
+        } else {hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
         break;
-    case 7: {
+    case INFILTRATOR_LOCK_IS_SOLVED: {
         int j;
-        moby_set_flag_bit(obj,1);
-        for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
-        hero_start_loader_state(0);moby_set_state(obj,8,-1);
+        moby_switch(obj,1);
+        for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
+        hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
         break;
     }
     }

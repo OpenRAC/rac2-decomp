@@ -22,7 +22,7 @@ void counter_meter_update(Moby *meter)
     s32 shown_count;
 
     qcopy(meter->position, g_hero.motion.pos);
-    live_count = mode_get_setting();
+    live_count = count_crystals_or_moonstones();
     if (meter->state == 0) {
         meter->state = 1;
         vars->live_count = live_count;

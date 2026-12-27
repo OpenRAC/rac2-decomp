@@ -56,9 +56,9 @@ void trigger_effect_update(Moby *moby) {
         }
         return;
     case 2:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             moby->parts_left = g_trigger_debris_part_count_b;
-            moby_set_flag_bit(moby, 1);
+            moby_switch(moby, 1);
             moby->ray_collision = 0xF;
         }
         break;

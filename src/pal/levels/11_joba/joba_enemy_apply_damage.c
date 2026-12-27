@@ -31,14 +31,14 @@ void joba_enemy_apply_damage_pal(u8 *moby_arg) {
     u32 table_offset;
     f32 damage;
 
-    if (moby->state == 0) {
+    if (moby->state == ARACHNOID_BEAM_OFF) {
         return;
     }
     vars = moby->pvars;
     attacker = moby_get_hit(moby, 0x10000, 0);
     damage = moby_update_aim_target_strength(moby, attacker);
     if (attacker != 0) {
-        if (moby->state >= 3) {
+        if (moby->state >= ARACHNOID_BEAM_SHOOTS) {
             vars->info.health = vars->info.health - damage;
             /* The index is a byte offset into the table: keeping it in a variable leaves
                the constant out of the symbol's address, as the retail has it. */
@@ -56,7 +56,7 @@ void joba_enemy_apply_damage_pal(u8 *moby_arg) {
     }
     moby->hit_slot = MOBY_NO_HIT;
     part_spawn_damage_debris(moby, vars->parts.thresholds, &vars->info.health);
-    if (moby->state >= 2 && vars->info.morph == 2) {
+    if (moby->state >= ARACHNOID_BEAM_CHARGES && vars->info.morph == 2) {
         vars->info.health = 0;
         joba_enemy_reset(moby);
     }

@@ -139,7 +139,7 @@ void giant_clank_pad_update_pal_2_l09(Moby *moby)
             g_game_flag_table[PROGRESS_MOTHERSHIP_SEEN] = 1;
             g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT] = 1;
         }
-        data_set_small_value_and_refresh(vars[0], 1);
+        level_leave_for(vars[0], 1);
         break;
     }
     case 5:

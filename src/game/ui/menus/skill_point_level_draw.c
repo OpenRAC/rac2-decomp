@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/menu.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -38,7 +39,7 @@ s32 skill_point_level_draw(s8 *menu) {
     entry_index = (*(s32 *)((s8 *)((*(s8 **)((s8 *)screen + 0x34)) + (*(s32 *)((s8 *)screen + 0x40)) * 12) + 4));
     SetupGifPaging(0);
     if (entry_index == -1) {
-        text_draw_centered_small((*(s32 *)((s8 *)menu + 0x20)) / 2, (*(s32 *)((s8 *)menu + 0x24)) / 2 - 8, 0x80FFA888ULL, GetLocalizedString(0x2E65), -1);
+        text_draw_centered_small((*(s32 *)((s8 *)menu + 0x20)) / 2, (*(s32 *)((s8 *)menu + 0x24)) / 2 - 8, 0x80FFA888ULL, GetLocalizedString(TEXT_ALL_LEVELS), -1);
     } else {
         s32 entry_offset = entry_index * 12;
         text_draw_centered_small((*(s32 *)((s8 *)menu + 0x20)) / 2, (*(s32 *)((s8 *)menu + 0x24)) / 3 - 8, 0x80FFA888ULL, GetLocalizedString((*(s32 *)((s8 *)(g_menu_source_entries + entry_offset) + 0))), -1);

@@ -11,12 +11,12 @@ extern MobList g_scene_playback_state;
 
 extern int g_current_map_index __attribute__((sda));
 
-extern void UpdateEquipmentPieces_us2(void *);
+extern void ship_update_parts_us2(void *);
 
 extern void gfx_draw_state_nine_pulsing_quad(void *);
 
 /* mob_list_update_flags_us2, the USA v2.00 copy of mob_list_update_flags: the same C, where the 0xFA0 mobs' call
-   is skipped in game state 0x33, UpdateEquipmentPieces becomes UpdateEquipmentPieces_us2, and the mob pointer is read as
+   is skipped in game state 0x33, ship_update_parts becomes ship_update_parts_us2, and the mob pointer is read as
    base + i * 4 + 0x18C rather than g_scene_playback_state.mobs[i], as in level_process_mob_list_us2. */
 void mob_list_update_flags_us2(void) {
     int i;
@@ -27,8 +27,8 @@ void mob_list_update_flags_us2(void) {
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54)
-            UpdateEquipmentPieces_us2(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts_us2(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && (u32)mob->pvars != 0)
             math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }

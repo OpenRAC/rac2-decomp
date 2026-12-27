@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/ui_us2.h"
 
-/* controls_screen_update_us2, the USA v2.00 copy of controls_screen_update: the same C, where template sibling controls_screen_update_l00_us2; rename-macro prompt_bar_update becomes prompt_bar_update_us2; rename g_option_toggle_b becomes D_US2_001A7BBA; rename g_weapon_wheel_enabled becomes D_US2_001A7BBB. */
+/* controls_screen_update_us2, the USA v2.00 copy of controls_screen_update: the same C, where template sibling controls_screen_update_l00_us2; rename-macro prompt_bar_update becomes prompt_bar_update_us2; rename g_vibration_option becomes D_US2_001A7BBA; rename g_quick_select_pauses becomes D_US2_001A7BBB. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */

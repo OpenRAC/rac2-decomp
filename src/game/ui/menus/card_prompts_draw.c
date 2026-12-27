@@ -203,7 +203,7 @@ int planet_info_update(void)
             if (base->level != 0 && g_mission_active_flag == 0 && base->level == 2) {
                 game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, 0x19, 0);
             } else if (stub_empty_23() && stub_empty_24()) {
-                data_set_small_value_and_refresh(g_map_overlay_state.level, 1);
+                level_leave_for(g_map_overlay_state.level, 1);
             } else {
                 game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, g_map_overlay_state.level, 0);
             }

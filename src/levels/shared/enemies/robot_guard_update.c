@@ -164,7 +164,7 @@ destroy:
         }
         break;
     case ROBOT_GUARD_LOSES_TURN:
-        flag_set_second_pending(moby);
+        moby_enters_behavior(moby);
         if (moby->state == ROBOT_GUARD_RELOADS && state->hit_kind != ROBOT_GUARD_HIT_REACTS) {
             moby_set_state(moby, ROBOT_GUARD_STANDS_READY, -1);
             if (moby->next_seq != 3)
@@ -181,7 +181,7 @@ destroy:
         }
         break;
     case ROBOT_GUARD_WAITS_FOR_TURN:
-        if (flag_set_second_pending(moby))
+        if (moby_enters_behavior(moby))
             enemy_choose_nearest_visible_path_point(moby);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->seq != 2 && moby->next_seq != 2)
             anim_start_blended(moby, 2, 0, 20);
@@ -200,7 +200,7 @@ destroy:
         }
         break;
     case ROBOT_GUARD_FIGHTS:
-        if (flag_set_second_pending(moby)) {
+        if (moby_enters_behavior(moby)) {
             float turn = g_robot_guard_turn_speed * PER_SEC_SQ(1);
             float speed = g_robot_guard_move_speed * PER_SEC(1);
             state->move.max_speed = g_robot_guard_state_value;
@@ -210,7 +210,7 @@ destroy:
         if (state->hit_kind == ROBOT_GUARD_HIT_HERO_NEAR) {
             if (moby->behavior != 15)
                 moby_set_state(moby, moby->state, 6);
-            flag_set_first_pending(moby);
+            moby_enters_state(moby);
         }
         if (state->takes_turns && FastDecTimer(&state->attack_turn_timer) && state->hit_kind != ROBOT_GUARD_HIT_REACTS) {
             moby_init_state_byte(moby);
@@ -220,7 +220,7 @@ destroy:
         transform_vector(&pos, g_robot_guard_effect_offset, matrix);
         if (moby->behavior != 15 && CollLine(&pos, state->aim.position, 2, moby, 0)) {
             moby_set_state(moby, moby->state, 6);
-            flag_set_first_pending(moby);
+            moby_enters_state(moby);
         }
         if (state->sees_hero == 1 || state->hit_kind)
             state->alert_timer = 250;
@@ -241,7 +241,7 @@ destroy:
         LevelPath *path;
         int flags;
         float oldZ, ground, angle;
-        if (flag_set_second_pending(moby)) {
+        if (moby_enters_behavior(moby)) {
             LevelPath *initialPath;
             float initialDistance;
             state->goal_point = -1;
@@ -286,7 +286,7 @@ destroy:
                         }
                         if (state->goal_point == -1) {
                             moby_set_state(moby, moby->state, 5);
-                            flag_set_first_pending(moby);
+                            moby_enters_state(moby);
                             break;
                         }
                     }
@@ -339,7 +339,7 @@ destroy:
                 state->path_point = state->next_point;
                 state->next_point = -1;
                 moby_set_state(moby, moby->state, 5);
-                flag_set_first_pending(moby);
+                moby_enters_state(moby);
             } else {
                 forward = state->goal_point - state->next_point;
                 state->path_point = state->next_point;
@@ -360,7 +360,7 @@ destroy:
     }
     switch (moby->state) {
     case ROBOT_GUARD_RESTS:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             state->move.flags = (state->move.flags & ~0x10) | 1;
             state->move.max_speed = g_robot_guard_state_value * 0.5f;
             if (moby->next_seq != 0)
@@ -374,7 +374,7 @@ destroy:
         }
         break;
     case ROBOT_GUARD_FOLLOWS_ENTRY_PATH:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(32), PER_SEC(32), PER_SEC(DEG(360)), PER_SEC(DEG(360)));
             state->move.flags = (state->move.flags & ~0x10) | 1;
             state->entry_point = 1;
@@ -391,7 +391,7 @@ destroy:
         int flags;
         float oldZ, ground, heightLimit;
         path = g_paths_l12[state->path];
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             int nextIndex = state->path_point + 1;
             if (nextIndex == path->count)
                 state->next_point = 0;
@@ -438,7 +438,7 @@ destroy:
         break;
     }
     case ROBOT_GUARD_CHARGES:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             state->state_timer = 40;
             if (moby->next_seq != 8)
                 anim_start_blended(moby, 8, 0, 20);
@@ -463,7 +463,7 @@ destroy:
         }
         break;
     case ROBOT_GUARD_SHOOTS:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             PlayMobySound(3, 0, moby);
         moby_transform_joint_point(moby, 2, matrix);
         transform_vector(&pos, g_robot_guard_effect_offset, matrix);
@@ -474,7 +474,7 @@ destroy:
             vec_scale_to_length(&velocity, moby->rot_rows, speed * PER_SEC(1));
             velocity.z = (state->aim.position[2] - pos.z) * PER_SEC(1);
         }
-        if (!math_is_value_within_step(moby, g_robot_guard_step_limit)) {
+        if (!moby_anim_passes(moby, g_robot_guard_step_limit)) {
 smoke:
             limit = math_random_float_range(g_robot_guard_size_min, g_robot_guard_size_max);
             i = math_random_int_below(g_robot_guard_effect_count);
@@ -510,9 +510,9 @@ smoke:
         }
         break;
     case ROBOT_GUARD_SWITCHES_OFF:
-        if (flag_set_first_pending(moby) && moby->next_seq != 9)
+        if (moby_enters_state(moby) && moby->next_seq != 9)
             anim_start_blended(moby, 9, 0, 20);
-        if (math_is_value_within_step(moby, 12.5f))
+        if (moby_anim_passes(moby, 12.5f))
             moby->anim_speed = 0;
         break;
     }

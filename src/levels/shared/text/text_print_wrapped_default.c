@@ -5,7 +5,7 @@
 #include "structs/flight_motion.h"
 #include "game/gameplay.h"
 
-extern unsigned int g_equipment_bits __attribute__((sda));
+extern unsigned int g_ship_parts_shown __attribute__((sda));
 extern ShipItem g_ship_items_l05[];
 
 extern int GetEffectTextureDescriptor(int);
@@ -35,10 +35,10 @@ void subtitle_set_offset(int first, int second) {
 }
 
 /* Sets which ship items the player owns and which version of each is in use, from the bits of
-   g_equipment_bits. */
+   g_ship_parts_shown. */
 void ship_items_set_from_equipment(void)
 {
-    if (g_equipment_bits & 0x40) {
+    if (g_ship_parts_shown & 0x40) {
         g_ship_items_l05[SHIP_ITEM_LASER_2].is_owned = 1;
         g_ship_items_l05[SHIP_ITEM_LASER_2].is_active = 1;
         g_ship_items_l05[SHIP_ITEM_LASER].is_active = 0;
@@ -50,7 +50,7 @@ void ship_items_set_from_equipment(void)
         ShipItem *items = g_ship_items_l05;
         int flags;
         items[SHIP_ITEM_LASER].is_owned = 1;
-        flags = g_equipment_bits;
+        flags = g_ship_parts_shown;
         if (flags & 0x100) {
             items[SHIP_ITEM_MINE_2].is_owned = 1;
             items[SHIP_ITEM_MINE].is_owned = 1;
@@ -64,7 +64,7 @@ void ship_items_set_from_equipment(void)
     }
     {
         ShipItem *items = g_ship_items_l05;
-        int flags = g_equipment_bits;
+        int flags = g_ship_parts_shown;
         items[SHIP_ITEM_MINE].is_active = 0;
         items[SHIP_ITEM_MINE_2].is_active = 0;
         if (flags & 0x200) {
@@ -80,7 +80,7 @@ void ship_items_set_from_equipment(void)
         ShipItem *items = g_ship_items_l05;
         int flags;
         items[SHIP_ITEM_MISSILE].is_owned = 1;
-        flags = g_equipment_bits;
+        flags = g_ship_parts_shown;
         if (flags & 0x800) {
             items[SHIP_ITEM_TORPEDO_2].is_owned = 1;
             items[SHIP_ITEM_TORPEDO].is_owned = 1;
@@ -94,7 +94,7 @@ void ship_items_set_from_equipment(void)
     }
     {
         ShipItem *items = g_ship_items_l05;
-        int flags = g_equipment_bits;
+        int flags = g_ship_parts_shown;
         items[SHIP_ITEM_TORPEDO].is_active = 0;
         items[SHIP_ITEM_TORPEDO_2].is_active = 0;
         if (flags & 0x1000) items[SHIP_ITEM_NUKE].is_owned = 1;
@@ -102,14 +102,14 @@ void ship_items_set_from_equipment(void)
     }
     {
         ShipItem *items = g_ship_items_l05;
-        int flags = g_equipment_bits;
+        int flags = g_ship_parts_shown;
         items[SHIP_ITEM_NUKE].is_active = 0;
         if (flags & 0x2000) items[SHIP_ITEM_HYPERSPACE].is_owned = 1;
         else items[SHIP_ITEM_HYPERSPACE].is_owned = 0;
     }
     {
         ShipItem *items = g_ship_items_l05;
-        int flags = g_equipment_bits;
+        int flags = g_ship_parts_shown;
         items[SHIP_ITEM_HYPERSPACE].is_active = 0;
         if (flags & 0x8000) {
             items[SHIP_ITEM_SHIELD_2].is_active = 0;
@@ -135,7 +135,7 @@ void ship_items_set_from_equipment(void)
         ShipItem *items = g_ship_items_l05;
         int flags;
         items[SHIP_ITEM_SHIELD].is_owned = 1;
-        flags = g_equipment_bits;
+        flags = g_ship_parts_shown;
         if (flags & 0x10) {
             items[SHIP_ITEM_BOOST].is_active = 0;
             items[SHIP_ITEM_BOOST_2].is_owned = 1;

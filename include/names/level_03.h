@@ -525,7 +525,7 @@
 #define g_fx_uv_table                       D_L03_002A0EC8
 #define g_fx_color_table                    D_L03_002A11E8
 #define g_str_camera_console_entry          D_L03_003C7010
-#define hero_get_gadget_value               func_L03_002AB5C8
+#define hero_get_idle_anim_off_ice          func_L03_002AB5C8
 #define level_update_frame                  func_L03_002AD540
 #define hero_place_held_object_in_front     func_L03_002ADC00
 #define hero_copy_value_to_held_object      func_L03_002ADCA0

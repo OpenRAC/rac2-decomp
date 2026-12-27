@@ -11,7 +11,7 @@ extern u16 g_moby_init_state_value __attribute__((sda));
 
 /* Sets the object's byte at +0x95 to 9 and copies a level-wide halfword into its private data. */
 void moby_init_state_byte(Moby *moby) {
-    moby->behavior = 9;
+    moby->behavior = ROBOT_GUARD_LOSES_TURN;
     ((RobotGuardVars *)moby->pvars)->wait_timer = g_moby_init_state_value;
 }
 

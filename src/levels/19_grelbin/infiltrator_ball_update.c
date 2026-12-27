@@ -137,7 +137,7 @@ void infiltrator_ball_update(Moby *moby)
         }
         break;
     case 5:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             moby->state_time = 120;
         if (!moby->state_time) {
             g_infiltrator_ball_id = 65535;

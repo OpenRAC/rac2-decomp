@@ -95,7 +95,7 @@ extern const QuickScreenWeaponWord g_radial_info_left_word_pair_a;
 extern const QuickScreenWeaponWord g_radial_info_left_word_pair_b;
 extern const QuickScreenWeaponWord g_radial_info_left_word_pair_c;
 extern const QuickScreenWeaponWord g_radial_info_shared_word_pair;
-extern char g_menu_item_table_first[];
+extern char g_weapons_page_items[];
 extern UiState *g_ui __attribute__((sda));
 
 /* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
@@ -121,7 +121,7 @@ void quick_select_screen_draw_weapon_grid(UiQuickSelectScreen *menu)
     descriptor[9] = (int)&q4;
     descriptor[1] = 4;
     descriptor[2] = 6;
-    descriptor[0] = (int)g_menu_item_table_first;
+    descriptor[0] = (int)g_weapons_page_items;
     descriptor[17] = (int)&menu->name_label;
     descriptor[13] = (int)&menu->bar;
     descriptor[14] = 0;
@@ -144,7 +144,7 @@ extern const QuickScreenWeaponWord g_radial_info_second_word_pair_a;
 extern const QuickScreenWeaponWord g_radial_info_second_word_pair_b;
 extern const QuickScreenWeaponWord g_radial_info_second_word_pair_c;
 extern const QuickScreenWeaponWord g_info_word_pair_page;
-extern char g_menu_item_table_second[];
+extern char g_gadgets_page_items[];
 
 /* Draws the item description panel shown when the menu is on its second page. */
 void quick_select_screen_draw_gadget_grid(UiQuickSelectScreen *menu)
@@ -169,7 +169,7 @@ void quick_select_screen_draw_gadget_grid(UiQuickSelectScreen *menu)
     descriptor[13] = 0;
     descriptor[1] = 3;
     descriptor[2] = 2;
-    descriptor[0] = (int)g_menu_item_table_second;
+    descriptor[0] = (int)g_gadgets_page_items;
     descriptor[17] = (int)&menu->name_label;
     sprite_set_image(child, g_ui->images, 0x5D);
     descriptor[10] = (int)child;

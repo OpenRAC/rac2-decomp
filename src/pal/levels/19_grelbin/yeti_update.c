@@ -7,7 +7,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
-/* yeti_update_pal, the PAL copy of yeti_update: the same C, where rename yeti_init_stats becomes yeti_init_stats_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SetDeathBits becomes SetDeathBits_pal; rename moby_turn_toward_target_l01 becomes moby_turn_toward_target_l01_pal; rename math_is_value_within_step becomes math_is_value_within_step_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename moby_move_to_target_temp_limits becomes moby_move_to_target_temp_limits_pal; scale timer; scale math_random_int_range(480,600). */
+/* yeti_update_pal, the PAL copy of yeti_update: the same C, where rename yeti_init_stats becomes yeti_init_stats_pal; rename anim_start_blended becomes anim_start_blended_pal; rename SetDeathBits becomes SetDeathBits_pal; rename moby_turn_toward_target_l01 becomes moby_turn_toward_target_l01_pal; rename moby_anim_passes becomes moby_anim_passes_pal; rename moby_turn_toward_target_and_step becomes moby_turn_toward_target_and_step_pal; rename moby_move_to_target_temp_limits becomes moby_move_to_target_temp_limits_pal; scale timer; scale math_random_int_range(480,600). */
 #include "pvars/yeti.h"
 #include "structs/hero.h"
 
@@ -21,7 +21,7 @@ extern int yeti_init_stats_pal(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern int moby_turn_toward_target_l01_pal(void *,void *);
-extern int math_is_value_within_step_pal(void *,float);
+extern int moby_anim_passes_pal(void *,float);
 extern int moby_turn_toward_target_and_step_pal(void *,void *,float);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern int moby_move_to_target_temp_limits_pal(void *,void *,int,float,float,float);
@@ -81,7 +81,7 @@ void yeti_update_pal(Moby *obj)
         }
         break;
     case 2:
-        if(flag_set_second_pending(obj)) {
+        if(moby_enters_behavior(obj)) {
             DISABLE_COLLISION();
         }
         if(data->sees_target!=1 && data->sees_target_2!=1 && obj->state!=YETI_POUNCES && obj->state!=YETI_HITS) {
@@ -116,7 +116,7 @@ void yeti_update_pal(Moby *obj)
         if(obj->anim_flags&2) {moby_set_state(obj,YETI_WALKS_BACK,-1); if(obj->next_seq!=2) anim_start_blended_pal(obj,2,0,PAL_FRAMES(13));}
         break;
     case YETI_WALKS_BACK:
-        if(flag_set_first_pending(obj)) moby_set_controller_speed_limits(obj,PAL_ACCEL(PER_SEC_SQ(6)),0.060000002f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
+        if(moby_enters_state(obj)) moby_set_controller_speed_limits(obj,PAL_ACCEL(PER_SEC_SQ(6)),0.060000002f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         moby_turn_toward_target_l01_pal(obj,data->walk_goal);
         if(vec_distance_xy(obj->position,data->walk_goal)<0.5f) {moby_set_state(obj,YETI_ENDS_WALK,-1); if(obj->next_seq!=1) anim_start_blended_pal(obj,1,0,PAL_FRAMES(10));}
         break;
@@ -129,7 +129,7 @@ void yeti_update_pal(Moby *obj)
     case YETI_COMES_UP:
         entity=(char *)data->aim.moby;
         moby_start_effect_from_entry(obj,fast_arc_tan((entity->position[0])-(obj->position[0]),(entity->position[1])-(obj->position[1])));
-        if(math_is_value_within_step_pal(obj,23.0f)) {
+        if(moby_anim_passes_pal(obj,23.0f)) {
             if(obj->next_seq!=7) anim_start_blended_pal(obj,7,1,2);
             if(math_random_int_below(2)) {if(obj->next_seq!=6) anim_start_blended_pal(obj,6,0,2);}
             moby_set_state(obj,YETI_SHAKES_OFF_SNOW,-1);
@@ -142,7 +142,7 @@ void yeti_update_pal(Moby *obj)
         if(obj->anim_flags&2) { if(obj->next_seq!=3) anim_start_blended_pal(obj,3,0,8);moby_set_state(obj,YETI_CHASES,-1); }
         break;
     case YETI_CHASES:
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             moby_set_controller_speed_limits(obj,PAL_ACCEL(0.0033333334f),0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880)))); SOLID();
         }
         if(vec_distance_xy(obj->position,(data->aim.moby)->position)<7.0f && vec_distance_xy(obj->position,(data->aim.moby)->position)>4.0f &&
@@ -155,10 +155,10 @@ void yeti_update_pal(Moby *obj)
         break;
     case YETI_POUNCES: {
         float attackDistance;
-        if(flag_set_first_pending(obj)) { SOLID(); }
+        if(moby_enters_state(obj)) { SOLID(); }
         attackDistance=moby_get_anim_value(obj);
         if(attackDistance>4.0f && attackDistance<15.0f) moby_turn_toward_target_l01_pal(obj,data->aim.position);
-        if(math_is_value_within_step_pal(obj,30.0f)) {
+        if(moby_anim_passes_pal(obj,30.0f)) {
             if(obj->next_seq!=7) anim_start_blended_pal(obj,7,0,8);moby_set_state(obj,YETI_PAUSES,-1);
             if(math_random_int_below(3)) {if(obj->next_seq!=6) anim_start_blended_pal(obj,6,0,8);} else if(math_random_int_below(2)) {if(obj->next_seq!=13) anim_start_blended_pal(obj,13,41,8);}
             if(math_random_int_below(5)) { if(obj->next_seq!=5) anim_start_blended_pal(obj,5,0,8);moby_set_state(obj,YETI_FOLLOWS_THROUGH,-1); }
@@ -169,8 +169,8 @@ void yeti_update_pal(Moby *obj)
         break;
     }
     case YETI_HITS:
-        if(flag_set_first_pending(obj)) {SOLID();}
-        if(math_is_value_within_step_pal(obj,25.0f)) {
+        if(moby_enters_state(obj)) {SOLID();}
+        if(moby_anim_passes_pal(obj,25.0f)) {
             if(obj->next_seq!=7) anim_start_blended_pal(obj,7,0,8);moby_set_state(obj,YETI_PAUSES,-1);
             if(math_random_int_below(3)) {if(obj->next_seq!=6) anim_start_blended_pal(obj,6,0,8);} else if(math_random_int_below(2)) {if(obj->next_seq!=13) anim_start_blended_pal(obj,13,41,8);}
             if(math_random_int_below(3)) {if(obj->next_seq!=5) anim_start_blended_pal(obj,5,0,8);moby_set_state(obj,YETI_FOLLOWS_THROUGH,-1);}
@@ -181,7 +181,7 @@ void yeti_update_pal(Moby *obj)
         break;
     case YETI_FOLLOWS_THROUGH: {
         char *target;
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             vec[0]=FastCos(FastAddRotations(obj->rot[2],DEG(180)))*18.0f;
             vec[1]=FastSin(FastAddRotations(obj->rot[2],DEG(180)))*18.0f;
             vec[2]=0.0f;
@@ -195,7 +195,7 @@ void yeti_update_pal(Moby *obj)
             angle=fast_arc_tan(dx,dy); }
             moby_move_to_target_temp_limits_pal(obj,target,16,angle,-1.0f,-1.0f);
         }}
-        if(math_is_value_within_step_pal(obj,21.0f)) {
+        if(moby_anim_passes_pal(obj,21.0f)) {
             if(obj->next_seq!=7) anim_start_blended_pal(obj,7,0,8);moby_set_state(obj,YETI_PAUSES,-1);
             if(math_random_int_below(3)) {if(obj->next_seq!=6) anim_start_blended_pal(obj,6,0,8);} else if(math_random_int_below(2)) {if(obj->next_seq!=13) anim_start_blended_pal(obj,13,41,8);}
         }

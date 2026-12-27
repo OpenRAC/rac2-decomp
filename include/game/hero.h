@@ -86,7 +86,7 @@ extern float hero_find_collision_time(float time, float acceleration, float heig
 extern int hero_find_ledge_grab(void *position, void *, void *out);
 extern void hero_flatten_push_vector(void *, int, float, float);
 extern float hero_get_direction_angle_delta(void *direction, int selector);
-extern int hero_get_gadget_value(int);
+extern int func_L03_002AB5C8(int);
 extern void hero_get_overhead_hand_pos(void *output);
 extern float hero_get_recent_float(int count);
 extern u32 hero_get_slot_object(int index);
@@ -95,7 +95,7 @@ extern int func_L05_00379F38(void);
 extern int hero_get_target_state_kind(void);
 extern int hero_get_weapon_anim_id(int);
 extern int hero_get_weapon_animation_id(int);
-extern int hero_get_weapon_or_form_id(int);
+extern int func_L00_002A4E48(int);
 extern int hero_is_action_allowed(void);
 extern int hero_is_allowed_for_mode(int mode);
 extern int hero_is_current_selected_id(void *);
@@ -245,7 +245,7 @@ extern void hero_restart_in_mode(int mode, int entryId, void *mobyArg);
 extern float hero_score_target_by_aim_axis(struct Moby *object, void *axis, float range, float hlimit, float vlimit,
     int *blocked, void *matrix);
 extern void hero_set_anim_mode(int value);
-extern void hero_set_level_clock_and_bytes(short count, unsigned char byteValue, unsigned char setBits,
+extern void func_L00_002D3248(short count, unsigned char byteValue, unsigned char setBits,
     unsigned char clearBits, float clockA, float clockB);
 extern float hero_solve_fall_collision_time(float time, float acceleration, float height);
 extern void hero_start_linked_object_anim(int seq, int frame, float speed);

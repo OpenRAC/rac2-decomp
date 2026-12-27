@@ -282,7 +282,7 @@ extern int weapon_select_aim_target(char *, int, float, float, int, int);
 void enemy_update_target_lock(Moby *moby) {
     JobaEnemy3Vars *state = moby->pvars;
 
-    if (moby->state < 4) {
+    if (moby->state < JOBA_FLYER_TAKES_OFF) {
         state->target = 0;
         goto done;
     }
@@ -325,13 +325,13 @@ void enemy_init_state(Moby *object, int mode, int active) {
     object->collision = cache;
     object->unk_7F = 0;
     if (state->was_hit != 0) {
-        moby_set_state(object, 7, 3);
+        moby_set_state(object, JOBA_FLYER_CHASES, 3);
         object->flags |= 0x100;
         anim_start_blended(object, 1, 0, 0);
         MobyAnimAdvance(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
-        moby_set_state(object, 3, 0);
+        moby_set_state(object, JOBA_FLYER_STANDS, 0);
         object->in_view = 1;
         object->flags &= 0xFEFE;
     }
@@ -746,7 +746,7 @@ void chain_creature_clear_sound_flags(Moby *obj)
 
     moby_set_state(obj, 1, 0);
     state = obj->pvars;
-    obj->flags = (obj->flags & 0xEFFF) | 0x47;
+    obj->flags = (obj->flags & ~MOBY_IS_TARGET) | 0x47;
     obj->in_view = 0;
     obj->collision = 0;
     if (snd_is_voice_playing_for_owner(obj, state->sound) != 0) {

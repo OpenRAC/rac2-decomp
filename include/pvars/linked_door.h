@@ -5,6 +5,14 @@
 
 struct Moby;
 
+/* Moby.state */
+enum LinkedDoorState {
+    LINKED_DOOR_IS_LOCKED = 1, /* until its two parts are gone */
+    LINKED_DOOR_IS_UNLOCKED = 2,
+    LINKED_DOOR_WAITS_FOR_OTHER = 3,
+    LINKED_DOOR_IS_OPEN = 4
+};
+
 /*
  * Class 3833.
  * Its update: linked_door_update_l03.

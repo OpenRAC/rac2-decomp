@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/impact.h"
 #include "structs/checkpoint.h"
 #include "structs/voice.h"
@@ -91,8 +93,8 @@ void muckdweller_flag_group(s32 index)
 }
 
 extern int g_current_map_index;
-extern u8 g_moby_nibble_table[];
-extern u8 g_moby_group_flags[];
+extern u8 g_moby_kill_counts[];
+extern u8 g_saved_mission_flags[];
 typedef struct { u8 flags[256]; } MissionFlags;
 extern MissionFlags g_mission_flags_l01 __attribute__((sda));
 
@@ -106,16 +108,16 @@ void level_record_moby_collected(Moby *moby)
 
     if (moby->mission != MISSION_NONE && moby->uid >= 0 && !(moby->bolt_source & 0x80)) {
         if ((u16)moby->uid & 1) {
-            counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
+            counter = &KILL_COUNT_BYTE(moby->uid);
             if (((*counter >> 4) & 7) != 7) *counter += 0x10;
         } else {
-            counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index << 10));
+            counter = &KILL_COUNT_BYTE(moby->uid);
             if ((*counter & 7) != 7) ++*counter;
         }
         g_level_state_l01.mobys.gone[moby->uid] = moby->mission + 2;
         if (moby->mission == MISSION_NONE) goto record;
         group = moby->mission;
-        if (!(g_mission_flags_l01.flags[group] & 0x80) && (g_moby_group_flags[group + (g_current_map_index << 4)] & 0x80)) {
+        if (!(g_mission_flags_l01.flags[group] & 0x80) && MISSION_IS_DONE(group)) {
         record:
             g_level_checkpoint_l01.mobys.gone[moby->uid] = moby->mission + 2;
         }
@@ -154,7 +156,7 @@ void bursting_pod_update(Moby *moby)
             u16 id = (u16)moby->uid;
             int bits;
             if (g_level_checkpoint_l01.mobys.gone[(short)id] ||
-                (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
+                (bits = KILL_COUNT_BYTE(id),
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)
                     DeleteMoby(&g_moby_pool_start_l01[state->child_index]);
@@ -164,7 +166,7 @@ void bursting_pod_update(Moby *moby)
         }
         moby->behavior = 0;
         state->sound_index = -1;
-        switch (state->unk_50) {
+        switch (state->kind) {
         case 0:
             moby->draw_dist = 0x3FF;
             moby->update_dist = 255;
@@ -204,10 +206,10 @@ void bursting_pod_update(Moby *moby)
                 update_moby_animation_state(moby);
             }
         }
-        moby_set_state(moby, 1, -1);
+        moby_set_state(moby, BURSTING_POD_WAITS, -1);
         break;
-    case 1:
-        switch (state->unk_50) {
+    case BURSTING_POD_WAITS:
+        switch (state->kind) {
         case 1:
             if (state->sound_index == -1 && !math_random_int_below(79))
                 state->sound_index = PlayMobySound(0, 0, moby);
@@ -236,7 +238,7 @@ void bursting_pod_update(Moby *moby)
                 part_spawn_water_splash(moby, 3, 10, 1);
                 if (moby->next_seq != 3)
                     anim_start_blended(moby, 3, 0, 10);
-                moby_set_state(moby, 2, -1);
+                moby_set_state(moby, BURSTING_POD_BURSTS, -1);
             }
             break;
         case 2:
@@ -272,7 +274,7 @@ void bursting_pod_update(Moby *moby)
                 if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     if (moby->next_seq != 3)
                         anim_start_blended(moby, 3, 0, 15);
-                    moby_set_state(moby, 2, -1);
+                    moby_set_state(moby, BURSTING_POD_BURSTS, -1);
                 }
                 break;
             }
@@ -309,10 +311,10 @@ void bursting_pod_update(Moby *moby)
             break;
         }
         break;
-    case 2:
-        if (state->unk_50 == 2) {
+    case BURSTING_POD_BURSTS:
+        if (state->kind == 2) {
             part_spawn_burst_l01(moby);
-        } else if (state->unk_50 == 1 && !math_random_int_below(4)) {
+        } else if (state->kind == 1 && !math_random_int_below(4)) {
             part_spawn_water_splash(moby, 3, 10, 1);
             qcopy(position, moby->position);
             position[2] = level_get_water_height();
@@ -327,7 +329,7 @@ void bursting_pod_update(Moby *moby)
                         u8 *counter;
                         u32 value;
 persist_high:
-                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (g_current_map_index_gp << 10));
+                        counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, persist_id);
                         value = *counter;
                         if (((value >> 4) & 7) != 7)
                             *counter = value + 16;
@@ -335,7 +337,7 @@ persist_high:
                         u8 *counter;
                         u32 value;
 persist_low:
-                        counter = g_moby_nibble_table + (((short)persist_id >> 1) + (g_current_map_index_gp << 10));
+                        counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, persist_id);
                         value = *counter;
                         if ((value & 7) != 7)
                             *counter = value + 1;
@@ -367,12 +369,12 @@ delete_cleanup:
         if (state->persistent) {
             if (moby->mission != MISSION_NONE) {
                 if ((u16)moby->uid & 1) {
-                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index_gp << 10));
+                    u8 *counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, moby->uid);
                     u32 value = *counter;
                     if (((value >> 4) & 7) != 7)
                         *counter = value + 16;
                 } else {
-                    u8 *counter = g_moby_nibble_table + ((moby->uid >> 1) + (g_current_map_index_gp << 10));
+                    u8 *counter = &KILL_COUNT_BYTE_ON(g_current_map_index_gp, moby->uid);
                     u32 value = *counter;
                     if ((value & 7) != 7)
                         *counter = value + 1;

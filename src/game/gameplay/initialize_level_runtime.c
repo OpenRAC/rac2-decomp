@@ -52,8 +52,8 @@ extern Moby *g_vram_frame_base __attribute__((sda));
 extern int g_vram_cursor __attribute__((sda));
 extern int g_moby_texture_count __attribute__((sda));
 extern int g_moby_class_count __attribute__((sda));
-extern int g_iop_block_table __attribute__((sda));
-extern short g_current_texture_pack __attribute__((sda));
+extern int g_loaded_armor __attribute__((sda));
+extern short g_armor __attribute__((sda));
 extern char *g_effect_texture_data __attribute__((sda));
 extern Moby *g_moby_pool_start __attribute__((sda));
 extern int g_moby_memory_end __attribute__((sda));
@@ -171,12 +171,12 @@ void InitializeLevelRuntime(void)
         g_moby_class_count = n;
         g_moby_classes[g_hero_moby_default.ship_class_slot] = g_level_memory.ship_class;
         g_moby_class_ids[g_hero_moby_default.ship_class_slot] = 0xd54; /* moby class 3412 */
-        g_moby_class_slots[0xd54 /* moby class 3412 */] = g_hero_moby_default.ship_class_slot;
+        g_moby_class_slots[MOBY_CLASS_PLAYER_SHIP] = g_hero_moby_default.ship_class_slot;
         g_class_cache_sizes[g_hero_moby_default.ship_class_slot] = 0xfffc0000;
         g_level_memory.moby_classes = g_moby_classes[0];
     }
-    if (g_iop_block_table != g_current_texture_pack)
-        tex_build_draw_packets(g_current_texture_pack);
+    if (g_loaded_armor != g_armor)
+        tex_build_draw_packets(g_armor);
     load_copy_header_relocate_pointers(g_moby_classes[0], g_level_memory.armor_class);
     g_class_cache_sizes[0] = 0xfffc0000;
 

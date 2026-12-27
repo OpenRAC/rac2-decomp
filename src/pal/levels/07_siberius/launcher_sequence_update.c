@@ -78,7 +78,7 @@ void launcher_sequence_update_pal(char *moby_arg)
     case 4: {
             int i;
 
-            if (flag_set_first_pending(moby))
+            if (moby_enters_state(moby))
                 state->f124 = 0x32;
             SteerTowardTarget_pal(moby);
             i = state->idx;
@@ -96,7 +96,7 @@ void launcher_sequence_update_pal(char *moby_arg)
         }
     case 2:
             SteerTowardTarget_pal(moby);
-            if (flag_is_third_pending_set(moby))
+            if (moby_is_switched_on(moby))
                 moby_set_state(moby, 3, -1);
             break;
     case 3: {

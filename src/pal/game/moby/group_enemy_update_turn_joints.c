@@ -20,7 +20,7 @@ void group_enemy_update_turn_joints_pal(Moby *object)
 {
     RobotVars *data = object->pvars;
 
-    if (object->behavior != 0 && object->state != 3 && object->behavior != 5 && data->blades_stop == 0) {
+    if (object->behavior != ROBOT_IS_CALM && object->state != ROBOT_HANGS && object->behavior != ROBOT_IS_HIT && data->blades_stop == 0) {
         data->blade_angle = FastAddRotations(data->blade_angle, data->blade_speed * DEG(1));
         enemy_attach_turn_child_parts_pal(object, data->blade_angle, data->blades, 1, &g_zero_vector);
     } else {
@@ -34,7 +34,7 @@ void group_enemy_update_turn_joints_pal(Moby *object)
     joint_turn_update(object, &data->right_turn, 8, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f));
     if (object->state_time < 65535)
         object->state_time++;
-    if (object->state == 4 || object->state == 5 || object->behavior == 2 || object->state == 10)
+    if (object->state == ROBOT_FALLS || object->state == ROBOT_STARTS_FALL || object->behavior == ROBOT_WAITS_TO_DROP || object->state == ROBOT_FLIES_TO_POINT)
         gfx_register_overlay_draw_callback(gfx_draw_beam_quad_between_points_2, object);
     group_sync_counter(object, &data->glow_frame);
     value_set_and_smooth_pal(object, &data->left_turn, 7, 1, 2.5f);

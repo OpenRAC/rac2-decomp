@@ -60,7 +60,7 @@ void hero_lift_update_l09_pal(Moby *moby)
             {
                 float height = moby->position[2];
                 moby->update_dist = 255;
-                moby->flags |= 1;
+                moby->flags |= MOBY_HIDDEN;
                 data->homeZ = height;
                 data->wait = 25;
             }
@@ -98,7 +98,7 @@ void hero_lift_update_l09_pal(Moby *moby)
                 vec_scale_to_length(pos,moby->rot_rows[2],g_lift_path_offset);
                 FastVecSub(moby->position,moby->position,pos);
                 data->speed = 0.16000001f;
-                moby->flags &= 0xFFFE;
+                moby->flags &= ~MOBY_HIDDEN;
                 PlayMobySound(1,0,moby);
                 if (moby->next_seq != 2) anim_start_blended_pal(moby,2,10,4);
                 moby->state = 3;
@@ -114,7 +114,7 @@ void hero_lift_update_l09_pal(Moby *moby)
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) PlayMobySound(1,0,moby);
+        if (moby_enters_state(moby)) PlayMobySound(1,0,moby);
         qzero_nc(g_hero.motion.velocity);
         qzero_nc(g_hero.motion.displacement);
         qzero_nc(g_hero.motion.resolved_velocity);

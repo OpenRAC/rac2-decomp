@@ -42,7 +42,7 @@ extern int g_current_map_index[] __attribute__((sda));
 extern int g_play_counter_total[] __attribute__((sda));
 extern int g_slot_play_counters[] __attribute__((sda));
 extern int g_map_play_counts[];
-extern unsigned char g_moby_group_flags[][16];
+extern unsigned char g_saved_mission_flags[][16];
 extern int g_play_counters[][16];
 
 /* Bumps the current level's counter and a global total, runs a helper, then for a valid slot at 0x22C6 bumps a
@@ -66,7 +66,7 @@ void hero_record_play_counters_pal(void)
         if (g_level_frame_count_l00[0] >= threshold) {
             int level = g_current_map_index[0];
             int slot = g_hero.last_area_mission;
-            if ((g_moby_group_flags[level][slot] & 0x80) == 0)
+            if ((g_saved_mission_flags[level][slot] & 0x80) == 0)
                 g_play_counters[level][slot & 0xF]++;
         }
         g_slot_play_counters[g_hero.last_area_mission & 0xF]++;

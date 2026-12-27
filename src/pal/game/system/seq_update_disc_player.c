@@ -24,7 +24,7 @@ typedef struct {
    timings are scaled to 50 Hz. Each row's frame is n + 1 and its slot n: this compiler evaluates
    the arguments left to right, so the trailing n++ is read after n + 1. */
 
-/* Rows registered by table_set_slot_values_pal, ten words each, and the number in use. */
+/* Rows registered by text_set_fading_layout_pal, ten words each, and the number in use. */
 extern SeqTable g_fading_text_layouts;
 
 extern DiscPlayerSeqState g_fading_text_style;
@@ -36,7 +36,7 @@ extern int g_screen_width __attribute__((sda));
 extern float g_black_fade __attribute__((sda));
 /* The level's state word, a per-level external (see data_advance_to_next_item_group in path_apply_move_step.c). */
 extern int g_level_sequence_state __attribute__((sda));
-extern void table_set_slot_values_pal(int, int, int, int, int, int, int, int, int, int, unsigned);
+extern void text_set_fading_layout_pal(int, int, int, int, int, int, int, int, int, int, unsigned);
 extern s32 UpdateSoundVoices_pal(void);
 
 void seq_update_disc_player_pal(void)
@@ -55,63 +55,63 @@ void seq_update_disc_player_pal(void)
         if (g_music_state.read_state)
             break;
         row_count = 0;
-        table_set_slot_values_pal(0x1CF4, 0x1CF5, 0x1D1E, row_count + 1, 40, 120, 1, 9, 32, 100, row_count++);
-        table_set_slot_values_pal(0x1CF4, 0x1D1F, 0x1D41, row_count + 1, 40, 120, 1, 9, 32, 100, row_count++);
-        table_set_slot_values_pal(0x1D42, 0x1D43, 0x1D43, row_count + 1, 100, 160, 0, 1, 54, 200, row_count++);
-        table_set_slot_values_pal(0x1DBC, 0x1DBD, 0x1DBD, row_count + 1, 100, 160, 0, 1, 36, 200, row_count++);
-        table_set_slot_values_pal(0x1D8C, 0x1D8D, 0x1D93, row_count + 1, 40, 120, 0, 4, 75, 300, row_count++);
-        table_set_slot_values_pal(0x1D8C, 0x1D9E, 0x1DA6, row_count + 1, 40, 120, 0, 4, 75, 300, row_count++);
-        table_set_slot_values_pal(0x1D8C, 0x1DA7, 0x1DAB, row_count + 1, 40, 120, 0, 3, 100, 300, row_count++);
-        table_set_slot_values_pal(0x1D94, 0x1D95, 0x1D9D, row_count + 1, 60, 120, 1, 9, 32, 100, row_count++);
-        table_set_slot_values_pal(0x1DED, 0x1DED, 0x1DED, row_count + 1, 200, 512, 0, 0, 36, 200, row_count++);
+        text_set_fading_layout_pal(0x1CF4, 0x1CF5, 0x1D1E, row_count + 1, 40, 120, 1, 9, 32, 100, row_count++);
+        text_set_fading_layout_pal(0x1CF4, 0x1D1F, 0x1D41, row_count + 1, 40, 120, 1, 9, 32, 100, row_count++);
+        text_set_fading_layout_pal(0x1D42, 0x1D43, 0x1D43, row_count + 1, 100, 160, 0, 1, 54, 200, row_count++);
+        text_set_fading_layout_pal(0x1DBC, 0x1DBD, 0x1DBD, row_count + 1, 100, 160, 0, 1, 36, 200, row_count++);
+        text_set_fading_layout_pal(0x1D8C, 0x1D8D, 0x1D93, row_count + 1, 40, 120, 0, 4, 75, 300, row_count++);
+        text_set_fading_layout_pal(0x1D8C, 0x1D9E, 0x1DA6, row_count + 1, 40, 120, 0, 4, 75, 300, row_count++);
+        text_set_fading_layout_pal(0x1D8C, 0x1DA7, 0x1DAB, row_count + 1, 40, 120, 0, 3, 100, 300, row_count++);
+        text_set_fading_layout_pal(0x1D94, 0x1D95, 0x1D9D, row_count + 1, 60, 120, 1, 9, 32, 100, row_count++);
+        text_set_fading_layout_pal(0x1DED, 0x1DED, 0x1DED, row_count + 1, 200, 512, 0, 0, 36, 200, row_count++);
         switch (g_pal_region_mode) {
         case 0:
         case 1:
-            table_set_slot_values_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC4, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC8, 0x1DC8, row_count + 1, 60, 120, 0, 3, 100, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC9, 0x1DCE, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC4, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC8, 0x1DC8, row_count + 1, 60, 120, 0, 3, 100, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC9, 0x1DCE, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
             break;
         case 2:
-            table_set_slot_values_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC2, 0x1DC2, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC3, 0x1DC4, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC5, 0x1DC5, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC6, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC8, 0x1DC8, row_count + 1, 60, 120, 0, 3, 100, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC2, 0x1DC2, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC3, 0x1DC4, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC5, 0x1DC5, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC6, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC8, 0x1DC8, row_count + 1, 60, 120, 0, 3, 100, 200, row_count++);
             break;
         case 3:
-            table_set_slot_values_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC4, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC8, 0x1DC8, row_count + 1, 60, 120, 0, 3, 100, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC9, 0x1DCD, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC4, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC8, 0x1DC8, row_count + 1, 60, 120, 0, 3, 100, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC9, 0x1DCD, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
             break;
         case 4:
-            table_set_slot_values_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC4, 0x1DC5, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC6, 0x1DC8, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC4, 0x1DC5, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC6, 0x1DC8, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
             break;
         case 5:
-            table_set_slot_values_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC4, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DC8, 0x1DC9, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
-            table_set_slot_values_pal(0x1DBE, 0x1DCA, 0x1DCA, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DBF, 0x1DC0, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC1, 0x1DC1, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC2, 0x1DC3, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC4, 0x1DC7, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DC8, 0x1DC9, row_count + 1, 60, 120, 0, 2, 130, 200, row_count++);
+            text_set_fading_layout_pal(0x1DBE, 0x1DCA, 0x1DCA, row_count + 1, 60, 120, 0, 1, 260, 200, row_count++);
             break;
         }
-        table_set_slot_values_pal(0x1DCF, 0x1D46, 0x1D46, row_count + 1, 200, 512, 0, 1, 36, 200, row_count++);
-        table_set_slot_values_pal(0x1DAC, 0x1DAD, 0x1DAF, row_count + 1, 60, 120, 0, 3, 36, 550, row_count++);
-        table_set_slot_values_pal(0x1DD1, 0x1DD2, 0x1DE9, row_count + 1, 60, 120, 1, 8, 32, 100, row_count++);
-        table_set_slot_values_pal(0x1DD1, 0x1DEA, 0x1DEA, row_count + 1, 60, 120, 0, 1, 128, 350, row_count++);
-        table_set_slot_values_pal(0x1E04, 0x1E04, 0x1E04, 0, 200, 512, 0, 1, 128, 350, row_count++);
+        text_set_fading_layout_pal(0x1DCF, 0x1D46, 0x1D46, row_count + 1, 200, 512, 0, 1, 36, 200, row_count++);
+        text_set_fading_layout_pal(0x1DAC, 0x1DAD, 0x1DAF, row_count + 1, 60, 120, 0, 3, 36, 550, row_count++);
+        text_set_fading_layout_pal(0x1DD1, 0x1DD2, 0x1DE9, row_count + 1, 60, 120, 1, 8, 32, 100, row_count++);
+        text_set_fading_layout_pal(0x1DD1, 0x1DEA, 0x1DEA, row_count + 1, 60, 120, 0, 1, 128, 350, row_count++);
+        text_set_fading_layout_pal(0x1E04, 0x1E04, 0x1E04, 0, 200, 512, 0, 1, 128, 350, row_count++);
         g_fading_text_layouts.count = row_count;
         g_fading_text_style.frame = 0;
         g_fading_text_style.buffer_index = 0;
@@ -189,7 +189,7 @@ typedef struct SlotValueRecord {
 extern SlotValueRecord g_fading_text_layouts_l04[];
 
 /* Store ten integer arguments in the indexed record when the unsigned index is below 32; otherwise leave the table unchanged. */
-void table_set_slot_values_pal(int value0, int value1, int value2, int value3, int value4, int value5,
+void text_set_fading_layout_pal(int value0, int value1, int value2, int value3, int value4, int value5,
                                       int value6, int value7, int value8, int delay, unsigned slot)
 {
     if (slot >= 32)

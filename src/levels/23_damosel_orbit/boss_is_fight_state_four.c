@@ -309,7 +309,7 @@ u8 *charged_shot_create(Moby *owner, VecQuad *position) {
         payload->light = gfx_add_point_light(position, 0.0f, 0.0f, 0);
     }
     if (g_hero_special_mode != 0) {
-        obj->flags = obj->flags | 0x100;
+        obj->flags = obj->flags | MOBY_OWN_MATRIX;
         vec_copy(obj->rot_rows, owner->rot_rows[0]);
         vec_copy(obj->rot_rows[1], owner->rot_rows[1]);
         vec_copy(obj->rot_rows[2], owner->rot_rows[2]);
@@ -372,12 +372,12 @@ void boss_part_init_health(Moby *moby) {
     if (state == 0) {
         moby->draw_dist = 0xFF;
         moby->update_dist = 0xFF;
-        moby->flags = moby->flags | 0x100;
+        moby->flags = moby->flags | MOBY_OWN_MATRIX;
         vars->info.health = 2000.0f;
         vars->info.max_health = 2000;
         moby->parts_left = 0x3FF;
         moby_set_state(moby, 1, 0);
-        moby->flags = moby->flags | 0x4000;
+        moby->flags = moby->flags | MOBY_TAKES_HITS;
     } else if (state == 1) {
         float t = g_mothership_max_health;
 

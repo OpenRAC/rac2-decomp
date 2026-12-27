@@ -26,7 +26,7 @@ int enemy_try_notice_player(Moby *moby) {
             moby_set_controller_speed_limits(moby, state->attack_accel * PER_SEC_SQ(1), state->attack_speed * PER_SEC(1), state->attack_turn_accel * DEG_PER_SEC_SQ(1), state->attack_turn_speed * DEG_PER_SEC(1));
             state->state_timer = g_enemy_timer_reset_value;
             moby_start_or_forward_anim(moby, 10, 0, 10.0f);
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, RECEIVER_BOT_ATTACKS, -1);
             return 1;
         }
         return 0;
@@ -35,7 +35,7 @@ int enemy_try_notice_player(Moby *moby) {
     case MOBY_CLASS_RECEIVER_BOT:
         if (vec_distance_xy(moby->position, state->aim.position) < range && !state->take_over_timer && !g_target_lock_disabled_l18 && g_hero.state.current != HERO_STATE_STAND_STILL) {
             moby_start_or_forward_anim(moby, 10, 0, 10.0f);
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, RECEIVER_BOT_ATTACKS, -1);
             return 1;
         }
         return 0;

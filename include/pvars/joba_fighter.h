@@ -5,6 +5,28 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum JobaFighterBehavior {
+    JOBA_FIGHTER_WAITS = 2,
+    JOBA_FIGHTER_FIGHTS = 3,
+    JOBA_FIGHTER_WAS_HIT = 4
+};
+
+/* Moby.state */
+enum JobaFighterState {
+    JOBA_FIGHTER_IS_OFF = 1,
+    JOBA_FIGHTER_ENTERS = 3,
+    JOBA_FIGHTER_WALKS_ABOUT = 4,
+    JOBA_FIGHTER_GESTURES = 5,
+    JOBA_FIGHTER_COMES_CLOSER = 6,
+    JOBA_FIGHTER_RUNS = 7,
+    JOBA_FIGHTER_STOPS_CHARGE = 8,
+    JOBA_FIGHTER_CHARGES = 9,
+    JOBA_FIGHTER_HAS_RAMMED = 10,
+    JOBA_FIGHTER_PUNCHES = 11,
+    JOBA_FIGHTER_IS_HIT = 13
+};
+
 /*
  * Class 3577.
  * Its update: UpdateJobaCombatActor.

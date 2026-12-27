@@ -32,7 +32,7 @@ void space_enemy_spawn(Moby *object, int flag)
 
     object->draw_dist = 511;
     object->update_dist = 255;
-    object->flags = object->flags & 0xfffc;
+    object->flags = object->flags & ~(MOBY_HIDDEN | MOBY_NO_UPDATE);
     object->collision = object->pclass->collision;
     sub->is_active = 1;
     sub->unk_0F8 = 0;

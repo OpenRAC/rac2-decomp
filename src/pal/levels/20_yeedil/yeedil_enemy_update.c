@@ -36,13 +36,13 @@ void yeedil_enemy_update_pal(Moby *moby)
     }
     switch (moby->state) {
     case 2:
-        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 0)
+        if (moby_enters_state(moby) != 0 && moby->next_seq != 0)
             anim_start_blended_pal(moby, 0, 0, 0x8);
         if (moby->in_view != 0 && moby->state_time >= 0x97)
             moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 1)
+        if (moby_enters_state(moby) != 0 && moby->next_seq != 1)
             anim_start_blended_pal(moby, 1, 0, 0xC);
         if ((g_level_frame_count_l20 & 0xF) == (((int)moby >> 8) & 0xF)) {
             moby_transform_joint_to_world(moby, 2, bufA);
@@ -55,7 +55,7 @@ void yeedil_enemy_update_pal(Moby *moby)
             moby_set_state(moby, 2, -1);
         break;
     case 4:
-        if (flag_set_first_pending(moby) != 0 && moby->next_seq != 2)
+        if (moby_enters_state(moby) != 0 && moby->next_seq != 2)
             anim_start_blended_pal(moby, 2, 0, 0x8);
         if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(moby, 2, -1);

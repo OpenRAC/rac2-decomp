@@ -248,10 +248,10 @@ void hero_clear_target_flags(void)
     }
     firstTarget = g_hero.items[3].moby;
     if (firstTarget != 0)
-        firstTarget->flags &= ~0x41;
+        firstTarget->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     secondTarget = g_hero.items[3].moby2;
     if (secondTarget != 0)
-        secondTarget->flags &= ~0x41;
+        secondTarget->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
 }
 
 /* hero_choose_idle_anim is built in its dedicated no-rerun-loop-opt unit. */

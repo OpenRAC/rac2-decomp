@@ -75,7 +75,7 @@ void UpdateTimedGroundActor(Moby *obj)
     int i, hit, action;
     float (*particles)[2];
 
-    if (obj->state >= 2)
+    if (obj->state >= TIMED_GROUND_ACTOR_LANDS)
     moby_forward_position_call(obj, g_vehicle_gravity_direction_l00, 1);
     else
     moby_get_facing_direction(obj->position, g_vehicle_gravity_direction_l00);
@@ -103,7 +103,7 @@ void UpdateTimedGroundActor(Moby *obj)
     ForceClaimNotice(6, 0, 1);
     switch (obj->state) {
     case 0:
-        obj->state = 1;
+        obj->state = TIMED_GROUND_ACTOR_IS_THROWN;
         vars->radius_58 = 0;
         obj->scale = 0.00025f;
         obj->collision = 0;
@@ -117,12 +117,12 @@ void UpdateTimedGroundActor(Moby *obj)
         if (g_ui_l00[0])
             level_store_value_pair(0, spider_bot_draw_timer);
         /* fall through */
-    case 1:
+    case TIMED_GROUND_ACTOR_IS_THROWN:
         action = g_hero.state.current;
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode_l00 == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             lancer_call_setup_any_2();
-            obj->state = 7;
+            obj->state = TIMED_GROUND_ACTOR_IS_STOPPED;
             linked_object_activate_data();
             vars->timer = 0;
             break;
@@ -144,41 +144,41 @@ void UpdateTimedGroundActor(Moby *obj)
             ForceClaimNotice(6, 0, 1);
             hero_set_move_state_l00(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(obj->position, obj->rot, obj);
-            obj->state = 2;
+            obj->state = TIMED_GROUND_ACTOR_LANDS;
             anim_start_blended(obj, 1, 0, 10);
             obj->anim_speed = 0;
         }
         break;
-    case 2:
-        obj->state = 3;
+    case TIMED_GROUND_ACTOR_LANDS:
+        obj->state = TIMED_GROUND_ACTOR_WALKS;
         PlayMobySound(2, 0, obj);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any_2();
-            obj->state = 9;
+            obj->state = TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE;
             vars->timer = 0;
         }
         break;
-    case 3:
+    case TIMED_GROUND_ACTOR_WALKS:
         pad_read_clamped_stick(obj);
         moby_steer_heading_to_aim(obj);
         vehicle_update_speed_and_move(obj);
         nearby_typed_objects_notify(obj);
         snd_play_on_threshold_crossing();
         if (fast_dec_word_timer(g_global_object_timer)) {
-            obj->state = 9;
+            obj->state = TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE;
             vars->timer = 10;
         }
         if (g_pad_state.pressed & PAD_CIRCLE) {
-            obj->state = 9;
+            obj->state = TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE;
             vars->timer = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any_2();
-            obj->state = 9;
+            obj->state = TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE;
             vars->timer = 0;
         }
         break;
-    case 4:
+    case TIMED_GROUND_ACTOR_FALLS:
         qcopy(&scratch.previous, obj->position);
         FastVecAdd(obj->position, obj->position, vars);
         vec_add_object_direction_scaled(obj->position, vars, PER_SEC_SQ(22));
@@ -202,28 +202,28 @@ void UpdateTimedGroundActor(Moby *obj)
         qcopy(vars, &scratch.workspace.query.velocity);
         if (hit == 2) {
             if (weapon_get_group(scratch.workspace.query.surface) || scratch.workspace.query.surface == 12) {
-                obj->state = 9;
+                obj->state = TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE;
                 vars->timer = 10;
             } else {
-                obj->state = 2;
+                obj->state = TIMED_GROUND_ACTOR_LANDS;
                 vec_clear_128(vars);
             }
         } else if (FastVecLength(vars) > 0.4f) {
-            obj->state = 9;
+            obj->state = TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE;
             vars->timer = 10;
         }
         break;
-    case 9:
-        obj->state = 5;
+    case TIMED_GROUND_ACTOR_STARTS_TO_EXPLODE:
+        obj->state = TIMED_GROUND_ACTOR_EXPLODES;
         linked_object_activate_data();
         /* fall through */
-    case 5:
+    case TIMED_GROUND_ACTOR_EXPLODES:
         if (fast_dec_word_timer(&vars->timer)) {
             PlayMobySound(1, 0, obj);
             vec_scale_to_length(&scratch.rotation, obj->rot_rows, 1.0f);
             part_spawn_blast_effect_moby(obj, obj->position, &scratch.rotation, obj->position[2]);
-            obj->state = 6;
-            obj->flags |= 0x41;
+            obj->state = TIMED_GROUND_ACTOR_HAS_EXPLODED;
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 lancer_call_setup_any_2();
                 vars->timer = 0;
@@ -232,17 +232,17 @@ void UpdateTimedGroundActor(Moby *obj)
             vars->radius_64 = 0;
         }
         break;
-    case 6:
+    case TIMED_GROUND_ACTOR_HAS_EXPLODED:
         QueueRadialMobyImpacts(obj);
         vars->radius_64 += g_global_object_timer_rate * PER_SEC(1);
         if (fast_dec_word_timer(&vars->timer) && !vars->keeps_alive)
-            obj->state = 8;
+            obj->state = TIMED_GROUND_ACTOR_IS_REMOVED;
         break;
-    case 7:
+    case TIMED_GROUND_ACTOR_IS_STOPPED:
         if (fast_dec_word_timer(&vars->timer))
-            obj->state = 8;
+            obj->state = TIMED_GROUND_ACTOR_IS_REMOVED;
         break;
-    case 8:
+    case TIMED_GROUND_ACTOR_IS_REMOVED:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
             hero_set_move_state_l00(HERO_STATE_IDLE, 1);
         if (g_camera_l00.current->id == 27)
@@ -256,7 +256,7 @@ void UpdateTimedGroundActor(Moby *obj)
         DeleteMoby(obj);
         return;
     }
-    if (obj->state >= 2 && g_turret_target_moby_l00[0]) {
+    if (obj->state >= TIMED_GROUND_ACTOR_LANDS && g_turret_target_moby_l00[0]) {
         copy_matrix_rotation(scratch.workspace.attachment.transform, obj->rot_rows);
         mat_get_euler_angles(scratch.workspace.attachment.transform, &scratch.workspace.attachment.angles);
         moby_transform_point_and_rotation_by_parent(obj, g_turret_target_moby_l00[0], obj->position,

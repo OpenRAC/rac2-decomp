@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui.h"
 #include "globals/view_params.h"
 #include "vector_math.h"
@@ -8,7 +9,7 @@
 #include "game/render.h"
 #include "structs/music.h"
 /* hud_draw_overlay (levels 01, 03, 07, 16, 20): the HUD overlay with its icon. The icon block's
-   two label ys go through label_y; the other coordinates keep the dead-test rounding helpers. */
+   two label ys go through hud_label_y_with; the other coordinates keep the dead-test rounding helpers. */
 typedef struct { int first, second; } OverlayColorPair;
 extern UiState *g_ui_l01 __attribute__((sda));
 extern MusicStreamState g_subtitle_state_l01;
@@ -22,6 +23,7 @@ extern int g_hud_mode_table[] __attribute__((sda));
 
 /* dead-test helper allowed by owner ruling (master precedent: src/game/render/paintings_page_draw.c) */
 
+HUD_SCALE_Y(g_hud_scale_l01[0], g_hud_mode_table[0])
 /* Returns scale * value + half truncated to an integer, used for label coordinates. The test on
    the HUD mode does not change the result. */
 static __inline__ int hud_coord(float value, float scale, float half, int active)
@@ -52,25 +54,7 @@ static __inline__ unsigned char *hud_camera(void)
     return (unsigned char *)&g_view_params_l01;
 }
 
-/* label_y, the HUD label idiom (the shared definition in src/levels/15_gorn/gorn_hud_draw_sprites.c). Its
-   tests do not change the result: flow deletes their stores and jump2 their jumps, but only after
-   allocation and both scheduling passes, which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_table[0];
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_LABEL_Y_WITH(g_hud_mode_table[0])
 
 /* Draws the HUD overlay: three label sprites, a fading bar and an icon, then puts the camera back as it was. */
 int hud_draw_overlay(void)
@@ -90,7 +74,7 @@ int hud_draw_overlay(void)
     one = 1;
     node_offset = 0x8710;
     node = (unsigned char *)image_table_find((unsigned char *)((u8 *)g_ui_l01 + node_offset), 142);
-    labelY = hud_coord(span, g_hud_scale_l01[0], rounding, one);
+    labelY = hud_scale_y(span);
     height = 1.0f;
     unit = height;
     height = 0.0f;
@@ -117,8 +101,8 @@ int hud_draw_overlay(void)
         int icon = GetIconFrame(0xEAA7, g_hud_overlay_icon_id[0] - 1);
         height = g_hud_scale_l01[0];
         /* This caller passes `one`, a local holding 1, as `active` (allowed by owner ruling). */
-        top = label_y((void *)icon, 352.0f, height, rounding, one);
-        bottom = label_y((void *)icon, 43.0f, height, rounding, one);
+        top = hud_label_y_with((void *)icon, 352.0f, height, rounding, one);
+        bottom = hud_label_y_with((void *)icon, 43.0f, height, rounding, one);
         hud_draw_sprite(icon, 139, top, 43, bottom, 128);
     }
     *(float *)(hud_camera() + 0xB0) = oldProjection;

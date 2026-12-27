@@ -14,8 +14,8 @@
 
 
 /* Two-state mover. State 0 records the start position (object + 0x10) in state + 0x60 when
-   flag_set_first_pending returns nonzero, and switches to state 1. State 1 steps the timer at
-   state + 0x7C (set from state + 0x78 when flag_set_first_pending returns nonzero), restores the start
+   moby_enters_state returns nonzero, and switches to state 1. State 1 steps the timer at
+   state + 0x7C (set from state + 0x78 when moby_enters_state returns nonzero), restores the start
    position and adds to its height (object + 0x14) a value interpolated between the bounds at
    state + 0x74 and state + 0x70 by the timer phase, brought down to at most 1. Both states
    then pass the position change, the old rotation and the rotation at object + 0xF0 to
@@ -30,11 +30,11 @@ void bobbing_platform_update_l20(Moby *object) {
     oldRotation.q = *(VecQuad *)object->rot;
     switch (object->state) {
     case 0:
-        if (flag_set_first_pending(object)) vec_copy(state->home, object->position);
+        if (moby_enters_state(object)) vec_copy(state->home, object->position);
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(object)) state->timer = state->cycle_frames;
+        if (moby_enters_state(object)) state->timer = state->cycle_frames;
         if (fast_dec_word_timer((int *)&state->timer)) moby_set_state(object, 1, -1);
         vec_copy(object->position, state->home);
         phase = (float)state->timer / (float)state->cycle_frames + state->phase_offset;

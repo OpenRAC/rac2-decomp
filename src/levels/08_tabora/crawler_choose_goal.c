@@ -49,7 +49,7 @@ void crawler_choose_goal(Moby *object) {
     }
     if (state->moby_index_468 != -1) {
         Moby *mount = &g_moby_pool_start_l08[0][state->moby_index_468];
-        if (mount && (unsigned char)(char)mount->state != 0xFE && (unsigned char)(char)mount->state != 0xFD &&
+        if (mount && (unsigned char)(char)mount->state != MOBY_FREE && (unsigned char)(char)mount->state != MOBY_DELETED &&
             (vec_distance_xy(object->position, mount->position) < 3.6f ||
              vec_distance_xy(state->point, g_moby_pool_start_l08[0][state->moby_index_468].position) < 3.6f)) {
             FastVecSub(delta, object->position, g_moby_pool_start_l08[0][state->moby_index_468].position);

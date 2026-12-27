@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -16,8 +17,8 @@
 #include "game/text.h"
 #include "globals/item_price_table.h"
 
-extern u8 g_item_seller_busy MACRO_ADDR, g_item_seller_flags[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
-#define g_item_seller_bought_flag g_item_seller_flags[1]
+extern u8 g_has_armor_magnetizer MACRO_ADDR, g_has_biker_helmet[] MACRO_ADDR, g_item_seller_done_flag MACRO_ADDR;
+#define D_001A7B29 D_001A7B28[1]
 extern u8 g_str_debug_message_l14[] MACRO_ADDR, g_cheats MACRO_ADDR;
 #define D_L14_001A7C8F D_L14_001A7C88[7]
 extern s32 g_weapon_wheel_slot_seven_l14[] MACRO_ADDR;
@@ -50,7 +51,7 @@ void item_seller_update(Moby *obj) {
     switch (obj->state) {
     case 0:
         ((ItemSellerVars *)data)->existing = 0;
-        if (g_item_seller_busy || g_item_seller_bought_flag || (request_flags = (s32)g_scene_played_bits, *(s32 *)(request_flags + 0x7C) < 0)) {
+        if (g_has_armor_magnetizer || g_has_qwark_statuette || (request_flags = (s32)g_scene_played_bits, *(s32 *)(request_flags + 0x7C) < 0)) {
             DeleteMoby(obj);
             return;
         }
@@ -74,13 +75,13 @@ void item_seller_update(Moby *obj) {
         BUSY = 1;
         if (g_current_game_mode_l14 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             obj->rot[2] = FastAddRotations(obj->rot[2], PI);
             BUSY = 0;
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
+            obj->flags &= ~MOBY_HIDDEN;
             if (moby_get_or_create_linked(obj)) {
                 if (obj->next_seq != 1) anim_start_blended(obj, 1, 0, 10);
                 {
@@ -101,7 +102,7 @@ void item_seller_update(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d5, D_L14_001A7C8F ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
+            text_print_localized_formatted(TEXT_YOU_NEED_BOLTS_FOR_THE_QWARK_FIGURE, D_L14_001A7C8F ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
             level_apply_index_for_key(obj);
         }
         break;
@@ -116,7 +117,7 @@ void item_seller_update(Moby *obj) {
         }
         if (hero_is_reachable_for_count(obj, 10, 2.5f)) {
             module_call_table_handler(180);
-            text_print_localized_formatted(0x27d6, D_L14_001A7C8F ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
+            text_print_localized_formatted(TEXT_BUY_QWARK_FIGURE_FOR_BOLTS, D_L14_001A7C8F ? g_item_price_table_l14.price_high : g_item_price_table_l14.price, -1);
             level_apply_index_for_key(obj);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 {
@@ -134,7 +135,7 @@ void item_seller_update(Moby *obj) {
         BUSY = 1;
         if (g_current_game_mode_l14 == 2) {
             obj->in_view = 0;
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
         }
         if (((ItemSellerVars *)data)->existing && g_current_game_mode_l14 == 2) {
             *(u16 *)(((ItemSellerVars *)data)->existing + 0x34) |= 1;
@@ -143,14 +144,14 @@ void item_seller_update(Moby *obj) {
         if (!game_is_either_mode_two()) {
             BUSY = 0;
             obj->in_view = 1;
-            obj->flags &= 0xfffe;
-            if (obj->group != 0xff) moby_set_byte_on_group(obj->group, 1);
+            obj->flags &= ~MOBY_HIDDEN;
+            if (obj->group != 0xff) moby_set_group_command(obj->group, 1);
             if (((ItemSellerVars *)data)->existing) {
                 DeleteMoby(((ItemSellerVars *)data)->existing);
                 ((ItemSellerVars *)data)->existing = 0;
             }
-            if (!g_item_seller_bought_flag) {
-                g_item_seller_bought_flag = 1;
+            if (!g_has_qwark_statuette) {
+                g_has_qwark_statuette = 1;
                 g_item_seller_done_flag = 1;
             }
             MemcardSave(0, -1);
@@ -164,7 +165,7 @@ void item_seller_update(Moby *obj) {
     if (obj->state == 1 || obj->state == 2 || obj->state == 6) {
         if (!obj->next_seq && fast_dec_word_timer(&((ItemSellerVars *)data)->idle_delay))
             ((ItemSellerVars *)data)->idle_delay = FloatToInt(math_random_float_range(1200.f, 2400.f));
-        else if ((obj->anim_flags & 2) && obj->next_seq)
+        else if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 10);
     }
 

@@ -42,7 +42,7 @@ void creature_tick_timers(Moby *moby) {
     FastDecTimer(&vars->idle_delay);
     FastDecTimer(&vars->timer_222);
     group_sync_counter(moby, &vars->timer_278);
-    if (moby->behavior == 2) {
+    if (moby->behavior == FLYING_CREATURE_FIGHTS) {
         angle = FastAddRotations(vars->angle, PER_SEC(DEG(720)));
         vars->angle = angle;
         enemy_attach_turn_child_parts(moby, vars->wobble_270, 1, g_zero_vector, angle);

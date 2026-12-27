@@ -1,11 +1,12 @@
 #include "common.h"
+#include "enums/hero_anim.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 
 extern int hero_slot_item_id(int);
 
-/* Returns an id number for the hero's current weapon or form, or 0 when none applies. */
-int hero_get_weapon_or_form_id(Hero *useWeapon)
+/* Returns the animation for standing still: that of the item in the hand, on ice, with one health left, or 0. */
+int hero_get_idle_anim(Hero *useWeapon)
 {
 
     if (g_hero.vehicle_mode == HERO_AS_CLANK)
@@ -16,6 +17,6 @@ int hero_get_weapon_or_form_id(Hero *useWeapon)
     }
     useWeapon = &g_hero;
     if (useWeapon->health.hp != 1)
-        return useWeapon->on_ice_ground ? 0x67 : 0;
-    return 0x51;
+        return useWeapon->on_ice_ground ? HERO_ANIM_IDLE_ICE : 0;
+    return HERO_ANIM_IDLE_HURT;
 }

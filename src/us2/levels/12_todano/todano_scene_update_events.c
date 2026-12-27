@@ -43,7 +43,7 @@ extern int g_scene_spawn_param_f[] __attribute__((sda));
 extern int g_scene_spawn_param_i[] __attribute__((sda));
 extern int g_scene_spawn_param_h[] __attribute__((sda));
 
-extern void UpdateEquipmentPieces_us2(void *);
+extern void ship_update_parts_us2(void *);
 extern void todano_refresh_scene_tuning(void);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern unsigned char *part_spawn_spinning_l00(void *, void *, int);
@@ -65,8 +65,8 @@ void todano_scene_update_events_us2(void)
         if (obj && ((Moby *)obj)->oclass == 0xE29) {
             ((Moby *)obj)->flags |= 0x800;
         }
-        if (((Moby *)obj)->oclass == 0xD54) {
-            UpdateEquipmentPieces_us2(obj);
+        if (((Moby *)obj)->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts_us2(obj);
         }
         if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             char *p = ((Moby *)obj)->pvars;

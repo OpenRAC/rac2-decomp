@@ -48,7 +48,7 @@ void lightning_beam_update_l16(Moby *moby)
     if (moby->state != 0) {
         if (moby->state == 1) {
             target = &g_moby_pool_start_l16[pvars->linked_moby];
-            if (target == 0 || target->state == 254 || target->state == 253) {
+            if (target == 0 || target->state == MOBY_FREE || target->state == MOBY_DELETED) {
                 if (IsPointInCuboid(g_hero.motion.pos, pvars->cuboid_index)) {
                     clear_link(pvars);
                     moby->state = 2;

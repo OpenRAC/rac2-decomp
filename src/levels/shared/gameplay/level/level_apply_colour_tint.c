@@ -60,6 +60,6 @@ void level_apply_colour_tint(Moby *moby) {
 block_9:
     if ((color_word & alpha_mask) != 0) {
         moby->glow_color = color_word;
-        moby->flags = moby->flags | 0x10;
+        moby->flags = moby->flags | MOBY_GLOWS;
     }
 }

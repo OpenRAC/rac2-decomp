@@ -61,7 +61,7 @@ void turret_enemy_update_b_pal(Moby *object)
         state->info.weight = 3;
         flamethrower_robot_deactivate_pal(object);
     }
-    if (state->active == 0 && object->state != 0xC && g_hollow_world_alt == 0) {
+    if (state->active == 0 && object->state != FLAMETHROWER_ROBOT_IS_THROWN_OUT && g_hollow_world_alt == 0) {
         object->flags |= MOBY_HAS_SHADOW;
         if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
@@ -79,7 +79,7 @@ void turret_enemy_update_b_pal(Moby *object)
     state->glow_size = 0.25f;
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
-    if (object->state >= 3) {
+    if (object->state >= FLAMETHROWER_ROBOT_STANDS) {
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit != 0) {
             source = *(char **)(&hit->source);
@@ -100,7 +100,7 @@ void turret_enemy_update_b_pal(Moby *object)
             gravity_get_up_direction(pos, state->up, 0);
             if (arena_is_point_in_inner_zone(object->parent, pos) == 0) {
                 state->info.health = 0;
-                moby_set_state(object, 0xC, 4);
+                moby_set_state(object, FLAMETHROWER_ROBOT_IS_THROWN_OUT, 4);
             }
         }
         if (object->state >= 2 && state->info.morph == 2)

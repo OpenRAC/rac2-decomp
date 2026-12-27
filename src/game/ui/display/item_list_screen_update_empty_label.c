@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
@@ -32,13 +33,13 @@ void item_list_screen_update_title(UiItemListScreen *object)
     widget_set_visible(&object->title_label, 1);
     switch (object->title_mode) {
     case 0:
-        sprintf(buffer, g_str_menu_title_format, GetLocalizedString(0x2D51), GetLocalizedString(0x2D55));
+        sprintf(buffer, g_str_menu_title_format, GetLocalizedString(TEXT_WEAPONS), GetLocalizedString(TEXT_HELP));
         break;
     case 2:
-        sprintf(buffer, g_str_menu_title_format, GetLocalizedString(0x2D54), GetLocalizedString(0x2D55));
+        sprintf(buffer, g_str_menu_title_format, GetLocalizedString(TEXT_ITEMS), GetLocalizedString(TEXT_HELP));
         break;
     case 1:
-        sprintf(buffer, g_str_menu_title_format, GetLocalizedString(0x2D52), GetLocalizedString(0x2D55));
+        sprintf(buffer, g_str_menu_title_format, GetLocalizedString(TEXT_GADGETS), GetLocalizedString(TEXT_HELP));
         break;
     }
     if (strlen(buffer) >= 49)

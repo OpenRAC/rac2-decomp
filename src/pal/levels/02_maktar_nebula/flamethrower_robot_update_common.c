@@ -47,7 +47,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0.5f;
         vars->reaction.bounce = 0.4f;
-        vars->reaction.behavior = 4;
+        vars->reaction.behavior = FLAMETHROWER_ROBOT_WAS_HIT;
         vars->move.radius = 0.8f;
         vars->move.clearance = 0.5f;
         vars->move.max_step_up = 0.4f;
@@ -75,7 +75,7 @@ void flamethrower_robot_update_common_pal(Moby *moby) {
     vars->unk_2B8 = 0;
     transform_vector(glowPoint, glowPoint, matrix);
     FastVecAdd(glowPoint, glowPoint, matrix + 12);
-    if (moby->in_view != 0 && moby->state >= 3) {
+    if (moby->in_view != 0 && moby->state >= FLAMETHROWER_ROBOT_ENTERS) {
         hitRecord = moby_get_hit(moby, 0x10000, 1);
         if (hitRecord != 0) {
             hitOwner = *(u8 **)(&hitRecord->source);

@@ -54,7 +54,7 @@ void race_selection_menu_update_us2(Moby *moby, char *racer)
         slot_moby = &g_moby_pool_start_l04[S32_AT(racer,0x1dc)];
         bike_child = g_race_bike_child_moby;
         U16_AT(slot_moby,0x34) |= 0x41;
-        if (bike_child) bike_child->flags |= 0x41;
+        if (bike_child) bike_child->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
     base=g_moby_pool_start_l04;
     slot=(int *)(racer+0x1e4);

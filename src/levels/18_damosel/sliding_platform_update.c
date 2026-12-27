@@ -38,7 +38,7 @@ void sliding_platform_update_l18(Moby *moby) {
         break;
     }
     case 2:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             snd_play_from_class_bank(0, 0, moby, 0x1152);
         if (vars->frames < g_platform_move_frames) {
             FastVecAdd(moby->position, moby->position, vars->step);

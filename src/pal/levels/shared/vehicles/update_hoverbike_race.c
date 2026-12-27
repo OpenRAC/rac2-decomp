@@ -13,7 +13,7 @@
 #include "game/collision.h"
 #include "game/render.h"
 #include "game/ui.h"
-/* update_hoverbike_race_pal, the PAL copy of UpdateHoverbikeRace: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename hero_set_move_state_l04 becomes hero_set_move_state_l04_pal; rename load_scene_chunk becomes load_scene_chunk_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename race_reset_controller becomes race_reset_controller_pal; rename hoverbike_update_rider_entry_state becomes hoverbike_update_rider_entry_state_pal; rename MobyAnimAdvance becomes func_PAL_002A0F68; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename race_update_player_progress becomes race_update_player_progress_pal; rename hoverbike_update_rail_grind_trick becomes hoverbike_update_rail_grind_trick_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
+/* update_hoverbike_race_pal, the PAL copy of UpdateHoverbikeRace: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename hero_set_move_state_l04 becomes hero_set_move_state_l04_pal; rename level_load_chunk becomes level_load_chunk_pal; rename level_store_value_pair becomes level_store_value_pair_pal; rename UpdateSoundVoices becomes UpdateSoundVoices_pal; rename race_reset_controller becomes race_reset_controller_pal; rename hoverbike_update_rider_entry_state becomes hoverbike_update_rider_entry_state_pal; rename MobyAnimAdvance becomes func_PAL_002A0F68; rename subtitle_request_voice_line becomes subtitle_request_voice_line_pal; rename race_update_player_progress becomes race_update_player_progress_pal; rename hoverbike_update_rail_grind_trick becomes hoverbike_update_rail_grind_trick_pal; rename hero_record_play_counters becomes hero_record_play_counters_pal. */
 /* update_hoverbike_race_pal, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
 #include "structs/voice.h"
@@ -76,7 +76,7 @@ extern void hero_record_play_counters_pal(void);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern int hero_set_move_state_l04_pal(int, int);
 extern int subtitle_request_voice_line_pal(int, int);
-extern void load_scene_chunk_pal(int, int);
+extern void level_load_chunk_pal(int, int);
 extern void level_store_value_pair_pal(int, void *);
 extern void func_PAL_002A0F68(void *);
 extern int level_release_matching_resource(int);
@@ -208,7 +208,7 @@ void update_hoverbike_race_pal(Moby *self)
             random_values[k] = math_random_float_range(0.0f, 1.0f);
         }
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
-            help_unlock_entry(0x36);
+            give_item(0x36);
         } else if (g_current_map_index == LEVEL_BARLOW && race_get_course_win_count(0) > 0) {
             moby_mark_flag_and_append_to_list(5);
         }
@@ -218,7 +218,7 @@ void update_hoverbike_race_pal(Moby *self)
         return;
     case 1:
         flag = g_race_voice_busy_flag != 0;
-        if (I(s, 0x238) == -1 || flag_is_third_pending_set(MOBY(I(s, 0x238))) != 0) {
+        if (I(s, 0x238) == -1 || moby_is_switched_on(MOBY(I(s, 0x238))) != 0) {
             math_step_angle_offset(self, s, 0.02f, 0.00029f);
             flag = 1;
             F(self, 0x18) = F(s, 0x2D8) + FastSin(F(s, 0x38C)) * 0.04f;
@@ -283,7 +283,7 @@ void update_hoverbike_race_pal(Moby *self)
                 Q(self, 0xF0) = Q(NODE(I(s, 0x198)), 0x70);
             }
             hero_set_move_state_l04_pal(HERO_STATE_RIDE, 1);
-            load_scene_chunk_pal(1, I(s, 0x488));
+            level_load_chunk_pal(1, I(s, 0x488));
             I(s, 0x58) |= 1;
             I(s, 0x340) = 0;
             F(s, 0x28) = 2.0f;
@@ -641,7 +641,7 @@ void update_hoverbike_race_pal(Moby *self)
                 Q(self, 0xF0) = Q(s, 0x2E0);
                 self->state = 1;
                 F(self, 0x2C) = F(P(self, 0x24), 0x24);
-                load_scene_chunk_pal(0, path);
+                level_load_chunk_pal(0, path);
                 {
                     float q = FastSin(0.56217057f) / FastCos(0.56217057f);
 

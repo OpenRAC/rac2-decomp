@@ -123,7 +123,7 @@ void swamp_monster_init(Moby *moby)
     vars->f40 = 6.0f;
     vars->f44 = 3.3f;
     vars->f30 = 2.0f;
-    moby->flags |= 0x1000;
+    moby->flags |= MOBY_IS_TARGET;
     vars->f16c = vars->f2c4;
     vars->f130 = 4.0f;
     vars->f134 = 0.35f;

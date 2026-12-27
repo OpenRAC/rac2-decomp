@@ -226,7 +226,7 @@ void group_lower_save_heights(Moby *moby) {
 
             *saved_z = member->position[2];
             saved_z++;
-            member->flags |= 0x41;
+            member->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             member->position[2] = member->position[2] - twenty;
         } while (*(s16 *)id_list++ >= 0);
     }
@@ -256,7 +256,7 @@ void group_raise_from_saved_heights(Moby *moby) {
         f32 low_z = old_z - 20.0f;
 
         saved_z++;
-        member->flags &= 0xFFBE;
+        member->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         member->position[2] = low_z + (old_z - low_z) * scale;
     } while (*(s16 *)id_list++ >= 0);
 }

@@ -37,7 +37,7 @@ void entity_finish_update_pal(Moby *moby)
     vec_copy(dst, src);
     if (g_level_chunks_l07.current != 0)
         RideMobyBelow(moby);
-    if (moby->behavior == 2) {
+    if (moby->behavior == SIBERIUS_ENTITY_FIGHTS) {
         angle = FastAddRotations(vars->smoothed_angle, PAL_SPEED(PER_SEC(DEG(720))));
         vars->smoothed_angle = angle;
         enemy_attach_turn_child_parts_pal(moby, &vars->first_blade, 1, &oldPos, angle);

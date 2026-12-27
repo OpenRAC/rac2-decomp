@@ -27,7 +27,7 @@ void hero_update_held_grab(void)
                 set_hero_animation(11, 1, 5.0f);
                 g_hero.anim_speed = 3.0f;
             }
-        } else if (g_hero.anim_flags & 2) {
+        } else if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
             g_hero.item_anim_active = 0;
             g_hero.item_anim_held = 0;
             if (g_hero.state.current == HERO_STATE_RECEIVER_BOT_RUN) set_hero_animation(14, 0, 8.0f);

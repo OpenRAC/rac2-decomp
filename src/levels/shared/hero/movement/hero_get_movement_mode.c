@@ -6,7 +6,7 @@
 #include "vector_math.h"
 
 extern s32 g_spherical_world_l00 __attribute__((sda));
-extern volatile u8 g_status_flag_b[4] __attribute__((sda));
+extern volatile u8 g_has_sheepinator[4] __attribute__((sda));
 extern s32 D_L00_001A8FF4_1 __attribute__((sda));
 
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -17,7 +17,7 @@ s32 hero_get_movement_mode(void) {
     if (D_L00_001A8FF4_1 != 0 || g_hero.state.current == 59 ||
         (g_hero.state.current == HERO_STATE_MAGNET_JUMP && g_hero.on_slip_ground == 0) ||
         g_hero.state.current == HERO_STATE_MAGNET_ATTACK || g_hero.ground_tilt_timer != 0 ||
-        (g_hero.on_magnet_ground != 0 && g_status_flag_b[3] != 0 &&
+        (g_hero.on_magnet_ground != 0 && g_has_sheepinator[3] != 0 &&
          g_hero.state.current == HERO_STATE_IDLE && g_hero.air_frames < 4)) result = 1;
     if (result == 1 && g_hero.on_slip_ground != 0) result = 0;
     return result;

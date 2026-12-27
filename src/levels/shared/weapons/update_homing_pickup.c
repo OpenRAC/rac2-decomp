@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "enums/level.h"
 #include "pvars/homing_pickup.h"
@@ -51,7 +52,7 @@ void UpdateHomingPickup(Moby *object)
                 if (g_map_flag_word == 0 && g_current_map_index[0] == LEVEL_WUPASH_NEBULA)
                     subtitle_request_voice_line(0xA3B, 0x92);
             } else {
-                ui_show_help_short_l00(GetLocalizedString(0x1282), -1);
+                ui_show_help_short_l00(GetLocalizedString(TEXT_GOT_RARITANIUM), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, MOBY_CLASS_EQUIPMENT_HOLDER);
             g_player_bolts.counter = g_player_bolts.counter + 1;

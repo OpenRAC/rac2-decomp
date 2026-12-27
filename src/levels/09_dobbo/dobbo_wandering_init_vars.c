@@ -48,7 +48,7 @@ void dobbo_wandering_init_vars(Moby *obj)
     rec->move.max_anim_speed = 1.75f;
     rec->move.anim_base_speed = g_dobbo_slow_move_speed * PER_SEC(1);
     rec->angle = math_random_angle();
-    moby_set_state(obj, 1, 0);
+    moby_set_state(obj, WANDERING_STANDS, WANDERING_IS_CALM);
     if (obj->next_seq != 0)
         anim_start_blended(obj, 0, 0, 0);
     obj->ray_collision = 0xC;

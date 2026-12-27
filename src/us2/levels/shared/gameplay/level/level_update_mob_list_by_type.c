@@ -12,7 +12,7 @@ extern MobList g_level_update_mob_list;
 extern s32 g_current_map_index MACRO_ADDR;
 
 /* shared callees, named by their catalogue rows */
-extern void UpdateEquipmentPieces_us2(void *mob);
+extern void ship_update_parts_us2(void *mob);
 
 void level_update_mob_list_by_type_us2(void) {
     s32 i;
@@ -24,8 +24,8 @@ void level_update_mob_list_by_type_us2(void) {
         if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */) {
             mob->flags |= 0x800;
         }
-        if (mob->oclass == 0xD54 /* moby class 3412 */) {
-            UpdateEquipmentPieces_us2(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts_us2(mob);
         }
         if (mob != 0) {
             s32 type = 0xFA0;

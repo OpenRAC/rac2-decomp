@@ -33,7 +33,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
                 qzero_nc(&zero);
                 ApplyObjectReaction(moby, (char *)vars + 0x60, &zero, 4);
                 vars->info.morph = 3;
-                moby->behavior = 6;
+                moby->behavior = SWAMP_MONSTER_IS_HIT;
                 moby->command = 99;
                 moby->state = 99;
             }
@@ -60,7 +60,7 @@ void swamp_monster_update_hit_reaction(Moby *moby)
         (*(char **)((char *)vars + 0x2e4))[0x1f] = 1;
         *(float *)(*(char **)((char *)vars + 0x2e4) + 0x10) =
             g_swamp_monster_hit_angle * DEG(1);
-        if (vars->has_grabbed || (moby->behavior == 3 && moby->state == 2)) {
+        if (vars->has_grabbed || (moby->behavior == SWAMP_MONSTER_ATTACKS && moby->state == 2)) {
             *(float *)*(char **)((char *)vars + 0x2e4) = g_swamp_monster_hit_value_b;
             *(int *)(*(char **)((char *)vars + 0x2e4) + 0x34) = 6;
         } else {

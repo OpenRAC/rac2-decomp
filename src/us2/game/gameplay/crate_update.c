@@ -70,7 +70,7 @@ void CrateUpdate_us2(Moby *moby)
             vars->below = 0;
         }
         vec_clear_128(vars->velocity);
-        moby->state = 1;
+        moby->state = CRATE_STANDS;
         vars->unk_0A8 = 0;
         if (moby->oclass == MOBY_CLASS_AMMO_CRATE) {
             vars->frame++;
@@ -90,8 +90,8 @@ void CrateUpdate_us2(Moby *moby)
             vars->linked = moby_spawn_linked_child(moby, 1);
         }
         break;
-    case 1:
-        if (flag_set_first_pending(moby)) {
+    case CRATE_STANDS:
+        if (moby_enters_state(moby)) {
             vars->unk_100 = 0;
         }
         if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE &&
@@ -104,7 +104,7 @@ void CrateUpdate_us2(Moby *moby)
                 break;
             }
             moby->command = 0;
-            moby->state = 5;
+            moby->state = CRATE_BURNS;
             break;
         }
         if (hit != 0 && hit->damage > 0.0f) {
@@ -114,7 +114,7 @@ void CrateUpdate_us2(Moby *moby)
                 doHit = 0;
             }
             if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE) {
-                moby->state = 5;
+                moby->state = CRATE_BURNS;
                 if (hit->flags & 0x20000) {
                     moby->command = 1;
                 } else {
@@ -133,10 +133,10 @@ void CrateUpdate_us2(Moby *moby)
     case 2:
         if (--moby->command == 255) {
             moby->hit_slot = 255;
-            moby->state = 1;
+            moby->state = CRATE_STANDS;
         }
         break;
-    case 3:
+    case CRATE_BREAKS:
         if (moby->oclass == MOBY_CLASS_EXPLOSIVE_CRATE && vars->burst_frame < 21) {
             float radius;
             int target;
@@ -162,7 +162,7 @@ void CrateUpdate_us2(Moby *moby)
             if (moby->bolts >= 2) {
                 moby->bolts = 1;
             }
-            moby->state = 6;
+            moby->state = CRATE_IS_GONE;
             if (vars->respawn_timer != 255) {
                 vars->respawn_timer = math_random_int_range(30, 60);
             }
@@ -172,7 +172,7 @@ void CrateUpdate_us2(Moby *moby)
         }
         moby->hit_slot = 255;
         break;
-    case 6:
+    case CRATE_IS_GONE:
         vars->unk_100++;
         if (vars->respawn_timer == 255) {
             break;
@@ -184,8 +184,8 @@ void CrateUpdate_us2(Moby *moby)
             goto done;
         }
         if (moby->group == 255) {
-            moby_set_state(moby, 1, -1);
-            moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+            moby_set_state(moby, CRATE_STANDS, -1);
+            moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             moby->collision = ((MobyClass *)moby->pclass)->collision;
             break;
         }
@@ -200,27 +200,27 @@ void CrateUpdate_us2(Moby *moby)
                     other->above = moby;
                     vars->below = found;
                     vars->above = 0;
-                    moby->state = 1;
+                    moby->state = CRATE_STANDS;
                     moby->in_view = 1;
-                    moby->flags &= 0xFFFE;
+                    moby->flags &= ~MOBY_HIDDEN;
                     moby->collision = ((MobyClass *)moby->pclass)->collision;
-                    moby->flags |= 0x1000;
+                    moby->flags |= MOBY_IS_TARGET;
                     break;
                 }
             }
             GetNextMobyInGroup(&found, found, 0, 0);
         }
-        if (moby->state != 1) {
+        if (moby->state != CRATE_STANDS) {
             moby->position[2] = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-            moby->state = 1;
+            moby->state = CRATE_STANDS;
             vars->above = 0;
             vars->below = 0;
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             moby->collision = ((MobyClass *)moby->pclass)->collision;
         }
         goto done;
-    case 5:
+    case CRATE_BURNS:
         if (moby->command == 0) {
             moby->command = 179;
             vars->saved_color = (long long)moby->light;
@@ -245,8 +245,8 @@ void CrateUpdate_us2(Moby *moby)
         break;
     case 4:
         if (fast_dec_byte_timer(&moby->command)) {
-            moby->state = 1;
-            moby->flags &= 0xFFFE;
+            moby->state = CRATE_STANDS;
+            moby->flags &= ~MOBY_HIDDEN;
         }
 done:
         moby->hit_slot = 255;

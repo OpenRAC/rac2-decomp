@@ -62,13 +62,13 @@ void keyed_group_update_pal(Moby *self)
         moby_store_pos_lookup_links(self);
         break;
     case 2:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             moby_set_child_fade_colors_pal(self);
             moby_clear_linked_flag(self);
         }
         break;
     case 1:
-        if (flag_set_first_pending(self) != 0)
+        if (moby_enters_state(self) != 0)
             moby_send_colors_to_linked(self);
         moby_update_keyframe_span_blend_pal((char *)self);
         break;

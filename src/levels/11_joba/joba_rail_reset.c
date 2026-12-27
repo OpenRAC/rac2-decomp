@@ -28,12 +28,12 @@ void joba_rail_reset(Moby *moby_bytes) {
 
     vars->info.health = (f32)vars->info.max_health;
     model_word = moby->pclass->collision;
-    moby->flags &= 0xFFFE;
+    moby->flags &= ~MOBY_HIDDEN;
     moby->in_view = 1;
     moby->collision = model_word;
     vars->info.morph = 1;
     moby->unk_7F = 0;
-    moby->flags = (moby->flags & 0xFFB9) | 0x1000;
+    moby->flags = (moby->flags & ~(MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM)) | 0x1000;
     *(s32 *)((char *)vars + 0x60) = 0;
     part_spawn_damage_debris(moby, &vars->parts, &vars->info);
     if (vars->hit_info != 0) {
@@ -42,7 +42,7 @@ void joba_rail_reset(Moby *moby_bytes) {
                       vars->normal_blue);
         *(s16 *)&vars->pad_072[0] = 1;
     }
-    moby_set_state(moby_bytes, 2, 2);
+    moby_set_state(moby_bytes, ARACHNOID_BEAM_CHARGES, 2);
     vars->orbit_angle = 0.0f;
     trig = FastCos(vars->orbit_angle);
     rail_point = arena_get_center_point(moby->parent);

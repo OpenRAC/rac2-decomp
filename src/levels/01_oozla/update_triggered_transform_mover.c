@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/checkpoint.h"
@@ -13,8 +15,8 @@
 extern CheckpointState g_level_checkpoint_l01;
 
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[] NOT_SDA;
-extern u8 g_moby_nibble_table[] NOT_SDA;
+extern u8 g_saved_mission_flags[] NOT_SDA;
+extern u8 g_moby_kill_counts[] NOT_SDA;
 extern void gfx_draw_scrolling_ribbon(void *);
 
 /* Saves the starting transform, waits for a trigger or saved activation, and
@@ -41,9 +43,9 @@ void UpdateTriggeredTransformMover(Moby *moby)
         level = g_current_map_index[0];
         vars->amount = 0;
         vars->unk_B8 = 0;
-        if ((g_moby_group_flags[moby->mission + (level << 4)] & 0x80) ||
+        if (MISSION_IS_DONE_ON(level, moby->mission) ||
             (uid = (u16)moby->uid, g_level_checkpoint_l01.mobys.gone[(s16)uid]) ||
-            (entry = g_moby_nibble_table + (((s16)uid >> 1) + (level << 10)),
+            (entry = &KILL_COUNT_BYTE_ON(level, uid),
             (bits = *entry, (uid & 1) ? (bits >> 4) & 7 : bits & 7))) {
             vars->is_done = 1;
             moby_set_state(moby, 2, -1);
@@ -59,11 +61,11 @@ void UpdateTriggeredTransformMover(Moby *moby)
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             uid = (u16)moby->uid;
             if (uid & 1) {
-                u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
+                u8 *entry = &KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
                 if (((*entry >> 4) & 7) != 7)
                     *entry += 0x10;
             } else {
-                u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
+                u8 *entry = &KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
                 if ((*entry & 7) != 7)
                     ++*entry;
             }
@@ -101,11 +103,11 @@ void UpdateTriggeredTransformMover(Moby *moby)
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
             uid = (u16)moby->uid;
             if (uid & 1) {
-                u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
+                u8 *entry = &KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
                 if (((*entry >> 4) & 7) != 7)
                     *entry += 0x10;
             } else {
-                u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
+                u8 *entry = &KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
                 if ((*entry & 7) != 7)
                     ++*entry;
             }

@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/text_id.h"
 /* shop_draw_vendor_item_select_list_us2, the v2.00 copy of DrawVendorItemSelectList: the same C, where the bottom y 382
  * becomes 388, the two text ids become 0x30f5 and 0x2c5f, and the text sits one unit further left. */
 #include "common.h"
@@ -62,7 +63,7 @@ void shop_draw_vendor_item_select_list_us2(void)
             colors[3] = colors[1] = alpha1 | color;
             hud_draw_sprite_gradient(icon,y+4,screen_y(329),40,(int)(g_pal_aspect_scale[0]*40.0f+0.5f),colors);
             if (g_vendor_menu_state.rows.items[index].is_upgrade) {
-                char *text = GetLocalizedString(0x30f5);
+                char *text = GetLocalizedString(TEXT_GRAVITY_BOMB_30F5);
                 int tx = (text_measure_width_first_font(text,-1,0.75f) >> 1) - 25;
                 draw_large_text_edge_faded_us2((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.75f,text,-1);
             } else if (g_vendor_menu_state.rows.items[index].is_ammo == 1) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
 #include "pal_units.h"
@@ -12,7 +13,7 @@
 #include "structs/moby.h"
 extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[][16];
+extern u8 g_saved_mission_flags[];
 
 /* Steps a seven-state swing, easing the angle at 0xF0 between -90 and -75/-85 degrees, then
    places the linked table entity at this one's position, offset along two of its axes. */
@@ -28,11 +29,11 @@ void swinging_linked_moby_update_pal(u8 *moby_arg) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_is_third_pending_set(linked)) {
+        if (moby_is_switched_on(linked)) {
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
-        if (g_moby_group_flags[g_current_map_index[0]][moby->mission] & 0x80) {
+        if (MISSION_IS_DONE_ON(g_current_map_index[0], moby->mission)) {
             moby->rot[0] = fast_subtract_rotations(moby->rot[0], DEG(90));
             moby_set_state(moby, 6, -1);
         }

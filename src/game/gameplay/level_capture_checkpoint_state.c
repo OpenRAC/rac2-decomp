@@ -15,7 +15,7 @@ typedef struct {
     int a, b;
 } ObjectDF3F8;
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
+extern unsigned char g_saved_mission_flags[], g_moby_kill_counts[];
 extern struct { char pad[0x64]; int word; unsigned char bytes[3]; } g_sound_state;
 extern MusicStreamState g_music_state;
 extern LevelChunks g_level_chunks;
@@ -40,16 +40,16 @@ void level_capture_checkpoint_state(void *vec_a, void *vec_b) {
         unsigned int value = *src;
         if ((unsigned char)value &&
             ((unsigned char)value == 1 ||
-             (g_moby_group_flags[(unsigned char)value + offset] & 0x80))) {
+             (g_saved_mission_flags[(unsigned char)value + offset] & 0x80))) {
             unsigned char *p;
             *(unsigned char *)(i + (unsigned int)dst) = value;
 
             if (i & 1) {
-                p = g_moby_nibble_table + ((i >> 1) + level * 1024);
+                p = g_moby_kill_counts + ((i >> 1) + level * 1024);
                 if (((*p >> 4) & 7) != 7)
                     *p += 16;
             } else {
-                p = g_moby_nibble_table + ((i >> 1) + level * 1024);
+                p = g_moby_kill_counts + ((i >> 1) + level * 1024);
                 if ((*p & 7) != 7)
                     *p += 1;
             }

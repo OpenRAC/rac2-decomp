@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/pad.h"
 #include "pvars/museum_exhibit_selector.h"
 #include "structs/moby.h"
@@ -25,7 +26,7 @@ void museum_exhibit_selector_update(Moby *obj) {
     case 2:
         if(!IsPointInCuboid(g_hero.motion.pos,st->cuboid_index)) moby_set_state(obj,1,-1);
         else if(g_pad_state.pressed&PAD_TRIANGLE) moby_set_state(obj,3,-1);
-        else ForceClaimNotice(12,0x2801,1);
+        else ForceClaimNotice(12,TEXT_PLAY_HELP_MESSAGE,1);
         break;
     case 3: if(museum_schedule_next_exhibit_entry(obj)) moby_set_state(obj,4,-1);
         gfx_queue_draw_callback(museum_draw_selected_exhibit_entry,obj); break;

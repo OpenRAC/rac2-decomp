@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -9,15 +10,12 @@
 #include "structs/pad.h"
 #include "structs/space_mission.h"
 #include "structs/usage_stat.h"
-/* mission_timer_update, the level's mission update (setup, timer, completion).
-   The function lives in its own small-data unit; its callees level_offer_entries_ptr, 00376FE0 and
-   00377608 are in level_offer_entries_ptr.c and really return void.
+/* mission_timer_update, the level's mission update (setup, timer, completion). The function lives in its own
+   small-data unit; its callees level_offer_entries_ptr, 00376FE0 and 00377608 are in level_offer_entries_ptr.c
+   and really return void.
 
-   The timer y passes through label_y, the HUD label idiom (see its comment, and
-   hud_draw_fading_icon_pairs.c). Its tests leave no instruction but keep the 1 in $s2 and decide
-   the registers of the later quadword clears. Case 1 sets active = 1 again before
-   space_pick_attacking_kind: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
-   in retail too (its backward branch and padding). */
+   Case 1 sets active = 1 again before space_pick_attacking_kind: retail sets $s2 there (addiu s2,zero,1 at
+   +0x158). The countdown from six is in retail too (its backward branch and padding). */
 #include "pvars/mission_timer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -47,25 +45,7 @@ extern void level_offer_entries_float_alt(u8 *, f32);
 
 extern int g_hud_mode_l25;
 
-/* label_y, the HUD label idiom (accepted 7 November 2026; one shared definition, `active` the
-   literal 1 at every call). Its tests do not change the result: flow deletes their stores and
-   jump2 their jumps, but only after allocation and both scheduling passes. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l25;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l25, g_hud_mode_l25)
 
 /* Updates the mission object: sets up the level, runs the timer and moves on when the mission is done. */
 void mission_timer_update(Moby *mission_moby)
@@ -101,7 +81,7 @@ void mission_timer_update(Moby *mission_moby)
         else g_space_mission_state_l25.cease_fire=1;
         active = 1;
         space_pick_attacking_kind();
-        subtitle_set_offset(label_y(mission_moby, -224.0f, g_hud_scale_l25, 0.5f, 1),2);
+        subtitle_set_offset(hud_scale_y(-224.0f),2);
         qcopy(mission_moby->position,(void *)((vars->entity_index<<8) + g_moby_pool_start_l25 + 0x10));
         if (g_pad_state.pressed&PAD_TRIANGLE) snd_play_from_class_bank(0,0,mission_moby,0xeee);
         if (g_ui_l25 && !g_mission_timer_active) {
@@ -130,7 +110,7 @@ void mission_timer_update(Moby *mission_moby)
         } else {
             if (fast_dec_word_timer(&vars->timer_2C)) {
                 space_reset_enemy_kinds(); level_store_value_pair(0,0);
-                g_mission_active_flag=1; data_set_small_value_and_refresh(2,1);
+                g_mission_active_flag=1; level_leave_for(2,1);
             } else {
                 if (!g_mission_family_mobys_removed) {
                     effect_remove_family_mobys(); g_mission_family_mobys_removed=1;

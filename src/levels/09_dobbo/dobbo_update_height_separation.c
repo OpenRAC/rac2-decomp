@@ -34,7 +34,7 @@ void dobbo_update_height_separation(Moby *obj)
     f32 height;
 
     state->start_z = obj->position[2];
-    if (obj->state != 9 && obj->state != 4) {
+    if (obj->state != DOBBO_PATH_ENEMY_IS_HIT && obj->state != DOBBO_PATH_ENEMY_NOTICES) {
         height = state->height - PER_SEC(2);
         state->height = height;
         qcopy(origin, obj->position);
@@ -51,7 +51,7 @@ void dobbo_update_height_separation(Moby *obj)
         current = state->height;
         if (current < limit)
             state->height = current + (limit - current) * g_dobbo_height_blend_up;
-        if (obj->state >= 6 && obj->state <= 8) {
+        if (obj->state >= DOBBO_PATH_ENEMY_STARTS_FLIGHT && obj->state <= DOBBO_PATH_ENEMY_ENDS_FLIGHT) {
             limit = state->aim.moby->position[2] + g_dobbo_height_limit_offset;
             current = state->height;
             if (current < limit)

@@ -22,7 +22,7 @@ void destructible_update(Moby *self, char *state)
     float health;
     float hitAmount;
 
-    if (self->state == 4)
+    if (self->state == SPAWNER_IS_KNOCKED_AWAY)
         return;
     attacker = moby_get_hit(self, 0xC30000, 0);
     hitAmount = moby_update_aim_target_strength(self, attacker);
@@ -37,7 +37,7 @@ void destructible_update(Moby *self, char *state)
             moby_init_launched_object(self, &vars->knock, 3, 1, 0, aim.out[0]);
             if (1.0f <= hitAmount) {
                 vars->unk_057 = 0x78;
-                self->state = 3;
+                self->state = SPAWNER_IS_HIT;
                 anim_start_blended(self, 2, 0, 0);
             } else {
                 vars->unk_057 = 0x78;
@@ -45,7 +45,7 @@ void destructible_update(Moby *self, char *state)
         } else {
             self->flags &= ~MOBY_IS_TARGET;
             vars->unk_057 = 0xFA;
-            self->state = 4;
+            self->state = SPAWNER_IS_KNOCKED_AWAY;
             vars->knock.speed = PER_SEC(11);
             vars->knock.rise_speed = PER_SEC(7);
             aim.in = *(VecQuad *)attacker->push;

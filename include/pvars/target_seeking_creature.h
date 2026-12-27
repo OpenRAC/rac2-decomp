@@ -5,6 +5,16 @@
 
 struct Moby;
 
+/* Moby.state */
+enum TargetSeekingCreatureState {
+    SEEKER_STANDS = 1,
+    SEEKER_CHASES = 2,
+    SEEKER_IS_THROWN = 4,
+    SEEKER_WALKS = 5,
+    SEEKER_RESTS = 6,
+    SEEKER_JUMPS = 8
+};
+
 /*
  * A creature that picks the nearest target and turns to it.
  * Its function: creature_update_target_seeking.

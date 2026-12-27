@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/checkpoint.h"
@@ -19,7 +20,7 @@ typedef struct CollisionTriggeredSpawnerUpdateVars {
     /* 0x84 */ s32 dialogue;
 } CollisionTriggeredSpawnerUpdateVars;
 
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern float g_target_approach_speed __attribute__((sda));
 extern float g_target_height_speed __attribute__((sda));
@@ -59,18 +60,18 @@ void collision_triggered_spawner_update_pal(Moby *obj)
         if (dialogue >= 0) {
             u16 id = (u16)obj->uid;
             if (!g_level_checkpoint_l03.mobys.gone[(s16)id]) {
-                int count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
-                if (!((id & 1) ? ((count >> 4) & 7) : (count & 7)))
+                int count = KILL_COUNT_BYTE(id);
+                if (!KILL_COUNT_IN(count, id))
                     value_set_entry_by_index_pal(dialogue + 0xE77, 0x96);
             }
         }
         if ((u16)obj->uid & 1) {
-            u8 *cell = g_moby_nibble_table +
+            u8 *cell = g_moby_kill_counts +
                 (((short)(u16)obj->uid >> 1) + (g_current_map_index << 10));
             if (((*cell >> 4) & 7) != 7)
                 *cell += 16;
         } else {
-            u8 *cell = g_moby_nibble_table +
+            u8 *cell = g_moby_kill_counts +
                 (((short)(u16)obj->uid >> 1) + (g_current_map_index << 10));
             if ((*cell & 7) != 7)
                 ++*cell;

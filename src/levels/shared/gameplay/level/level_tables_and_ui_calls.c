@@ -276,7 +276,7 @@ void level_send_value_to_two_helpers(unsigned long long argument)
 /* walks the eight thirty-two-byte entries: for the ones with both flags set it
    hands the two halfword offsets of the entry to the shared routine and clears
    them */
-void level_flush_table_entry_offsets(void)
+void level_remove_point_lights(void)
 {
     unsigned char *entry = g_point_light_states_l00;
     int i;

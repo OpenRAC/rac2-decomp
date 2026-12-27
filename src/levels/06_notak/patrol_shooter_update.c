@@ -298,7 +298,7 @@ void patrol_shooter_update(Moby *moby)
                 anim_start_blended(moby, 10, 0, math_random_int_range(10, 30));
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(8.0f);
-        } else if (math_is_value_within_step(moby, 2.0f)) {
+        } else if (moby_anim_passes(moby, 2.0f)) {
             moby_transform_joint_to_world(moby, 0, pos);
             qcopy(target, vars->aim.position);
             FastVecSub(direction, target, pos);

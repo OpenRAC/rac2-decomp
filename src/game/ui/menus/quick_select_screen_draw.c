@@ -34,11 +34,11 @@ void quick_select_screen_draw(UiQuickSelectScreen *self)
     float *pos;
     int *color;
     if (self->enabled) {
-        if (g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values(0,0,1,1,1);
+        if (g_pad_state.pressed_unmasked&PAD_DIRECTIONS) color_ping_pong(0,0,1,1,1);
         widget214=&self->cursor; widget2A8=&self->ring_back; widget2F4=&self->ring_frame;
         color=widget_get_colors(widget214);
         cursorWidget=&self->ring_cursor;
-        *color=math_ping_pong_blend_values(0x60442D00,0x70FFFEED,20,1,0);
+        *color=color_ping_pong(0x60442D00,0x70FFFEED,20,1,0);
         recordCursor=self->ring_slots;
         sprite_draw(&self->back);
         recordMethodSlot=&self->ring_slots[0].base.vtable;

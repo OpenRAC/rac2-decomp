@@ -44,7 +44,7 @@ void arena_crowd_update(Moby *object) {
     level = *(float *)(target->pvars + 0x14C);
     switch (object->state) {
     case 1:
-        if (flag_set_first_pending(object) && object->next_seq != math_random_int_below(2)) {
+        if (moby_enters_state(object) && object->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended(object, animation, 0, 10);
         }
@@ -55,7 +55,7 @@ void arena_crowd_update(Moby *object) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != math_random_int_below(2) + 2) {
                 animation = math_random_int_below(2);
                 anim_start_blended(object, animation + 2, 0, 10);

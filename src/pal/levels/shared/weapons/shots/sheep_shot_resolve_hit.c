@@ -32,7 +32,7 @@ void sheep_shot_resolve_hit_pal(Moby *arg, void *p) {
     }
     if (g_collision_hit_l00.moby != 0 && g_collision_hit_l00.moby != (char *)g_hero.moby &&
         (((Moby *)g_collision_hit_l00.moby)->pclass->type == 5 ||
-         (((Moby *)g_collision_hit_l00.moby)->flags & 0x4000) != 0)) {
+         (((Moby *)g_collision_hit_l00.moby)->flags & MOBY_TAKES_HITS) != 0)) {
         vec_scale_to_length(vec, st, 1.0f);
         e = (WeaponRow *)&g_weapon_table_l00[g_selected_weapon_index].is_weapon;
         scale = 1.0f;

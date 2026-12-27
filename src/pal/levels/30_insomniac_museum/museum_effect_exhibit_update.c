@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/camera.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
@@ -17,13 +18,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
+#include "pvars/infiltrator_lock.h"
 #include "enums/item_id.h"
 
 extern CheckpointState g_level_checkpoint_l30;
 
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_focus_lock_flag;
+extern unsigned char g_has_infiltrator;
 
 extern WeaponRow g_weapon_table_l30[];
 extern int g_hero_focus_frame_count;
@@ -91,23 +93,23 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         unsigned short id = (unsigned short)obj->uid;
         char *display_moby;
         if (g_level_checkpoint_l30.mobys.gone[(short)id]
-            || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
-            moby_set_state(obj,8,-1);
-            moby_set_flag_bit(obj,1);
-            for (j=0;j<2;j++) if (exhibit->child_ids[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[exhibit->child_ids[j]],1);
+            || (state = KILL_COUNT_BYTE(id), (id & 1) ? (state>>4)&7 : state&7)) {
+            moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
+            moby_switch(obj,1);
+            for (j=0;j<2;j++) if (exhibit->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l30[exhibit->child_ids[j]],1);
         } else {
-            moby_set_state(obj,1,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
             museum_effect_object_spawn(obj);
             display_moby=(char *)exhibit->display;
             qcopy(display_moby+0x10,obj->position);
             *(float *)((u8 *)display_moby + 0x18)+=1.0f;
-            *(unsigned short *)((u8 *)exhibit->display + 0x34)|=1;
-            *(unsigned char *)((u8 *)exhibit->display + 0x31)=0;
+            ((Moby *)exhibit->display)->flags|=1;
+            ((Moby *)exhibit->display)->in_view=0;
         }
         break;
     }
-    case 1:
-        if (g_hero.ground_moby!=obj || g_hero_focus_frame_count<16 || !g_focus_lock_flag) break;
+    case INFILTRATOR_LOCK_WAITS:
+        if (g_hero.ground_moby!=obj || g_hero_focus_frame_count<16 || !g_has_infiltrator) break;
         ForceClaimNotice(12,0x1BC9,1);
         if (!load_is_class_cached((&g_weapon_table_l30[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
             LoadClassIntoFreeCacheSlot((&g_weapon_table_l30[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
@@ -116,24 +118,24 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
             exhibit->saved=g_hero.items[0].item_id;
             g_hero.pending_item[0]=ITEM_INFILTRATOR;
-            moby_set_state(obj,2,-1);
-        } else if ((g_current_map_index==21 || g_current_map_index==LEVEL_INSOMNIAC_MUSEUM) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(obj,9,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_TAKES_HERO,-1);
+        } else if ((g_current_map_index==21 || g_current_map_index==LEVEL_INSOMNIAC_MUSEUM) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(obj,INFILTRATOR_LOCK_SHOWS_MENU,-1);
         break;
-    case 2: {
+    case INFILTRATOR_LOCK_TAKES_HERO: {
         unsigned int camera_state;
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             matrix_mul_vec3(vec,g_str_unused_label_a_gp,obj->rot_rows);
             FastVecAdd(vec,vec,obj->position);
             hero_start_target_state(vec,0,FastAddRotations(obj->rot[2],3.1415927f));
         }
         camera_state=hero_get_target_state_kind();
-        if (camera_state==2) moby_set_state(obj,3,-1);
-        else if ((AdvanceMuseumTimer(obj)>=251)) {hero_start_loader_state(0);moby_set_state(obj,1,-1);}
-        else if (!camera_state) moby_set_state(obj,1,-1);
+        if (camera_state==2) moby_set_state(obj,INFILTRATOR_LOCK_TURNS_VIEW,-1);
+        else if ((AdvanceMuseumTimer(obj)>=251)) {hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
+        else if (!camera_state) moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
         break;
     }
-    case 3:
-        if (flag_set_first_pending(obj)) {
+    case INFILTRATOR_LOCK_TURNS_VIEW:
+        if (moby_enters_state(obj)) {
             hero_set_move_state_l00_pal(HERO_STATE_STAND_STILL,0);set_hero_animation_pal(HERO_ANIM_INFILTRATOR_START,0,17.0f);
             FastVecSub(vec,(char *)g_camera_l30.pos,g_hero.motion.pos);
             matrix_mul_vec3(vec,vec,g_hero.inv_rot_matrix);
@@ -148,7 +150,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(obj->rot[2],3.1415927f),0.020943955f);
         g_hero.gadget_hold_timer=3;
         if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==HERO_ANIM_INFILTRATOR_START) set_hero_animation_pal(HERO_ANIM_INFILTRATOR_LOOP,0,6.0f);
-        if (g_hero.state.current!=HERO_STATE_STAND_STILL) moby_set_state(obj,1,-1);
+        if (g_hero.state.current!=HERO_STATE_STAND_STILL) moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
         matrix_mul_vec3(pos,g_str_unused_label_b_gp,((Hero *)&g_hero));
         FastVecAdd(pos,pos,g_hero.motion.pos);
         qzero_nc(rot);
@@ -157,11 +159,11 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
         rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
         object_copy_vector_to_selected(pos);cam_set_state_rotation(rot);
-        if ((AdvanceMuseumTimer(obj)>=51)) moby_set_state(obj,4,-1);
+        if ((AdvanceMuseumTimer(obj)>=51)) moby_set_state(obj,INFILTRATOR_LOCK_STARTS_PUZZLE,-1);
         break;
-    case 4: {
+    case INFILTRATOR_LOCK_STARTS_PUZZLE: {
         unsigned int elapsed;
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             g_camera_l30.fov_goal=0.017453294f;
             cam_set_fov(25,CAM_FOV_LINEAR,0.017453294f,0.005f,0.2f,0.0f);
         }
@@ -173,10 +175,10 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         if (elapsed<26) break;
         g_camera_l30.fov_goal=CAM_DEFAULT_FOV;
         cam_set_fov(1,CAM_FOV_SET,CAM_DEFAULT_FOV,0.005f,0.2f,0.0f);
-        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,5,-1);
+        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,INFILTRATOR_LOCK_WAITS_FOR_PUZZLE,-1);
         break;
     }
-    case 5:
+    case INFILTRATOR_LOCK_WAITS_FOR_PUZZLE:
         if (g_current_game_mode_l30==7) {
             int i;
             museum_effect_object_spawn(obj);
@@ -191,42 +193,42 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
                 g_path_puzzle_limit_l30=exhibit->limit;
                 exhibit->display->vars->settings=exhibit->settings;
             }
-            *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~1;
-            *(unsigned char *)((u8 *)exhibit->display + 0x31)=1;
-            *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~0x80;
+            ((Moby *)exhibit->display)->flags&=~1;
+            ((Moby *)exhibit->display)->in_view=1;
+            ((Moby *)exhibit->display)->flags&=~0x80;
             set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);
             vec_clear_128((char *)exhibit->display+0xF0);
-            *(float *)((u8 *)exhibit->display + 0xF4)=-1.5707964f;
+            ((Moby *)exhibit->display)->rot[1]=-1.5707964f;
             euler_rotation_basis((char *)exhibit->display+0xC0,(char *)exhibit->display+0xF0);
-            moby_set_state(obj,6,-1);
-        } else if ((AdvanceMuseumTimer(obj)>=5)) moby_set_state(obj,1,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_PUZZLE_RUNS,-1);
+        } else if ((AdvanceMuseumTimer(obj)>=5)) moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
         break;
-    case 6:
+    case INFILTRATOR_LOCK_PUZZLE_RUNS:
         if (g_current_game_mode_l30==7) {set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);museum_effect_holder_update(obj);break;}
         museum_effect_object_release(obj);
         if (exhibit->cleanup_id!=-1) cam_reset_entry(exhibit->cleanup_id);
         if (exhibit->completed) {
             unsigned short id;
             unsigned char *save_byte;
-            moby_set_state(obj,7,-1);
+            moby_set_state(obj,INFILTRATOR_LOCK_IS_SOLVED,-1);
             if (obj->mission==MISSION_NONE) break;
             id=(unsigned short)obj->uid;
-            if (id&1) {save_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if (((*save_byte>>4)&7)!=7) *save_byte+=16;}
-            else {save_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if ((*save_byte&7)!=7) ++*save_byte;}
-        } else {hero_start_loader_state(0);moby_set_state(obj,1,-1);}
+            if (id&1) {save_byte=&KILL_COUNT_BYTE(id);if (((*save_byte>>4)&7)!=7) *save_byte+=16;}
+            else {save_byte=&KILL_COUNT_BYTE(id);if ((*save_byte&7)!=7) ++*save_byte;}
+        } else {hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
         break;
-    case 7: {
+    case INFILTRATOR_LOCK_IS_SOLVED: {
         int j;
-        moby_set_flag_bit(obj,1);
-        for (j=0;j<2;j++) if (exhibit->child_ids[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[exhibit->child_ids[j]],1);
-        hero_start_loader_state(0);moby_set_state(obj,8,-1);
+        moby_switch(obj,1);
+        for (j=0;j<2;j++) if (exhibit->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l30[exhibit->child_ids[j]],1);
+        hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
         break;
     }
-    case 8:
-        if ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15) moby_set_state(obj,9,-1);
+    case INFILTRATOR_LOCK_IS_OPEN:
+        if ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15) moby_set_state(obj,INFILTRATOR_LOCK_SHOWS_MENU,-1);
         break;
-    case 9:
-        if (flag_set_first_pending(obj)) {
+    case INFILTRATOR_LOCK_SHOWS_MENU:
+        if (moby_enters_state(obj)) {
             exhibit->menu=museum_tweak_menu_spawn(obj);
             MuseumTweakMenuAddItem(exhibit->menu,&exhibit->settings,g_str_effect_settings,0,0,10000);
             MuseumTweakMenuAddItem(exhibit->menu,&exhibit->duration,g_str_effect_duration,0,30,1000);
@@ -248,7 +250,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
             exhibit->completed=0;
         }
         ForceClaimNotice(1,0,1);
-        if (!exhibit->menu || ((Moby *)(exhibit->menu))->oclass!=0x118A || ((Moby *)(exhibit->menu))->state==254 || ((Moby *)(exhibit->menu))->state==253) moby_set_state(obj,1,-1);
+        if (!exhibit->menu || ((Moby *)(exhibit->menu))->oclass!=0x118A || ((Moby *)(exhibit->menu))->state==254 || ((Moby *)(exhibit->menu))->state==253) moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
         break;
     }
 }

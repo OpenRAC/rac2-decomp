@@ -10,13 +10,13 @@
    allocation puts it in $a0 as retail does. */
 #include "structs/menu.h"
 #include "structs/pad.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 
 typedef struct { unsigned char f0; unsigned char f1; unsigned char item; unsigned char cost; } ShopEntry;
 
 extern int g_unlockable_options_cursor __attribute__((sda));
 extern ShopEntry g_unlockable_shop_table[] MACRO_ADDR;
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern unsigned char g_cheats[] MACRO_ADDR;
 extern PlayerBolts g_player_bolts MACRO_ADDR;
 extern void tex_load_level_pack_pal(void *);
@@ -41,7 +41,7 @@ int cheats_page_update_pal(void)
     int result = 0;
     int entry_cost;
     unsigned char *slot;
-    int available = save_count_nonzero_flags();
+    int available = count_skill_points();
     int flags = (int)g_pad_state.pressed_unmasked;
 
     if (flags & PAD_TRIANGLE) {
@@ -78,7 +78,7 @@ int cheats_page_update_pal(void)
             slot = (unsigned char *)g_unlockable_shop_table;
             entry_cost = ((ShopEntry *)slot)[g_unlockable_options_cursor].cost;
             if ((entry_cost != 0x5A && entry_cost <= available)
-                || (shop_cost(g_unlockable_options_cursor) == 0x5A && g_item_enabled_flags[ITEM_NONE] != 0)) {
+                || (shop_cost(g_unlockable_options_cursor) == 0x5A && g_skill_points[SKILL_POINT_THATS_IMPOSSIBLE] != 0)) {
                 snd_play_from_global_bank(4, 0, 0);
                 slot = &g_cheats[shop_entry(g_unlockable_options_cursor)->item];
                 if (*slot)
@@ -88,7 +88,7 @@ int cheats_page_update_pal(void)
                 {
                     flags = shop_item(g_unlockable_options_cursor);
                     if (flags == 9 || flags == 10 || (unsigned char)flags == 2 || (unsigned char)flags == 11)
-                        tex_load_level_pack_pal((void *)(s32)g_player_bolts.level);
+                        tex_load_level_pack_pal((void *)(s32)g_player_bolts.armor);
                 }
             } else
                 snd_play_from_global_bank(5, 0, 0);

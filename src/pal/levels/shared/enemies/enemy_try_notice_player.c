@@ -29,7 +29,7 @@ int enemy_try_notice_player_pal(Moby *moby) {
             moby_set_controller_speed_limits(moby, vars->attack_accel * PAL_ACCEL(PER_SEC_SQ(1)), vars->attack_speed * PAL_SPEED(PER_SEC(1)), vars->attack_turn_accel * PAL_ACCEL(DEG_PER_SEC_SQ(1)), vars->attack_turn_speed * PAL_SPEED(DEG_PER_SEC(1)));
             vars->state_timer = PAL_FRAMES(g_enemy_timer_reset_value);
             moby_start_or_forward_anim_pal(moby, 10, 0, 10.0f);
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, RECEIVER_BOT_ATTACKS, -1);
             return 1;
         }
         return 0;
@@ -38,7 +38,7 @@ int enemy_try_notice_player_pal(Moby *moby) {
     case MOBY_CLASS_RECEIVER_BOT:
         if (vec_distance_xy(moby->position, vars->aim.position) < range && !vars->take_over_timer && !g_target_lock_disabled_l18 && g_hero.state.current != HERO_STATE_STAND_STILL) {
             moby_start_or_forward_anim_pal(moby, 10, 0, 10.0f);
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, RECEIVER_BOT_ATTACKS, -1);
             return 1;
         }
         return 0;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
 #include "structs/hero.h"
@@ -12,8 +14,8 @@ extern CheckpointState g_level_checkpoint_l09;
 
 extern int g_current_map_index __attribute__((sda));
 /* Flag bytes indexed by level * 16 + owner; 3-bit counters indexed by level * 1024, two per byte. */
-extern u8 g_moby_group_flags[];
-extern u8 g_moby_nibble_table[];
+extern u8 g_saved_mission_flags[];
+extern u8 g_moby_kill_counts[];
 extern char *g_hud_timer_a_state_l09;
 extern char *g_floor_switch_player_2_l09;
 
@@ -46,12 +48,12 @@ void floor_switch_update_l09_pal(Moby *obj)
         if (g_hero.ground_moby != (char *)obj || g_hero.air_frames) {
             /* Loaded only on this path: reorg moves it into the bne delay slot. */
             level = g_current_map_index;
-            if (!(g_moby_group_flags[obj->mission + level * 16] & 0x80) || s->enabled) {
+            if (!MISSION_IS_DONE_ON(level, obj->mission) || s->enabled) {
                 int id;
                 if (!s->enabled) return;
                 id = (u16)obj->uid;
                 if (!g_level_checkpoint_l09.mobys.gone[(short)id]) {
-                    int count = g_moby_nibble_table[((short)id >> 1) + (level << 10)];
+                    int count = KILL_COUNT_BYTE_ON(level, id);
                     if (id & 1) {
                         if (((count >> 4) & 7) != 0) goto activate;
                         goto proximity;
@@ -68,10 +70,10 @@ activate:
             PlayMobySound(0, 0, obj);
             id = (u16)obj->uid;
             if (id & 1) {
-                u8 *counts = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
+                u8 *counts = &KILL_COUNT_BYTE(id);
                 if (((*counts >> 4) & 7) != 7) *counts += 16;
             } else {
-                u8 *counts = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
+                u8 *counts = &KILL_COUNT_BYTE(id);
                 if ((*counts & 7) != 7) ++*counts;
             }
         }
@@ -88,10 +90,10 @@ proximity:
             if (vec_distance_xy(obj->position, player + 0x10) < 0.5f) {
                 int id = (u16)obj->uid;
                 if (id & 1) {
-                    u8 *counts = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
+                    u8 *counts = &KILL_COUNT_BYTE(id);
                     if (((*counts >> 4) & 7) != 7) *counts += 16;
                 } else {
-                    u8 *counts = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
+                    u8 *counts = &KILL_COUNT_BYTE(id);
                     if ((*counts & 7) != 7) ++*counts;
                 }
                 obj->state = 2;

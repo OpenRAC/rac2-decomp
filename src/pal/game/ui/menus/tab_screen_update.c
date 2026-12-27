@@ -38,22 +38,22 @@ int tab_screen_update_pal(UiTabScreen *self, int arg1)
 {
     f32 *v;
 
-    v = ((UiTabScreen *)self)->position;
+    v = self->position;
     widget_set_position(self, g_tab_screen_first_x + v[0], g_tab_screen_first_y + v[1], 0.0f, 0.0f);
-    v = ((UiTabScreen *)self)->position;
-    widget_set_position(&((UiTabScreen *)self)->inner, g_tab_screen_third_x + v[0], g_tab_screen_third_y + v[1], 0.0f, 0.0f);
-    v = ((UiTabScreen *)self)->position;
-    widget_set_position(&((UiTabScreen *)self)->frame, g_tab_screen_second_x + v[0], g_tab_screen_second_y + v[1], 0.0f, 0.0f);
-    v = ((UiTabScreen *)self)->position;
-    widget_set_position(&((UiTabScreen *)self)->border, g_tab_screen_fourth_x + v[0], g_tab_screen_fourth_y + v[1], 0.0f, 0.0f);
-    v = ((UiTabScreen *)self)->position;
-    widget_set_position(&((UiTabScreen *)self)->title, g_tab_screen_fifth_x + v[0], g_tab_screen_fifth_y + v[1], 0.0f, 0.0f);
+    v = self->position;
+    widget_set_position(&self->inner, g_tab_screen_third_x + v[0], g_tab_screen_third_y + v[1], 0.0f, 0.0f);
+    v = self->position;
+    widget_set_position(&self->frame, g_tab_screen_second_x + v[0], g_tab_screen_second_y + v[1], 0.0f, 0.0f);
+    v = self->position;
+    widget_set_position(&self->border, g_tab_screen_fourth_x + v[0], g_tab_screen_fourth_y + v[1], 0.0f, 0.0f);
+    v = self->position;
+    widget_set_position(&self->title, g_tab_screen_fifth_x + v[0], g_tab_screen_fifth_y + v[1], 0.0f, 0.0f);
 
-    *(int *)widget_get_colors(&((UiTabScreen *)self)->cursor) = math_ping_pong_blend_values_pal(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *(int *)widget_get_colors(&self->cursor) = color_ping_pong_pal(0x60442D00, 0x70FFFEED, 20, 0, 0);
     tab_screen_update_list_pal(self, arg1);
     tab_screen_update_cursor_pal(self);
     noop_a_any(self);
-    return ((UiTabScreen *)self)->selected[self->tab];
+    return self->selected[self->tab];
 }
 
 

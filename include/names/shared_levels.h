@@ -120,7 +120,7 @@
 #define g_camera_roll_scale                        D_L00_001A8DD0
 #define g_camera_euler_angles                      D_L00_001A8E30
 #define g_shop_upgrade_string_ids                  D_L00_001A8E40
-#define g_help_fixed_id_list                       D_L00_001A8E60
+#define g_items_not_in_quick_select                D_L00_001A8E60
 #define g_level_native_table                       D_L00_001A8EB0
 #define g_level_is_over_l00                        D_L00_001A8ED4
 #define g_current_game_mode_l00                    D_L00_001A8F00
@@ -1350,7 +1350,7 @@
 #define g_zoom_fov_value_b                         D_L00_001B15D0
 #define g_zoom_fov_value_c                         D_L00_001B15D4
 #define g_zoom_fov_value_d                         D_L00_001B15D8
-#define g_level_saved_value_l00                    D_L00_001B15DC
+#define g_cam_skip_look_l00                        D_L00_001B15DC
 #define g_cam_follow_default_blend_a               D_L00_001B15E0
 #define g_cam_follow_default_blend_b               D_L00_001B15F8
 #define g_cam_follow_default_blend_c               D_L00_001B1610
@@ -1402,7 +1402,7 @@
 #define g_visibomb_missile_active                  D_L00_001B1994
 #define g_effect_slot_alloc_count                  D_L00_001B1998
 #define g_screen_flag_enabled_l00                  D_L00_001B19A8
-#define g_last_map_index_l00                       D_L00_001B19C0
+#define g_next_level_l00                           D_L00_001B19C0
 #define g_level_loop_count_l00                     D_L00_001B19C4
 #define g_level_frame_count_l00                    D_L00_001B19C8
 #define g_frame_time_scale_l00                     D_L00_001B19CC
@@ -1802,7 +1802,7 @@
 #define g_shrub_texture_refs                       D_L00_0021FBA0
 #define g_shrub_fixed_thresholds_l00               D_L00_002203A0
 #define g_shrub_material_maps_l00                  D_L00_002209A0
-#define g_equipment_pieces_l00                     D_L00_00220DA0
+#define g_ship_parts_l00                           D_L00_00220DA0
 #define g_space_mission_state_l00                  D_L00_00221410
 #define g_menu_reset_blocks                        D_L00_002214D0
 #define g_gfx_buffer_slot_table_l00                D_L00_002254D0
@@ -2018,7 +2018,7 @@
 #define RunLevelLoop                               func_L00_002A3B88
 #define hero_reset_to_idle                         func_L00_002A4D18
 #define anim_copy_entry_data                       func_L00_002A4DB0
-#define hero_get_weapon_or_form_id                 func_L00_002A4E48
+#define hero_get_idle_anim                         func_L00_002A4E48
 #define math_return_argument_l00                   func_L00_002A4EF0
 #define AdjustPlayerHealth                         func_L00_002A4EF8
 #define attachment_get_owner_by_kind               func_L00_002A4FE8
@@ -2100,7 +2100,7 @@
 #define hero_flatten_push_vector                   func_L00_002B2C58
 #define hero_try_grab_object                       func_L00_002B2CC8
 #define hero_record_play_counters                  func_L00_002B30E8
-#define moby_is_class_71                           func_L00_002B3248
+#define moby_is_wrench                             func_L00_002B3248
 #define hero_is_turned_past_angle                  func_L00_002B3268
 #define hero_update_collision_capsule              func_L00_002B32F8
 #define hero_update_turn_from_anim                 func_L00_002B35A0
@@ -2198,7 +2198,7 @@
 #define hero_clear_objects_flag_bit                func_L00_002D3068
 #define hero_set_pair_flag_bit                     func_L00_002D31D0
 #define hero_clear_pair_flag_bit                   func_L00_002D3208
-#define hero_set_level_clock_and_bytes             func_L00_002D3248
+#define hero_set_dust                              func_L00_002D3248
 #define hero_compute_aim_angle                     func_L00_002D3290
 #define hero_get_movement_mode                     func_L00_002D3400
 #define hero_apply_mode_transform                  func_L00_002D34C0
@@ -2374,7 +2374,7 @@
 #define tutorial_scene_objects_update              func_L00_002FCBE8
 #define part_alloc_effect_slot_2_l00               func_L00_002FCF18
 #define level_send_value_to_two_helpers            func_L00_002FD308
-#define level_flush_table_entry_offsets            func_L00_002FD400
+#define level_remove_point_lights                  func_L00_002FD400
 #define level_load_quadword_block                  func_L00_002FD480
 #define gfx_send_gs_register_packet                func_L00_002FE268
 #define level_relocate_header_blocks               func_L00_00300378
@@ -2384,7 +2384,7 @@
 #define level_reset_tfrag_occlusion                func_L00_003032F0
 #define level_find_first_accepted_entry            func_L00_00303388
 #define level_update_object_visibility             func_L00_00303418
-#define load_scene_chunk                           func_L00_00303530
+#define level_load_chunk                           func_L00_00303530
 #define LoadLevelArchiveResources                  func_L00_00303990
 #define load_queue_level_data_chunk                func_L00_003046D0
 #define load_release_slot                          func_L00_00304AE8
@@ -2526,8 +2526,8 @@
 #define moby_spawn_child_l00                       func_L00_00326620
 #define hero_update_hit_streak_effect              func_L00_003266D8
 #define level_release_matching_resource            func_L00_003268E8
-#define level_try_spend_counter                    func_L00_00326950
-#define moby_set_flag_bit                          func_L00_003294F0
+#define spend_platinum_bolts                       func_L00_00326950
+#define moby_switch                                func_L00_003294F0
 #define coll_point_inside_region                   func_L00_00329520
 #define AppendIndexedObjectRecord                  func_L00_003296C0
 #define AcquireEntitySlot                          func_L00_00329E90
@@ -2652,7 +2652,7 @@
 #define snd_start_from_table_entry                 func_L00_0035F640
 #define snd_start_from_weights                     func_L00_0035F6D8
 #define resolve_lookup_record                      func_L00_0035F7E8
-#define gfx_configure_screen_effect                func_L00_0035F8D0
+#define snd_set_reverb                             func_L00_0035F8D0
 #define mem_store_int_if_not_null                  func_L00_0035F9F0
 #define pickup_update_interactive                  func_L00_003603C0
 #define gfx_draw_object_multi_pass                 func_L00_003618D8
@@ -3474,8 +3474,8 @@
 #define cam_aligned_start                          func_L00_00427008
 #define cam_flag_entry_for_hero_mode               func_L00_00427078
 #define cam_choose_state_from_hero_angle           func_L00_004270C0
-#define level_set_flag                             func_L00_00427290
-#define level_get_saved_value                      func_L00_004272A0
+#define cam_skip_look_once                         func_L00_00427290
+#define cam_is_look_skipped                        func_L00_004272A0
 #define cam_init_blend_settings                    func_L00_00427620
 #define UpdateCameraTransition                     func_L00_004276E8
 #define cam_hook_return_zero                       func_L00_00427AD8
@@ -4087,7 +4087,7 @@
 #define g_ship_steer_hold_counted                  ref_L00_00424F98_01
 #define g_ship_throttle_divisor                    ref_L00_00424F98_03
 #define g_cam_trigger_skip_once                    ref_L00_00426C78_00
-#define g_level_saved_value_any                    ref_L00_00427290_00
+#define g_cam_skip_look_any                    ref_L00_00427290_00
 #define moby_clear_visible_flags_any               ref_L00_00428560_00
 #define g_cam_aim_up_axis                          ref_L00_00428CE0_00
 #define cam_swingshot_update_any                   ref_L00_00428EB0_00

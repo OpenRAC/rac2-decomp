@@ -57,7 +57,7 @@ int flyer_init_check_death_pal(Moby *self)
         data->move.max_slope = DEG(65);
         data->move.walk_angle = DEG(1440);
         data->path_point = 1;
-        data->reaction.behavior = 3;
+        data->reaction.behavior = PATH_WALKER_WAS_HIT;
         data->reaction.small_anim = 0; data->reaction.big_anim = 0; data->reaction.death_anim = 0; data->reaction.tumble_anim = 0;
         data->reaction.radius = 0.5f; data->reaction.height = 0.5f;
         data->reaction.no_motion = 1;
@@ -74,7 +74,7 @@ int flyer_init_check_death_pal(Moby *self)
         data->hit_damage = (unsigned char)data->info.damage;
         data->info.aim_height -= 0.5f;
         data->idle_frames = math_random_int_below(10);
-        moby_set_state(self, 2, 0);
+        moby_set_state(self, PATH_WALKER_HOVERS, PATH_WALKER_IS_CALM);
         if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0);
     }
     if (self->in_view && fast_vec_dist(self->position, g_camera.pos) < 48.0f) {

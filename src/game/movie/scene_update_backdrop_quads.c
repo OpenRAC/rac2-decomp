@@ -36,7 +36,7 @@ void scene_update_backdrop_quads(void)
     for (i = 0; i < g_scene_playback_state.count; i++) {
         Moby *entry = g_scene_playback_state.objects[i];
 
-        if (entry->oclass == 0xD54 /* moby class 3412 */) {
+        if (entry->oclass == MOBY_CLASS_PLAYER_SHIP) {
             record = entry;
             break;
         }

@@ -34,7 +34,7 @@ extern void *part_spawn_spinning_effect_moby_pal(void *, void *, void *, int, vo
 extern int hero_adjust_jump_speed_to_target_pal(void *, float, float, float);
 extern int moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
 extern int moby_turn_toward_target_l01_pal(void *, void *);
-extern int math_is_value_within_step_pal(void *, float);
+extern int moby_anim_passes_pal(void *, float);
 
 /* Update the phase and behavior state, then run the common update pass. */
 void shooter_entity_update_pal(Moby *object)
@@ -90,14 +90,14 @@ void shooter_entity_update_pal(Moby *object)
     }
     switch (object->state) {
     case SIBERIUS_SHOOTER_STANDS:
-        if (flag_set_first_pending(object) && object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 17);
+        if (moby_enters_state(object) && object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 17);
         break;
     case SIBERIUS_SHOOTER_STANDS_ALERT:
-        if (flag_set_first_pending(object) && object->next_seq != 5) anim_start_blended_pal(object, 5, 0, 17);
+        if (moby_enters_state(object) && object->next_seq != 5) anim_start_blended_pal(object, 5, 0, 17);
         break;
     case SIBERIUS_SHOOTER_SHOOTS:
-        if (flag_set_first_pending(object) && object->next_seq != 20) anim_start_blended_pal(object, 20, 0, 17);
-        if (math_is_value_within_step_pal(object, 17.0f)) {
+        if (moby_enters_state(object) && object->next_seq != 20) anim_start_blended_pal(object, 20, 0, 17);
+        if (moby_anim_passes_pal(object, 17.0f)) {
             moby_transform_joint_to_world(object, 4, origin);
             targetObject = (void *)vars->aim.moby;
             if (targetObject == g_hero.moby) {
@@ -131,11 +131,11 @@ void shooter_entity_update_pal(Moby *object)
         }
         break;
     case SIBERIUS_SHOOTER_PAUSES:
-        if (flag_set_first_pending(object) && object->next_seq != 14) anim_start_blended_pal(object, 14, 0, 17);
+        if (moby_enters_state(object) && object->next_seq != 14) anim_start_blended_pal(object, 14, 0, 17);
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, -1);
         break;
     case SIBERIUS_SHOOTER_SIDESTEPS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != 7) anim_start_blended_pal(object, 7, 0, 12);
             angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
                                   g_hero.motion.pos[1] - object->position[1]);
@@ -154,14 +154,14 @@ void shooter_entity_update_pal(Moby *object)
             moby_set_state(object, SIBERIUS_SHOOTER_GETS_UP, -1);
         break;
     case SIBERIUS_SHOOTER_GETS_UP:
-        if (flag_set_first_pending(object) && object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 2);
+        if (moby_enters_state(object) && object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 2);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (vars->cuboid_index == -1 || vars->mount_index == -1) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, SIBERIUS_SHOOTER_FIGHTS);
             else moby_set_state(object, SIBERIUS_SHOOTER_RUNS_TO_MOUNT, -1);
         }
         break;
     case SIBERIUS_SHOOTER_RUNS_TO_MOUNT:
-        if (flag_set_first_pending(object) && object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 2);
+        if (moby_enters_state(object) && object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 2);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
         follow_camera_set_height(g_shooter_cam_height, 0.003f);
         FastVecSub(origin, object->position, g_cuboids_l07[0][vars->cuboid_index].position);
@@ -181,7 +181,7 @@ void shooter_entity_update_pal(Moby *object)
         }
         break;
     case SIBERIUS_SHOOTER_JUMPS:
-        if (flag_set_first_pending(object) && object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 2);
+        if (moby_enters_state(object) && object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 2);
         hero_adjust_jump_speed_to_target_pal(object, 1.0f, 8.0f, 12.5f);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
         follow_camera_set_height(g_shooter_cam_height, 0.003f);

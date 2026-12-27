@@ -71,14 +71,14 @@ void part_spawn_bolt_pickups(Moby *moby, int low, int high, int flags, int path,
         low = 1;
     }
     value = math_random_int_below(high - low + 1) + low;
-    if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) {
+    if (g_player_stats.challenge_mode_count || g_player_stats.has_double_bolts) {
         value *= 2;
     }
     if ((value < 500) && is_scaled && g_level_idle_frame_counts[g_current_map_index]) {
         /* Bolts a minute: 3600 frames. */
         int rate = g_level_bolt_scores[g_current_map_index] * 3600 / g_level_idle_frame_counts[g_current_map_index];
 
-        if (g_player_stats.enabled || g_player_stats.has_double_bolts_2) {
+        if (g_player_stats.challenge_mode_count || g_player_stats.has_double_bolts) {
             rate /= 2;
         }
 #define TARGET ((int)g_overlay_bolt_target_rate)
@@ -90,7 +90,7 @@ void part_spawn_bolt_pickups(Moby *moby, int low, int high, int flags, int path,
                 STUB_printf(g_overlay_str_bolt_rate_low, (TARGET * 19 / 30 - rate) / (TARGET / 15));
                 value = value * (TARGET * 19 / 30 - rate) / (TARGET / 15);
             }
-            if (g_player_stats.has_double_bolts_2) {
+            if (g_player_stats.has_double_bolts) {
                 if (value > TARGET * 10 / 3) {
                     value = TARGET * 10 / 3;
                 }
@@ -164,7 +164,7 @@ void part_spawn_bolt_pickups(Moby *moby, int low, int high, int flags, int path,
         if (g_player_stats.multiplier) {
             remaining /= g_player_stats.multiplier;
         }
-        g_player_stats.extra += remaining;
+        g_player_stats.missed_bolts += remaining;
     } else {
 #define SPLIT(n, worth)               \
     if (remaining >= worth) {         \

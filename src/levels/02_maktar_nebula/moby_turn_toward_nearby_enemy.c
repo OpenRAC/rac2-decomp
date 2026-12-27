@@ -35,7 +35,7 @@ int moby_turn_toward_nearby_enemy(Moby *moby) {
             return 0;
         if (moby_get_busy_flag(target_moby) == 0)
             continue;
-        if (!(vec_distance_xy(((Moby *)moby)->position, target_moby->position) < g_moby_turn_max_distance))
+        if (!(vec_distance_xy(moby->position, target_moby->position) < g_moby_turn_max_distance))
             continue;
         if (!(FastDiffRots(moby->rot[2], fast_arc_tan(target_moby->position[0] - moby->position[0], target_moby->position[1] - moby->position[1])) < g_moby_turn_max_angle_deg * DEG(1)))
             continue;

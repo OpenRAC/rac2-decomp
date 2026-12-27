@@ -166,7 +166,7 @@ void UpdateCarrierPlatform(Moby *moby)
         if (fast_dec_word_timer(&vars->timer)) { moby_set_state(moby,3,-1); vars->timer=FloatToInt(g_carrier_wait_seconds*60.0f); }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) PlayMobySound(0,0,platform);
+        if (moby_enters_state(moby)) PlayMobySound(0,0,platform);
         platform->position[2]=bob-heightDelta; ready=0;
         if (platform_is_waiting(destination)) {
             if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);

@@ -18,7 +18,7 @@ extern f32 g_turret_aim_params[] MACRO_ADDR;
 extern f32 g_turret_aim_velocity_scale __attribute__((sda));
 extern f32 g_turret_aim_speed __attribute__((sda));
 extern s32 g_turret_aim_init_word __attribute__((sda));
-extern u8 g_extras_unlocked_flag[] __attribute__((sda));
+extern u8 g_challenge_mode_count[] __attribute__((sda));
 extern CameraSystem g_camera_l16;
 extern CollisionHit g_collision_hit_l16;
 extern s32 coll_process_hit(char *, s32, char *, s32, f32);
@@ -52,7 +52,7 @@ void FireAlternatingMuzzleShot_pal(Moby *self) {
     vec_scale_to_length(velocity, velocity, g_turret_aim_velocity_scale * PAL_SPEED(PER_SEC(1)));
     speed = g_turret_aim_speed;
     self->collision = self->pclass->collision;
-    if (g_extras_unlocked_flag[0]) speed *= 5.0f;
+    if (g_challenge_mode_count[0]) speed *= 5.0f;
     SpawnEA7Moby_pal(self, velocity, muzzle, 0, speed);
     vars->timer = PAL_FRAMES(g_turret_aim_init_word);
     vars->gun_side = (vars->gun_side + 1) & 1;

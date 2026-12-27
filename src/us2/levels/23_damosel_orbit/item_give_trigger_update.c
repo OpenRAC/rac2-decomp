@@ -1,4 +1,5 @@
 #include "names.h"
+#include "missions.h"
 /* item_give_trigger_update_l23_us2, the USA v2.00 copy of item_give_trigger_update_l23: the same C, where rename snd_play_indexed becomes snd_play_indexed_us2. */
 /* Family F7: one body per level (L02, L05, L06, L10, L11, L12, L13, L15, L18, L22, L23), the
    same opcodes in each. Built with -malign-loops=2 (config/cflags.txt): see the print below. */
@@ -18,7 +19,7 @@ extern void STUB_printf(const char *, ...);
 extern void snd_play_indexed_us2(int);
 
 extern unsigned int g_scene_played_bits[];
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern int g_current_map_index;
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern int g_hero_contact_push_flag;
@@ -40,13 +41,13 @@ void item_give_trigger_update_l23_us2(Moby *moby)
     switch (moby->state) {
     case 0:
         if ((vars->item != -1 && g_map_visited_flags[vars->item] != 0)
-            || (moby->mission != 0xFF && (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80))) {
+            || (moby->mission != MISSION_NONE && MISSION_IS_DONE(moby->mission))) {
             DeleteMoby(moby);
             break;
         }
         moby_set_state(moby, 1, -1);
     case 1:
-        if (vars->is_on == 0 && flag_is_third_pending_set(moby) == 0 && moby->command == 0)
+        if (vars->is_on == 0 && moby_is_switched_on(moby) == 0 && moby->command == 0)
             break;
         vars->is_on = 1;
         moby_set_state(moby, 2, -1);
@@ -122,8 +123,8 @@ void item_give_trigger_update_l23_us2(Moby *moby)
                 snd_play_indexed_us2(vars->item);
             notify = 1;
         }
-        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->mission);
+        if (moby->mission != MISSION_NONE && !MISSION_IS_DONE(moby->mission)) {
+            mission_set_done(moby->mission);
             notify = 1;
         }
         if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
@@ -134,7 +135,7 @@ void item_give_trigger_update_l23_us2(Moby *moby)
                 level_capture_checkpoint_state((moby->position), (moby->rot));
         }
         if (vars->tail.low != -1)
-            data_set_small_value_and_refresh(vars->tail.low, 1);
+            level_leave_for(vars->tail.low, 1);
         else if (notify != 0 || vars->tail.b.has_request != 0)
             MemcardSave(0, -1);
         break;
@@ -146,8 +147,8 @@ void item_give_trigger_update_l23_us2(Moby *moby)
                 snd_play_indexed_us2(vars->item);
             played = 1;
         }
-        if (moby->mission != 0xFF && !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)) {
-            moby_mark_table_entry_flagged(moby->mission);
+        if (moby->mission != MISSION_NONE && !MISSION_IS_DONE(moby->mission)) {
+            mission_set_done(moby->mission);
             played = 1;
         }
         if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
@@ -158,7 +159,7 @@ void item_give_trigger_update_l23_us2(Moby *moby)
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         }
         if (vars->tail.low != -1)
-            data_set_small_value_and_refresh(vars->tail.low, 1);
+            level_leave_for(vars->tail.low, 1);
         else if ((played != 0 || vars->tail.b.has_request != 0) && vars->count != vars->tail.low)
             MemcardSave(0, -1);
         DeleteMoby(moby);

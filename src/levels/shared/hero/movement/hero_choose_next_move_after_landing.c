@@ -46,11 +46,11 @@ void hero_choose_next_move_after_landing(void)
         }
         return;
     }
-    if (g_hero.frames_since_landing < 13 && (g_hero.anim_flags & 2) == 0) return;
+    if (g_hero.frames_since_landing < 13 && (g_hero.anim_flags & MOBY_ANIM_ENDED) == 0) return;
     if (!stub_empty_8(0, 0)) return;
-    if (hero_get_weapon_or_form_id(0) == HERO_ANIM_IDLE_HURT) {
-        set_hero_animation(hero_get_weapon_or_form_id(0), 0, 15.0f);
-    } else if (g_hero.anim_flags & 2) {
-        set_hero_animation(hero_get_weapon_or_form_id(0), 0, -2.0f);
+    if (hero_get_idle_anim(0) == HERO_ANIM_IDLE_HURT) {
+        set_hero_animation(hero_get_idle_anim(0), 0, 15.0f);
+    } else if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
+        set_hero_animation(hero_get_idle_anim(0), 0, -2.0f);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "pvars/space_pickup_home_and_heal.h"
 #include "units.h"
 #include "enums/level.h"
@@ -48,10 +49,10 @@ void pickup_fly_add_slot_value_us2(Moby *object)
             int add = g_ship_items_alt[slot].max_ammo;
 
             if (math_random_int_below(4) != 0) {
-                ui_show_help_short_l00_us2(GetLocalizedString(0x1283), -1);
+                ui_show_help_short_l00_us2(GetLocalizedString(TEXT_GOT_PARTIAL_SHIELD), -1);
                 add = 0x21;
             } else {
-                ui_show_help_short_l00_us2(GetLocalizedString(0x1284), -1);
+                ui_show_help_short_l00_us2(GetLocalizedString(TEXT_GOT_FULL_SHIELD), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             g_ship_items_alt[slot].ammo += add;

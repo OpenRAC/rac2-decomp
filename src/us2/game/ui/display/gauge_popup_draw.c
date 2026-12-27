@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/text.h"
@@ -8,7 +9,7 @@
 /* gauge_popup_draw_us2 (1,404 bytes): the USA v2.00 copy of gauge_popup_draw
  * (src/game/ui/display/gauge_popup_draw.c), the HUD panel with two scale bars and three text rows. v2.00
  * also draws it while g_gauge_popup_mode is 2, whatever the subtitle state. Built with the v1.01
- * unit's flags (config/cflags.txt); the hud_coord dead-test helper is allowed by owner ruling
+ * unit's flags (config/cflags.txt); the hud_scale_y_with dead-test helper is allowed by owner ruling
  * (7 November 2026).
  */
 #include "structs/ui_us2.h"
@@ -26,39 +27,10 @@ extern float g_hud_scale[] __attribute__((sda));
 extern int g_gauge_popup_state __attribute__((sda));
 
 extern int g_hud_mode;
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
+HUD_SCALE_Y(g_hud_scale[0], g_hud_mode)
+HUD_LABEL_Y_WITH(g_hud_mode)
 
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-
-static __inline__ int hud_coord(float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    int copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y_WITH(g_hud_mode)
 
 int gauge_popup_draw_us2(void)
 {
@@ -81,12 +53,12 @@ int gauge_popup_draw_us2(void)
         back_color = FastTweenColor(0x442D00, 0x60442D00, blend);
         frame_color = FastTweenColor(0xF0C070, 0x55F0C070, blend);
         panel_texture = image_table_find(g_ui[0]->images, 0xA6);
-        y = (float)label_y(panel_texture, 206.0f, g_hud_scale[0], 0.5f, one);
+        y = (float)hud_scale_y(206.0f);
         scale = 1.0f;
         zero = 0.0f;
         gfx_draw_scaled_object_two_axes(panel_texture, back_color, 484.0f, y, scale, scale, zero);
         panel_texture = image_table_find(g_ui[0]->images, 0xA7);
-        gfx_draw_scaled_object_two_axes(panel_texture, frame_color, 484.0f, (float)label_y(panel_texture, 206.0f, g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
+        gfx_draw_scaled_object_two_axes(panel_texture, frame_color, 484.0f, (float)hud_scale_y(206.0f), 1.0f, 1.0f, 0.0f);
         switch (g_gauge_popup_mode) {
         case 0:
             if (zero <= g_gauge_popup_amount && g_gauge_popup_amount <= scale) {
@@ -104,10 +76,10 @@ int gauge_popup_draw_us2(void)
                 color1 = FastTweenColor(g_gauge_popup_color_a & 0xFFFFFF, g_gauge_popup_color_a, blend);
                 color2 = FastTweenColor(g_gauge_popup_color_b & 0xFFFFFF, g_gauge_popup_color_b, blend);
                 s = g_hud_scale[0];
-                top = hud_coord((float)(285 - (int)((scale - g_gauge_popup_amount) * 157.0f)), s, 0.5f, one);
-                s = (float)hud_coord(128.0f, g_hud_scale[0], 0.5f, one);
+                top = hud_scale_y_with((float)(285 - (int)((scale - g_gauge_popup_amount) * 157.0f)), s, 0.5f, one);
+                s = (float)hud_scale_y_with(128.0f, g_hud_scale[0], 0.5f, one);
                 step = s * 0.25f;
-                lower = (float)hud_coord(285.0f, g_hud_scale[0], 0.5f, one);
+                lower = (float)hud_scale_y_with(285.0f, g_hud_scale[0], 0.5f, one);
                 edge = lower - step;
                 upper = edge + scale;
                 for (i = 0; i < 5; i++) {
@@ -121,7 +93,7 @@ int gauge_popup_draw_us2(void)
                         break;
                 }
                 s = 128.0f;
-                upper = (float)hud_coord(s, g_hud_scale[0], 0.5f, 1);
+                upper = (float)hud_scale_y(s);
                 edge2 = upper + step;
                 lower = edge2 - 1.0f;
                 for (i = 0; i < 5; i++) {
@@ -149,10 +121,10 @@ int gauge_popup_draw_us2(void)
 
             color = FastTweenColor(g_gauge_popup_color_a & 0xFFFFFF, g_gauge_popup_color_a, blend);
             s = g_hud_scale[0];
-            top = hud_coord((float)(285 - (int)((1.0f - g_gauge_popup_amount) * 157.0f)), s, 0.5f, 1);
-            s = (float)hud_coord(128.0f, g_hud_scale[0], 0.5f, 1);
+            top = hud_scale_y_with((float)(285 - (int)((1.0f - g_gauge_popup_amount) * 157.0f)), s, 0.5f, 1);
+            s = (float)hud_scale_y(128.0f);
             step = s * 0.25f;
-            lower = (float)hud_coord(285.0f, g_hud_scale[0], 0.5f, 1);
+            lower = (float)hud_scale_y(285.0f);
             edge = lower - step;
             upper = edge + 1.0f;
             for (i = 0; i < 5; i++) {

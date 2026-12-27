@@ -13,8 +13,8 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern u8 g_moby_group_flags[];
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
+extern u8 g_saved_mission_flags[];
 extern unsigned char *g_moby_group_lists_l14[];
 typedef struct {
     int linked[4];
@@ -80,7 +80,7 @@ void prison_gate_update_pal(PrisonEntity *self)
             } while ((group = (short)*list++) >= 0);
         }
 
-        if (vec_distance_xy(&self->pos, g_hero.motion.pos) < 6.0f && flag_is_third_pending_set(self) &&
+        if (vec_distance_xy(&self->pos, g_hero.motion.pos) < 6.0f && moby_is_switched_on(self) &&
             !IsPointInCuboid(g_hero.motion.pos, state->f14) &&
             !IsPointInCuboid(g_hero.motion.pos, state->f18)) {
             self->mode = 1;
@@ -129,7 +129,7 @@ void prison_gate_update_pal(PrisonEntity *self)
         }
     }
 
-    if (self->mode == 1 && (self->anim_flags & 2)) {
+    if (self->mode == 1 && (self->anim_flags & MOBY_ANIM_ENDED)) {
         self->mode = 3;
         self->f78 = 0x224C1;
         if (self->anim != 2)
@@ -170,7 +170,7 @@ void prison_gate_update_pal(PrisonEntity *self)
             anim_start_blended_pal(self, 3, 0, 0);
     }
 
-    if (self->mode == 4 && (self->anim_flags & 2)) {
+    if (self->mode == 4 && (self->anim_flags & MOBY_ANIM_ENDED)) {
         self->mode = 5;
         self->f98 = self->next[4];
         if (self->anim)

@@ -138,7 +138,7 @@ void DrawBeamLinkStrip_pal(int tex0, int tex1, void *points, int inner, int oute
             qcopy(packets[0].corners[1], packets[0].corners[3]);
             qcopy(packets[1].corners, packets[1].corners[2]);
             qcopy(packets[1].corners[1], packets[1].corners[3]);
-            if (i == spark && level_is_resident_flag_clear()) {
+            if (i == spark && game_is_playing()) {
                 spark_speed = math_random_float_range(.01f, .08f);
                 spark_velocity = &velocity;
                 spark_yaw = math_random_angle();

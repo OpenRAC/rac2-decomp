@@ -35,7 +35,7 @@ void feltzin_init_scene_objects_pal(void)
         Moby *current = g_scene_playback_state_l05.objects[i];
         if (current && current->oclass == 0xE29 /* moby class 3625 */)
             current->flags |= 0x800;
-        if (current->oclass == 0xD54 /* moby class 3412 */) update_equipment_pieces_pal(current);
+        if (current->oclass == MOBY_CLASS_PLAYER_SHIP) update_equipment_pieces_pal(current);
         if (current) {
             int effect_class = MOBY_CLASS_TV_SCREENS;
             if (current->oclass == effect_class && g_current_map_index != 0x33) {

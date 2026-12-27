@@ -115,7 +115,7 @@ response_done:
     }
     case 2: actor->state = 3; break;
     case 3:
-        if (actor->anim_flags & 2) {
+        if (actor->anim_flags & MOBY_ANIM_ENDED) {
             if (actor->next_seq != 2) anim_start_blended(actor, 2, 0, 10);
             actor->anim_speed = math_random_float_range(0.7f, 1.05f);
         }

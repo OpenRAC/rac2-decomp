@@ -17,7 +17,7 @@
 
 extern float g_disturb_grid_params_l04 MACRO_ADDR, g_surface_box_origin_y_l04 MACRO_ADDR;
 extern int g_current_game_mode_alt[] __attribute__((sda));
-extern unsigned char g_contact_hit_flag MACRO_ADDR;
+extern unsigned char g_multiplier_kills MACRO_ADDR;
 extern unsigned char g_bolt_multiplier MACRO_ADDR;
 extern char g_impact_queue_l04[];
 extern float fade_reduce_value_pal(float);
@@ -65,7 +65,7 @@ int hero_check_surface_contact_pal(int update) {
     if (surface_entry->target != surface_moby) return 0;
     if (!(surface_entry->flags & 9)) return 0;
     if (surface_entry->damage != 0.0f) {
-        g_contact_hit_flag = 0;
+        g_multiplier_kills = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {

@@ -24,7 +24,7 @@ char *yeedil_projectile_spawn_pal(char *source, char *position, char *direction,
         projectile->rot[1] = math_random_angle();
         euler_rotation_basis(projectile->rot_rows, projectile->rot);
         projectile->state = 1;
-        projectile->flags |= 0x100;
+        projectile->flags |= MOBY_OWN_MATRIX;
         projectile->scale =
             projectile->pclass->scale * g_yeedil_projectile_radius;
         state = projectile->pvars;

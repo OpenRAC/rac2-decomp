@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
@@ -101,7 +102,7 @@ typedef struct MaktarState {
     s32 camera;           
     s32 counts[6];        
     char *slots[10];      
-    char *owner;          
+    Moby *owner;          
     s32 frames;           
     s32 slot;             
     u8 pad0DC[0x108 - 0xDC];
@@ -169,7 +170,7 @@ void UpdateArenaController_us2(char *actor) {
         break;
     case 2: {
         Cuboid *a;
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0;
             break;
         }
@@ -183,7 +184,7 @@ void UpdateArenaController_us2(char *actor) {
             }
             arena->fade=g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe_us2,actor);
-            if (g_level_chunks_l02.current!=1) load_scene_chunk(1,arena->music);
+            if (g_level_chunks_l02.current!=1) level_load_chunk(1,arena->music);
             a=&g_cuboids_l02[0][arena->camera];
             hero_reset_position_and_direction(a->position,a->rotation,0x6f,1);
             level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
@@ -198,7 +199,7 @@ void UpdateArenaController_us2(char *actor) {
             if (arena->fade>0) break;
             if (!g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]) {
                 g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]=1; OBJ->command=1;
-                moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate1],1);
+                moby_switch(&g_moby_pool_start_l02[0][arena->gate1],1);
                 OBJ->state_time=0;
                 break;
             }
@@ -229,7 +230,7 @@ void UpdateArenaController_us2(char *actor) {
             break;
         }
     case 4:
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             if (OBJ->state==5) scene_start_count_views_us2(actor,arena->cls);
             arena_run_scenery_setup(actor); arena_reset_group_enemies(actor);
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
@@ -249,18 +250,18 @@ void UpdateArenaController_us2(char *actor) {
         moby_set_state(actor,4,-1);
         break;
     case 11:
-        if (flag_set_first_pending(actor)) { arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0; }
+        if (moby_enters_state(actor)) { arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0; }
         if (!OBJ->command) {
             if (OBJ->state_time<180) {
                 g_hero.reach_distance=200.0f;
                 arena_update_group_enemies(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect,actor);
-            } else { moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate2],1); OBJ->command=1; }
+            } else { moby_switch(&g_moby_pool_start_l02[0][arena->gate2],1); OBJ->command=1; }
         } else if (g_hero.health.hp>0 && g_current_game_mode_l02[0]!=2 && OBJ->state_time>=241) {
-            OBJ->state=5; OBJ->pending_flags&=0xfe;
+            OBJ->state=5; OBJ->state_flags&=~MOBY_STATE_STARTED;
         }
         break;
     case 6:
-        if (flag_set_first_pending(actor) && !g_game_flag_table[arena_get_challenge_save_index(arena->cls)]) {
+        if (moby_enters_state(actor) && !g_game_flag_table[arena_get_challenge_save_index(arena->cls)]) {
             switch(arena->cls) {
             case 0: arena_start_announcer_message(actor,10); break;
             case 3: arena_start_announcer_message(actor,13); break;
@@ -271,10 +272,10 @@ void UpdateArenaController_us2(char *actor) {
         break;
     case 7: {
         int choice;
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             choice=g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
-                           (choice>=12 && !flag_is_byte_set()) ||
+                           (choice>=12 && !is_challenge_mode()) ||
                            (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level) ||
                            (choice==8 && !g_gravity_bomb_weapon_index[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level))) choice=0;
             arena->result=choice;
@@ -288,7 +289,7 @@ void UpdateArenaController_us2(char *actor) {
         Moby *entity;
         int elapsed_frames, spawned, out_of_ammo;
         arena_get_challenge_save_index(0);
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             int i, k;
             char *wave_row;
             arena->wave=0;
@@ -339,9 +340,9 @@ void UpdateArenaController_us2(char *actor) {
             buffer=message;
             for(j=0;j<6;j++) sum+=arena->counts[j];
             format=g_str_arena_panel_format;
-            a=GetLocalizedString(0x30FF);
+            a=GetLocalizedString(TEXT_WRENCH_SLAM);
             count=arena->wave*15+sum-arena->lost;
-            b=GetLocalizedString(0x2DF7);
+            b=GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION);
             sprintf(buffer,format,a,count,b);
             ui_show_help_short_l00_us2(buffer,-1);
             moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
@@ -355,7 +356,7 @@ void UpdateArenaController_us2(char *actor) {
                 if(entity->oclass==MOBY_CLASS_HOMING_SHOT_2 || entity->oclass==MOBY_CLASS_HOMING_MISSILE) out_of_ammo=0;
             }
             if(out_of_ammo) {
-                ui_show_help_short_l00_us2(GetLocalizedString(0x3101),-1);
+                ui_show_help_short_l00_us2(GetLocalizedString(TEXT_FIND_TRACTOR),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
@@ -367,7 +368,7 @@ void UpdateArenaController_us2(char *actor) {
                 if((unsigned short)((unsigned short)entity->oclass-0xc06)<=1) out_of_ammo=0;
             }
             if(out_of_ammo) {
-                ui_show_help_short_l00_us2(GetLocalizedString(0x3102),-1);
+                ui_show_help_short_l00_us2(GetLocalizedString(TEXT_GRAB_ROBOT),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
@@ -375,7 +376,7 @@ void UpdateArenaController_us2(char *actor) {
             if(g_hero.health.hp<g_current_map_index[4]) {
                 { CameraSystem *g=&g_camera_l02; if((char *)g->follow.look_moby==arena->owner) g->follow.look_moby=0; }
                 arena->owner=0;
-                ui_show_help_short_l00_us2(GetLocalizedString(0x3100),-1);
+                ui_show_help_short_l00_us2(GetLocalizedString(TEXT_TRACTOR_BEAM),-1);
                 moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
                 return;
             }
@@ -387,7 +388,7 @@ void UpdateArenaController_us2(char *actor) {
                 return;
             }
         } else if(arena->cls==13 && g_hero.health.hp<g_current_map_index[4]) {
-            ui_show_help_short_l00_us2(GetLocalizedString(0x3100),-1);
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_TRACTOR_BEAM),-1);
             moby_set_state(actor,10,-1); tracked_moby_set_state(1,-1); global_object_start(1,-1);
             return;
         }

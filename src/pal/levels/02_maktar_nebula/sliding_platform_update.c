@@ -37,7 +37,7 @@ void sliding_platform_update_l02_pal(Moby *moby) {
         qcopy(vars, moby->position);
         vars->child = CreateMoby(0x1172);
         if ((void *)vars->child == 0) return;
-        vars->child->flags |= 0x41;
+        vars->child->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         vars->child->update_dist = moby->update_dist;
         vars->child->draw_dist = 0;
         moby_transform_joint_to_world(moby, 0, joint_pos);
@@ -61,10 +61,10 @@ void sliding_platform_update_l02_pal(Moby *moby) {
         }
         mat_normalize_columns(vars->child->rot_rows);
         refresh_moby_spatial_bounds_from_basis(vars->child);
-        vars->child->flags |= 6;
+        vars->child->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
         break;
     case 1:
-        if (flag_set_first_pending(moby)) vars->timer_22 = 16;
+        if (moby_enters_state(moby)) vars->timer_22 = 16;
         if (!FastDecTimer(&vars->timer_22)) {
             vec_scale_to_length(move_delta, moby->rot_rows[1], 2.0f / IntToFloat(16));
             FastVecAdd(moby->position, moby->position, move_delta);
@@ -76,7 +76,7 @@ void sliding_platform_update_l02_pal(Moby *moby) {
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) vars->timer_22 = 16;
+        if (moby_enters_state(moby)) vars->timer_22 = 16;
         if (!FastDecTimer(&vars->timer_22)) {
             vec_scale_to_length(move_delta, moby->rot_rows[1], -2.0f / IntToFloat(16));
             FastVecAdd(moby->position, moby->position, move_delta);
@@ -136,6 +136,6 @@ void sliding_platform_update_l02_pal(Moby *moby) {
         mat_normalize_columns(child_matrix->rot_rows[0]);
         }
         refresh_moby_spatial_bounds_from_basis(vars->child);
-        vars->child->flags |= 6;
+        vars->child->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
     }
 }

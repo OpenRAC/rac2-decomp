@@ -25,7 +25,7 @@ void swinging_update_pal(Moby *moby) {
         moby->state_time = 0;
         return;
     case 1:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             PlayMobySound(0, 0, moby);
         math_approach_target_with_direction_mode(moby->rot, vars->goal_angle, (u8 *)vars + 4, PAL_ACCEL(DEG_PER_SEC(3)), PAL_ACCEL(DEG_PER_SEC(3)),
                       PAL_SPEED(PER_SEC(DEG(360))), 0);
@@ -38,7 +38,7 @@ void swinging_update_pal(Moby *moby) {
         moby->state_time = 0;
         return;
     case 3:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             PlayMobySound(0, 0, moby);
         math_approach_target_with_direction_mode(moby->rot, vars->start_angle, (u8 *)vars + 4, PAL_ACCEL(DEG_PER_SEC(3)),
                       PAL_ACCEL(DEG_PER_SEC(3)), PAL_SPEED(PER_SEC(DEG(360))), 0);

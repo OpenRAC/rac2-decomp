@@ -59,8 +59,8 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             if (partner) {
                 partner->draw_dist = (u16)moby->draw_dist;
                 vars->partner[0x30] = moby->update_dist;
-                *(u64 *)(vars->partner+0x38) = moby->light;
-                *(u32 *)(vars->partner+0x78) = moby->glow_color;
+                ((Moby *)vars->partner)->light = moby->light;
+                ((Moby *)vars->partner)->glow_color = moby->glow_color;
                 vars->partner[0x31] = 1;
                 refresh_moby_spatial_bounds(vars->partner);
                 if (g_object_state_flags_f & 0x200000) moby_set_state(moby,2,-1);
@@ -90,7 +90,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
                 int partner_mode = g_partner_mode_words[1];
                 moby->flags = flags;
                 if (partner_mode == 2) {
-                    *(u16 *)(vars->partner+0x34) |= 1;
+                    ((Moby *)vars->partner)->flags |= MOBY_HIDDEN;
                     vars->partner[0x31] = 0;
                 }
             }
@@ -99,7 +99,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             g_weapon_wheel_slot_seven_l12[1] = 0;
             moby->in_view = 1;
             moby->flags &= ~MOBY_HIDDEN;
-            *(u16 *)(vars->partner+0x34) &= ~1;
+            ((Moby *)vars->partner)->flags &= ~MOBY_HIDDEN;
             vars->partner[0x31] = 1;
             if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) moby_set_state(moby,4,-1);
             else moby_set_state(moby,3,-1);
@@ -132,7 +132,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
                 int partner_mode = g_partner_mode_words[1];
                 moby->flags = flags;
                 if (partner_mode == 2) {
-                    *(u16 *)(vars->partner+0x34) |= 1;
+                    ((Moby *)vars->partner)->flags |= MOBY_HIDDEN;
                     vars->partner[0x31] = 0;
                 }
             }
@@ -143,11 +143,11 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             moby->flags &= ~MOBY_HIDDEN;
             DeleteMoby(vars->partner);
             vars->partner = 0;
-            if (moby->group != MOBY_NO_GROUP) moby_set_byte_on_group(moby->group,1);
+            if (moby->group != MOBY_NO_GROUP) moby_set_group_command(moby->group,1);
             if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
                 g_item_owned_flags[ITEM_QWARK_STATUETTE] = 0;
                 g_item_owned_flags[0x69] = 0;
-                help_unlock_entry(7);
+                give_item(7);
                 value_set_entry_by_index_pal(0x1245,-1);
                 MemcardSave(0,-1);
                 DeleteMoby(moby);

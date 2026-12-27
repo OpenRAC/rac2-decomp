@@ -7,7 +7,7 @@
    through the destination register, never in a delay slot. -G0 splits the address into a
    high-part register of its own; the flag would change the other bodies of the old unit. */
 
-extern u8 g_removal_trigger_flag;
+extern u8 g_has_tractor_beam;
 
 /* Marks the object at 0x68 busy and notifies the owner once the 0xBC flag is clear. */
 /* Keeps the object around until it is triggered or the level is over, then removes it. */
@@ -16,6 +16,6 @@ void triggered_removal_update(u8 *moby)
     Moby *moby_alias = moby;
 
     *(u32 *)(moby_alias->pvars + 0x5C) |= 1;
-    if (moby_alias->command != 0 || g_removal_trigger_flag != 0)
+    if (moby_alias->command != 0 || g_has_tractor_beam != 0)
         DeleteMoby(moby_alias);
 }

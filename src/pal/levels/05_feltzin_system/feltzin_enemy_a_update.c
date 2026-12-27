@@ -24,8 +24,8 @@ typedef struct {
     int has_target;
     Moby *target;
 } FeltzinEnemyTarget;
-extern void feltzin_enemy_init_position_pal(char *obj);
-extern void feltzin_enemy_fire_burst_shot_pal(char *object);
+extern void feltzin_enemy_init_position_pal(Moby *obj);
+extern void feltzin_enemy_fire_burst_shot_pal(Moby *object);
 extern void tail_trail_spawn_marks_a_pal(char *obj);
 
 /* Per-frame update. On the first frame it initializes the object; afterwards it points the record
@@ -91,14 +91,14 @@ extern SpaceMissionState g_space_mission_state_l05;
 extern Cuboid *g_spheres_l05 __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and resets its timers. */
-void feltzin_enemy_init_position_pal(char *obj)
+void feltzin_enemy_init_position_pal(Moby *obj)
 {
-    FeltzinEnemyAVars *state = ((Moby *)obj)->pvars;
+    FeltzinEnemyAVars *state = obj->pvars;
     Cuboid *table;
     float radius, angle_a, angle_b;
 
-    ((Moby *)obj)->state = 1;
-    ((Moby *)obj)->flags = ((Moby *)obj)->flags | 0x100;
+    obj->state = 1;
+    obj->flags = obj->flags | MOBY_OWN_MATRIX;
     moby_get_motion_data(obj)->max_health = 0x14;
     space_enemy_spawn_pal(obj, 1);
     table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
@@ -106,21 +106,21 @@ void feltzin_enemy_init_position_pal(char *obj)
     state->sound_270 = -1;
     state->info.health = 20.0f;
     state->delay = 0;
-    ((Moby *)obj)->scale = 0.02f;
+    obj->scale = 0.02f;
     radius = math_random_float_range(0.0f, table->axes[0][0]);
     angle_a = math_random_angle();
     angle_b = math_random_angle();
-    vec_build_spherical_offset(((Moby *)obj)->position, radius, angle_a, angle_b);
-    FastVecAdd(((Moby *)obj)->position, table->position, ((Moby *)obj)->position);
+    vec_build_spherical_offset(obj->position, radius, angle_a, angle_b);
+    FastVecAdd(obj->position, table->position, obj->position);
 }
 
 extern void SpawnSpaceProjectile(char *object, int a1, int a2, int a3, float f0, float f1, float f2,
                         float f3, int a8, int a9, int a10);
 
 /* Runs the object's pending effect when three guards clear, then marks the run. */
-void feltzin_enemy_fire_burst_shot_pal(char *object)
+void feltzin_enemy_fire_burst_shot_pal(Moby *object)
 {
-    FeltzinEnemyAVars *state = ((Moby *)object)->pvars;
+    FeltzinEnemyAVars *state = object->pvars;
     FlightMotion *info;
 
     info = moby_get_motion_data(object);
@@ -130,7 +130,7 @@ void feltzin_enemy_fire_burst_shot_pal(char *object)
         return;
     if (state->delay != 0)
         return;
-    if (((Moby *)object)->state == 1)
+    if (object->state == 1)
         SpawnSpaceProjectile(object, 0x60800000, 1, 0, 0.75f, 5.0f, 1.0f, 1.0f, 0, -1, 0);
     state->delay = 0x11;
 }

@@ -52,13 +52,13 @@ void UpdatePrisonActorState(Moby *self)
     case 0:
         break;
     case 1:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != math_random_int_below(2) + 1)
                 anim_start_blended(self, math_random_int_below(2) + 1, 0, 10);
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             float a = state->unk_720;
             float b = state->unk_724;
             moby_set_controller_speed_limits(self, (a + a) * PER_SEC_SQ(1),
@@ -72,7 +72,7 @@ void UpdatePrisonActorState(Moby *self)
         }
         break;
     case 2:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 1)
                 anim_start_blended(self, 1, 0, 10);
             self->command = 0;
@@ -91,7 +91,7 @@ void UpdatePrisonActorState(Moby *self)
         }
         break;
     case 4:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             switch (self->command = math_random_int_below(2)) {
             case 0:
                 if (self->next_seq != 4)
@@ -109,7 +109,7 @@ void UpdatePrisonActorState(Moby *self)
             moby_set_state(self, 5, 2);
         break;
     case 5:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->command = 0;
             if (self->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(self, math_random_int_below(2) + 10, 0, 10);
@@ -145,7 +145,7 @@ void UpdatePrisonActorState(Moby *self)
         }
         break;
     case 6:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->command = 0;
             if (self->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(self, math_random_int_below(2) + 10, 0, 10);
@@ -173,7 +173,7 @@ void UpdatePrisonActorState(Moby *self)
         }
         break;
     case 7:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != math_random_int_below(2) + 14)
                 anim_start_blended(self, math_random_int_below(2) + 14, 0, 10);
         }

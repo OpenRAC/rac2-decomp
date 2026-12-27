@@ -5,6 +5,39 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum SnivelakBehavior {
+    SNIVELAK_IS_NOT_STARTED = 0,
+    SNIVELAK_FIGHTS = 1,
+    SNIVELAK_HAS_TARGET = 2,
+    SNIVELAK_WAS_HIT = 3,
+    SNIVELAK_IN_AIR = 4,
+    SNIVELAK_IS_DEFEATED = 5
+};
+
+/* Moby.state */
+enum SnivelakState {
+    SNIVELAK_WAITS = 1,
+    SNIVELAK_WALKS = 2,
+    SNIVELAK_SHOOTS = 3, /* small shots from its body */
+    SNIVELAK_TURNS = 4,
+    SNIVELAK_HOVERS = 5, /* and drops shots on the hero below it */
+    SNIVELAK_LOOKS_UP = 6, /* after the hero used a bounce pad */
+    SNIVELAK_CHANGES_PLACE = 7,
+    SNIVELAK_FIRES_ARMS = 8,
+    SNIVELAK_IS_HURT = 9,
+    SNIVELAK_GOES_TO_TARGET = 10,
+    SNIVELAK_AIMS_LASER = 11,
+    SNIVELAK_SMASHES_TARGET = 12,
+    SNIVELAK_TAKES_OFF = 13,
+    SNIVELAK_THROWS_ROCK = 14,
+    SNIVELAK_FIRES_LOBBED_SHOTS = 15,
+    SNIVELAK_DROPS = 16, /* back to the ground */
+    SNIVELAK_EXPLODES = 17,
+    SNIVELAK_FALLS = 18, /* and the last scene starts */
+    SNIVELAK_IS_GONE = 19
+};
+
 /*
  * Class 3961.
  * Its update: snivelak_update.
@@ -44,8 +77,8 @@ typedef struct SnivelakVars {
     /* 0x22C */ s32 previous_22C;
     /* 0x230 */ f32 path_speed;
     /* 0x234 */ f32 turn_velocity;
-    /* 0x238 */ void *first_light;
-    /* 0x23C */ void *second_light;
+    /* 0x238 */ struct Moby *first_light;
+    /* 0x23C */ struct Moby *second_light;
     /* 0x240 */ s32 gun_side;
     /* 0x244 */ s32 fired;
     /* 0x248 */ f32 next_health;

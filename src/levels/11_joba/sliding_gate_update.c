@@ -34,7 +34,7 @@ void sliding_gate_update_l11(Moby *self) {
         state->child_18 = 0;
         moby_set_state(self, 2, -1);
         if (self->next_seq != 0) anim_start_blended(self, 0, 0, 0);
-        ((Moby *)self)->anim_speed = 0.0f;
+        self->anim_speed = 0.0f;
         vec_scale_to_length(updated, self->rot_rows[1], g_gate_slide_distance_l11);
         FastVecAdd(self->position, self->position, updated);
         qcopy(state, self->position);
@@ -67,44 +67,44 @@ void sliding_gate_update_l11(Moby *self) {
         state->child_1C->flags |= 6;
         break;
     case 1:
-        if (flag_set_first_pending(self)) state->timer_22 = g_gate_slide_frame_count_l11;
+        if (moby_enters_state(self)) state->timer_22 = g_gate_slide_frame_count_l11;
         if (!FastDecTimer(&state->timer_22)) {
             vec_scale_to_length(updated, self->rot_rows[1], g_gate_slide_distance_l11 / (float)g_gate_slide_frame_count_l11);
             FastVecAdd(self->position, self->position, updated);
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
             qcopy(self->position, state);
-            ((Moby *)self)->anim_speed = 0.0f;
+            self->anim_speed = 0.0f;
             moby_set_state(self, 2, -1);
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) state->timer_22 = g_gate_slide_frame_count_l11;
+        if (moby_enters_state(self)) state->timer_22 = g_gate_slide_frame_count_l11;
         if (!FastDecTimer(&state->timer_22)) {
             vec_scale_to_length(updated, self->rot_rows[1], -g_gate_slide_distance_l11 / (float)g_gate_slide_frame_count_l11);
             FastVecAdd(self->position, self->position, updated);
         }
         if (self->anim_flags & MOBY_ANIM_ENDED) {
-            ((Moby *)self)->anim_speed = 0.0f;
+            self->anim_speed = 0.0f;
             moby_set_state(self, 4, -1);
         }
         break;
     case 4:
         moby_set_state(self, 5, -1);
-        ((Moby *)self)->anim_speed = 1.0f;
+        self->anim_speed = 1.0f;
         if (self->next_seq != 1) anim_start_blended(self, 1, 0, 0);
         joba_place_child_mobys(self);
         break;
     case 5:
         if (self->anim_flags & MOBY_ANIM_ENDED) {
             state->timer_20 = g_gate_open_timer_init_l11;
-            ((Moby *)self)->anim_speed = 0.0f;
+            self->anim_speed = 0.0f;
             moby_set_state(self, 6, -1);
         }
         break;
     case 6:
         if (!state->timer_20) {
-        ((Moby *)self)->anim_speed = 1.0f;
+        self->anim_speed = 1.0f;
         if (self->next_seq != 2) anim_start_blended(self, 2, 0, 0);
         moby_set_state(self, 7, -1);
         } else {
@@ -118,7 +118,7 @@ void sliding_gate_update_l11(Moby *self) {
         }
         break;
     }
-    if ((void *)state->child_1C && ((Moby *)self)->anim_speed != 0.0f) {
+    if ((void *)state->child_1C && self->anim_speed != 0.0f) {
         moby_transform_joint_to_world(self, 0, updated);
         matrix_mul_vec3(position, g_gate_local_offset_l11, self->rot_rows);
         FastVecAdd(updated, position, updated);

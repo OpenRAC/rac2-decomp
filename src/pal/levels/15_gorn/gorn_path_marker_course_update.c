@@ -23,7 +23,7 @@ extern int g_gorn_course_timer MACRO_ADDR;
 extern Moby *g_moby_pool_start_l15 MACRO_ADDR;
 extern CameraSystem g_camera_l15 NOT_SDA;
 extern int g_current_map_index;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern void space_spawn_enemy_group_pal(char *, int);
 extern void gorn_finish_challenge_stage_pal(void *, int), ResetGornStageCounters(void *);
 extern int ui_show_help_short_l00_pal(void *, int);
@@ -77,12 +77,12 @@ void gorn_path_marker_course_update_pal(Moby *moby)
         space_set_is_race(1);
         g_space_mission_state_l15.race_path = vars->path;
         space_set_no_enemies(0);
-        list = space_get_enemy_kinds(); object_count = level_get_saved_value();
+        list = space_get_enemy_kinds(); object_count = cam_is_look_skipped();
         for (i = 0; i < object_count; i++) if (((Moby *)list[i])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) space_spawn_enemy_group_pal(list[i], 1);
         path = (PathRoute *)g_paths_l15[vars->path];
         while ((!first || !next) && index != path->point_count) {
             if (path->point[index].f[3] != -1) {
-            object = CreateMoby(0x114A);
+            object = CreateMoby(MOBY_CLASS_COURSE_GATE);
             object->update_dist = 0xFF;
             objectFlags = object->flags;
             oldFirst = first;
@@ -136,8 +136,8 @@ void gorn_path_marker_course_update_pal(Moby *moby)
         DeleteMoby(first); first = next; next = 0;
         while (!next && index != path->point_count) {
             if (path->point[index].f[3] != -1) {
-            object = CreateMoby(0x114A);
-            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= 0x100;
+            object = CreateMoby(MOBY_CLASS_COURSE_GATE);
+            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= MOBY_OWN_MATRIX;
             next = object;
             if (index == path->point_count - 1) {
                 FastVecSub(object->rot_rows, &path->point[index - 1], &path->point[index]);
@@ -164,5 +164,5 @@ void gorn_path_marker_course_update_pal(Moby *moby)
         else effect_set_color(first, 0x4000C6FF);
     }
     if (next) { effect_set_enabled(next, 1); effect_set_color(next, 0x40808000); }
-    else if (!misses && !effect && !g_level_progress_flags[g_current_map_index * 4]) effect = pickup_spawn_if_not_taken_pal(first + 0x10, 0, -1, -1);
+    else if (!misses && !effect && !g_platinum_bolts[g_current_map_index * 4]) effect = pickup_spawn_if_not_taken_pal(first + 0x10, 0, -1, -1);
 }

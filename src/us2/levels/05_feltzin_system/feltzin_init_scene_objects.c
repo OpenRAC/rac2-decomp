@@ -14,7 +14,7 @@
    g_current_map_index against 0x33 before the class 0xFA0 update. class_id holds its constant before
    the load, so loop.c's lifetime test hoists it in the first pass, ahead of the array giv. */
 
-extern void UpdateEquipmentPieces_us2(char *);
+extern void ship_update_parts_us2(char *);
 
 extern ScenePlaybackState g_scene_playback_state_l05;
 extern char g_scene_spawn_entries[];
@@ -35,7 +35,7 @@ void feltzin_init_scene_objects_us2(void)
         Moby *current = g_scene_playback_state_l05.objects[i];
         if (current && current->oclass == 0xE29)
             current->flags |= 0x800;
-        if (current->oclass == 0xD54) UpdateEquipmentPieces_us2(current);
+        if (current->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(current);
         if (current) {
             int class_id = 0xFA0;
             if (current->oclass == class_id && g_current_map_index != 0x33) {

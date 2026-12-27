@@ -1,6 +1,8 @@
 #ifndef PVARS_ROTATING_EFFECT_H
 #define PVARS_ROTATING_EFFECT_H
 
+struct Moby;
+
 #include "common.h"
 
 /*
@@ -9,9 +11,9 @@
  */
 typedef struct RotatingEffectVars {
     /* 0x00 */ s32 frames;
-    /* 0x04 */ void *first_child;
-    /* 0x08 */ void *second_child;
-    /* 0x0C */ void *third_child;
+    /* 0x04 */ struct Moby *first_child;
+    /* 0x08 */ struct Moby *second_child;
+    /* 0x0C */ struct Moby *third_child;
     /* 0x10 */ s32 trigger_index;
     /* 0x14 */ f32 phase_14[4];
     /* 0x24 */ f32 rate[4];

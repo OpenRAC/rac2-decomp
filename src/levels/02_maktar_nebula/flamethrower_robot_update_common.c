@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "globals/scene_playback_state.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
@@ -70,12 +72,12 @@ void flamethrower_robot_update_common(Moby *moby) {
             turnRate = -turnRate;
         vars->turn_direction = turnRate;
         if (math_random_int_below(2) == 1)
-            moby->flags = moby->flags | 0x8000;
+            moby->flags = moby->flags | MOBY_MIRRORED;
         vars->reaction.state = 8;
         vars->reaction.radius = 0.5f;
         vars->reaction.height = 0.5f;
         vars->reaction.bounce = 0.4f;
-        vars->reaction.behavior = 4;
+        vars->reaction.behavior = FLAMETHROWER_ROBOT_WAS_HIT;
         vars->move.radius = 0.8f;
         vars->move.clearance = 0.5f;
         vars->move.max_step_up = 0.4f;
@@ -103,7 +105,7 @@ void flamethrower_robot_update_common(Moby *moby) {
     vars->unk_2B8 = 0;
     transform_vector(glowPoint, glowPoint, matrix);
     FastVecAdd(glowPoint, glowPoint, matrix + 12);
-    if (moby->in_view != 0 && moby->state >= 3) {
+    if (moby->in_view != 0 && moby->state >= FLAMETHROWER_ROBOT_ENTERS) {
         hitRecord = moby_get_hit(moby, 0x10000, 1);
         if (hitRecord != 0) {
             hitOwner = *(u8 **)(&hitRecord->source);
@@ -158,7 +160,7 @@ void flamethrower_robot_wake(Moby *moby, int alertDelay) {
     vars->was_hit = one;
     moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8),
                   DEG_PER_SEC(4), PER_SEC(DEG(360)));
-    moby_set_state(moby, 3, 1);
+    moby_set_state(moby, FLAMETHROWER_ROBOT_ENTERS, 1);
     if (moby->next_seq != 2)
         anim_start_blended(moby, 2, 0, 0);
     moby->collision = moby->pclass->collision;
@@ -194,10 +196,10 @@ void flamethrower_robot_knock_out(Moby *moby) {
     }
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
-    moby_set_state(moby, 1, 0);
+    moby_set_state(moby, FLAMETHROWER_ROBOT_IS_OFF, 0);
     moby->in_view = 0;
     moby->collision = 0;
-    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | 0x47;
 }
 
 /* sweeps the two effect tracks of the actor relative to a head position */
@@ -208,7 +210,7 @@ void flamethrower_robot_save_state_turn(Moby *moby) {
 
     vars->previous_state = moby->state;
     vars->previous_behavior = moby->behavior;
-    moby_set_state(moby, 6, 3);
+    moby_set_state(moby, 6, FLAMETHROWER_ROBOT_FIGHTS);
 }
 
 /* steps the actor's state machine, then raises its counter */
@@ -238,7 +240,7 @@ void blade_ball_update_hit_reaction(Moby *moby) {
 void blade_ball_update_targeting(Moby *moby) {
     BladeBallVars *vars = moby->pvars;
 
-    if (moby->state < 4) {
+    if (moby->state < BLADE_BALL_STARTS_FIGHT) {
         vars->was_hit = 0;
         vars->target = 0;
     } else {
@@ -252,9 +254,9 @@ void blade_ball_update_targeting(Moby *moby) {
                 vars->target = vars->aim.moby;
             } else {
                 vars->was_hit = 0;
-                if (moby->state == 0xB || moby->state == 8) {
+                if (moby->state == BLADE_BALL_ROLLS_AT_PLAYER || moby->state == BLADE_BALL_COMES_CLOSER) {
                     if (vars->area != -1)
-                        moby_set_state(moby, 7, 3);
+                        moby_set_state(moby, BLADE_BALL_WANDERS, 3);
                     else
                         moby_set_state(moby, 5, 2);
                 }
@@ -270,7 +272,7 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
 
     vars->was_hit = 0;
     vars->info.health = (float)vars->info.max_health;
-    moby_set_state(moby, 3, 1);
+    moby_set_state(moby, BLADE_BALL_STANDS, 1);
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 10);
     moby->collision = moby->pclass->collision;
@@ -319,17 +321,17 @@ void blade_ball_explode(Moby *moby) {
     moby_set_state(moby, 1, 0);
     moby->in_view = 0;
     moby->collision = 0;
-    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | 0x47;
 }
 
 /* sda in this -G0 unit gives retail's bare-symbol load (`lui $r` / `lbu $r,%lo($r)`, one register);
    a plain declaration splits it into two registers. */
-extern u8 g_unlock_flag_c __attribute__((sda));
+extern u8 g_visited_endako __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern RequestQueue g_request_queue_l02;
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to DeleteMoby when it holds no
-   record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_unlock_flag_c and the
+   record at +0x68 and calls moby_set_state with 1 otherwise. Kind 1 waits for g_visited_endako and the
    byte g_message_sequence_flags[4] to be clear and IsPointInCuboid to accept the index at +0xC of the
    record, then queues the messages 0x2D, 3 and 0x2E on g_request_queue_l02, sets the byte and calls
    moby_set_state with 2. Kind 2 runs moby_mark_flag_and_append_to_list and snd_play_indexed with 3 and calls
@@ -346,7 +348,7 @@ void message_sequence_update(Moby *moby) {
             moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (g_unlock_flag_c == 0 && g_message_sequence_flags[4] == 0 &&
+        if (g_visited_endako == 0 && g_message_sequence_flags[4] == 0 &&
             IsPointInCuboid(g_hero.motion.pos, state->cuboid_index) != 0 &&
             req_push_queue(&g_request_queue_l02, 0x2D) != 0) {
             req_push_queue(&g_request_queue_l02, 3);
@@ -367,13 +369,13 @@ void message_sequence_update(Moby *moby) {
 }
 
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern u16 g_beam_emitter_id;
 extern void part_throw_front_sparks(Moby *);
 extern void DrawWavyBeamToTarget(u8 *);
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 releases it (DeleteMoby) when the table byte
-   of its owner (g_moby_group_flags, indexed by the byte at +0xB0 and g_current_map_index) has bit 7 set; otherwise
+   of its owner (g_saved_mission_flags, indexed by the byte at +0xB0 and g_current_map_index) has bit 7 set; otherwise
    it takes twice the size at +0x24 of its type record, sets or clears bit 15 of its flags at +0x34
    by math_random_int_below(2), starts state 1 and draws the block's two phases (+4 and +0x14) with
    math_random_angle. Kind 1 keeps its slot record (the index at +0x18 of the block) alive, eases the
@@ -394,13 +396,13 @@ void beam_emitter_update(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
+        if (MISSION_IS_DONE(moby->mission)) {
             DeleteMoby(moby);
             return;
         }
         moby->scale = moby->pclass->scale * 2.0f;
         if (math_random_int_below(2))
-            moby->flags |= 0x8000;
+            moby->flags |= MOBY_MIRRORED;
         else
             moby->flags &= 0x7FFF;
         moby_set_state(moby, 1, -1);
@@ -724,14 +726,14 @@ void stage_controller_update(Moby *moby) {
 }
 
 extern CheckpointState g_level_checkpoint_l02;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index __attribute__((sda));
 /* sda in this -G0 unit keeps the address of the ring table one `la`, retail's adjacent `lui`/`addiu`
    in the last call's setup (a plain declaration splits it and the scheduler lifts the `lui`). */
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* A breakable placed in the world, numbered by the halfword at +0xB2. Whether it was broken before
-   is kept in g_moby_nibble_table (one 1 KB table per planet, a 3-bit count in each nibble, the low bit of
+   is kept in g_moby_kill_counts (one 1 KB table per planet, a 3-bit count in each nibble, the low bit of
    the number picking the nibble) and in a flag byte of its own. State 0 releases it when either
    says so, otherwise it goes to state 1. State 1 asks moby_get_hit what touches it: an actor of
    kind 0x9C8 breaks it (effect object 0xE43 started on it, the burst and the 0x3FFF ring, the
@@ -749,7 +751,7 @@ void breakable_update_l02(Moby *moby) {
     case 0:
         id = (u16)moby->uid;
         if (g_level_checkpoint_l02.mobys.gone[(s16)id] == 0) {
-            count = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+            count = KILL_COUNT_BYTE(id);
             if (id & 1)
                 count = (count >> 4) & 7;
             else
@@ -771,11 +773,11 @@ void breakable_update_l02(Moby *moby) {
             PlayMobySound(0, 0, moby);
             id2 = (u16)moby->uid;
             if (id2 & 1) {
-                if (((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] >> 4) & 7) != 7)
-                    g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] += 0x10;
+                if (((KILL_COUNT_BYTE(id2) >> 4) & 7) != 7)
+                    KILL_COUNT_BYTE(id2) += 0x10;
             } else {
-                if ((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] & 7) != 7)
-                    g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] += 1;
+                if ((KILL_COUNT_BYTE(id2) & 7) != 7)
+                    KILL_COUNT_BYTE(id2) += 1;
             }
             DeleteMoby(moby);
         } else {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "moby_classes.h"
 #include "pvars/damosel_triggered_mover.h"
 #include "structs/impact.h"
@@ -39,14 +40,14 @@ typedef struct TriggeredL19MoverUpdateVars {
 typedef union { int i; float f; } Word;
 #define R(p,o) (((Word *)((u8 *)(p)+(o)))->f)
 extern int g_current_map_index;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 
 extern Cuboid *g_cuboids_l18 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l18;
 extern CameraSystem g_camera_l18 NOT_SDA;
 extern void moby_set_state(void *,int,int);
 extern void DeleteMoby(void *);
-extern void moby_mark_table_entry_flagged(int);
+extern void mission_set_done(int);
 extern Impact *moby_get_hit(void *,int,int);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris(void *,int,float,float,float,float,void *,int);
@@ -75,7 +76,7 @@ void triggered_mover_update_l19_us2(Moby *moby)
         vec_copy(state->unk_60, moby->position);
         vec_copy(&state->angle_70, moby->rot);
         if (g_level_checkpoint_l18.mobys.gone[state->unk_8C] ||
-            ((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*((u8 *)(moby)+0xB0))+g_current_map_index*16]&128)) ||
+            ((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(state)+0x92)) && MISSION_IS_DONE((*((u8 *)(moby)+0xB0)))) ||
             (state->unk_98!=-1 && coll_point_inside_region(g_hero.motion.pos,state->unk_98))) {
             qcopy_nc(moby->position,g_cuboids_l18[state->unk_80].position);
             qcopy_nc(moby->rot,g_cuboids_l18[state->unk_80].rotation);
@@ -85,13 +86,13 @@ void triggered_mover_update_l19_us2(Moby *moby)
         } else moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (!(*((u8 *)(moby)+0xBC)) && !flag_is_third_pending_set(moby) && state->unk_8C!=-1 &&
+        if (!(*((u8 *)(moby)+0xBC)) && !moby_is_switched_on(moby) && state->unk_8C!=-1 &&
             (*((u8 *)(&g_moby_pool_start_l18[state->unk_8C])+0x20))!=254 &&
             (*((u8 *)(&g_moby_pool_start_l18[state->unk_8C])+0x20))!=253 &&
-            !((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*((u8 *)(moby)+0xB0))+g_current_map_index*16]&128)) &&
+            !((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(state)+0x92)) && MISSION_IS_DONE((*((u8 *)(moby)+0xB0)))) &&
             (state->unk_98==-1 || !coll_point_inside_region(g_hero.motion.pos,state->unk_98))) goto effects;
         if (state->unk_94!=-1) (*((u8 *)(&g_moby_pool_start_l18[state->unk_94])+0xBC))=1;
-        if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*((u8 *)(moby)+0xB0)));
+        if ((*((u8 *)(state)+0x93))) mission_set_done((*((u8 *)(moby)+0xB0)));
         moby_set_state(moby,2,-1);
     effects:
         if (!(*((u8 *)(state)+0x91)) && moby_get_hit(moby,0x40000,0)) {
@@ -105,13 +106,13 @@ void triggered_mover_update_l19_us2(Moby *moby)
             (*((u8 *)(moby)+0x31))=0;
             moby->collision=0;
             if (moby->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,moby);
-            if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*((u8 *)(moby)+0xB0)));
+            if ((*((u8 *)(state)+0x93))) mission_set_done((*((u8 *)(moby)+0xB0)));
             moby_set_state(moby,2,-1);
         }
         (*((u8 *)(moby)+0xA8))=255;
         break;
     case 2:
-        if (flag_set_first_pending(moby) && (moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,moby);
+        if (moby_enters_state(moby) && (moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,moby);
         state->unk_88+=1.0f/ state->unk_84;
         if (state->unk_88>1) state->unk_88=1;
         ease_t=1.0f-FastCos(state->unk_88*PI);

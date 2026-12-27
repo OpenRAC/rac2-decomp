@@ -135,7 +135,7 @@ extern Separators g_price_separators;
 extern char g_str_price_format[];
 extern char g_str_dialogue_marker[];
 extern int g_player_bolts;
-extern s16 g_orb_counter;
+extern s16 g_crystals;
 extern u8 g_language;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_help_unlocked_flags[] MACRO_ADDR;
@@ -227,14 +227,14 @@ void cutscene_run_dialogue_node(Moby *moby, DialogState *dialog, int enter)
         met = (g_item_owned_flags[step->need_item] != 0) && (g_help_unlocked_flags[step->need_item] == 0);
         break;
     case DIALOG_NEEDS_SAVED_ITEMS:
-        met = save_count_items_above_baseline() >= step->need_item;
+        met = count_free_platinum_bolts() >= step->need_item;
         break;
     case DIALOG_NEEDS_SECOND_PRICE:
         met = (g_player_bolts >= step->need_item[g_item_slot_to_record][(WeaponRecord *)&g_weapon_table[0].is_weapon].second_price) &&
-              (save_count_items_above_baseline() >= 4);
+              (count_free_platinum_bolts() >= 4);
         break;
     case DIALOG_NEEDS_ORBS:
-        met = g_orb_counter >= step->need_item;
+        met = g_crystals >= step->need_item;
         break;
     default:
         met = 0;

@@ -51,7 +51,7 @@ void oozla_intro_scene_update_pal(void)
         if (actor && actor->oclass == 0xE29) {
             actor->flags |= 0x800;
         }
-        if (actor->oclass == 0xD54)
+        if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
             update_equipment_pieces_pal(actor);
         if (actor) {
             int kind = 0xFA0; /* MOBY_CLASS_TV_SCREENS */

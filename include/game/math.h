@@ -69,7 +69,7 @@ extern float math_eval_cubic_hermite(float t, float start_value, float start_tan
     float end_value);
 extern f32 math_interpolate_between_limits(int low_limit, int high_limit, float low_value, float high_value);
 extern int math_is_below_plane_within_depth(float value);
-extern int math_is_value_within_step(struct Moby *moby, float mark);
+extern int func_002AEB60(struct Moby *moby, float mark);
 extern void math_interpolate_cubic_vector_l00(void *out, void *start, void *end, void *previous,
     void *next, float ratio);
 extern int math_return_argument_l00(int);
@@ -79,7 +79,7 @@ extern int math_lerp_int(int from, int to, float fraction);
 extern int math_lerp_int_fraction(int from, int to, float fraction);
 extern float math_max_float(float, float);
 extern float math_move_angle_toward_target(float angle, float target, float factor);
-extern int math_ping_pong_blend_values(int first, int second, int span, int mode, int reset);
+extern int func_002A9588(int first, int second, int span, int mode, int reset);
 extern void math_random_planar_offset(void *out_vec, float radius);
 extern f32 math_shortest_angle_delta(int, float, float);
 extern f32 math_smooth_step(float value);
@@ -156,7 +156,7 @@ extern f32 vector_length_sq(void *);
 extern void blinking_lamp_update(struct Moby *moby);
 extern void coll_probe_ground_ahead(struct Moby *moby, struct MoveController *controller);
 extern void level_clear_slot_table(void);
-extern int level_try_spend_counter(int amount);
+extern int func_L00_00326950(int amount);
 extern float mat_get_product_element(float *origin, void *matrix, float *point, int index);
 extern float math_closest_point_on_segment_2d(float *out, const float *point, const float *start, const float *end);
 extern float math_distance_to_line(char *object, float *a1, float *a2);

@@ -121,7 +121,7 @@ extern void arena_draw_info_panel_pal(Moby *);
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
    half-word 0x118) moves to the next entry of the table at g_arena_challenge_table_2 that is usable: the flag
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
-   12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
+   12 on also pass is_challenge_mode, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_table_l02 that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
    g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu_pal
    runs; if neither test holds the callback arena_draw_info_panel_pal is registered for the object. */
@@ -137,7 +137,7 @@ void menu_select_next_usable_pal(Moby *moby) {
         for (i = state->selected_challenge + 1; i < 0xE; i++) {
             if (g_game_flag_table[arena_get_challenge_save_index(*(s32 *)(g_arena_challenge_table_2[i] + 8))] == 0)
                 continue;
-            if (i >= 0xC && flag_is_byte_set() == 0)
+            if (i >= 0xC && is_challenge_mode() == 0)
                 continue;
             if (i == 7) {
                 record = (WeaponRow *)&g_weapon_table_l02[g_item_slot_to_record[ITEM_LANCER]].is_weapon;

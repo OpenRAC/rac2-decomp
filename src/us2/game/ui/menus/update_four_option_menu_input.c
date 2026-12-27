@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui_us2.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -97,7 +98,7 @@ void camera_screen_draw_us2(UiToggleScreen *object)
     color = object->selected == 2 ? (int)0x80D0D0D0 : 0x70808080;
     {
         int mode = g_control_mode_option;
-        label3 = GetLocalizedString(0x2DAE);
+        label3 = GetLocalizedString(TEXT_QUIT_YOUR_GAME);
         second = GetLocalizedString(modeText.ids[mode]);
     }
     sprintf(buffer, format, label3, second);

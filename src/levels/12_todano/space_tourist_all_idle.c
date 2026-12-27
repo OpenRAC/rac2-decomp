@@ -178,10 +178,10 @@ void guard_creature_update(Moby *creature) {
         vars->move.gravity=PER_SEC_SQ(20);
         if(vars->jump_path!=-1) moby_set_state(creature,14,5);
         else if(vars->start_path==-1) {
-            moby_set_state(creature,1,0);
+            moby_set_state(creature,SQUIRREL_STANDS,0);
             if(creature->next_seq) anim_start_blended(creature,0,0,0);
         } else {
-            moby_set_state(creature,9,4);
+            moby_set_state(creature,SQUIRREL_WAITS,4);
             if(creature->next_seq!=14) anim_start_blended(creature,14,0,0);
             creature->position[2]+=4;creature->collision=0;
             creature->flags=(creature->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
@@ -247,7 +247,7 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
             Moby *watched = &g_moby_pool_start_l12[vars->linked_moby];
 
-            if (watched && watched->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && watched->state != 254 && watched->state != 253) {
+            if (watched && watched->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && watched->state != MOBY_FREE && watched->state != MOBY_DELETED) {
                 if (vars->timer < 0)
                     vars->timer = 0x2A30;
                 else if (!vars->timer) {

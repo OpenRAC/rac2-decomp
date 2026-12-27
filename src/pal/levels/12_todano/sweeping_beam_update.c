@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/cuboid.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
@@ -26,7 +27,7 @@ typedef struct {
     float width, length;
     int sound;
 } BeamState;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern CollisionHit g_collision_hit_l12;
 extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
@@ -57,7 +58,7 @@ void sweeping_beam_update_pal(Moby *self)
         if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy;
         {
-            int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+            int packed = KILL_COUNT_BYTE(id);
 
             if (id & 1) {
                 if ((packed >> 4) & 7)
@@ -154,13 +155,13 @@ Destroy:
                 u16 id = (u16)self->uid;
 
                 if (id & 1) {
-                    u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+                    u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
                     u8 packed = *counter;
 
                     if (((packed >> 4) & 7) != 7)
                         *counter = packed + 16;
                 } else {
-                    u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+                    u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
                     u8 packed = *counter;
 
                     if ((packed & 7) != 7)

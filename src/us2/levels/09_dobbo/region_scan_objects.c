@@ -7,7 +7,7 @@
 /* region_scan_objects_us2, the USA v2.00 copy of region_scan_objects: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 
 /* track_find_farthest_entry and region_scan_objects_us2 of mob_list_update_flags.c, in a unit of their own: retail's
    gcse ran on the unsplit flow graph here (-frac2-gcse-unsplit-edges, config/cflags.txt). With the
@@ -21,8 +21,8 @@ extern unsigned char g_game_flag_table[];
 extern UsageStat g_progress_statistics[];
 extern UsageStat g_subtitle_history[];
 extern int g_subtitle_pending_word;
-extern unsigned char g_item_enabled_flags[] __attribute__((sda)), g_status_flag_b[] __attribute__((sda));
-extern short g_player_state_shorts[] __attribute__((sda));
+extern unsigned char g_skill_points[] __attribute__((sda)), g_has_sheepinator[] __attribute__((sda));
+extern short g_missed_experience[] __attribute__((sda));
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_release_busy_flag[] __attribute__((sda)), g_scene_trigger_flag_l09[] __attribute__((sda));
 typedef struct {
@@ -68,12 +68,12 @@ void region_scan_objects_us2(Moby *object)
        (a busy 0xD30 or an 0xD0F in state 5 is skipped). A full pass that counts none sets the
        done flag once and makes the two calls. The regions below are point-in-cuboid tests on the
        player's position that play hint lines. */
-    if (g_release_busy_flag[0] && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
+    if (g_release_busy_flag[0] && !g_skill_points[SKILL_POINT_OLD_SKOOL]) {
         for (i = 0; i < 40; i++) {
             m = &g_moby_pool_start_l09[s->scan];
-            if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY || m->oclass == 0xd30 ||
+            if (m->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS || m->oclass == MOBY_CLASS_DOBBO_PATH_ENEMY || m->oclass == MOBY_CLASS_MEGACORP_SENTINEL ||
                 m->oclass == MOBY_CLASS_MEGACORP_HOVER_TANK || m->oclass == MOBY_CLASS_DOBBO_WANDERING) {
-                if (m->oclass == 0xd30 && ((ScanVars *)m->pvars)->busy) {
+                if (m->oclass == MOBY_CLASS_MEGACORP_SENTINEL && ((ScanVars *)m->pvars)->busy) {
                     s->scan++;
                     continue;
                 }
@@ -92,8 +92,8 @@ void region_scan_objects_us2(Moby *object)
             }
             s->scan++;
             if (&g_moby_pool_start_l09[s->scan] >= g_moby_pool_end_l09) {
-                if (!s->count && !g_item_enabled_flags[ITEM_BOMB_GLOVE]) {
-                    g_item_enabled_flags[ITEM_BOMB_GLOVE] = 1;
+                if (!s->count && !g_skill_points[SKILL_POINT_OLD_SKOOL]) {
+                    g_skill_points[SKILL_POINT_OLD_SKOOL] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     value_set_entry_by_index_us2(0x1233, -1);
                     g_scene_trigger_flag_l09[0] = 1;
@@ -104,7 +104,7 @@ void region_scan_objects_us2(Moby *object)
         }
     }
 
-    if (!g_subtitle_history[89].count && g_subtitle_pending_word < 0 && !g_status_flag_b[5]) {
+    if (!g_subtitle_history[89].count && g_subtitle_pending_word < 0 && !g_has_sheepinator[5]) {
         if (IsPointInCuboid(g_hero.motion.pos, s->region[0]))
             subtitle_request_voice_line_us2(0xa02, 0x59);
     }
@@ -112,7 +112,7 @@ void region_scan_objects_us2(Moby *object)
         s->entered = 1;
     if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer && s->entered)
         g_game_flag_table[PROGRESS_DOBBO_DEATHS_B]++;
-    if (g_player_state_shorts[4] <= 0 && IsPointInCuboid(g_hero.motion.pos, s->region[1])) {
+    if (g_missed_experience[4] <= 0 && IsPointInCuboid(g_hero.motion.pos, s->region[1])) {
         if (g_game_flag_table[PROGRESS_DOBBO_DEATHS_B] % 5 == 4 && !s->hint1c && g_hero.state.current != HERO_STATE_DYING) {
             if ((s32)g_subtitle_history[82].level_mask >= 0)
                 subtitle_request_voice_line_us2(0x9fb, 0x52);
@@ -124,7 +124,7 @@ void region_scan_objects_us2(Moby *object)
         if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer)
             g_game_flag_table[PROGRESS_DOBBO_DEATHS_A]++;
     }
-    if (!g_status_flag_b[7] && IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
+    if (!g_has_sheepinator[7] && IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
         if (g_game_flag_table[PROGRESS_DOBBO_DEATHS_A] % 5 == 4 && !s->hint18 && g_hero.state.current != HERO_STATE_DYING) {
             if ((s32)g_subtitle_history[85].level_mask >= 0)
                 subtitle_request_voice_line_us2(0x9fe, 0x55);

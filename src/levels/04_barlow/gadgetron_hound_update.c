@@ -190,9 +190,9 @@ void gadgetron_hound_update(Moby *object)
         break;
     case 5:
         if(object->seq!=8) break;
-        if(math_is_value_within_step(object,8.0f)) PlayMobySound(3,0,object);
+        if(moby_anim_passes(object,8.0f)) PlayMobySound(3,0,object);
         if(object->seq!=8) break;
-        if(math_is_value_within_step(object,10.0f)) {
+        if(moby_anim_passes(object,10.0f)) {
             coll_test_hit_at_bone(object, 0, 0.75f, vars->damage, 0x4000001, 1.0f, 0, 1, 0);
             break;
         }

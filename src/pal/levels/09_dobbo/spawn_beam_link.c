@@ -94,7 +94,7 @@ DobboMoby *spawn_beam_link_pal(void *position, void *direction, DobboMoby *owner
             anim_start_blended_pal(moby, 0, 0, 1);
         moby->in_view = 0;
         moby->anim_speed = 0.5f;
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
         moby_set_state(moby, 0, -1);
     }
     return (DobboMoby *)moby;

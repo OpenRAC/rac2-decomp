@@ -16,7 +16,7 @@ typedef struct {
 } SlotMachineReelsState;
 
 /* Advances the actor's three tracks (position +0x60, countdown +0x6C, mode +0x78, speed +0x84,
-   wanted table entry +0x90), each position kept in [0, 9). The first time flag_set_first_pending agrees the
+   wanted table entry +0x90), each position kept in [0, 9). The first time moby_enters_state agrees the
    countdowns are set (100 for the middle track, 50 and 180 for the others, swapped when bit 15 of
    +0x34 is set) and every mode becomes 1. Mode 1 moves the position back by its speed and becomes
    mode 2 when fast_dec_word_timer says its countdown is over. Mode 2 moves it the same way until the
@@ -27,7 +27,7 @@ void slot_machine_update_reels_pal(Moby *actor) {
     SlotMachineReelsState *st = actor->pvars;
     int i;
 
-    if (flag_set_first_pending(actor)) {
+    if (moby_enters_state(actor)) {
         st->timer[1] = 83;
         st->timer[0] = 42;
         st->timer[2] = 150;

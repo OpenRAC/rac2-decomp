@@ -43,8 +43,8 @@ void boldan_init_level_objects(void) {
 
         if (mob != 0 && mob->oclass == 0xE29)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54)
-            UpdateEquipmentPieces(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && (unsigned int)mob->pvars != 0)
             math_store_angle_update_result(mob, (unsigned char *)(unsigned int)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
@@ -294,7 +294,7 @@ void linked_door_update_l13(Moby *moby) {
         vars->sound_index = -1;
         break;
     case 3:
-        flag_set_first_pending(moby);
+        moby_enters_state(moby);
         soundId = vars->sound_index;
         if (soundId == -1 || *(u8 **)((soundSlot = VOICE_ROW(soundId)) + 0x88) != moby || ((VoicePoolRow *)soundSlot)->voice.state == VOICE_FREE)
             vars->sound_index = snd_start_in_slot(0x13, 4, moby);

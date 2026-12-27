@@ -40,7 +40,7 @@ void UpdateTargetedProjectileBursts(Moby *moby)
     if (g_current_game_mode_l20 == 2) { DeleteMoby(moby); return; }
     switch (moby->state) {
     case 2:
-        if (flag_set_first_pending(moby)) state->voice_index = PlayMobySound(0, 4, moby);
+        if (moby_enters_state(moby)) state->voice_index = PlayMobySound(0, 4, moby);
         moby->parent->collision = 0;
         if (turret_move_toward_target(moby) < 0.1f) moby_set_state(moby, 3, -1);
         moby->parent->collision = moby->parent->pclass->collision;
@@ -49,7 +49,7 @@ void UpdateTargetedProjectileBursts(Moby *moby)
         if (moby->state_time > 60) moby_set_state(moby, 4, -1);
         break;
     case 4:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 15);
             selected = FindLastGroupMemberInRange(moby->parent, moby);
             state->selected = selected;
@@ -75,7 +75,7 @@ void UpdateTargetedProjectileBursts(Moby *moby)
         if (turret_move_toward_target((char *)moby) < 0.1f) moby_set_state(moby, 5, -1);
         break;
     case 5:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 15);
             if ((int)state->selected) state->extra_distance = 0.0f;
             else state->extra_distance = -math_random_float_range(4.0f, 6.0f);

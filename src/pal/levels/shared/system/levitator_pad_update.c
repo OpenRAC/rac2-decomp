@@ -26,7 +26,7 @@ void levitator_pad_update_l11_pal(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             word = rig->cam_lock;
             if (word != -1) {
                 cam_lock_entry(word);

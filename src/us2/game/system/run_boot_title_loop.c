@@ -50,9 +50,9 @@ extern int g_current_game_mode[] __attribute__((sda)), g_previous_game_mode[] __
 extern int g_requested_game_mode[] __attribute__((sda)), g_global_sound_count[] __attribute__((sda));
 extern int g_level_is_over[] __attribute__((sda)), g_level_loop_count[] __attribute__((sda)), g_play_frame_count[] __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
-extern short g_player_state_shorts[] __attribute__((sda));
-extern int g_iop_block_table[] __attribute__((sda)), g_current_weapon_channel[] __attribute__((sda));
-extern int g_equipment_bits[] __attribute__((sda)), g_is_pal_video[] __attribute__((sda)), g_vram_cursor[] __attribute__((sda));
+extern short g_missed_experience[] __attribute__((sda));
+extern int g_loaded_armor[] __attribute__((sda)), g_current_weapon_channel[] __attribute__((sda));
+extern int g_ship_parts_shown[] __attribute__((sda)), g_is_pal_video[] __attribute__((sda)), g_vram_cursor[] __attribute__((sda));
 extern unsigned short g_hero_texture_bits[] __attribute__((sda));
 extern int g_loader_state_word MACRO_ADDR;
 extern float g_frame_time_scale MACRO_ADDR;
@@ -193,7 +193,7 @@ void RunBootTitleLoop_us2(void)
         g_global_sound_count[0] = 20;
         g_loader_constant_flag[0] = 20;
         g_level_sounds[0] = (int)g_loader_buffer;
-        ((MusicStreamState *)sound)->updates_suspended = 0;
+        sound->updates_suspended = 0;
         g_requested_game_mode[0] = GAME_MODE_NONE;
         g_current_game_mode[0] = GAME_MODE_PLAY;
         g_previous_game_mode[0] = GAME_MODE_PLAY;
@@ -299,13 +299,13 @@ void RunBootTitleLoop_us2(void)
         g_play_frame_count[0]++;
         sceGsSyncV(0);
     }
-    if (g_iop_block_table[0] != g_player_state_shorts[4])
-        tex_load_pack_to_vram_us2(g_player_state_shorts[4]);
+    if (g_loaded_armor[0] != g_missed_experience[4])
+        tex_load_pack_to_vram_us2(g_missed_experience[4]);
     if (g_current_weapon_channel[0] != g_weapon_table[g_item_slot_to_record[ITEM_WRENCH]].level)
         LoadPackSingleTexture(g_weapon_table[g_item_slot_to_record[ITEM_WRENCH]].level);
     if (g_hero_moby_default.audio != (g_hero_texture_bits[0] & 31))
         LoadDiscTableTexture(g_hero_texture_bits[0] & 31);
-    if (g_hero_moby_default.format != (g_equipment_bits[0] & 3))
-        load_disc_table_entry_for_draw(g_equipment_bits[0] & 3);
+    if (g_hero_moby_default.format != (g_ship_parts_shown[0] & 3))
+        load_disc_table_entry_for_draw(g_ship_parts_shown[0] & 3);
     RunLevelTransition_us2();
 }

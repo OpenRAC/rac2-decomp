@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -59,7 +60,7 @@ void UpdateTodanoRotatingLift(Moby *self)
                           DEG(270)) : vars->origin[3];
         y = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38);
         if (g_hero.ground_moby == self && g_hero.grounded_frames) {
-            TryClaimNotice(8, 0x279A, 1);
+            TryClaimNotice(8, TEXT_ACTIVATE_ELEVATOR, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 vars->destination = (vars->destination + 1) & 1;
                 moby_set_state(self, 3, -1);
@@ -77,7 +78,7 @@ void UpdateTodanoRotatingLift(Moby *self)
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             hero_start_target_state(self->position, 0, g_hero.moby->rot[2]);
             vars->timer = 0;
         }
@@ -89,7 +90,7 @@ void UpdateTodanoRotatingLift(Moby *self)
         }
         break;
     case 1:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             vars->angularSpeed = 0;
             vars->speed = 0;
         }

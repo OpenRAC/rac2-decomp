@@ -16,7 +16,7 @@ typedef struct {
 } AnimationStream;
 extern u8 g_streamed_anim_slot;
 extern MobyClass *g_moby_classes[];
-extern u8 g_extras_unlocked_flag[] __attribute__((sda));
+extern u8 g_challenge_mode_count[] __attribute__((sda));
 
 /* Corresponds to RAC1 update_streamed_moby_animation. */
 /* Updates the streamed animation of a talking character: waits for the animation data to load, then plays idle and talking animations in turn. */
@@ -44,7 +44,7 @@ int update_streamed_moby_animation(AnimationStream *stream)
             relocate_asset_entry_pointers(*resource, i + 1);
         }
         stream->state = 2;
-        if (g_extras_unlocked_flag[0] == 0) stream->moby->state = 0;
+        if (g_challenge_mode_count[0] == 0) stream->moby->state = 0;
         else stream->moby->state = 4;
         stream->moby->command = 0;
         break;
@@ -67,7 +67,7 @@ int update_streamed_moby_animation(AnimationStream *stream)
                 snd_resume_music_stream();
                 moby->command = 1;
             }
-            if (moby->anim_flags & 2) {
+            if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 if (moby->state == 1) moby->state = moby->state + 1;
                 else moby->state = 6;
                 moby->command = 0;
@@ -78,7 +78,7 @@ int update_streamed_moby_animation(AnimationStream *stream)
             moby->command++;
             if (moby->command > 240) moby->command = 240;
             if (moby->command < 240) return 0;
-            if (g_extras_unlocked_flag[0] == 0) moby->state = 0;
+            if (g_challenge_mode_count[0] == 0) moby->state = 0;
             else moby->state = 4;
             moby->command = 0;
             break;

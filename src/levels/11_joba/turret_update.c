@@ -65,7 +65,7 @@ void TurretUpdate(Moby *moby) {
 
     vars = moby->pvars;
     if (g_level_chunks_l11.current || moby->state == 6) return;
-    moby->flags &= ~4;
+    moby->flags &= ~MOBY_NO_BOUNDS;
     moby_transform_joint_to_world(moby, 3, &seat);
     seat.v[2] += 0.4f;
     if (moby->state >= 4) {
@@ -240,7 +240,7 @@ void TurretUpdate(Moby *moby) {
                     }
                     vec_scale_to_length(&shot, &shot, PER_SEC_SQ(30));
                     part_spawn_velocity_particle(&muzzle, &shot, 0x2F4F7F7F, math_random_int_range(4, 7), 500000.0f);
-                } else if (moby->anim_flags & 2) {
+                } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     anim_start_blended(moby, 3, 0, 1);
                 }
             } else if (moby->seq == 3) {
@@ -268,16 +268,16 @@ void TurretUpdate(Moby *moby) {
                     }
                     vec_scale_to_length(&shot, &shot, PER_SEC_SQ(30));
                     part_spawn_velocity_particle(&muzzle, &shot, 0x2F4F7F7F, math_random_int_range(4, 7), 500000.0f);
-                } else if (moby->anim_flags & 2) {
+                } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     anim_start_blended(moby, 2, 0, 1);
                 }
             }
-        } else if (moby->next_seq != 4 && (moby->anim_flags & 2)) {
+        } else if (moby->next_seq != 4 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
             anim_start_blended(moby, 4, 0, 1);
         }
         if (FastDecTimer(&vars->dismount_delay) != 0) {
             refresh_moby_spatial_bounds(moby);
-            moby->flags |= 4;
+            moby->flags |= MOBY_NO_BOUNDS;
             overlay_set_shared_flag();
             moby_transform_joint_to_world(moby, 2, &tmp);
             vec_build_spherical_offset(&shot, g_turret_shot_radius_l11, moby->rot[2], vars->pitch);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -6,18 +7,14 @@
 #include "vector_math.h"
 #include "game/render.h"
 
-/* hud_draw_feltzin_mission_sprites: draws the Feltzin HUD's two sprite pairs, the timed sprite pair (fading in for
-   its first frames and out for its last ones, drawn in full with the countdown icon and the frame
-   count in between) and two more sprite pairs. The same code as DrawFadingHudIconPairs,
-   gorn_hud_draw_sprites and hud_draw_fading_icon_pairs, with this level's data.
+/* hud_draw_feltzin_mission_sprites: draws the Feltzin HUD's two sprite pairs, the timed sprite pair (fading in
+   for its first frames and out for its last ones, drawn in full with the countdown icon and the frame count in
+   between) and two more sprite pairs. The same code as DrawFadingHudIconPairs, gorn_hud_draw_sprites and
+   hud_draw_fading_icon_pairs, with this level's data.
 
-   Every sprite and text label y goes through label_y, the HUD label idiom (see its comment). Its
-   tests have no effect on the result and leave no instruction, but retail shows them: after each y
-   conversion retail ends a block (the x and y conversions are made before it, the remaining draw
-   arguments after it), and the display-mode compare holds the 1 that the icon's real mode test
-   reads. The icon's y is screen_coord, the shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c.
-   The "%d" format string lies in the small-data area and is addressed with one unsplit `la`, which
-   is why retail loads the frame count before it. */
+   The icon's y is screen_coord, the shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c.
+   The "%d" format string lies in the small-data area and is addressed with one unsplit `la`, which is why
+   retail loads the frame count before it. */
 
 typedef struct { u8 bytes[16]; } HudFeltzinMissionBlock;
 
@@ -52,26 +49,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_LABEL_Y(g_hud_scale_l05, g_label_mode)
 
 /* Draws HUD sprite `id` at (X, Y) in screen units. */
 #define HUD_SPRITE(id, color, X, Y, a, b, c)                                                        \
@@ -79,7 +57,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
         f32 x;                                                                                      \
         sprite = image_table_find(D_L05_001A904C + 0x8710, id);                                       \
         x = (f32)(X);                                                                               \
-        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)label_y(sprite, (f32)(Y), D_L05_001B2D84, 0.5f, 1), a, \
+        gfx_draw_scaled_object_two_axes(sprite, color, x, (f32)hud_label_y(sprite, (f32)(Y)), a, \
                       b, c);                                                                        \
     }
 
@@ -136,7 +114,7 @@ void hud_draw_feltzin_mission_sprites(s32 first, s32 timed, s32 third, s32 fourt
             {
                 s32 textX = g_feltzin_hud_badge_x + 5;
 
-                text_draw_medium(textX, label_y((void *)textX, (f32)(g_feltzin_hud_badge_y + 2), g_hud_scale_l05, 0.5f, 1),
+                text_draw_medium(textX, hud_label_y((void *)textX, (f32)(g_feltzin_hud_badge_y + 2)),
                               0x80808080, text, 128);
             }
         timed_done:;

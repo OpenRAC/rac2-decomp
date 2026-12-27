@@ -18,12 +18,13 @@
 #include "game/animation.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "enums/cheat.h"
 /* items[slot], with the slot added to g_hero first: the retail code has both forms. */
 #define ITEM_OF(slot) (((Hero *)((u8 *)&g_hero + (slot) * sizeof(HeroItemSlot)))->items[0])
 extern int g_menu_choice_table[] __attribute__((sda));
 extern u8 g_weapon_mods_owned[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
-extern u8 g_status_flag_b[] __attribute__((sda));
+extern u8 g_has_sheepinator[] __attribute__((sda));
 
 /* Applies the hero's pending item request for equipment slot SLOT. */
 void hero_update_item_slot_us2(int slot) {
@@ -84,11 +85,11 @@ void hero_update_item_slot_us2(int slot) {
         }
     }
     disabled = 0;
-    if (*(short *)((u8 *)&g_player_stats + 0x18) == 4 || *(u8 *)((u8 *)&g_player_stats + 0x49)
-        || *(u8 *)((u8 *)&g_player_stats + 0x42) || *(u8 *)((u8 *)&g_player_stats + 0x4B) || *(u8 *)((u8 *)&g_player_stats + 0x4A))
+    if (g_player_stats.armor == 4 || *(u8 *)&g_player_stats.cheats[9]
+        || *(u8 *)&g_player_stats.cheats[CHEAT_2] || *(u8 *)&g_player_stats.cheats[11] || *(u8 *)&g_player_stats.cheats[10])
         disabled = 1;
     if (slot == 1 && !disabled) {
-        if (g_hero.state.control_mode == HERO_MODE_GRIND && g_status_flag_b[4]) {
+        if (g_hero.state.control_mode == HERO_MODE_GRIND && g_has_sheepinator[4]) {
             if (g_menu_choice_table[1] != 0x14 || !ITEM_OF(slot).item_id) {
                 g_hero.pending_item[1] = 0x14;
                 if (ITEM_OF(slot).item_id)
@@ -97,7 +98,7 @@ void hero_update_item_slot_us2(int slot) {
             }
         }
         {
-            if (g_hero.on_magnet_ground && g_status_flag_b[3] &&
+            if (g_hero.on_magnet_ground && g_has_sheepinator[3] &&
                 (g_menu_choice_table[1] != 0x13 || !g_hero.items[slot].item_id)) {
                 g_hero.pending_item[1] = 0x13;
                 if (ITEM_OF(slot).item_id)
@@ -136,7 +137,7 @@ void hero_update_item_slot_us2(int slot) {
         }
         if (g_hero.state.current == HERO_STATE_PACK_GLIDE &&
             (g_menu_choice_table[slot] == 4 || g_menu_choice_table[slot] == g_hero.state.current)) {
-            if (g_player_stats.unk_000[9]) g_hero.pending_item[slot] = 3;
+            if (g_player_stats.has_thruster_pack) g_hero.pending_item[slot] = 3;
             else g_hero.pending_item[slot] = 2;
         }
     }
@@ -173,8 +174,8 @@ void hero_update_item_slot_us2(int slot) {
     if (g_hero.pending_item[slot]) {
         if (g_hero.pending_item[slot] != g_hero.selected_item[slot]) {
             if (slot == 1 && !g_hero.saved_item[slot]) {
-                *(s16 *)((u8 *)&g_player_stats + 0x24) = g_hero.pending_item[slot];
-                if (*(s16 *)((u8 *)&g_player_stats + 0x24) == 0x77) *(s16 *)((u8 *)&g_player_stats + 0x24) = 0;
+                g_player_stats.second_item = g_hero.pending_item[slot];
+                if (g_player_stats.second_item == 0x77) g_player_stats.second_item = 0;
             }
             if (g_hero.pending_item[slot] == 0x77) {
                 g_hero.selected_item[slot] = 0;
@@ -185,7 +186,7 @@ void hero_update_item_slot_us2(int slot) {
                     int item = g_menu_choice_table[0];
                     if (item != 0x26 && item != 0x33 && item && g_hero.pending_item[0] != 0x26 &&
                         g_hero.pending_item[0] != 0x33 && g_hero.pending_item[0] != item)
-                        *(int *)&g_player_stats.unk_000[4] = item;
+                        g_player_stats.item_slot = item;
                 }
                 item = g_hero.pending_item[slot];
                 g_hero.selected_item[slot] = item;
@@ -226,12 +227,12 @@ void hero_update_item_slot_us2(int slot) {
         hero_start_timed_state_for_mode(g_hero.selected_item[slot]);
         if (g_hero.item_anim_active) cancel_hero_item_animation();
         if (slot == 0) {
-            if (g_hero.selected_item[0] == 10) g_player_stats.unk_000[8] = 1;
-            else g_player_stats.unk_000[8] = 0;
+            if (g_hero.selected_item[0] == 10) g_player_stats.holds_wrench = 1;
+            else g_player_stats.holds_wrench = 0;
         }
         if (slot == 3) {
-            if (g_hero.items[3].item_id == 3) g_player_stats.unk_000[9] = 1;
-            else g_player_stats.unk_000[9] = 0;
+            if (g_hero.items[3].item_id == 3) g_player_stats.has_thruster_pack = 1;
+            else g_player_stats.has_thruster_pack = 0;
         }
         g_hero.items[slot].thrown = 0;
         g_hero.pending_item[slot] = 0;

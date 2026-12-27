@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "units.h"
 #include "pvars/barlow_linked_fade.h"
 #include "structs/moby.h"
@@ -7,7 +8,7 @@
 #include "game/audio.h"
 
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern char *g_pHeroMoby[];
 
 /* A pickup's states: 0 takes the hero's flags, 1 waits until none of its four
@@ -29,12 +30,12 @@ void barlow_linked_fade_out_update(Moby *obj)
                 found = 1;
         }
         if (links->unk_10 != 0) {
-            if (flag_is_byte_set() != 0) {
+            if (is_challenge_mode() != 0) {
                 if (moby_count_group_not_in_state(links->group, -1) == 0)
                     found = 0;
             }
         }
-        if (found == 0 || (g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80)) {
+        if (found == 0 || MISSION_IS_DONE(obj->mission)) {
             PlayMobySound(0, 0, obj);
             obj->state = 2;
         }

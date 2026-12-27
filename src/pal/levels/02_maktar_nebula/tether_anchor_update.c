@@ -43,15 +43,15 @@ void tether_anchor_update_pal(Moby *actor) {
             part_spawn_object_following_effect(&offset, actor, 0x20000012, 315000.0f, -1, 0, 0.0f, 12, 0, -1);
             part_spawn_object_following_effect(&offset, actor, 0x20000012, 315000.0f, -1, 1, 0.0f, 12, 0, -1);
         }
-        ((Moby *)actor)->glow_color = brightness | 0x800C0C00;
-        if (flag_is_third_pending_set(actor)) {
+        actor->glow_color = brightness | 0x800C0C00;
+        if (moby_is_switched_on(actor)) {
             PlayMobySound(0, 0, actor);
             moby_set_state(actor, 2, -1);
         }
         break;
     case 2: {
         float force, spring;
-        ((Moby *)actor)->glow_color = 0xFF0CFF0C;
+        actor->glow_color = 0xFF0CFF0C;
         force = g_tether_anchor_force * PAL_ACCEL(PER_SEC_SQ(1));
         spring = vars->position * PAL_ACCEL(PER_SEC_SQ(1)) * g_tether_anchor_spring;
         force += spring;

@@ -40,7 +40,7 @@ Moby *clank_zapper_spawn(f32 *pos, struct Moby *param, f32 *parent, int extra)
     if (moby != 0) {
         vars = moby->pvars;
         moby->update_dist = 0xFF;
-        moby->flags = 0x100;
+        moby->flags = MOBY_OWN_MATRIX;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
         *(s32 *)&moby->parent = param;

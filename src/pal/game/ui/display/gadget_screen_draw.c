@@ -52,7 +52,7 @@ void *weapon_screen_construct_pal(UiWeaponScreen *menu)
 extern float *widget_get_position(char *);
 extern void widget_set_position(char *, float, float, float, float);
 
-extern MenuItemTableFirst g_menu_item_table_first[];
+extern MenuItemTableFirst g_weapons_page_items[];
 extern u8 g_item_owned_flags[] __attribute__((section(".sdata")));
 extern u8 g_weapon_mods_owned[] __attribute__((section(".sdata")));
 extern Vec2i g_menu_grid_movie_label_offset;
@@ -68,7 +68,7 @@ void weapon_screen_update_marks_pal(UiWeaponScreen *menu)
     float x, y, x2, y2;
     u8 *item_flags;
     int flag_4;
-    int item_id = g_menu_item_table_first[menu->column + menu->row * 4].item;
+    int item_id = g_weapons_page_items[menu->column + menu->row * 4].item;
 
     if (g_item_owned_flags[item_id] == 0)
         return;

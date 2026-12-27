@@ -15,7 +15,7 @@
    class 0xFA0 update. class_id holds its constant before the load, so loop.c's lifetime test
    hoists it in the first pass, ahead of the array giv. */
 
-extern void UpdateEquipmentPieces_us2(char *);
+extern void ship_update_parts_us2(char *);
 
 extern ScenePlaybackState g_scene_playback_state_l10;
 extern char g_scene_spark_table[];
@@ -35,7 +35,7 @@ void hrugis_update_scene_effects_us2(void)
         Moby *object = g_scene_playback_state_l10.objects[i];
         if (object && object->oclass == 0xE29)
             object->flags |= 0x800;
-        if (object->oclass == 0xD54) UpdateEquipmentPieces_us2(object);
+        if (object->oclass == MOBY_CLASS_PLAYER_SHIP) ship_update_parts_us2(object);
         if (object) {
             int class_id = MOBY_CLASS_TV_SCREENS;
             if (object->oclass == class_id && g_current_map_index != 0x33) {

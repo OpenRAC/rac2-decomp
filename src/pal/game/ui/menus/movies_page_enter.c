@@ -8,7 +8,7 @@
 extern UiState *g_ui;
 extern int g_extras_second_entry_earned __attribute__((sda));
 extern int g_extras_entries_unlocked[4] __attribute__((sda));
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 
 int movies_page_enter_pal(void)
 {
@@ -16,7 +16,7 @@ int movies_page_enter_pal(void)
         g_menu_system.opened_as = 1;
         if (g_extras_second_entry_earned != 0)
             g_extras_entries_unlocked[1] = 1;
-        if (g_extras_unlocked_flag != 0) {
+        if (g_challenge_mode_count != 0) {
             g_extras_entries_unlocked[0] = 1;
             g_extras_entries_unlocked[2] = 1;
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -28,9 +29,9 @@ void helpdesk_screen_init(UiToggleScreen *self, UiPool *arg) {
     ((f32 *)self->position)[0] = 255.0f;
     ((f32 *)self->position)[1] = 195.0f;
     prompt_bar_init(prompt, arg, g_prompt_menu_data);
-    textA = GetLocalizedString(11667);
-    textB = GetLocalizedString(11598);
-    textC = GetLocalizedString(11599);
+    textA = GetLocalizedString(TEXT_HELPDESK);
+    textB = GetLocalizedString(TEXT_TOGGLE);
+    textC = GetLocalizedString(TEXT_EXIT);
     prompt_bar_set_texts(prompt, textA, textB, textC);
     prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(prompt, 0.2f);

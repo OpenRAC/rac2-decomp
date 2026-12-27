@@ -76,7 +76,7 @@ int planet_info_update_us2(void)
             if (base->level != 0 && g_mission_active_flag == 0 && base->level == 2) {
                 game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, 0x19, 0);
             } else if (ref_US2_002D65D8_00() && ref_US2_002D65D8_01()) {
-                data_set_small_value_and_refresh(g_map_overlay_state.level, 1);
+                level_leave_for(g_map_overlay_state.level, 1);
             } else {
                 game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, g_map_overlay_state.level, 0);
             }

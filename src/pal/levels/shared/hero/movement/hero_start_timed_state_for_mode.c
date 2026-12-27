@@ -55,13 +55,13 @@ void UpdateHeroSlotCallbacks_pal(void)
             case 2:
                 ++*(int *)(slot + 0x1240);
                 ApplyHeroEquipmentRequest_pal(i);
-                if ((entry->anim_flags & 2) && entry->next_seq == 0
+                if ((entry->anim_flags & MOBY_ANIM_ENDED) && entry->next_seq == 0
                     && ((u8 *)entry->pclass)[0xC] >= 2)
                     anim_start_blended_pal(entry, 1, 0, 2);
                 break;
             case 3:
                 ++slot[0x123B];
-                if ((entry->anim_flags & 2) || i == 1 || i == 0)
+                if ((entry->anim_flags & MOBY_ANIM_ENDED) || i == 1 || i == 0)
                     hero_release_item_slot(i, g_play_frame_count_l00[0] + 2);
                 break;
             }

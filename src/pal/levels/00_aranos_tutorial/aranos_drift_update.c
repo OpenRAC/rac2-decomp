@@ -210,7 +210,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         break;
     }
     case 3:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             if (!(obj->f7C & 0x8000)) {
                 obj->f31 = 0;
                 obj->flags |= 1;

@@ -3,6 +3,7 @@
  * equipment part loop tests each part's top bit directly and takes position x and z from g_display_mode_flag
  * (-22 or -19, 2.25 or 3). */
 #include "common.h"
+#include "enums/text_id.h"
 #include "moby_classes.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -55,10 +56,10 @@ struct PreviewMoby {
 };
 extern VendorState g_vendor_menu_state;
 extern PreviewClasses g_preview_classes;
-extern int g_iop_block_table[] MACRO_ADDR;
+extern int g_loaded_armor[] MACRO_ADDR;
 extern int g_shop_armor_text_ids[] SDATA(D_001AD250);
 extern int g_vendor_ammo_string_ids[] MACRO_ADDR;
-extern const int g_equipment_bits[] MACRO_ADDR;
+extern const int g_ship_parts_shown[] MACRO_ADDR;
 extern short g_robot_part_ids_a[] MACRO_ADDR, g_robot_part_ids_b[] MACRO_ADDR, g_robot_part_ids_c[] MACRO_ADDR, g_robot_part_ids_d[] MACRO_ADDR, g_robot_part_ids_e[] MACRO_ADDR, g_robot_part_ids_f[] MACRO_ADDR, g_robot_part_ids_g[] MACRO_ADDR, g_robot_part_ids_h[] MACRO_ADDR;
 extern float g_big_head_manipulator[] MACRO_ADDR;
 extern CutsceneScratchState g_glow_records[];
@@ -91,9 +92,9 @@ void PrepareVendorSelectionPreview_us2(void)
         g_vendor_menu_state.model_count = 0;
         classes = g_preview_classes;
         if (g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor == 0) {
-            shop_set_message_text(((char *)GetLocalizedString(0x301E)));
+            shop_set_message_text(((char *)GetLocalizedString(TEXT_THUGS_4_LESS_HENCHMAN)));
         } else {
-            if (g_iop_block_table[0] != g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor)
+            if (g_loaded_armor[0] != g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor)
                 tex_load_level_pack_us2((void *)g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor);
             shop_set_message_text(((char *)GetLocalizedString(g_shop_armor_text_ids[g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].armor])));
         }
@@ -115,16 +116,16 @@ void PrepareVendorSelectionPreview_us2(void)
             refresh_moby_spatial_bounds(moby);
             moby->anim = 0; moby->anim2 = 0;
             update_moby_animation_state(moby);
-            if (g_iop_block_table[0]) moby->rotZ = facing;
-            if (g_iop_block_table[0] == 4 && moby->classId == MOBY_CLASS_PILOTS_HELMET) moby->flags |= 1;
-            if (g_iop_block_table[0] >= 3 && moby->classId == 0xA73) moby->flags |= 1;
+            if (g_loaded_armor[0]) moby->rotZ = facing;
+            if (g_loaded_armor[0] == 4 && moby->classId == MOBY_CLASS_PILOTS_HELMET) moby->flags |= 1;
+            if (g_loaded_armor[0] >= 3 && moby->classId == 0xA73) moby->flags |= 1;
             g_vendor_menu_state.model_count++;
         }
         FastMemSet(g_big_head_manipulator, 0, 0x40);
         AttachManipulator(g_vendor_menu_state.models, 24, g_big_head_manipulator);
         g_big_head_manipulator[10] = g_big_head_scale[0];
         g_big_head_manipulator[9] = g_big_head_manipulator[8] = g_big_head_scale[0] * 0.97f;
-        if (g_iop_block_table[0] < 3) {
+        if (g_loaded_armor[0] < 3) {
             int i;
             FastMemSet(g_glow_records, 0, 0x40);
             FastMemSet(&g_glow_records[1], 0, 0x40);
@@ -166,7 +167,7 @@ void PrepareVendorSelectionPreview_us2(void)
         int value;
         int armor;
         g_vendor_menu_state.model_count = 10;
-        g_vendor_menu_state.ship_look = (g_equipment_bits[0] & ~g_vendor_menu_state.rows.ship_parts[index].mask) | g_vendor_menu_state.rows.ship_parts[index].bits;
+        g_vendor_menu_state.ship_look = (g_ship_parts_shown[0] & ~g_vendor_menu_state.rows.ship_parts[index].mask) | g_vendor_menu_state.rows.ship_parts[index].bits;
         parts[0] = g_robot_part_ids_a[g_vendor_menu_state.ship_look & 3] << 16;
         if (g_vendor_menu_state.rows.ship_parts[index].mask == 3) parts[0] |= 0x80000000;
         parts[1] = g_robot_part_ids_b[(g_vendor_menu_state.ship_look & 12) >> 2] << 16;
@@ -278,7 +279,7 @@ void PrepareVendorSelectionPreview_us2(void)
                 switch (g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item) {
                 case 12: case 14: case 17: case 18: case 53: special = 1;
                 }
-                help_copy_record_at_depth(&info, g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item, special ? 1 : 2);
+                weapon_copy_row_of_level(&info, g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item, special ? 1 : 2);
                 shop_set_message_text(((char *)GetLocalizedString(info.text)));
             } else {
                 shop_set_message_text(((char *)GetLocalizedString((g_item_slot_to_record[g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item] + ((WeaponEntryData *)&g_weapon_table))->text)));

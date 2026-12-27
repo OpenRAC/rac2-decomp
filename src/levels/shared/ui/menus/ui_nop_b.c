@@ -22,7 +22,7 @@ extern void func_L00_00430948_2(char *p, float a, float b);
 
 extern volatile unsigned char D_001A7BB2_1 __attribute__((sda));
 
-extern volatile unsigned char g_weapon_wheel_enabled __attribute__((sda));
+extern volatile unsigned char g_quick_select_pauses __attribute__((sda));
 
 /* Does nothing. */
 void ui_nop_b_l00(void)
@@ -186,7 +186,7 @@ int controls_screen_update_l00(char *page, int buttons)
             D_001A7BB2_1 = D_001A7BB2_1 == 0;
             break;
         case 1:
-            g_weapon_wheel_enabled = g_weapon_wheel_enabled == 0;
+            g_quick_select_pauses = g_quick_select_pauses == 0;
             break;
         }
     }

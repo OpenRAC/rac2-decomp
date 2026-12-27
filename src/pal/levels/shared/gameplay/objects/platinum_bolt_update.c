@@ -19,7 +19,7 @@
 #include "structs/hero.h"
 
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern int g_cinematic_phase_flag_l01;
 extern float g_collectible_height_scale __attribute__((sda));
 extern float g_bob_base_height __attribute__((sda));
@@ -42,7 +42,7 @@ void platinum_bolt_update_pal(Moby *moby)
     int i;
     switch ((unsigned char)moby->state) {
     case 0:
-        if (vars->bolt_index == -1 || g_level_progress_flags[vars->bolt_index + (g_current_map_index << 2)]) goto remove;
+        if (vars->bolt_index == -1 || g_platinum_bolts[vars->bolt_index + (g_current_map_index << 2)]) goto remove;
         {
             qcopy_nc(vars->base_position,moby->position);
             vars->base_position[3]=moby->rot[2];
@@ -54,11 +54,11 @@ void platinum_bolt_update_pal(Moby *moby)
             vars->spin_y=g_bolt_spin_speed_b*PAL_SPEED(DEG_PER_SEC(1));
             vars->spin_x=g_bolt_spin_speed_c*PAL_SPEED(DEG_PER_SEC(1));
             if (moby->draw_dist<64) moby->draw_dist=64;
-            moby->state=1;
+            moby->state=PLATINUM_BOLT_WAITS;
             moby_init_randomized_vars_pal(moby);
         }
         break;
-    case 1: {
+    case PLATINUM_BOLT_WAITS: {
         char *player;
         moby->scale=moby->pclass->scale*g_collectible_height_scale;
         {
@@ -89,7 +89,7 @@ void platinum_bolt_update_pal(Moby *moby)
             if (!vars->is_visible && *(int *)(player+0x2294)!=0x31) goto inactive;
             g_platinum_bolt_timer=150;
             value_set_entry_by_index_pal(0x124B,-1);
-            g_level_progress_flags[vars->bolt_index+(g_current_map_index<<2)]=1;
+            g_platinum_bolts[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             MemcardSave(0,-1);
             PlayMobySound(1,0,moby);
@@ -101,16 +101,16 @@ void platinum_bolt_update_pal(Moby *moby)
     inactive:
         if (vars->is_taken) {
             moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            moby_set_state(moby,3,-1);
+            moby_set_state(moby,PLATINUM_BOLT_WAITS_FOR_LANDING,-1);
             break;
         }
         goto initialize;
-    case 3:
+    case PLATINUM_BOLT_WAITS_FOR_LANDING:
         if (g_hero.air_frames) break;
     initialize:
         hero_enter_from_pad_pal(moby);
         break;
-    case 2: {
+    case PLATINUM_BOLT_IS_SHOWN: {
         {
             char *player = &g_hero;
             g_cinematic_phase_flag_l01=1;
@@ -136,7 +136,7 @@ void platinum_bolt_update_pal(Moby *moby)
         if (!moby->seq && fast_dec_word_timer(&vars->glint_delay)) {
             g_platinum_bolt_timer=150;
             value_set_entry_by_index_pal(0x124B,-1);
-            g_level_progress_flags[vars->bolt_index+(g_current_map_index<<2)]=1;
+            g_platinum_bolts[vars->bolt_index+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             g_cutscene_active_flag_l01=0;
             hero_reset_position_and_direction_pal(player->motion.pos,player->motion.rot,0,0);

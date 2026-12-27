@@ -26,11 +26,11 @@ void moby_count_kill_or_event_pal(Moby *moby, int type)
     }
     if (found == -1) return;
 found_it:
-    if (g_player_stats.enabled && g_arena_challenge_index == -1 && g_player_stats.multiplier < 20) {
-        g_player_stats.count++;
-        if (g_player_stats.count * 2 >= g_player_stats.multiplier) {
+    if (g_player_stats.challenge_mode_count && g_arena_challenge_index == -1 && g_player_stats.multiplier < 20) {
+        g_player_stats.multiplier_kills++;
+        if (g_player_stats.multiplier_kills * 2 >= g_player_stats.multiplier) {
             level_forward_value(150);
-            g_player_stats.count = 0;
+            g_player_stats.multiplier_kills = 0;
             g_player_stats.multiplier++;
         }
     }

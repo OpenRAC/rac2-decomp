@@ -75,7 +75,7 @@ void breakable_debris_update_2_l01(Moby *obj)
         moby_set_state(obj, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             unsigned int flags = obj->flags;
             int count;
             obj->in_view = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
@@ -155,9 +156,9 @@ void
 script_queue_hint_for_event(int eventId)
 {
   if (eventId == 0x17)
-    hud_queue_hint_message(0x9f3, 0x4a);
+    hud_queue_hint_message(TEXT_PULSE_RIFLE_HELP, 0x4a);
   if (eventId == 0x19)
-    hud_queue_hint_message(0xa35, 0x8c);
+    hud_queue_hint_message(TEXT_HOVERBOMB_GUN_HELP, 0x8c);
   return;
 }
 

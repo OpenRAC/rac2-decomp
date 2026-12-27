@@ -46,7 +46,7 @@ void UpdateSpaceProjectilePool_pal(void *unused)
     int i,j;
     (void)unused;
     if (g_current_game_mode_l05 == GAME_MODE_CUTSCENE) return;
-    for (i=0;i<level_get_saved_value();i++) {
+    for (i=0;i<cam_is_look_skipped();i++) {
         if (g_space_enemy_kind_on_update[i]) g_space_enemy_kind_on_update[i](g_space_enemy_kinds[i]);
     }
     for (j=0;j<128;j++) {

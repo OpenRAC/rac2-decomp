@@ -135,10 +135,10 @@ void charged_blast_update_pal(Moby *moby) {
             if(fast_vec_dist(g_hero.motion.pos,moby->position)<g_shot_hit_distance) { vars->owner=0;vars->can_hit_owner=0; }
         } else {FastVecScale(&frame.motion,vars->direction,1.2f);vec_scale_to_length(&frame.scratch,&frame.motion,1.0f);qcopy(moby->rot_rows,&frame.scratch);}
         if(vars->owner && vars->in_flight && vars->can_hit_owner && vars->frames>=5) {
-            FastVecSub(&frame.scratch,moby->position,vars->owner+0x10);
+            FastVecSub(&frame.scratch,moby->position,vars->owner->position);
             if(FastVecDot(&frame.scratch,&frame.motion)<0.0f) {
-                FastVecScale(&frame.predicted,vars->owner+0xE0,g_shot_predict_scale);
-                FastVecAdd(&frame.result,vars->owner+0x10,&frame.predicted);
+                FastVecScale(&frame.predicted,((u8 *)vars->owner)+0xE0,g_shot_predict_scale);
+                FastVecAdd(&frame.result,vars->owner->position,&frame.predicted);
                 vec_turn_toward_target(moby->position,moby->rot_rows,&frame.result,vars->turn_velocity,g_shot_turn_param_a,g_shot_turn_param_b,0.0f,&frame.ground,0.0f,&frame.intercept);
                 vec_scale_to_length(moby->rot_rows,moby->rot_rows,1.0f);FastVecScale(&frame.motion,moby->rot_rows,2.0f);
             }

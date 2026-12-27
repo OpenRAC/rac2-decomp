@@ -100,7 +100,7 @@ void swaying_floater_update(Moby *obj)
         break;
 
     case 2:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             obj->state_time = math_random_int_range(20, 30);
             obj->rot[0] *= 4.0f;
             obj->rot[1] *= 4.0f;

@@ -3,6 +3,11 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum ChargeBootsPickupState {
+    CHARGE_BOOTS_WAITS = 1
+};
+
 /*
  * Class 3696 (MOBY_CLASS_CHARGE_BOOTS).
  * Its update: charge_boots_pickup_update.

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "enums/level.h"
 #include "pvars/nanotech_upgrade.h"
@@ -62,7 +63,7 @@ void nanotech_upgrade_update(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        moby->state = 1;
+        moby->state = NANOTECH_UPGRADE_WAITS;
         moby->command = 0;
         moby->scale = moby->pclass->scale * 1.1f;
         if (g_collection_progress_flags[vars->flag_index] == 1) {
@@ -81,7 +82,7 @@ void nanotech_upgrade_update(Moby *moby) {
         }
         moby_init_random_colors(moby);
         return;
-    case 1:
+    case NANOTECH_UPGRADE_WAITS:
         /* Retail keeps the position in two registers (the first test's and posPtr copy for the
            rest); with this unit's -fno-gcse the copy after the first call gives both. */
         posPtr = moby->position;
@@ -89,10 +90,10 @@ void nanotech_upgrade_update(Moby *moby) {
         distance = fast_vec_dist(g_hero.motion.pos, posPtr);
         posPtrCopy = posPtr;
         if (distance < 1.5f)
-            moby->state = 2;
+            moby->state = NANOTECH_UPGRADE_IS_TAKEN;
         if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby != 0) {
             if (fast_vec_dist(g_nanotech_upgrade_moby + 0x10, posPtrCopy) < 3.0f)
-                moby->state = 2;
+                moby->state = NANOTECH_UPGRADE_IS_TAKEN;
         }
         pos0 = posPtrCopy;
         vars->spin[0] = FastAddRotations(vars->spin[0], g_nanotech_spin_rate * DEG_PER_SEC(1));
@@ -118,12 +119,12 @@ void nanotech_upgrade_update(Moby *moby) {
         moby->rot[1] = FastSin(vars->spin[3]) * g_nanotech_bob_scale;
         gfx_draw_glow_ring_sprites(moby);
         return;
-    case 2:
+    case NANOTECH_UPGRADE_IS_TAKEN:
         g_collection_progress_flags[vars->flag_index] = 1;
         if (vars->flag_index == 0)
             g_nanotech_upgrade_flag = 1;
         if (g_nanotech_upgrade_flag_2 == 0)
-            hud_queue_hint_message(0xA31, 0x88);
+            hud_queue_hint_message(TEXT_NANOTECH_BOOST_HELP, 0x88);
         DeleteMoby(moby);
         return;
     }

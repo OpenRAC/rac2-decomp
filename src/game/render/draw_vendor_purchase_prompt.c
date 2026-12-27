@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/weapon_row.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -39,7 +40,7 @@ void DrawVendorPurchasePrompt(void)
             (&g_weapon_table[g_item_slot_to_record[id]])->max_ammo)
             available = 0;
         copied = strcpy(text, GetLocalizedString((&g_weapon_table[g_item_slot_to_record[id]])->name_text));
-        sprintf(text, fmt, copied, GetLocalizedString(0x2DC9));
+        sprintf(text, fmt, copied, GetLocalizedString(TEXT_AMMO));
         text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, text, -1);
         text_format_number_with_separators(text, (&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->round_price);
         if (g_player_bolts < (&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->round_price)
@@ -55,7 +56,7 @@ void DrawVendorPurchasePrompt(void)
             case 53:
                 special = 1;
             }
-            help_copy_record_at_depth(info, g_vendor_menu_state.slots[g_vendor_menu_state.index].id, special ? 1 : 2);
+            weapon_copy_row_of_level(info, g_vendor_menu_state.slots[g_vendor_menu_state.index].id, special ? 1 : 2);
             text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(*(int *)(info + 8)), -1);
         } else {
             text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString((&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->name_text), -1);
@@ -66,7 +67,7 @@ void DrawVendorPurchasePrompt(void)
     }
     if (available) {
         int tex;
-        text_draw_right_aligned_medium(220, (int)(g_pal_aspect_scale * 210.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(0x114E), -1);
+        text_draw_right_aligned_medium(220, (int)(g_pal_aspect_scale * 210.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(TEXT_COST), -1);
         ((int *)info)[0] = 0x60F0F0B0;
         ((int *)info)[1] = 0x60F0F0B0;
         ((int *)info)[2] = 0x60F0F0B0;
@@ -75,6 +76,6 @@ void DrawVendorPurchasePrompt(void)
         hud_draw_sprite_gradient(tex, 236, (int)(g_pal_aspect_scale * 210.0f + 0.5f), 16, (int)(g_pal_aspect_scale * 16.0f + 0.5f), info);
         text_draw_medium(256, (int)(g_pal_aspect_scale * 210.0f + 0.5f), color, text, -1);
     } else {
-        text_draw_centered_medium(259, (int)(g_pal_aspect_scale * 210.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(0x1126), -1);
+        text_draw_centered_medium(259, (int)(g_pal_aspect_scale * 210.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(TEXT_YOURE_MAXED_OUT), -1);
     }
 }

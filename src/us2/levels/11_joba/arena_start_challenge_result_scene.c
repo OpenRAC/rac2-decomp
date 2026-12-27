@@ -13,7 +13,7 @@
 extern unsigned char g_game_flag_table[0x100];
 extern int g_challenge_score_words[2];
 extern int g_player_bolts;
-extern unsigned char g_item_enabled_flags __attribute__((sda));
+extern unsigned char g_skill_points __attribute__((sda));
 extern int g_scene_trigger_flag_alt;
 extern int arena_get_challenge_flag_index(int);
 extern int arena_queue_voice_line(char *, int);
@@ -33,13 +33,13 @@ void arena_start_challenge_result_scene_us2(Moby *obj, int challengeIndex) {
     if (challengeIndex == 0 && g_game_flag_table[arena_get_challenge_flag_index(0)] == 0) {
         saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 1);
-        help_unlock_entry(0x13);
+        give_item(0x13);
         moby_handle_request_slot_state(0x13);
         g_hero.pending_item[0] = saved;
     } else if (challengeIndex == 1 && g_game_flag_table[arena_get_challenge_flag_index(1)] == 0) {
         saved = g_hero.pending_item[0];
         arena_queue_voice_line(obj, 3);
-        help_unlock_entry(0x33);
+        give_item(0x33);
         g_hero.pending_item[0] = saved;
     } else {
         arena_queue_voice_line(obj, math_random_int_below(2) + 0x1E);
@@ -49,8 +49,8 @@ void arena_start_challenge_result_scene_us2(Moby *obj, int challengeIndex) {
         g_player_bolts = g_player_bolts + score;
         ui_show_meter_l00_us2(0x168);
     }
-    if (challengeIndex == 10 && g_item_enabled_flags == 0) {
-        g_item_enabled_flags = 1;
+    if (challengeIndex == 10 && g_skill_points == 0) {
+        g_skill_points = 1;
         snd_play_from_global_bank(1, 0, 0);
         value_set_entry_by_index_us2(0x1233, -1);
         g_scene_trigger_flag_alt = 1;

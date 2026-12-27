@@ -67,8 +67,8 @@ Moby *cam_moby_create_pal(Moby *parent, int mode, int type, int index,
         }
         cam_moby_init_tracking_pal(obj, mode, index, target, vector, speed, tag);
         if (obj->parts_left & 0x8000) {
-            if (obj->flags & 0x10)
-                obj->flags &= ~0x10;
+            if (obj->flags & MOBY_GLOWS)
+                obj->flags &= ~MOBY_GLOWS;
         }
         obj->update = moby_fade_out_update_pal;
     }

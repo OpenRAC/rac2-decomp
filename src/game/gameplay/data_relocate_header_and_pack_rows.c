@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/pickup_flight.h"
 #include "structs/water_pool.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -273,7 +274,7 @@ void gfx_draw_scaled_object_two_axes(Moby *object, int color, float x, float y, 
 int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float lift_angle)
 {
     Vec4f axis, to_target, m2;
-    char *vars;
+    PickupFlightVars *vars;
     char *velocity;
     float zero;
 
@@ -285,18 +286,18 @@ int pickup_start_fly_to_target(Moby *moby, Moby *target, float side_angle, float
         side_angle = math_random_float_range(-30.0f, 30.0f) * DEG(1);
     if (lift_angle == 0.0f)
         lift_angle = math_random_float_range(zero, 30.0f) * DEG(1);
-    velocity = vars + 32;
+    velocity = vars->pad_20;
     if (moby->state == 3) {
-        euler_rotation_basis((char *)&axis, vars + 16);
+        euler_rotation_basis((char *)&axis, vars->axis);
         vec_scale_to_length(velocity, (char *)&m2, PER_SEC(8));
     }
-    *(float *)(vars + 0x64) = zero;
-    *(float *)(vars + 0x4C) = side_angle;
-    *(float *)(vars + 0x48) = lift_angle;
-    *(char **)(vars + 0x60) = target;
+    vars->progress = zero;
+    vars->side_angle = side_angle;
+    vars->lift_angle = lift_angle;
+    vars->target = target;
     FastVecSub((char *)&to_target, target->position, moby->position);
     /* From here on this points at the spin vector in the pvars. */
-    vars = vars + 48;
+    vars = &vars->pad_20[16];
     FastVecCross((char *)&axis, velocity, (char *)&to_target);
     vec_scale_to_length(vars, (char *)&axis, 1.0f);
     math_build_axis_angle_quat(vars, vars, PER_SEC(DEG(720)));
@@ -510,7 +511,7 @@ void moby_follow_attached_motion(Moby *object)
     child->last_z = motion->position[2];
     if (motion->pclass->type == MOBY_TYPE_WATER) {
         if (((WaterControl *)motion->pvars)->is_frozen == 0)
-            object->state = 7;
+            object->state = MINITURRET_SINKS;
     }
 }
 
@@ -595,8 +596,8 @@ void gfx_init_effect_packet(WorldQuad *packet)
 /* Draws the thrown object trail effects unless the object is hidden. */
 void projectile_draw_effects(Moby *owner)
 {
-    void *vars = owner->pvars;
-    if (fast_dec_word_timer((char *)vars + 0x44) == 0)
+    PickupFlightVars *vars = owner->pvars;
+    if (fast_dec_word_timer(&vars->pad_20[36]) == 0)
         gfx_draw_twin_beam_strips(owner);
     projectile_move_owner_entries(owner);
 }
@@ -784,7 +785,7 @@ void projectile_cleanup_table_2(void) {
 }
 
 /* Draws the thrown object trail effects unless the object is hidden. */
-void projectile_draw_effects_2(Moby *owner) { void *vars = owner->pvars; if (fast_dec_word_timer((char *)vars + 0x44) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
+void projectile_draw_effects_2(Moby *owner) { PickupFlightVars *vars = owner->pvars; if (fast_dec_word_timer(&vars->pad_20[36]) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
 
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
 void gfx_init_effect_packet_2(WorldQuad *packet)

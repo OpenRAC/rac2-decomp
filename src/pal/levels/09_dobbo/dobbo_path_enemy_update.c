@@ -132,7 +132,7 @@ void dobbo_path_enemy_update_pal(Moby *obj)
         }
         break;
     case DOBBO_PATH_ENEMY_FLIES_AT_PLAYER:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             VoicePoolRow *entry = VOICE_ROW(vars->sound);
             if (entry->voice.moby != obj || !entry->voice.state)
                 vars->sound = PlayMobySound(g_dobbo_path_sound, 4, obj);

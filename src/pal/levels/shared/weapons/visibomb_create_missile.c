@@ -43,10 +43,10 @@ char *visibomb_create_missile_pal(Moby *owner, char *position, float yaw, float 
         state = actor->pvars;
         g_cinematic_phase_flag[0] = 1;
         g_hero.visibomb_missile = actor;
-        ((Moby *)actor)->update_dist = 0xFF;
-        ((Moby *)actor)->in_view = 1;
-        ((Moby *)actor)->state = 1;
-        ((Moby *)actor)->draw_dist = 0xFF;
+        actor->update_dist = 0xFF;
+        actor->in_view = 1;
+        actor->state = 1;
+        actor->draw_dist = 0xFF;
         if (g_spherical_world_l00) {
             actor->rot[2] = 0;
             actor->rot[1] = 0;

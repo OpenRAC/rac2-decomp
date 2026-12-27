@@ -51,9 +51,9 @@ void creature_update_target_seeking(Moby *object)
     part_queue_ground_shadow(object,0.5f);
     switch (object->state) {
     case 0:
-        moby_set_state(object,1,-1);
+        moby_set_state(object,SEEKER_STANDS,-1);
         break;
-    case 1:
+    case SEEKER_STANDS:
         if (object->anim_flags&2) {
             choice=math_random_float_range(0.0f,100.0f);
             if (choice>=0.0f && choice<25.0f) anim_start_blended(object,0,0,10);
@@ -63,14 +63,14 @@ void creature_update_target_seeking(Moby *object)
                 vec_copy(scratch, object->position);
                 *(char **)((u8 *)&state->target)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
                 if (*(char **)((u8 *)&state->target)) {
-                    moby_set_state(object,8,-1);
+                    moby_set_state(object,SEEKER_JUMPS,-1);
                     anim_start_blended(object,5,0,1);
                     object->anim_speed=1.7f;
                 }
             }
         }
         if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f && !g_hollow_world && !g_spherical_world) {
-            moby_set_state(object,2,-1);
+            moby_set_state(object,SEEKER_CHASES,-1);
             anim_start_blended(object,5,0,1);
             object->anim_speed=1.7f;
         }
@@ -78,18 +78,18 @@ void creature_update_target_seeking(Moby *object)
             if (g_hollow_world) return;
             if (!g_spherical_world) {
                 if (math_random_int_below(2)) {
-                    moby_set_state(object,5,-1);
+                    moby_set_state(object,SEEKER_WALKS,-1);
                     state->pick_timer=math_random_int_range(400,600);
                     anim_start_blended(object,2,0,10);
                 } else {
-                    moby_set_state(object,6,-1);
+                    moby_set_state(object,SEEKER_RESTS,-1);
                     state->pick_timer=math_random_int_range(180,360);
                     anim_start_blended(object,3,0,10);
                 }
             }
         }
         break;
-    case 8:
+    case SEEKER_JUMPS:
         target=*(char **)((u8 *)&state->target);
         choice=fast_arc_tan(target->position[0]-object->position[0],target->position[1]-object->position[1]);
         MobySpringTurn(object, choice, &state->turn_speed, DEG_PER_SEC_SQ(45), DEG_PER_SEC_SQ(90), PER_SEC(DEG(60)));
@@ -97,22 +97,22 @@ void creature_update_target_seeking(Moby *object)
         FastVecAdd(end,object->position,offset);
         if (!moby_move_over_ground(object,object->position,end,0.5f,0.6f,0.25f,DEG(30),0)) moby_explode_and_hurt_nearby(object);
         break;
-    case 6:
+    case SEEKER_RESTS:
         if (object->anim_flags&2) anim_start_blended(object,3,0,10);
         if (fast_dec_word_timer(&state->pick_timer)) {
-            moby_set_state(object,1,-1);
+            moby_set_state(object,SEEKER_STANDS,-1);
             state->pick_timer=math_random_int_range(120,600);
             anim_start_blended(object,math_random_int_below(2),0,10);
         }
         break;
-    case 5:
+    case SEEKER_WALKS:
         if (object->anim_flags&2) anim_start_blended(object,2,0,2);
         if (vec_distance_xy(object->position,g_hero.motion.pos)<2.0f) {
-            moby_set_state(object,2,-1);
+            moby_set_state(object,SEEKER_CHASES,-1);
             anim_start_blended(object,5,0,1);
         }
         if (fast_dec_word_timer(&state->pick_timer)) {
-            moby_set_state(object,1,-1);
+            moby_set_state(object,SEEKER_STANDS,-1);
             state->pick_timer=math_random_int_range(400,600);
         }
         MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(-30.0f,30.0f)*DEG(1)), &state->turn_speed, DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
@@ -122,7 +122,7 @@ void creature_update_target_seeking(Moby *object)
             MobySpringTurn(object, FastAddRotations(object->rot[2],math_random_float_range(20.0f,135.0f)*DEG(1)), &state->turn_speed, DEG_PER_SEC_SQ(10), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         }
         break;
-    case 2:
+    case SEEKER_CHASES:
         position=((char *)object->position);
         vec_copy(scratch, object->position);
         *(char **)((u8 *)&state->target)=FindBestTargetByReach(scratch,1.5707965f,999.0f,-1.0f,-1.0f);
@@ -139,7 +139,7 @@ void creature_update_target_seeking(Moby *object)
             MobySpringTurn(object, angle, &state->turn_speed, DEG_PER_SEC_SQ(80), DEG_PER_SEC_SQ(90), PER_SEC(DEG(45)));
         }
         break;
-    case 4:
+    case SEEKER_IS_THROWN:
         gravity_get_dir_at_object(object,scratch,0);
         vec_scale_to_length(scratch,scratch,4.0f);
         FastVecAdd(front,object->position,scratch);
@@ -150,7 +150,7 @@ void creature_update_target_seeking(Moby *object)
         }
         hit=GetCollHitMaterial();
         if (hit>0 && hit!=10 && !g_hollow_world) {moby_explode_and_hurt_nearby(object);return;}
-        moby_set_state(object,1,-1);
+        moby_set_state(object,SEEKER_STANDS,-1);
         break;
     }
     if (!g_hollow_world && !g_spherical_world) {

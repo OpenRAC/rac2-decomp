@@ -5,7 +5,7 @@
    and copies each one's class word into it. */
 
 extern u8 *g_object_list_head;
-extern u8 *g_equipment_pieces_l08[];
+extern u8 *g_ship_parts_l08[];
 
 /* Turns off the two low flag bits for the current object and every object in its list, and restores their class word. */
 void moby_restore_object_list_flags(void)
@@ -15,9 +15,9 @@ void moby_restore_object_list_flags(void)
     if (g_object_list_head != 0) {
         *(u16 *)(g_object_list_head + 0x34) &= 0xFFFC;
         *(s32 *)(g_object_list_head + 0x98) = ((Moby *)g_object_list_head)->pclass->collision;
-        for (i = 0; g_equipment_pieces_l08[i] != 0; i++) {
-            *(u16 *)(g_equipment_pieces_l08[i] + 0x34) &= 0xFFFC;
-            *(s32 *)(g_equipment_pieces_l08[i] + 0x98) = ((Moby *)g_equipment_pieces_l08[i])->pclass->collision;
+        for (i = 0; g_ship_parts_l08[i] != 0; i++) {
+            *(u16 *)(g_ship_parts_l08[i] + 0x34) &= 0xFFFC;
+            *(s32 *)(g_ship_parts_l08[i] + 0x98) = ((Moby *)g_ship_parts_l08[i])->pclass->collision;
         }
     }
 }

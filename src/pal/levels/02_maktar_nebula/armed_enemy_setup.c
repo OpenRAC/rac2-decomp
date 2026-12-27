@@ -24,7 +24,7 @@ void armed_enemy_setup_pal(Moby *self, int delay) {
     state->info.health = (float)state->info.max_health;
     moby_set_controller_speed_limits(PAL_ACCEL(PER_SEC_SQ(20)), 0.124000005f, PAL_ACCEL(DEG(0.2f)),
                 PAL_SPEED(PER_SEC(DEG(1440))));
-    moby_set_state(self, 3, 1);
+    moby_set_state(self, ARMED_ENEMY_STANDS, 1);
     if (self->next_seq != 0)
         anim_start_blended_pal(self, 0, 0, 0x8);
     self->collision = self->pclass->collision;

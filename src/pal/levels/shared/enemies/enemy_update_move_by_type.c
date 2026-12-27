@@ -35,7 +35,7 @@ void enemy_update_move_by_type_pal(Moby *object)
     if (mode == -1) mode = object->next_seq;
     switch (mode) {
     case 0: case 1: case 2: case 3: case 6: case 7: case 8: case 10:
-        if (object->state == 16 && object->seq == 2) {
+        if (object->state == PROTOPET_TURNS && object->seq == 2) {
             float phase = moby_get_anim_value(object);
             if (phase > 4.0f && phase < 22.0f) {
                 hero_set_control_motion_and_step(object, state->move.velocity);
@@ -46,7 +46,7 @@ void enemy_update_move_by_type_pal(Moby *object)
             moby_step_at_own_position_pal(object);
             return;
         }
-        if (object->state == 14) {
+        if (object->state == PROTOPET_FOLLOWS_PATH) {
             float *rotation;
             if (object->command == 0) return;
             FastVecSub(local, state->point, object->position);
@@ -59,7 +59,7 @@ void enemy_update_move_by_type_pal(Moby *object)
             hero_set_control_motion_and_step(object, local);
             return;
         }
-        if (object->state == 9) return;
+        if (object->state == PROTOPET_MULTIPLIES) return;
         if (state->is_running != 0) moby_step_at_own_position_factor_pal((unsigned char *)object, state->step_speed);
         else moby_step_at_own_position_pal(object);
         return;
@@ -85,12 +85,12 @@ void enemy_update_move_by_type_pal(Moby *object)
         if ((unsigned int)(object->state - 11) > 1) return;
         if (state->move.blocked_frames < 16) return;
         if (state->move.velocity[2] < 0.001f && (s32)state->move.wall_moby == 0)
-            moby_set_state((unsigned char *)object, 16, -1);
+            moby_set_state((unsigned char *)object, PROTOPET_TURNS, -1);
         return;
     case 9: {
         char *velocity;
         char *position;
-        if (object->state == 2) return;
+        if (object->state == PROTOPET_WAITS_FOR_LAUNCH) return;
         scale = state->move.radius;
         local[0] = *(VecQuad *)state->move.velocity;
         if (state->can_hop == 0) {
@@ -114,7 +114,7 @@ void enemy_update_move_by_type_pal(Moby *object)
         return;
     }
     case 13:
-        if (object->state != 15) return;
+        if (object->state != PROTOPET_IS_THROWN) return;
         state->move.velocity[2] -= state->move.gravity;
         hero_set_control_motion_and_step(object, state->move.velocity);
         return;

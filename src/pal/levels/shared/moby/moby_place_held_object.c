@@ -9,7 +9,7 @@ extern void moby_set_state(u8 *, u8, s32);
 extern void route_choose_target_point(u8 *, void *, f32 *);
 extern void route_set_node_enabled_flag(u32, u8 *, s32);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void moby_set_flag_bit(u8 *entity, s32 enabled);
+extern void moby_switch(u8 *entity, s32 enabled);
 extern char g_hero_position[];
 typedef struct {
     u8 pad0[0x110];
@@ -51,7 +51,7 @@ void moby_place_held_object_pal(L03_5EE8Moby *moby) {
     test[2] += vars->f110 + vars->f114;
     if (coll_test_point(test, 0, moby, vars->f110) == 0) {
         qcopy(vars->f340, pos);
-        moby_set_flag_bit(vars->f358, 0);
+        moby_switch(vars->f358, 0);
         vars->f358 = 0;
         moby->f98 = moby->f24->f10;
         moby_set_state((u8 *)moby, 0x11, 4);

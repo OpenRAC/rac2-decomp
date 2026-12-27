@@ -46,7 +46,7 @@ void wandering_creature_update_l02(Moby *moby) {
     excitement = *(float *)(*(u8 **)(controller + 0x68) + 0x6C);
     switch (moby->state) {
     case MAKTAR_CREATURE_STANDS:
-        if (flag_set_first_pending(moby) && moby->next_seq != math_random_int_below(2)) {
+        if (moby_enters_state(moby) && moby->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended(moby, animation, 0, 10);
         }
@@ -57,7 +57,7 @@ void wandering_creature_update_l02(Moby *moby) {
         }
         break;
     case MAKTAR_CREATURE_CHEERS:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != math_random_int_below(2) + 2) {
                 animation = math_random_int_below(2);
                 anim_start_blended(moby, animation + 2, 0, 10);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/math.h"
@@ -6,17 +7,10 @@
 #include "game/render.h"
 #include "globals/is_pal_video.h"
 
-/* draw_fading_hud_icon_pairs_pal, the PAL copy of DrawFadingHudIconPairs (DrawFadingHudIconPairs): the same C, where
-   the timer's 300 becomes 250 and the fourth pair, when the language is 3 or 4 and g_selected_mission_kind is 2,
-   is drawn further right and larger (LANGUAGE_SPRITE). It draws two sprite pairs, the timed pair (faded
-   in and out over its first and last ten frames, otherwise drawn in full with its icon and count), and
-   two more pairs.
-
-   Every sprite and text label y goes through label_y, the HUD label idiom (see its comment), and the
-   icon y through screen_coord. label_y's tests have no effect on the result and leave no
-   instruction, but retail shows them: after each y conversion retail ends a block (the x and y
-   conversions are made before it, the remaining draw arguments after it), the display-mode compare
-   holds a 1 in a saved register, and its last use leaves the unused saved $s2. */
+/* draw_fading_hud_icon_pairs_pal, the PAL copy of DrawFadingHudIconPairs: the same C, where the timer's 300
+   becomes 250 and the fourth pair, when the language is 3 or 4 and g_selected_mission_kind is 2, is drawn
+   further right and larger (LANGUAGE_SPRITE). It draws two sprite pairs, the timed pair (faded in and out over
+   its first and last ten frames, otherwise drawn in full with its icon and count), and two more pairs. */
 
 typedef struct { u8 bytes[16]; } FadingHudIconBlock;
 
@@ -50,33 +44,14 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l10;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l10, g_hud_mode_l10)
 
 /* One sprite of a pair at (x, y): its y scaled for the display. */
 #define HUD_SPRITE(id, color, x, y, scale, alpha, angle)                                       \
     {                                                                                          \
         sprite = image_table_find(D_L10_001A904C + 0x8710, id);                                   \
         gfx_draw_scaled_object_two_axes(sprite, color, (f32)(x),                                                 \
-                      (f32)label_y(sprite, (f32)(y), D_L10_001B2D84, 0.5f, 1), scale, alpha, angle); \
+                      (f32)hud_scale_y((f32)(y)), scale, alpha, angle); \
     }
 
 /* The fourth pair's sprite in the language-3/4 layout: moved right and enlarged, its y scaled for the
@@ -88,7 +63,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
         sprite = image_table_find(D_L10_001A904C + 0x8710, id);                                   \
         x = g_hud_panel_third_x;                                                                    \
         gfx_draw_scaled_object_two_axes(sprite, color, (f32)(g_is_pal_video.language == 4 ? x + 28 : x + 19),        \
-                      (f32)label_y(sprite, (f32)g_hud_panel_third_y, D_L10_001B2D84, 0.5f, 1),      \
+                      (f32)hud_scale_y((f32)g_hud_panel_third_y),      \
                       g_is_pal_video.language == 4 ? 1.7f : 1.55f, 1.0f, 0.0f);                    \
     }
 
@@ -139,7 +114,7 @@ void draw_fading_hud_icon_pairs_pal(s32 first, s32 second, s32 third, s32 fourth
                               screen_coord(g_hud_mode_l10, (f32)(g_hud_icon_y - 13), 1.0f), 28, 28, &color);
                 sprintf(text, g_str_hud_map_format, g_current_map_index[3]);
                 text_x = g_hud_icon_x + 5;
-                text_draw_medium(text_x, label_y((void *)text_x, (f32)(g_hud_icon_y + 2), g_hud_scale_l10, 0.5f, 1),
+                text_draw_medium(text_x, hud_scale_y((f32)(g_hud_icon_y + 2)),
                               0x80808080, text, 128);
             }
         } else {

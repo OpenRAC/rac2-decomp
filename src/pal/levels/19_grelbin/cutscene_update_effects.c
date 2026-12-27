@@ -49,7 +49,7 @@ void cutscene_update_effects_l19_pal(void)
             actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
          * empty slot. */
-        if (actor->oclass == 0xd54)
+        if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
             update_equipment_pieces_pal(actor);
         if (actor) {
             /* Held in a local: its longer life makes the first loop pass hoist

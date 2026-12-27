@@ -56,7 +56,7 @@ void prison_pulse_effect_update_pal(Moby *moby)
             !g_sound_state.voices[vars->sound].state)
             vars->sound=PlayMobySound(0,4,moby);
         gfx_add_draw_callback_third(prison_animated_quads_draw_pal,moby);
-        if(flag_is_third_pending_set(moby)) {
+        if(moby_is_switched_on(moby)) {
             if(D_L14_001B20C8_1<50) vars->base_size=0;
             moby_set_state(moby,2,-1);
         }
@@ -66,7 +66,7 @@ void prison_pulse_effect_update_pal(Moby *moby)
         if(sound!=-1 && (void *)g_sound_state.voices[sound].moby==moby &&
             g_sound_state.voices[sound].state) snd_stop_voice(sound);
         vars->sound=-1;
-        if(flag_set_first_pending(moby)) moby->collision=0;
+        if(moby_enters_state(moby)) moby->collision=0;
         if(vars->base_size>0.5f) {
             gfx_add_draw_callback_third(prison_animated_quads_draw_pal,moby);
             vars->base_size-=0.05f;

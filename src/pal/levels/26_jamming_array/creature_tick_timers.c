@@ -20,7 +20,7 @@ void creature_tick_timers_pal(Moby *moby) {
     FastDecTimer(&vars->idle_delay);
     FastDecTimer(&vars->timer_222);
     group_sync_counter(moby, &vars->timer_278);
-    if (moby->behavior == 2) {
+    if (moby->behavior == FLYING_CREATURE_FIGHTS) {
         angle = FastAddRotations(vars->angle, PAL_SPEED(PER_SEC(DEG(720))));
         vars->angle = angle;
         enemy_attach_turn_child_parts_pal(moby, vars->wobble_270, 1, g_impact_effect_data, angle);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
@@ -82,11 +83,11 @@ void carried_marker_update_pal(Moby *obj) {
 }
 
 extern int g_current_game_mode_l19 __attribute__((sda));
-extern u8 g_warp_trigger_flags[] __attribute__((sda));
+extern u8 g_visited_yeedil[] __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l19[4] __attribute__((sda));
 extern Cuboid *g_cuboids_l19[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern RequestQueue g_request_queue_l19;
 extern void snd_play_indexed_pal(s32 a0);
 extern void hero_reset_position_and_direction_pal(char *a0, char *a1, s32 a2, s32 a3);
@@ -102,7 +103,7 @@ void warp_trigger_update_pal(Moby *moby)
     case 0:
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
-        if (g_warp_trigger_flags[0] != 0) {
+        if (g_visited_yeedil[0] != 0) {
             DeleteMoby(moby);
         } else {
             moby_set_state(moby, 1, -1);
@@ -124,7 +125,7 @@ void warp_trigger_update_pal(Moby *moby)
         g_weapon_wheel_slot_seven_l19[1] = 1;
         if (g_current_game_mode_l19 == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two() == 0) {
             g_weapon_wheel_slot_seven_l19[1] = 0;
@@ -132,12 +133,12 @@ void warp_trigger_update_pal(Moby *moby)
             snd_play_indexed_pal(0x14);
             hero_reset_position_and_direction_pal(g_cuboids_l19[0][vars->cuboid_index].position,
                         g_cuboids_l19[0][vars->cuboid_index].rotation, 0, 1);
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
             moby->in_view = 1;
-            if (moby->mission != 0xFF) {
+            if (moby->mission != MISSION_NONE) {
                 id = moby->mission;
-                if ((g_moby_group_flags[id + (g_current_map_index[0] << 4)] & 0x80) == 0)
-                    moby_mark_table_entry_flagged(id);
+                if (MISSION_IS_DONE_ON(g_current_map_index[0], id) == 0)
+                    mission_set_done(id);
                 level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                 MemcardSave(0, -1);
             } else {

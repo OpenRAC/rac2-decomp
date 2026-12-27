@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -32,15 +33,15 @@ int first_person_page_draw(void)
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x8D), 0x55F0C070,
                  (float)(g_screen_width / 2), (float)g_toggle_option_title_y,
                  1.0f, g_menu_alpha_scale, depth);
-    text_draw_centered_small(g_screen_width / 2, 65, 0x80F0F0F0UL, GetLocalizedString(0x323F), -1);
-    text_draw_centered_small(g_screen_width / 2, 321, 0x80F0F0F0UL, GetLocalizedString(0x2D4E), -1);
-    text_draw_centered_small(g_screen_width / 2, 346, 0x80F0F0F0UL, GetLocalizedString(0x2D4F), -1);
+    text_draw_centered_small(g_screen_width / 2, 65, 0x80F0F0F0UL, GetLocalizedString(TEXT_FIRST_PERSON_MODE), -1);
+    text_draw_centered_small(g_screen_width / 2, 321, 0x80F0F0F0UL, GetLocalizedString(TEXT_TOGGLE), -1);
+    text_draw_centered_small(g_screen_width / 2, 346, 0x80F0F0F0UL, GetLocalizedString(TEXT_EXIT), -1);
 
     heading_format = g_str_menu_line_fmt;
-    sprintf(text, heading_format, GetLocalizedString(0x323F));
+    sprintf(text, heading_format, GetLocalizedString(TEXT_FIRST_PERSON_MODE));
     text_draw_small(134, 186, 0x80F0F0F0UL, text, strlen(text));
     option_format = g_str_localized_text_fmt;
-    sprintf(text, option_format, GetLocalizedString(g_menu_toggle_option ? 0x2DC6 : 0x2DC7));
+    sprintf(text, option_format, GetLocalizedString(g_menu_toggle_option ? TEXT_ON : TEXT_OFF));
     text_draw_centered_small(349, 186, 0x80F0F0F0UL, text, strlen(text));
     DoGifPaging();
     return 0;

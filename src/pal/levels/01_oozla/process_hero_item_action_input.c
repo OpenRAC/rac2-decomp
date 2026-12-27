@@ -92,7 +92,7 @@ typedef struct InputView {
     unsigned char prefix[0x1A0];
     ButtonPair buttons;
 } InputView;
-extern unsigned char g_action_flag;
+extern unsigned char g_has_charge_boots;
 /* Four per-slot item ids (also read in src/game/particles/part_update_falling_drift.c); 0x001A739C is element 1. */
 extern int g_menu_choice_table[] __attribute__((sda));
 extern int g_hero_action_timer __attribute__((sda));
@@ -138,7 +138,7 @@ int ProcessHeroItemActionInput_pal(void)
         if (((ActionView *)&g_hero)->motion < 2 || (g_hero.state.control_mode == HERO_MODE_JUMP && g_hero.frames_since_landing)) {
             if (PadPressedWithin(mask, 8, &scratch.attack_buffered)) {
                 object = g_hero.items[0].moby;
-                if (object && moby_is_class_71((unsigned char *)object) && !object->state) {
+                if (object && moby_is_wrench((unsigned char *)object) && !object->state) {
                     if ((g_pad_state.held & PAD_R1) ||
                         ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 17)) {
                         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 17) {
@@ -287,7 +287,7 @@ clearPending:
     }
 
     if (g_hero.state_timer == previous_timer) {
-        if (g_action_flag && g_menu_choice_table[1] == 0x36 &&
+        if (g_has_charge_boots && g_menu_choice_table[1] == 0x36 &&
             g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON && g_hero.state.current != HERO_STATE_LOOK &&
             !(*(unsigned long *)&g_hero.ledge_ahead_timer & 0xFFFFFFFF00000000UL)) {
             fast_dec_word_timer(&g_hero_action_timer);

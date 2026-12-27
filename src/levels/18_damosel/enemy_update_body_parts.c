@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "units.h"
 #include "structs/particle.h"
@@ -76,7 +77,7 @@ extern u16 *g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern s32 g_moby_group_count_l18[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 
 /* Returns 0 while the word at 0x74 is -1 and 1 when it is 1, when the table byte of the object has
    bit 7 set, or when IsPointInCuboid accepts one of the flagged ids of list a. Otherwise it walks
@@ -97,7 +98,7 @@ s32 door_check_open_condition(Moby *moby, u8 *heroPos)
         return 0;
     if (state->is_open == 1)
         return 1;
-    if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)
+    if (MISSION_IS_DONE(moby->mission))
         return 1;
     for (i = 0; i < 4; i++) {
         if (state->unk_00[i] == -1)
@@ -158,7 +159,7 @@ s32 door_check_close_condition(Moby *moby, u8 *heroPos)
         return 1;
     if (state->is_open == 1)
         return 0;
-    if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80)
+    if (MISSION_IS_DONE(moby->mission))
         return 0;
     for (i = 0; i < 4; i++) {
         if (state->unk_00[i] == -1)
@@ -207,7 +208,7 @@ void leader_start_moving(Moby *moby) {
     MobyClass *classDef;
     if (moby->state != 1) return;
     classDef = moby->pclass;
-    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     moby->collision = classDef->collision;
     moby_set_state(moby, 3, -1);
 }
@@ -409,10 +410,10 @@ void extermibot_destroy_piece_and_parts(Moby *moby) {
 /* If the piece is in state 4, changes it to its next states and clears its counter. */
 void extermibot_release_group_piece(Moby *moby) {
     ExtermibotVars *vars;
-    if (moby->state != 4) return;
+    if (moby->state != EXTERMIBOT_STANDS) return;
     vars = moby->pvars;
-    moby_set_state(moby, 6, 1);
-    moby_set_state(moby, 5, -1);
+    moby_set_state(moby, EXTERMIBOT_LOOKS_FOR_TARGET, 1);
+    moby_set_state(moby, EXTERMIBOT_GESTURES, -1);
     vars->has_fired = 0;
 }
 
@@ -430,30 +431,30 @@ void extermibot_shrink_piece_and_parts(Moby *object, int reason) {
     state->unk_7E8 = 0.5f;
     object->scale = object->pclass->scale * 0.5f;
     if (state->unk_7C0) {
-        *(u16 *)((state->unk_7C0) + 0x34) &= 0xFFBE;
-        *(u16 *)((state->unk_7C0) + 0x34) |= 0x1000;
-        *(int *)((state->unk_7C0) + 0x98) = ((Moby *)state->unk_7C0)->pclass->collision;
-        *(int *)((state->unk_7C0) + 0x98) = 0;
-        *(u16 *)((state->unk_7C0) + 0x34) &= 0xFFFD;
-        *(float *)((state->unk_7C0) + 0x2C) = ((Moby *)state->unk_7C0)->pclass->scale *
+        ((Moby *)state->unk_7C0)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)state->unk_7C0)->flags |= MOBY_IS_TARGET;
+        ((Moby *)state->unk_7C0)->collision = ((Moby *)state->unk_7C0)->pclass->collision;
+        ((Moby *)state->unk_7C0)->collision = 0;
+        ((Moby *)state->unk_7C0)->flags &= ~MOBY_NO_UPDATE;
+        ((Moby *)state->unk_7C0)->scale = ((Moby *)state->unk_7C0)->pclass->scale *
                                  state->unk_7E8;
     }
     if (state->unk_7C4) {
-        *(u16 *)((state->unk_7C4) + 0x34) &= 0xFFBE;
-        *(u16 *)((state->unk_7C4) + 0x34) |= 0x1000;
-        *(int *)((state->unk_7C4) + 0x98) = ((Moby *)state->unk_7C4)->pclass->collision;
-        *(int *)((state->unk_7C4) + 0x98) = 0;
-        *(u16 *)((state->unk_7C4) + 0x34) &= 0xFFFD;
-        *(float *)((state->unk_7C4) + 0x2C) = ((Moby *)state->unk_7C4)->pclass->scale *
+        ((Moby *)state->unk_7C4)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)state->unk_7C4)->flags |= MOBY_IS_TARGET;
+        ((Moby *)state->unk_7C4)->collision = ((Moby *)state->unk_7C4)->pclass->collision;
+        ((Moby *)state->unk_7C4)->collision = 0;
+        ((Moby *)state->unk_7C4)->flags &= ~MOBY_NO_UPDATE;
+        ((Moby *)state->unk_7C4)->scale = ((Moby *)state->unk_7C4)->pclass->scale *
                                  state->unk_7E8;
     }
     if (state->unk_7C8) {
-        *(u16 *)((state->unk_7C8) + 0x34) &= 0xFFBE;
-        *(u16 *)((state->unk_7C8) + 0x34) |= 0x1000;
-        *(int *)((state->unk_7C8) + 0x98) = ((Moby *)state->unk_7C8)->pclass->collision;
-        *(int *)((state->unk_7C8) + 0x98) = 0;
-        *(u16 *)((state->unk_7C8) + 0x34) &= 0xFFFD;
-        *(float *)((state->unk_7C8) + 0x2C) = ((Moby *)state->unk_7C8)->pclass->scale *
+        ((Moby *)state->unk_7C8)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)state->unk_7C8)->flags |= MOBY_IS_TARGET;
+        ((Moby *)state->unk_7C8)->collision = ((Moby *)state->unk_7C8)->pclass->collision;
+        ((Moby *)state->unk_7C8)->collision = 0;
+        ((Moby *)state->unk_7C8)->flags &= ~MOBY_NO_UPDATE;
+        ((Moby *)state->unk_7C8)->scale = ((Moby *)state->unk_7C8)->pclass->scale *
                                  state->unk_7E8;
     }
     moby_set_state(object, 2, 1);
@@ -466,8 +467,8 @@ void extermibot_advance_piece_to_state(Moby *moby) {
     ExtermibotVars *vars;
     if (moby->state != 2) return;
     vars = moby->pvars;
-    moby_set_state(moby, 3, 1);
-    moby->flags = moby->flags | 0x1000;
+    moby_set_state(moby, EXTERMIBOT_WAITS, 1);
+    moby->flags = moby->flags | MOBY_IS_TARGET;
     vars->has_fired = 0;
 }
 

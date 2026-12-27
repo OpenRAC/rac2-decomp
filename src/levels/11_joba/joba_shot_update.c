@@ -21,7 +21,7 @@
 #include "structs/collision.h"
 #include "structs/particle.h"
 
-extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
+extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),moby_enters_state(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
@@ -108,7 +108,7 @@ void joba_shot_update(Moby *moby) {
   break;
  case 4: {
   float f;
-  if(flag_set_first_pending(moby)){int duration=g_joba_shot_duration;pvars->duration=duration;pvars->life_step=1/IntToFloat(duration);}
+  if(moby_enters_state(moby)){int duration=g_joba_shot_duration;pvars->duration=duration;pvars->life_step=1/IntToFloat(duration);}
   *(Vec3f *)scratch.v.a=g_joba_shot_fade_color;
   f=(float)pvars->duration*pvars->life_step;
   red=FloatToInt((scratch.v.a[0]-255)*f+255);green=FloatToInt(scratch.v.a[1]*f);blue=FloatToInt(scratch.v.a[2]*f);
@@ -122,7 +122,7 @@ void joba_shot_update(Moby *moby) {
  }
  case 5: {
   float f,t;
-  if(flag_set_first_pending(moby)) {
+  if(moby_enters_state(moby)) {
    moby->command=0;f=math_random_float_range(15,40)*DEG(1);if(math_random_int_below(2))f=-f;
    t=g_joba_shot_float_param;
    pvars->swerve=f;moby_set_controller_speed_limits(moby,(t+t)*PER_SEC_SQ(1),t*PER_SEC(1),DEG_PER_SEC(4),PER_SEC(DEG(360)));
@@ -142,7 +142,7 @@ void joba_shot_update(Moby *moby) {
   break;
  }
  case 6:
-  if(flag_set_first_pending(moby)) {
+  if(moby_enters_state(moby)) {
    SpawnExplosion(moby->position, g_joba_shot_explosion_size, 1, 10, 10, 2, 20, 60, 1, 1, 1, 0, 0, 0);
    PlayMobySound(0,0,moby);part_init_effect_record(scratch.damage,moby,0x810001,pvars->damage);
    scratch.damage[24]=2;scratch.damage[25]=1;*(u16 *)(scratch.damage+26)=(u16)moby->oclass;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "vector_math.h"
@@ -6,7 +7,7 @@
 /* menu_draw_two_line_panel_pal (656 bytes, Endako): the PAL copy of menu_draw_two_line_panel
  * (src/levels/03_endako/menu_draw_two_line_panel.c), the two-line menu panel: the same code, only
  * its addresses and its four text ids differ, and its second sizing call reaches another
- * callee in PAL (hud_draw_help_box_pal). Same C and unit flags (config/cflags.txt); label_y/label_y2 are the
+ * callee in PAL (hud_draw_help_box_pal). Same C and unit flags (config/cflags.txt); hud_label_y/label_y2 are the
  * dead-test helpers allowed by owner ruling (7 November 2026). */
 
 typedef struct MenuCoordinate { float x, y; } MenuCoordinate;
@@ -20,27 +21,14 @@ extern int g_remote_view_index SDATA(D_L03_001B0140);
 extern int g_hud_mode_l03 __attribute__((sda));
 extern float g_hud_scale_l03 __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
-extern unsigned char g_panel_line_flag[] __attribute__((sda));
+extern unsigned char g_skill_point_operate_heavy_machinery[] __attribute__((sda));
 extern int sprintf(char *, char *, ...);
 extern void hud_update_help_box_l00(char *);
 extern void hud_draw_help_box_pal(char *);
 
-static __inline__ int label_y(void *handle, float base_y, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l03;
-    float scaled = base_y * scale + half;
-    int result = scaled;
-    void *copy;
+HUD_SCALE_Y(g_hud_scale_l03, g_hud_mode_l03)
+HUD_LABEL_Y_WITH(g_hud_mode_l03)
 
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
 static __inline__ int label_y2(void *handle, float base_y, float scale, float half, int active)
 {
     int mode = g_hud_mode_l03;
@@ -76,7 +64,7 @@ int menu_draw_two_line_panel_pal(void)
 
             do {
                 title = (char *)image_table_find(g_ui_l03->images, 0xc6);
-                row = (float)label_y(title, g_panel_title_y, g_hud_scale_l03, 0.5f, 1);
+                row = (float)hud_scale_y(g_panel_title_y);
                 x = g_panel_text_x;
                 scale_x = g_panel_param_c;
                 scale_y = g_panel_param_d;
@@ -122,7 +110,7 @@ int menu_draw_two_line_panel_pal(void)
                 i++;
             } while (i < 4);
         }
-        if (g_panel_line_flag[0]) {
+        if (g_skill_point_operate_heavy_machinery[0]) {
             hud_update_help_box_l00((char *)g_ui_l03->hud.bars);
             hud_draw_help_box_pal((char *)g_ui_l03->hud.bars);
         }

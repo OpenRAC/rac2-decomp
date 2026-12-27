@@ -3,6 +3,28 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum PathWalkerBehavior {
+    PATH_WALKER_IS_CALM = 0,
+    PATH_WALKER_IS_ALERT = 1,
+    PATH_WALKER_FIGHTS = 2,
+    PATH_WALKER_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum PathWalkerState {
+    PATH_WALKER_GOES_TO_HEIGHT = 1,
+    PATH_WALKER_HOVERS = 2,
+    PATH_WALKER_LOOKS_AROUND = 3,
+    PATH_WALKER_FOLLOWS_PATH = 4,
+    PATH_WALKER_CHASES = 5,
+    PATH_WALKER_STARTS_BLADES = 6,
+    PATH_WALKER_PREPARES = 7,
+    PATH_WALKER_ATTACKS = 8,
+    PATH_WALKER_HAS_HIT = 9,
+    PATH_WALKER_ENDS_ATTACK = 10
+};
+
 /*
  * Class 2460.
  * Its update: path_walker_update.

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/text.h"
 #include "game/math.h"
 #include "game/render.h"
@@ -29,7 +30,7 @@ int monsterpedia_page_draw_us2(void)
     int active = 1;
     float alpha, zero = 0.0f;
 
-    dim_color = math_ping_pong_blend_values(0x60442D00, 0x80FFDE8D, 25, 0, 0);
+    dim_color = color_ping_pong(0x60442D00, 0x80FFDE8D, 25, 0, 0);
     SetupGifPaging(0);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAE), 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAF), 0x60241700, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
@@ -109,7 +110,7 @@ int monsterpedia_page_draw_us2(void)
         }
         count = g_kill_event_counts[g_monsterpedia_cursor][0];
         count_format = g_str_count_fmt;
-        sprintf(text, count_format, count, GetLocalizedString(0x2DF7));
+        sprintf(text, count_format, count, GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION));
         count = strlen(text);
         text_draw_centered_medium(152, 228, 0x80F0F0F0ULL, text, count);
     }

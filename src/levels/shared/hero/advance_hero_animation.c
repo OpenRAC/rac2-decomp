@@ -39,7 +39,7 @@ void AdvanceHeroAnimation(void)
 
     obj = g_hero.moby;
     hero_clear_anim_flags();
-    g_hero.anim_flags &= ~3;
+    g_hero.anim_flags &= ~(MOBY_ANIM_NEW_FRAME | MOBY_ANIM_ENDED);
     oldFrame = obj->frame;
     oldTime = obj->anim_time;
     same = obj->seq == obj->next_seq;
@@ -65,7 +65,7 @@ void AdvanceHeroAnimation(void)
                 obj->anim_trigger_count = ((AnimModel *)obj->pclass)->seqs[obj->seq]->triggers;
             }
             g_hero.anim_blend_curve = -1;
-            g_hero.anim_flags |= 1;
+            g_hero.anim_flags |= MOBY_ANIM_NEW_FRAME;
             obj->cur_frame_data = buffer;
             obj->frame = obj->next_frame;
             mem_copy_aligned(buffer, buffer + 0x600, 0x600);
@@ -89,7 +89,7 @@ void AdvanceHeroAnimation(void)
                 entry = ((AnimModel *)obj->pclass)->seqs[obj->next_seq];
                 if ((u32)obj->next_frame >= (u32)entry->count) {
                     obj->next_frame = 0;
-                    g_hero.anim_flags |= 2;
+                    g_hero.anim_flags |= MOBY_ANIM_ENDED;
                 }
                 *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, g_hero_next_anim_buffer);
                 obj->anim_time -= 1.0f;

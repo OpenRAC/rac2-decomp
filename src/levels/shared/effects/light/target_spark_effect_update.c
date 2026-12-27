@@ -29,9 +29,9 @@ void target_spark_effect_update(Moby *moby) {
         slot = &g_target_spark_slots[i];
         *(float *)&slot->unk_000[12] = FastAddRotations(*(float *)&slot->unk_000[12], 0.20943955f);
         is_dead = 0;
-        if (*(signed char *)(slot->target + 0x20) < 0)
+        if (*(signed char *)(((u8 *)slot->target) + 0x20) < 0)
             is_dead = 1;
-        if (!*(int *)(slot->target + 0x98))
+        if (!*(int *)(((u8 *)slot->target) + 0x98))
             is_dead = 1;
         if (fast_dec_word_timer(slot))
             is_dead = 1;
@@ -55,7 +55,7 @@ void target_spark_effect_update(Moby *moby) {
 
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(slot->target + 0xC) * scale;
+                float x = *(float *)(((u8 *)slot->target) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 
@@ -63,7 +63,7 @@ void target_spark_effect_update(Moby *moby) {
             }
             {
                 float scale = math_random_float_range(0.3f, 0.65f) * 0.0009765f;
-                float x = *(float *)(slot->target + 0xC) * scale;
+                float x = *(float *)(((u8 *)slot->target) + 0xC) * scale;
                 float y = math_random_angle();
                 float z = math_random_angle();
 

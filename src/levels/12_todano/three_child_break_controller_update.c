@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -9,7 +10,7 @@
 extern CheckpointState g_level_checkpoint_l12;
 
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 extern Moby *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern int g_break_controller_duration __attribute__((sda));
@@ -37,7 +38,7 @@ void three_child_break_controller_update(Moby *self)
         if (g_level_checkpoint_l12.mobys.gone[(s16)id])
             goto Destroy0;
         {
-            int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
+            int packed = KILL_COUNT_BYTE(id);
 
             if (id & 1) {
                 if ((packed >> 4) & 7)
@@ -107,13 +108,13 @@ Destroy0:
             }
             id = (u16)self->uid;
             if (id & 1) {
-                u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+                u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
                 u8 packed = *counter;
 
                 if (((packed >> 4) & 7) != 7)
                     *counter = packed + 16;
             } else {
-                u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+                u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
                 u8 packed = *counter;
 
                 if ((packed & 7) != 7)
@@ -149,13 +150,13 @@ Destroy0:
         }
         id = (u16)self->uid;
         if (id & 1) {
-            u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+            u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
             u8 packed = *counter;
 
             if (((packed >> 4) & 7) != 7)
                 *counter = packed + 16;
         } else {
-            u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table;
+            u8 *counter = (u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_kill_counts;
             u8 packed = *counter;
 
             if ((packed & 7) != 7)

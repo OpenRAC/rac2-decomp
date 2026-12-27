@@ -14,7 +14,7 @@
 #include "globals/flamethrower_palette.h"
 
 /* flamethrower_robot_update_l11_us2, the v2.00 copy of flamethrower_robot_update_l11: the Joba sentry's patrol, alert,
- * attack and launch states. The same C, except case 9: math_is_value_within_step is gone from this release,
+ * attack and launch states. The same C, except case 9: moby_anim_passes is gone from this release,
  * so the part_spawn_spinning_effect_moby branch runs once through a latch at state+0x2DA, cleared when the state
  * starts and set when moby_get_anim_value's value passes 17.0; its offset becomes 1.0, and the
  * part_spawn_gravity_fade branch runs below 17.0 instead of 20.4. Own unit for
@@ -136,7 +136,7 @@ void flamethrower_robot_update_l11_us2(Moby *object)
     range = fast_vec_dist(pos, &target);
     if (object->behavior == 2) {
         u8 *goal;
-        if (flag_set_second_pending(object)) {
+        if (moby_enters_behavior(object)) {
             if (object->next_seq != 9)
                 anim_start_blended(object, 9, 0, 10);
             object->command = 0;
@@ -171,7 +171,7 @@ void flamethrower_robot_update_l11_us2(Moby *object)
     }
     switch (object->state) {
     case FLAMETHROWER_ROBOT_STANDS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             object->command = 0;
             if (object->next_seq != 2) anim_start_blended(object, 2, 0, 0);
             object->state_time = 0;
@@ -186,20 +186,20 @@ void flamethrower_robot_update_l11_us2(Moby *object)
         }
         break;
     case FLAMETHROWER_ROBOT_PAUSES:
-        if (object->anim_flags & 2)
+        if (object->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(object, FLAMETHROWER_ROBOT_CHASES, -1);
         break;
     case FLAMETHROWER_ROBOT_IS_PUSHED:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != 8) anim_start_blended(object, 8, 0, 10);
             moby_set_controller_speed_limits(object, PER_SEC_SQ(16), PER_SEC(8), DEG(0.2f), PER_SEC(DEG(1440)));
         }
         moby_step_at_own_position_factor(object, heading);
-        if (object->anim_flags & 2)
+        if (object->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(object, FLAMETHROWER_ROBOT_CHASES, -1);
         break;
     case FLAMETHROWER_ROBOT_CHASES:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != 9) anim_start_blended(object, 9, 0, 15);
             state->timer = 0;
         }
@@ -300,7 +300,7 @@ void flamethrower_robot_update_l11_us2(Moby *object)
         }
         break;
     case FLAMETHROWER_ROBOT_BURNS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             object->command = 0;
             if (object->next_seq != 7) anim_start_blended(object, 7, 0, 10);
             state->unk_2DA = 0;
@@ -335,7 +335,7 @@ void flamethrower_robot_update_l11_us2(Moby *object)
                 second = math_random_float_range(0.2f, 0.4f) * 210000.0f;
                 part_spawn_gravity_fade(work, &g_zero_vector_l11, 4, 0x808080, 9, 0x4F, 0, first, second, math_random_signed_float_range(0.0f, 0.1f), 0);
             }
-            if (object->anim_flags & 2) {
+            if (object->anim_flags & MOBY_ANIM_ENDED) {
                 if (g_hero.damage_source_moby == object || !math_random_int_below(6))
                     moby_set_state(object, FLAMETHROWER_ROBOT_CELEBRATES, -1);
                 else
@@ -344,9 +344,9 @@ void flamethrower_robot_update_l11_us2(Moby *object)
         }
         break;
     case FLAMETHROWER_ROBOT_CELEBRATES:
-        if (flag_set_first_pending(object) && object->next_seq != 11)
+        if (moby_enters_state(object) && object->next_seq != 11)
             anim_start_blended(object, 11, 0, 7);
-        if (object->anim_flags & 2)
+        if (object->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(object, FLAMETHROWER_ROBOT_CHASES, -1);
         break;
     case FLAMETHROWER_ROBOT_IS_HIT: {
@@ -366,7 +366,7 @@ void flamethrower_robot_update_l11_us2(Moby *object)
     }
     case FLAMETHROWER_ROBOT_IS_THROWN_OUT: {
         u8 *launch = (u8 *)state->move.velocity;
-        s32 started = flag_set_first_pending(object);
+        s32 started = moby_enters_state(object);
         if (started) {
             s32 k;
             float *spin;
@@ -381,7 +381,7 @@ void flamethrower_robot_update_l11_us2(Moby *object)
             }
             mat_get_euler_angles(work, object->rot);
             if (object->next_seq != 18) anim_start_blended(object, 18, 0, 30);
-            object->flags &= 0xEFFF;
+            object->flags &= ~MOBY_IS_TARGET;
         }
         state->move.velocity[2] -= state->move.gravity;
         hero_set_control_motion_and_step(object, launch);

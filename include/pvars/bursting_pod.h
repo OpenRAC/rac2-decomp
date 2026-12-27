@@ -3,6 +3,12 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum BurstingPodState {
+    BURSTING_POD_WAITS = 1,
+    BURSTING_POD_BURSTS = 2
+};
+
 /*
  * Class 2842.
  * Its update: bursting_pod_update.
@@ -10,7 +16,7 @@
 typedef struct BurstingPodVars {
     /* 0x00 */ MobyBlocks blocks;
     /* 0x20 */ TargetInfo info;
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 kind;
     /* 0x54 */ s32 parent_index;
     /* 0x58 */ s32 hit_index;
     /* 0x5C */ s32 child_index;

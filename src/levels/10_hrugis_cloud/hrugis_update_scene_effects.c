@@ -28,7 +28,7 @@ void hrugis_update_scene_effects(void) {
     for(i=0;i<g_scene_playback_state_l10.count;i++) {
         Moby *object=g_scene_playback_state_l10.objects[i];
         if(object && object->oclass==0xE29 /* moby class 3625 */) object->flags|=0x800;
-        if(object->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(object);
+        if(object->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(object);
         if(object && object->oclass==MOBY_CLASS_TV_SCREENS) {
             state=object->pvars;
             if(state) math_store_angle_update_result(object,state+0xC,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));

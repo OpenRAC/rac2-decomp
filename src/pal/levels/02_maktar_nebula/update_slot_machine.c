@@ -27,7 +27,7 @@ extern int g_hovering_object_count, g_player_bolts;
 extern void DrawScrollingTileBands(char *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void STUB_printf(char *, ...);
-extern int math_is_value_within_step_pal(char *, float);
+extern int moby_anim_passes_pal(char *, float);
 extern void slot_machine_update_reels_pal(void *), slot_machine_award_prize_pal(void *);
 extern void part_spawn_slot_machine_debris_pal(void *);
 extern int coll_process_hit(void *, int, void *, void *, float);
@@ -70,7 +70,7 @@ void UpdateSlotMachine_pal(Moby *actor) {
     actor->flags |= MOBY_TAKES_HITS;
         break;
     case 2:
-    if (flag_set_first_pending(actor)) {
+    if (moby_enters_state(actor)) {
         if (actor->next_seq != 1) anim_start_blended_pal(actor, 1, 0, 1);
         module_call_table_handler(0xC8);
         if (g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] < 0x7F) g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS]++;
@@ -86,7 +86,7 @@ void UpdateSlotMachine_pal(Moby *actor) {
             actor->state_time = 0;
             anim_start_blended_pal(actor, 0, 0, 1);
             moby_set_state(actor, 3, -1);
-        } else if (math_is_value_within_step_pal(actor, 10.0f)) {
+        } else if (moby_anim_passes_pal(actor, 10.0f)) {
             VoicePoolRow *slot = VOICE_ROW(state->sound);
             if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
                 state->sound = PlayMobySound(1, 4, actor);
@@ -97,7 +97,7 @@ void UpdateSlotMachine_pal(Moby *actor) {
     slot_machine_update_reels_pal(actor);
         break;
     case 4:
-    if (flag_set_first_pending(actor)) {
+    if (moby_enters_state(actor)) {
         VoicePoolRow *slot;
         index = state->sound;
         state->unk_50 = 50;

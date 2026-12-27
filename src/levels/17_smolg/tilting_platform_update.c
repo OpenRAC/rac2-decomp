@@ -70,7 +70,7 @@ void tilting_platform_update(Moby *moby)
        the shake. */
     case 2: {
         float progress;
-        if(flag_set_first_pending(moby))PlayMobySound(0,0,moby);
+        if(moby_enters_state(moby))PlayMobySound(0,0,moby);
         if(pvars->b0==60)PlayMobySound(0,0,moby);
         if(fast_dec_word_timer(&pvars->b0)) {
             pvars->b4=FloatToInt(g_tilt_platform_tilt_seconds*60.0f);

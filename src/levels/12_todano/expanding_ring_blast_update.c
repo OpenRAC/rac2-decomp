@@ -81,7 +81,7 @@ void expanding_ring_blast_update(Moby *self)
         f32 step, ratio, angle, cosine, sine, size;
         s32 color, i;
         u8 life, alpha;
-        if (flag_set_first_pending(self))
+        if (moby_enters_state(self))
             PlayMobySound(0, 0, self);
         gfx_add_draw_callback_first(DrawAnimatedRings, self);
         vars->age += g_ring_blast_expand_speed * PER_SEC(1);
@@ -137,7 +137,7 @@ void expanding_ring_blast_update(Moby *self)
         self->collision = 0;
         if (g_ring_blast_max_radius < vars->radius) {
             if (g_ring_blast_spark_enabled) {
-                self->flags = (self->flags & 0xEFBE) | 0x1000;
+                self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM | MOBY_IS_TARGET)) | 0x1000;
                 self->collision = self->pclass->collision;
                 qcopy((Vec4A *)self->position, &vars->origin);
                 self->state = 1;

@@ -45,10 +45,10 @@ void megaturret_fire_shot_pal(Moby *moby)
                 effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, vars->target);
                 if (effect != 0)
                     *(s32 *)(effect + 0xB8) = vars->damage;
-                vars->d_001aec68 = PAL_FRAMES(g_megaturret_shot_param);
-                vars->unk_44 = 5;
+                vars->life_timer = PAL_FRAMES(g_megaturret_shot_param);
+                vars->burst_frames = 5;
                 if (--vars->shot_delay <= 0)
-                    moby->state = 8;
+                    moby->state = MEGATURRET_EXPLODES;
                 vars->recoil = PER_SEC(40);
             }
         }

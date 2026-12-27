@@ -45,7 +45,7 @@ void UpdateMuseumExplosionTester_us2(Moby *moby) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->child_2C = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child_2C, &vars->unk_04, g_str_tweak_toggle_label, 1, 0, 1);
             MuseumTweakMenuAddItem(vars->child_2C, &vars->unk_0C, g_str_tweak_value_label_a, 0, 0, 50);

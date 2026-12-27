@@ -76,7 +76,7 @@ int follower_start_reaction_pal(Moby *object, char *state, float *vector, int re
         *(u8 *)((u8 *)state + 7) = 255;
         *(u16 *)((u8 *)state + 0x38) |= 1;
         object->collision = 0;
-        object->flags &= 0xefff;
+        object->flags &= ~MOBY_IS_TARGET;
         if (moby_pick_random_matching_pal(object, 3, &index, &horizontal, &vertical, &duration, &delay, &anim_a, &anim_b, &scale)) {
 play:
             anim_start_blended_pal(object, index, 0, 2);
@@ -94,7 +94,7 @@ play:
         *(u8 *)((u8 *)state + 7) = 255;
         *(u16 *)((u8 *)state + 0x38) |= 2;
         object->collision = 0;
-        object->flags &= 0xefff;
+        object->flags &= ~MOBY_IS_TARGET;
         if (moby_pick_random_matching_pal(object, 4, &index, &horizontal, &vertical, &duration, &delay, &anim_a, &anim_b, &scale)) {
             anim_start_blended_pal(object, index, 0, 2);
         } else if (*(u8 *)((u8 *)state + 0x17) != 255) {

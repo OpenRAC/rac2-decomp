@@ -27,7 +27,7 @@
 extern void quick_select_screen_add_item(void *o, void *p, s32 n);
 #include "game/ui.h"
 
-extern s16 g_menu_item_table_first[][5];
+extern s16 g_weapons_page_items[][5];
 
 /* Moves the selection around the four-column item grid and remembers the selected value. */
 void quick_select_screen_move_weapon(UiQuickSelectScreen *o, s32 flags) {
@@ -82,7 +82,7 @@ void quick_select_screen_move_weapon(UiQuickSelectScreen *o, s32 flags) {
             }
         }
     } else if (flags & 0x40) {
-        quick_select_screen_add_item(o, g_menu_item_table_first, 4);
+        quick_select_screen_add_item(o, g_weapons_page_items, 4);
     }
-    o->in_ring = g_menu_item_table_first[o->column + o->row * 4][3];
+    o->in_ring = g_weapons_page_items[o->column + o->row * 4][3];
 }

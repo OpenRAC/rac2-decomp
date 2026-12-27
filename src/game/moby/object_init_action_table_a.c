@@ -86,7 +86,7 @@ void moby_push_nearby_away(Moby *object)
             if (kind == 0xfe) return;
             if (kind == 0xfd) return;
             if (cursor && cursor->pclass &&
-                ((Moby *)cursor)->pclass->type == 0x13) {
+                cursor->pclass->type == 0x13) {
                 if (fast_vec_dist(cursor->position, object->position) < g_pickup_attract_radius)
                     pickup_start_fly_if_idle(cursor, object);
             }

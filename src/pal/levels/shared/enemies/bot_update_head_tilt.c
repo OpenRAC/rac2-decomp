@@ -22,7 +22,7 @@ void bot_update_head_tilt_pal(Moby *object) {
     int look_at_point;
 
     if (fast_dec_word_timer(state->unk_384) != 0) {
-        if (object->behavior == 2) {
+        if (object->behavior == BOT_ATTACKS) {
             *(f32 *)&state->unk_384[4] = math_random_signed_float_range(5.0f, 60.0f) * 0.017453294f;
             *(f32 *)&state->unk_384[8] = math_random_float_range(-20.0f, 0.0f) * 0.017453294f;
             *(s32 *)state->unk_384 = (math_random_int_range(30, 45) * 5 + 2) / 6;

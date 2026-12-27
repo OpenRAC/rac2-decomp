@@ -42,7 +42,7 @@ void part_spawn_sparkles(Moby *moby)
                  math_random_float_range(g_sparkle_time_min * PER_SEC(1), g_sparkle_time_max * PER_SEC(1)));
     math_apply_axis_rotation_to_quat(velocity, speed, to_camera, math_random_angle());
 
-    color = (vars->uses_second_colors != 0) ? g_sparkle_other_color : g_sparkle_default_color;
+    color = (vars->is_purple != 0) ? g_sparkle_other_color : g_sparkle_default_color;
     life = g_sparkle_life;
     spin = math_random_int_below(255);
     part_spawn_hero_relative(moby->position, velocity, color, g_sparkle_scale, life, spin, 1);

@@ -11,7 +11,7 @@ void part_spawn_bone_sparks(Moby *obj) {
     DobboPathEnemyVars *vars = obj->pvars;
     s32 i;
 
-    if (obj->state == 7) {
+    if (obj->state == DOBBO_PATH_ENEMY_FLIES_AT_PLAYER) {
         for (i = 0; i < 4; i++)
             coll_test_hit_at_bone(obj, i, 0.17f, vars->info.damage, 0x4000001, 1.0f, 0, 1, 0);
     }

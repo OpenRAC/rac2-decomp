@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -38,7 +39,7 @@ extern int sprintf(char *, const char *, ...);
 extern f32 g_camera_screen_prompt_data[2] __attribute__((sda));
 
 
-extern int camera_screen_update(u8 *, s32);
+extern int camera_screen_update(UiToggleScreen *, s32);
 
 /* Sets up the four-option menu: its button prompt bar, labels and position. */
 void camera_screen_init(UiToggleScreen *self, UiPool *arg) {
@@ -58,9 +59,9 @@ void camera_screen_init(UiToggleScreen *self, UiPool *arg) {
     ((f32 *)self->position)[0] = 255.0f;
     ((f32 *)self->position)[1] = 195.0f;
     prompt_bar_init(prompt, arg, g_camera_screen_prompt_data);
-    textA = GetLocalizedString(11672);
-    textB = GetLocalizedString(11598);
-    textC = GetLocalizedString(11599);
+    textA = GetLocalizedString(TEXT_CAMERA);
+    textB = GetLocalizedString(TEXT_TOGGLE);
+    textC = GetLocalizedString(TEXT_EXIT);
     prompt_bar_set_texts(prompt, textA, textB, textC);
     prompt_bar_set_text_offsets(prompt, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(prompt, 0.65f);
@@ -70,9 +71,9 @@ void camera_screen_init(UiToggleScreen *self, UiPool *arg) {
 /* Handles the pad buttons for the four-option menu: up and down move the selection, and cross
    changes the selected option (invert aim, ship steering, control mode or display mode). Returns
    1 if cross is in the pressed buttons. */
-int camera_screen_update(u8 *menu, int pressed)
+int camera_screen_update(UiToggleScreen *menu, int pressed)
 {
-    UiPromptBar *prompt_bar = (UiPromptBar *)&((UiToggleScreen *)menu)->prompts;
+    UiPromptBar *prompt_bar = (UiPromptBar *)&menu->prompts;
     unsigned int *invert_aim = (unsigned int *)0x1A7BA4;
     unsigned int *ship_steer = (unsigned int *)0x1A7BA8;
     int *control_mode = (int *)0x1A7BAC;
@@ -81,19 +82,19 @@ int camera_screen_update(u8 *menu, int pressed)
     int selection;
 
     prompt_bar_update(prompt_bar);
-    anchor = ((UiToggleScreen *)menu)->position;
+    anchor = menu->position;
     prompt_bar_set_position(prompt_bar, anchor[0], anchor[1]);
     if (pressed & 0x1000) {
         snd_play_from_global_bank(3, 0, 0);
-        selection = ((UiToggleScreen *)menu)->selected;
-        ((UiToggleScreen *)menu)->selected = (selection + 3) % 4;
+        selection = menu->selected;
+        menu->selected = (selection + 3) % 4;
     } else if (pressed & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
-        selection = ((UiToggleScreen *)menu)->selected;
-        ((UiToggleScreen *)menu)->selected = (selection + 1) % 4;
+        selection = menu->selected;
+        menu->selected = (selection + 1) % 4;
     } else if (pressed & 0x40) {
         snd_play_from_global_bank(4, 0, 0);
-        switch (((UiToggleScreen *)menu)->selected) {
+        switch (menu->selected) {
         case 0:
             *invert_aim = *invert_aim < 1;
             break;
@@ -128,25 +129,25 @@ void camera_screen_draw(UiToggleScreen *object)
     toggleText = g_on_off_text_ids;
     format = g_str_menu_option_format;
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
-    first = GetLocalizedString(0x2DE2);
+    first = GetLocalizedString(TEXT_UP_DOWN_MOVEMENT);
     second = GetLocalizedString(onOffText.ids[g_invert_aim_option != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_medium(g_camera_screen_label_x_first, g_camera_screen_label_y_first[0], color, buffer, -1);
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
-    label2 = GetLocalizedString(0x2DE1);
+    label2 = GetLocalizedString(TEXT_LEFT_RIGHT_MOVEMENT);
     second = GetLocalizedString(onOffText.ids[g_ship_steer_option != 0]);
     sprintf(buffer, format, label2, second);
     text_draw_centered_medium(g_camera_screen_label_x_second, g_camera_screen_label_y_second[0], color, buffer, -1);
     color = object->selected == 2 ? (int)0x80D0D0D0 : 0x70808080;
     {
         int mode = g_control_mode_option;
-        label3 = GetLocalizedString(0x2F18);
+        label3 = GetLocalizedString(TEXT_CHANGE_CAMERA_ROTATION_SPEED);
         second = GetLocalizedString(modeText.ids[mode]);
     }
     sprintf(buffer, format, label3, second);
     text_draw_centered_medium(g_camera_screen_label_x_third, g_camera_screen_label_y_third[0], color, buffer, -1);
     color = object->selected == 3 ? (int)0x80D0D0D0 : 0x70808080;
-    label4 = GetLocalizedString(0x31E4);
+    label4 = GetLocalizedString(TEXT_16_9_WIDESCREEN);
     second = GetLocalizedString(toggleText.ids[g_display_mode_flag != 0]);
     sprintf(buffer, format, label4, second);
     text_draw_centered_medium(g_camera_screen_label_x_fourth, g_camera_screen_label_y_fourth[0], color, buffer, -1);

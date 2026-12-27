@@ -68,7 +68,7 @@ int flying_creature_update_state(Moby *object) {
     float height;
     float turn;
     if (object->state == 0) {
-        private->reaction.behavior = 3;
+        private->reaction.behavior = FLYING_CREATURE_WAS_HIT;
         private->reaction.radius = 1.0f;
         private->reaction.state = 7;
         private->reaction.height = 0.8f;
@@ -88,13 +88,13 @@ int flying_creature_update_state(Moby *object) {
         *(unsigned short *)((char *)(private) + 0x1E2) = g_flying_creature_value_a;
         private->move.weave_max_frames = g_flying_creature_value_b;
         private->info.morph = 1;
-        object->flags |= 0x100;
+        object->flags |= MOBY_OWN_MATRIX;
         if (private->info.health == 0.0f) {
             private->info.max_health = 3;
             private->info.health = 3.0f;
         }
         enemy_spawn_child_parts(object, private->wobble_270, 0, 2);
-        moby_set_state(object, 1, 0);
+        moby_set_state(object, FLYING_CREATURE_SLEEPS, FLYING_CREATURE_IS_CALM);
         if (object->next_seq) anim_start_blended(object, 0, 0, 0);
     }
     if (object->in_view && fast_vec_dist(object->position, g_camera_l26.pos) < 24.0f) {

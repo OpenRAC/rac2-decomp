@@ -56,7 +56,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
     }
     switch (obj->state) {
     case 2:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             if (obj->next_seq!=0) anim_start_blended_pal(obj,0,0,8);
             chain_creature_choose_path(obj);
             p=(void *)vars->path;
@@ -67,14 +67,14 @@ void UpdateRotorGroupState_pal(Moby *obj)
         } else if (chain_creature_follow_path_pal(obj)==1) moby_set_state(obj,3,-1);
         break;
     case 3:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             if (obj->next_seq!=0) anim_start_blended_pal(obj,0,0,8);
             chain_creature_choose_path(obj);
         } else if (chain_creature_follow_path_pal(obj)==1)
             moby_set_state(obj,chain_creature_pick_move_state(obj),-1);
         break;
     case 4:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             if (obj->next_seq!=0) anim_start_blended_pal(obj,0,0,8);
             chain_creature_choose_path(obj);
         } else {
@@ -86,7 +86,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
         }
         break;
     case 5:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             if (obj->next_seq!=4) anim_start_blended_pal(obj,4,0,8);
             if (vars->sound!=-1) {
                 VoicePoolRow *entry = VOICE_ROW(vars->sound);
@@ -101,7 +101,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
         break;
     case 7: break;
     case 6:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             obj->state_time=0;
             if (obj->next_seq!=4) anim_start_blended_pal(obj,4,0,8);
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui_us2.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -80,7 +81,7 @@ void list_screen_init_us2(UiListScreen *obj, UiPool *arg)
     g_list_screen_flag_bytes[0] = 0x12;
     label_set_text(obj->labels, GetLocalizedString(0x2BFB));
     label_set_text(&obj->labels[1], GetLocalizedString(0x2BF3));
-    label_set_text(&obj->labels[2], GetLocalizedString(0x3129));
+    label_set_text(&obj->labels[2], GetLocalizedString(TEXT_NEED_COORDINATES));
     label_set_text(&obj->labels[3], GetLocalizedString(0x2BFF));
     label_set_text(&obj->labels[4], GetLocalizedString(0x2C00));
     label_set_text(&obj->labels[5], GetLocalizedString(0x2C01));

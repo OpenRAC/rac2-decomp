@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "units.h"
 #include "pvars/swinging_arm.h"
 #include "structs/moby.h"
@@ -10,7 +11,7 @@
 #include "game/audio.h"
 
 extern Moby *g_moby_pool_start_l20 __attribute__((sda));
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern void yeedil_wake_group_troopers(char *);
 
@@ -28,11 +29,11 @@ void swinging_arm_update_l20(Moby *moby) {
         else state->tank=0;
         moby_set_state(moby, 1, -1); break;
     case 1:
-        if (flag_is_third_pending_set(linked)) {
+        if (moby_is_switched_on(linked)) {
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
-        if (g_moby_group_flags[(unsigned char)(s8)moby->mission+g_current_map_index*16]&0x80) {
+        if (MISSION_IS_DONE((unsigned char)(s8)moby->mission)) {
             moby->rot[0]=fast_subtract_rotations(moby->rot[0], DEG(90));
             moby_set_state(moby, 6, -1);
         }
@@ -59,7 +60,7 @@ void swinging_arm_update_l20(Moby *moby) {
         if (moby->rot[0]>=-DEG(85)) { state->velocity=0; moby_set_state(moby, 6, -1); }
         break;
     case 6:
-        if (flag_set_first_pending(moby)) yeedil_wake_group_troopers(moby);
+        if (moby_enters_state(moby)) yeedil_wake_group_troopers(moby);
         math_step_value_toward_target(moby->rot, &state->velocity, -DEG(90), DEG_PER_SEC_SQ(90), DEG(10), PER_SEC(DEG(10000)));
         if (moby->rot[0]<=-DEG(90)) { state->velocity=0; moby_set_state(moby, 7, -1); PlayMobySound(1, 0, moby); }
         break;

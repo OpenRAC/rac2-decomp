@@ -9,7 +9,7 @@ extern u8 g_unlock_code_table[];
 extern u8 g_help_unlocked_flags[] MACRO_ADDR;
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag MACRO_ADDR;
 extern void value_set_entry_by_index_pal(int, int);
 
@@ -61,8 +61,8 @@ void process_unlock_code_input_pal(void) {
         } else if ((unsigned)index74 < 6) {
             g_game_flag_table[index74] = 1;
         } else if ((unsigned)index80 < 30) {
-            if (!g_item_enabled_flags[index80]) {
-                g_item_enabled_flags[index80] = 1;
+            if (!g_skill_points[index80]) {
+                g_skill_points[index80] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_scene_trigger_flag = 1;

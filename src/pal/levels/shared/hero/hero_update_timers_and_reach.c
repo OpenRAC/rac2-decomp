@@ -22,7 +22,7 @@ extern Moby *g_nearby_moby_list_l22[];
 extern unsigned char g_hero_timer_records_l22[];
 extern int g_game_mode_l22;
 extern float g_hero_reach_timer_left, g_hero_reach_timer_right;
-extern unsigned char g_hero_event_flags[] __attribute__((sda));
+extern unsigned char g_skill_points_from_16[] __attribute__((sda));
 extern void hero_ease_lean_to_upright_pal(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
 
 /* Corresponds to RAC1 update_hero_timers_and_reach_state in
@@ -163,7 +163,7 @@ history_done:
             g_hero.reach_height = 3;
             break;
         default:
-            if (g_hero_event_flags[0x8F]) {
+            if (g_skill_points_from_16[0x88 + ITEM_ARMOR_MAGNETIZER]) {
                 g_hero.reach_distance = 14;
                 g_hero.reach_height = 4.5f;
             }

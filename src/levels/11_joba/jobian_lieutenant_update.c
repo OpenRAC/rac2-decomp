@@ -59,7 +59,7 @@ s32 jobian_lieutenant_update(Moby *object) {
             data->margin *= DEG(1);
         if (math_random_int_below(2) == 1) {
             object->flags |= MOBY_MIRRORED;
-            moby_set_flag_bit(object, 1);
+            moby_switch(object, 1);
         }
         data->reaction.state = 31;
         data->reaction.behavior = 4;

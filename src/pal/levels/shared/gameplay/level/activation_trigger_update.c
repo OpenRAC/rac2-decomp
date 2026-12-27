@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -8,7 +9,7 @@
 #include "game/math.h"
 #include "enums/level.h"
 #include "globals/particle_effect_slots.h"
-/* activation_trigger_update_pal, the PAL copy of activation_trigger_update: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename load_scene_chunk becomes load_scene_chunk_pal; rename game_set_slowdown_factor becomes game_set_slowdown_factor_pal; rename snd_play_indexed becomes snd_play_indexed_pal; rename SetHeroMoveState becomes SetHeroMoveState_pal. */
+/* activation_trigger_update_pal, the PAL copy of activation_trigger_update: the same C, where rename hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; rename level_load_chunk becomes level_load_chunk_pal; rename game_set_slowdown_factor becomes game_set_slowdown_factor_pal; rename snd_play_indexed becomes snd_play_indexed_pal; rename SetHeroMoveState becomes SetHeroMoveState_pal. */
 #include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,11 +19,11 @@ extern int g_current_map_index __attribute__((sda));
 /* revives the round a moby belongs to and drops what it was carrying */
 extern void STUB_printf(void *, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void load_scene_chunk_pal(int, int);
+extern void level_load_chunk_pal(int, int);
 extern void game_set_slowdown_factor_pal(void);
 extern void snd_play_indexed_pal(int);
 extern s32 SetHeroMoveState_pal(int, int);
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 
 /* Level data, at another address in each level that has this function. The trigger flag is
    read at an offset from its owner: retail never moves it into a delay slot. */
@@ -50,7 +51,7 @@ void activation_trigger_update_pal(Moby *moby)
         if (vars->scene == -1)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, moby->uid);
         if (moby->mission != MISSION_NONE) {
-            if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 128) {
+            if (MISSION_IS_DONE(moby->mission)) {
                 DeleteMoby(moby);
                 break;
             }
@@ -75,7 +76,7 @@ void activation_trigger_update_pal(Moby *moby)
                 hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0xffffffff, 1);
             }
             if (vars->scene != -1)
-                load_scene_chunk_pal(vars->scene, 0);
+                level_load_chunk_pal(vars->scene, 0);
             ready = 1;
             if (g_current_map_index == LEVEL_TABORA && vars->unk_04 == 0) {
                 if (req_push_queue(g_activation_trigger_request_queue, 0x57)) {
@@ -106,8 +107,8 @@ void activation_trigger_update_pal(Moby *moby)
         if (moby->mission != MISSION_NONE) {
             int n = moby->mission;
 
-            if (!(g_moby_group_flags[n + (g_current_map_index << 4)] & 128)) {
-                moby_mark_table_entry_flagged(n);
+            if (!MISSION_IS_DONE(n)) {
+                mission_set_done(n);
                 level_capture_checkpoint_state(moby->position, moby->rot);
             }
         }

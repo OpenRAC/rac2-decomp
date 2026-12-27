@@ -33,13 +33,13 @@ void swinging_arm_update_l16(Moby *object)
         break;
     }
     case 1:
-        if (flag_is_third_pending_set(vars->child)) {
+        if (moby_is_switched_on(vars->child)) {
             PlayMobySound(0, 0, object);
             moby_set_state(object, 2, -1);
         }
         break;
     case 2:
-        if (flag_set_first_pending(object)) PlayMobySound(0, 0, object);
+        if (moby_enters_state(object)) PlayMobySound(0, 0, object);
         math_step_value_toward_target(object->rot, &vars->velocity, 0.0f, DEG_PER_SEC_SQ(110), DEG(10000), 290.88828f);
         if (object->rot[0] <= 0.0f) {
             *&vars->velocity = 0.0f;
@@ -48,7 +48,7 @@ void swinging_arm_update_l16(Moby *object)
         }
         break;
     case 3:
-        if (flag_set_first_pending(object)) PlayMobySound(1, 0, object);
+        if (moby_enters_state(object)) PlayMobySound(1, 0, object);
         math_step_value_toward_target(object->rot, &vars->velocity, DEG(25), DEG(1), DEG_PER_SEC_SQ(90), DEG_PER_SEC(3000));
         if (DEG(25) <= object->rot[0]) {
             *&vars->velocity = 0.0f;
@@ -64,7 +64,7 @@ void swinging_arm_update_l16(Moby *object)
         }
         break;
     case 5:
-        if (flag_set_first_pending(object)) PlayMobySound(1, 0, object);
+        if (moby_enters_state(object)) PlayMobySound(1, 0, object);
         math_step_value_toward_target(object->rot, &vars->velocity, DEG_PER_SEC(900), DEG(1), DEG_PER_SEC_SQ(90), DEG_PER_SEC(3000));
         if (DEG_PER_SEC(900) <= object->rot[0]) {
             *&vars->velocity = 0.0f;
@@ -80,7 +80,7 @@ void swinging_arm_update_l16(Moby *object)
         }
         break;
     case 7:
-        if (flag_set_first_pending(object)) PlayMobySound(1, 0, object);
+        if (moby_enters_state(object)) PlayMobySound(1, 0, object);
         math_step_value_toward_target(object->rot, &vars->velocity, DEG(5), DEG(1), DEG_PER_SEC_SQ(90), DEG_PER_SEC(3000));
         if (DEG(5) <= object->rot[0]) {
             *&vars->velocity = 0.0f;
@@ -96,7 +96,7 @@ void swinging_arm_update_l16(Moby *object)
         }
         break;
     case 9:
-        if (flag_set_first_pending(object)) PlayMobySound(1, 0, object);
+        if (moby_enters_state(object)) PlayMobySound(1, 0, object);
         math_step_value_toward_target(object->rot, &vars->velocity, DEG(2), DEG(1), DEG_PER_SEC_SQ(90), DEG_PER_SEC(3000));
         if (DEG(2) <= object->rot[0]) {
             *&vars->velocity = 0.0f;

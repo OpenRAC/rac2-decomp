@@ -31,7 +31,7 @@ extern void anim_start_blended_pal(void *,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
 extern void moby_wander_around_home_point_pal(void *,void *,float,float);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
-extern int math_is_value_within_step_pal(char *,float);
+extern int moby_anim_passes_pal(char *,float);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern int object_pull_toward_hero_pal(char *);
 extern void barlow_enemy_update_movement_pal(char *);
@@ -196,9 +196,9 @@ void gadgetron_hound_update_pal(Moby *object)
         break;
     case 5:
         if(object->seq!=8) break;
-        if(math_is_value_within_step_pal(object,8.0f)) PlayMobySound(3,0,object);
+        if(moby_anim_passes_pal(object,8.0f)) PlayMobySound(3,0,object);
         if(object->seq!=8) break;
-        if(math_is_value_within_step_pal(object,10.0f)) {
+        if(moby_anim_passes_pal(object,10.0f)) {
             coll_test_hit_at_bone(0.75f,vars->damage,1.0f,object,0,0x4000001,0,1,0);
             break;
         }

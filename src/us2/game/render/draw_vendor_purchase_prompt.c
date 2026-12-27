@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/weapon_row.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -55,7 +56,7 @@ void DrawVendorPurchasePrompt_us2(void)
             case 53:
                 special = 1;
             }
-            help_copy_record_at_depth(info, g_vendor_menu_state.slots[g_vendor_menu_state.index].id, special ? 1 : 2);
+            weapon_copy_row_of_level(info, g_vendor_menu_state.slots[g_vendor_menu_state.index].id, special ? 1 : 2);
             text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(*(int *)(info + 8)), -1);
         } else {
             text_draw_centered_medium(g_screen_width >> 1, (int)(g_pal_aspect_scale * 274.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString((&g_weapon_table[g_item_slot_to_record[g_vendor_menu_state.slots[g_vendor_menu_state.index].id]])->name_text), -1);
@@ -66,7 +67,7 @@ void DrawVendorPurchasePrompt_us2(void)
     }
     if (available) {
         int tex;
-        text_draw_right_aligned_medium(220, (int)(g_pal_aspect_scale * 210.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(0x31DA), -1);
+        text_draw_right_aligned_medium(220, (int)(g_pal_aspect_scale * 210.0f + 0.5f), 0x80F0F0F0L, GetLocalizedString(TEXT_HOVER_TURRET_REPAIRED), -1);
         ((int *)info)[0] = 0x60F0F0B0;
         ((int *)info)[1] = 0x60F0F0B0;
         ((int *)info)[2] = 0x60F0F0B0;

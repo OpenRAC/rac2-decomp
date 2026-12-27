@@ -60,7 +60,7 @@ void tabora_cutscene_update_effects(void) {
         for (; j < g_scene_playback_state_l08.count; ++j) {
             moby = (Moby *)g_scene_playback_state_l08.objects[j];
             if (moby && moby->oclass==0xE29 /* moby class 3625 */) moby->flags |= 0x800;
-            if (moby->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(moby);
+            if (moby->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(moby);
             if (moby && moby->oclass==MOBY_CLASS_TV_SCREENS && moby->pvars)
             math_store_angle_update_result(moby,(moby->pvars)+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
         }

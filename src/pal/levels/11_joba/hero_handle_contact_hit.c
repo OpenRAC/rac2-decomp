@@ -27,7 +27,7 @@ typedef struct {
 extern ContactEntry g_impact_queue_l11[];
 extern int g_current_game_mode_l11 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
-extern u8 g_contact_hit_flag __attribute__((sda));
+extern u8 g_multiplier_kills __attribute__((sda));
 extern int hero_set_move_state_l11_pal(int, int);
 extern float fade_reduce_value_pal(float);
 extern void AdjustPlayerHealth_pal(long);
@@ -52,7 +52,7 @@ int hero_handle_contact_hit_pal(long apply)
     if (entry->owner != object) return 0;
     if (!(entry->flags & 9)) return 0;
     if (entry->strength != 0.0f) {
-        g_contact_hit_flag = 0; g_bolt_multiplier = 1;
+        g_multiplier_kills = 0; g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
         entry->strength = fade_reduce_value_pal(entry->strength);

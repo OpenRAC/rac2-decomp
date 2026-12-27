@@ -13,7 +13,7 @@ void vehicle_compute_height_limits(Moby *entry)
     f32 pos[4] __attribute__((aligned(16)));
     f32 floor_top, hero;
     qcopy(pos, entry->position);
-    if (entry->state == 0) {
+    if (entry->state == SANDFLY_STARTS) {
         mount->lowest_z = coll_find_ground_height(pos, mount->goal[2] + 20.0f, mount->goal[2] - 10.0f, mount->height, mount->ground_offset);
     } else {
         mount->lowest_z = coll_find_ground_height(pos, entry->position[2] + 2.0f, entry->position[2] - 10.0f, mount->height, mount->ground_offset);

@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/text_id.h"
 /* menu_draw_message_panel (3,436 bytes, 28 places): the HUD panel with eleven cases; the retained draft
  * unchanged.
  * Own unit: -O2 -G8 -ffunction-sections -frac2-sched2-fp-load-holds-store -frac2-sched2-stack-store-first
@@ -128,7 +129,7 @@ void menu_draw_message_panel(void)
 
         box = g_message_box_primary;
         spr = SPR;
-        strncpy(spr, GetLocalizedString(0x9B4), 0x400);
+        strncpy(spr, GetLocalizedString(TEXT_AUTOSAVE_HELP), 0x400);
         p = spr;
         while (*p >= 2)
             p++;
@@ -144,7 +145,7 @@ void menu_draw_message_panel(void)
         for (i = 4; i >= 0; i--)
             spr[len + i] = 1;
         spr[len + 5] = 0;
-        level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(0x1137), 0, 0);
+        level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(TEXT_CONTINUE), 0, 0);
         x = box.unk_000 + h;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);
         y = x + 8;
@@ -159,7 +160,7 @@ void menu_draw_message_panel(void)
             unsigned char *p;
             int id;
 
-            strncpy(SPR, GetLocalizedString(0x2DE5), 0x400);
+            strncpy(SPR, GetLocalizedString(TEXT_CARD_REMOVED_AUTOSAVE_OFF), 0x400);
             p = SPR;
             while (*p >= 2)
                 p++;
@@ -185,7 +186,7 @@ void menu_draw_message_panel(void)
             char *text;
             int id;
 
-            text = GetLocalizedString(g_modal_state.saved_value ? 0x2E04 : 0x2E03);
+            text = GetLocalizedString(g_modal_state.saved_value ? TEXT_SAVE_FAILED_AUTOSAVE_OFF : TEXT_SAVE_FAILED);
             id = g_modal_state.countdown ? 0 : 0x1137;
             memset(&tmp2, 0, sizeof(tmp2));
             tmp2.height = g_screen_height;
@@ -210,108 +211,108 @@ void menu_draw_message_panel(void)
             id2 = 0;
             if (flag_get_word()) {
                 id1 = 0x1137;
-                text = GetLocalizedString(0x2E04);
+                text = GetLocalizedString(TEXT_SAVE_FAILED_AUTOSAVE_OFF);
             } else {
                 switch (g_save_menu_screen) {
                 case SAVE_SCREEN_ASK_FORMAT:
                     id1 = 0x113C;
                     id2 = 0x1138;
-                    text = GetLocalizedString(0x2DF4);
+                    text = GetLocalizedString(TEXT_FORMAT_CARD_QUESTION);
                     break;
                 case SAVE_SCREEN_NO_SAVE_FILE:
                     if (g_menu_system.is_loading) {
                         id1 = 0x2DE8;
-                        text = GetLocalizedString(0x2DE6);
+                        text = GetLocalizedString(TEXT_INSERT_CARD);
                         break;
                     }
                 case SAVE_SCREEN_ASK_CREATE:
                     id1 = 0x113C;
                     id2 = 0x1138;
-                    text = GetLocalizedString(0x2DF0);
+                    text = GetLocalizedString(TEXT_NO_SAVE_CREATE_QUESTION);
                     break;
                 case SAVE_SCREEN_START_CHECK:
                 case SAVE_SCREEN_CHECKS:
-                    text = GetLocalizedString(0x2E00);
+                    text = GetLocalizedString(TEXT_CHECKING_CARD);
                     break;
                 case SAVE_SCREEN_START_FORMAT:
                 case SAVE_SCREEN_FORMATS:
-                    text = GetLocalizedString(0x2DFE);
+                    text = GetLocalizedString(TEXT_FORMATTING);
                     break;
                 case SAVE_SCREEN_START_CREATE:
                 case SAVE_SCREEN_CREATES:
-                    text = GetLocalizedString(0x2DFF);
+                    text = GetLocalizedString(TEXT_CREATING_SAVE_FILE);
                     break;
                 case SAVE_SCREEN_FORMAT_FAILED:
                     id1 = 0x1137;
-                    text = GetLocalizedString(0x2E01);
+                    text = GetLocalizedString(TEXT_FORMAT_FAILED);
                     break;
                 case SAVE_SCREEN_CREATE_FAILED:
                     id1 = 0x1137;
-                    text = GetLocalizedString(0x2E03);
+                    text = GetLocalizedString(TEXT_SAVE_FAILED);
                     break;
                 case SAVE_SCREEN_CARD_REMOVED:
-                    text = GetLocalizedString(0x2DE5);
+                    text = GetLocalizedString(TEXT_CARD_REMOVED_AUTOSAVE_OFF);
                     id1 = g_modal_state.countdown ? 0 : 0x1137;
                     break;
                 case SAVE_SCREEN_NO_SPACE:
                     if (g_menu_system.is_loading) {
                         id1 = 0x2DE8;
-                        text = GetLocalizedString(0x2DE6);
+                        text = GetLocalizedString(TEXT_INSERT_CARD);
                     } else if (g_menu_panel_active) {
                         id1 = 0x113B;
                         id2 = 0x1138;
-                        sprintf(buf, g_str_message_format, GetLocalizedString(0x2DE9), 1, 1,
-                                      GetLocalizedString(0x2DEB));
+                        sprintf(buf, g_str_message_format, GetLocalizedString(TEXT_CARD_FULL), 1, 1,
+                                      GetLocalizedString(TEXT_CONTINUE_ANYWAY));
                         text = buf;
                     } else {
                         id1 = 0x113B;
-                        sprintf(buf, g_str_message_format, GetLocalizedString(0x2DE9), 1, 1,
-                                      GetLocalizedString(0x2DEB));
+                        sprintf(buf, g_str_message_format, GetLocalizedString(TEXT_CARD_FULL), 1, 1,
+                                      GetLocalizedString(TEXT_CONTINUE_ANYWAY));
                         text = buf;
                         if (g_menu_panel_flag)
                             id1 = 0x113C;
                     }
                     break;
                 case SAVE_SCREEN_SAVE_FAILED:
-                    text = GetLocalizedString((!g_menu_panel_active && menu_is_confirm_pending()) ? 0x2E04 : 0x2E03);
+                    text = GetLocalizedString((!g_menu_panel_active && menu_is_confirm_pending()) ? TEXT_SAVE_FAILED_AUTOSAVE_OFF : TEXT_SAVE_FAILED);
                     id1 = 0x1137;
                     break;
                 case SAVE_SCREEN_LOAD_FAILED:
                     id1 = 0x1137;
-                    text = GetLocalizedString(0x2E02);
+                    text = GetLocalizedString(TEXT_LOAD_FAILED);
                     break;
                 case SAVE_SCREEN_ASK_NO_CREATE:
                     id1 = 0x113B;
                     id2 = 0x1138;
-                    sprintf(buf, g_str_message_format, GetLocalizedString(0x2DF2), 1, 1,
-                                  GetLocalizedString(0x2DEB));
+                    sprintf(buf, g_str_message_format, GetLocalizedString(TEXT_NO_SAVE_WARNING), 1, 1,
+                                  GetLocalizedString(TEXT_CONTINUE_ANYWAY));
                     text = buf;
                     break;
                 case SAVE_SCREEN_ASK_NO_FORMAT:
                     id1 = 0x113B;
                     id2 = 0x1138;
-                    text = GetLocalizedString(0x2DF6);
+                    text = GetLocalizedString(TEXT_CARD_UNFORMATTED_CONTINUE_QUESTION);
                     break;
                 case SAVE_SCREEN_NO_CARD:
                 case SAVE_SCREEN_LOOKS_FOR_CARD:
                     if (g_menu_panel_active && !g_menu_system.is_loading) {
                         id1 = 0x113B;
                         id2 = 0x1138;
-                        text = GetLocalizedString(0x2DEC);
+                        text = GetLocalizedString(TEXT_NO_CARD_CONTINUE_QUESTION);
                     } else if (g_menu_panel_flag) {
                         id1 = 0x113B;
-                        text = GetLocalizedString(0x2DEC);
+                        text = GetLocalizedString(TEXT_NO_CARD_CONTINUE_QUESTION);
                     } else if (g_menu_system.is_loading) {
                         id1 = 0x2DE8;
-                        text = GetLocalizedString(0x2DE6);
+                        text = GetLocalizedString(TEXT_INSERT_CARD);
                     } else {
                         id1 = 0x2DE8;
-                        text = GetLocalizedString(0x2DEE);
+                        text = GetLocalizedString(TEXT_NO_CARD);
                     }
                     break;
                 case SAVE_SCREEN_INSERT_GAME_CARD:
                     id1 = 0x2DE8;
-                    text = GetLocalizedString(0x2DE6);
+                    text = GetLocalizedString(TEXT_INSERT_CARD);
                     break;
                 default:
                     show = 0;
@@ -346,17 +347,17 @@ void menu_draw_message_panel(void)
         switch (g_modal_state.phase) {
         case 0:
         case 1:
-            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(0x113B), -1);
-            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(0x1138), -1);
+            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(TEXT_YES), -1);
+            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(TEXT_NO), -1);
             id = 0x2F28;
             break;
         case 2:
-            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(0x113B), -1);
-            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(0x1138), -1);
+            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(TEXT_YES), -1);
+            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(TEXT_NO), -1);
             id = 0x2F29;
             break;
         case 3:
-            text_draw_centered_small(0x100, 0x118, promptColor, GetLocalizedString(0x1137), -1);
+            text_draw_centered_small(0x100, 0x118, promptColor, GetLocalizedString(TEXT_CONTINUE), -1);
             id = 0x2F2A;
             break;
         default:
@@ -374,13 +375,13 @@ void menu_draw_message_panel(void)
                       (int)(g_hud_scale * 100.0f + 0.5f), 0x10, 3);
         icon1 = g_message_panel_icon_a;
         if (!icon1)
-            icon1 = GetLocalizedString(0x113B);
+            icon1 = GetLocalizedString(TEXT_YES);
         icon2 = g_message_panel_icon_b;
         if (!icon2)
-            icon2 = GetLocalizedString(0x1138);
+            icon2 = GetLocalizedString(TEXT_NO);
         message = g_message_panel_text;
         if (!message)
-            message = GetLocalizedString(0x2DCD);
+            message = GetLocalizedString(TEXT_QUIT_YOUR_GAME_QUESTION);
         level_forward_draw_args(&box, 0x80F0F0F0, message, 1, 1, -1, 0, icon1, icon2, g_message_panel_extra);
         break;
     }
@@ -391,10 +392,10 @@ void menu_draw_message_panel(void)
                       (int)(g_hud_scale * 100.0f + 0.5f), 0x10, 3);
         icon1 = g_message_panel_icon_a;
         if (!icon1)
-            icon1 = GetLocalizedString(0x113B);
+            icon1 = GetLocalizedString(TEXT_YES);
         message = g_message_panel_text;
         if (!message)
-            message = GetLocalizedString(0x2DCD);
+            message = GetLocalizedString(TEXT_QUIT_YOUR_GAME_QUESTION);
         level_forward_draw_args(&box, 0x80F0F0F0, message, 1, 1, -1, 0, icon1, 0, g_message_panel_extra);
         break;
     }
@@ -417,9 +418,9 @@ void menu_draw_message_panel(void)
         case 1: {
             char *icon2;
 
-            icon1 = GetLocalizedString(0x1137);
-            icon2 = GetLocalizedString(0x2805);
-            sprintf(buf2, GetLocalizedString(0x31E6), 15);
+            icon1 = GetLocalizedString(TEXT_CONTINUE);
+            icon2 = GetLocalizedString(TEXT_CANCEL);
+            sprintf(buf2, GetLocalizedString(TEXT_SCREEN_MODE_TEST), 15);
             level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1, icon2, 0);
             break;
         }
@@ -427,11 +428,11 @@ void menu_draw_message_panel(void)
             break;
         case 3:
             g_modal_state.input_delay = g_modal_state.elapsed / 60 + 1;
-            sprintf(buf2, g_str_message_format_two, GetLocalizedString(0x31ED), GetLocalizedString(0x31EE),
-                          g_modal_state.input_delay, GetLocalizedString(0x31EF));
-            icon1 = GetLocalizedString(0x113B);
+            sprintf(buf2, g_str_message_format_two, GetLocalizedString(0x31ED), GetLocalizedString(TEXT_CHANGE_WILL_REVERT_IN),
+                          g_modal_state.input_delay, GetLocalizedString(TEXT_SECONDS));
+            icon1 = GetLocalizedString(TEXT_YES);
             level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1,
-                          GetLocalizedString(0x1138), 0);
+                          GetLocalizedString(TEXT_NO), 0);
             break;
         }
         break;

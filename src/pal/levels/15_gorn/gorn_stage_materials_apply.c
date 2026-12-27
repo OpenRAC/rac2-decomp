@@ -32,11 +32,11 @@ void gorn_stage_materials_apply_pal(u8 *moby) {
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         list = space_get_enemy_kinds();
-        count = level_get_saved_value();
+        count = cam_is_look_skipped();
         if (count > 0) {
             remaining = count;
             do {
-                if (((Moby *)(*list))->oclass == 0xF93) {
+                if (((Moby *)(*list))->oclass == MOBY_CLASS_FLYING_ENEMY_4) {
                     space_spawn_enemy_group_pal(*list, 1);
                     moby_scatter_group_on_radius(*list, g_spheres_l15[g_space_mission_state_l15.arena_sphere].position, 64.0f);
                     moby_set_group_random_push(*list, g_spheres_l15[g_space_mission_state_l15.arena_sphere].position, 64.0f);

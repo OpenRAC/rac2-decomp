@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "globals/request_queue.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
@@ -42,10 +43,10 @@ extern u8 g_cheats;
  * key; removing this input is not independently justified. */
 extern void anim_start_blended_pal(void *, int, int, int);
 extern u32 g_object_state_flags_a __attribute__((nosda));
-extern u8 g_level_event_flag_3;
+extern u8 g_visited_feltzin_system;
 extern u8 g_bike_variant_flag __attribute__((nosda));
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern void game_set_slowdown_factor_pal(void);
 extern void snd_play_indexed_pal(int);
 
@@ -62,7 +63,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
     state = moby->state;
     switch (state) {
     case 0:
-    if (g_level_event_flag_3) {
+    if (g_visited_feltzin_system) {
         DeleteMoby(moby);
         return;
     }
@@ -89,7 +90,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
         g_weapon_wheel_slot_seven_l04[1] = 0;
         moby->in_view = 1;
         moby->flags &= ~MOBY_HIDDEN;
-        level_set_flag();
+        cam_skip_look_once();
         moby_set_state(moby, 3, -1);
     }
     break;
@@ -116,12 +117,12 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
         moby->in_view = 1;
         moby->flags &= ~MOBY_HIDDEN;
         moby_mark_flag_and_append_to_list(5);
-        help_unlock_entry(0x30);
+        give_item(0x30);
         snd_play_indexed_pal(5);
         if (moby->mission != MISSION_NONE) {
             int channel = moby->mission;
-            if (!(g_moby_group_flags[channel + g_current_map_index * 16] & 0x80))
-                moby_mark_table_entry_flagged(channel);
+            if (!MISSION_IS_DONE(channel))
+                mission_set_done(channel);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
         } else {
             MemcardSave(0, -1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "enums/progress_flag.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -28,12 +29,12 @@ extern CheckpointState g_level_checkpoint_l17;
    nearest candidate; returns 1 once this object holds it in mode 2. grulch_release_slot
    releases it. */
 
-extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
+extern unsigned char g_moby_kill_counts[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
 extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 extern Moby *entity_base_gp SDATA(D_L17_001B2C1C);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
-extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_us2(int,int);
+extern void moby_switch(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_us2(int,int);
 extern int subtitle_request_voice_line_us2(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
@@ -52,7 +53,7 @@ void UpdateProximityPickup_us2(Moby *moby)
         id=(u16)moby->uid;
         if(g_level_checkpoint_l17.mobys.gone[(short)id]!=0) goto remove_self;
         {
-            bits=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
+            bits=KILL_COUNT_BYTE(id);
             if(id&1) bits=(bits>>4)&7; else bits=bits&7;
             if (!bits) {
                 position=moby->position;
@@ -79,16 +80,16 @@ void UpdateProximityPickup_us2(Moby *moby)
                         g_grulch_reachable_flag=1;
                         pickupId=(u16)moby->uid;
                         if(pickupId&1) {
-                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_kill_counts;
                             if(((*counter>>4)&7)!=7)*counter+=16;
                         } else {
-                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
+                            counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_kill_counts;
                             if((*counter&7)!=7)++*counter;
                         }
                         if(vars->target_index!=-1) {
                             ((unsigned short *)moby)[0x1a]|=1;
                             moby->in_view=0;
-                            moby_set_flag_bit(&g_moby_pool_start_l17[vars->target_index],1);
+                            moby_switch(&g_moby_pool_start_l17[vars->target_index],1);
                             moby_set_state(moby,1,-1);
                         } else goto remove_self;
                     }

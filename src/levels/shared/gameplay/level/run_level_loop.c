@@ -40,15 +40,15 @@ extern int g_mode_change_flag_l00[] __attribute__((sda));
 extern int g_play_frame_count_l00[] __attribute__((sda));
 extern int g_transition_force_flag_l00[] __attribute__((sda));
 extern int D_L00_001B1680_1 NOT_SDA;
-extern int g_last_map_index_l00;
+extern int g_next_level_l00;
 extern float g_frame_time_scale_l00;
 extern short g_budget_blocked_flag NOT_SDA;
-extern int g_iop_block_table, g_current_weapon_channel;
-extern short g_current_texture_pack;
-extern unsigned int g_equipment_bits;
+extern int g_loaded_armor, g_current_weapon_channel;
+extern short g_armor;
+extern unsigned int g_ship_parts_shown;
 extern HeroMobyDefault g_hero_moby_default;
 extern int g_arena_state_flag, g_current_map_index, g_menu_choice_table, g_current_item_slot;
-extern unsigned char g_skill_point_zone_flag;
+extern unsigned char g_has_thermanator;
 extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern unsigned char g_level_event_flag_2 NOT_SDA;
 extern unsigned char g_map_event_flag_a NOT_SDA, g_map_event_flag_b NOT_SDA, g_previous_map_index NOT_SDA;
@@ -110,17 +110,17 @@ void RunLevelLoop(void)
     g_previous_game_mode_l00 = 0;
     g_level_loop_count_l00[0] = 0;
     level_init_systems();
-    if (g_iop_block_table != g_current_texture_pack) tex_load_pack_to_vram(g_current_texture_pack);
+    if (g_loaded_armor != g_armor) tex_load_pack_to_vram(g_armor);
     {
         int weapon = g_item_slot_to_record[ITEM_WRENCH];
         if (g_current_weapon_channel != (&g_weapon_table_l00[weapon])->level)
             LoadPackSingleTexture((&g_weapon_table_l00[weapon])->level);
     }
     {
-        int output = (g_equipment_bits >> 16) & 31;
+        int output = (g_ship_parts_shown >> 16) & 31;
         if (g_hero_moby_default.audio != output) LoadDiscTableTexture(output);
     }
-    if (g_hero_moby_default.format != (g_equipment_bits & 3)) load_disc_table_entry_for_draw(g_equipment_bits & 3);
+    if (g_hero_moby_default.format != (g_ship_parts_shown & 3)) load_disc_table_entry_for_draw(g_ship_parts_shown & 3);
     if (!(&g_weapon_table_l00[g_item_slot_to_record[g_hero.items[0].item_id]])->is_weapon) moby_handle_request_slot_state(10);
     LoadLevelArchiveResources(1, 0);
     map_setup_screen();
@@ -133,7 +133,7 @@ void RunLevelLoop(void)
     if (g_hero_moby_default.skip || g_arena_state_flag
         || g_current_map_index == LEVEL_ARANOS_TUTORIAL || g_current_map_index == LEVEL_FELTZIN_SYSTEM || g_current_map_index == LEVEL_HRUGIS_CLOUD || g_current_map_index == LEVEL_GORN
         || (g_current_map_index > 20 && g_current_map_index != LEVEL_SHIP_SHACK)
-        || (g_current_map_index == LEVEL_BARLOW && g_skill_point_zone_flag && !g_map_event_flag_a)
+        || (g_current_map_index == LEVEL_BARLOW && g_has_thermanator && !g_map_event_flag_a)
         || (g_current_map_index == LEVEL_DOBBO && g_map_event_flag_b)
         || (g_current_map_index == LEVEL_ARANOS_PRISON && !g_level_event_flag_2))
         allowed = 0;
@@ -362,6 +362,6 @@ void RunLevelLoop(void)
         if (g_statistics_table[g_current_map_index].last_time < g_frame_counter) g_statistics_table[g_current_map_index].last_time = g_frame_counter;
     }
     map_fill_buffer(g_map_occlusion_data + g_current_map_index * 2048);
-    if (g_last_map_index_l00 != g_current_map_index) g_previous_map_index = g_current_map_index;
+    if (g_next_level_l00 != g_current_map_index) g_previous_map_index = g_current_map_index;
     RunLevelTransition();
 }

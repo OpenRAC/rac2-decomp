@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "enums/level.h"
 #include "pvars/link_watcher.h"
 #include "structs/moby.h"
@@ -9,7 +11,7 @@
 extern char *g_moby_pool_start_l06[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int g_current_map_index_gp SDATA(D_001A79F0);
-extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
+extern unsigned char g_saved_mission_flags[], g_moby_kill_counts[];
 extern char g_str_link_debug_a_l06[],g_str_link_debug_b_l06[],g_str_link_debug_c_l06[];
 extern void STUB_printf(char *,...);
 /* Updates moby class 794. It watches up to five linked mobies, and when all are in the right state it changes its target, counts down, then removes itself and the target. */
@@ -20,7 +22,7 @@ void link_watcher_update(Moby *moby) {
     char *links=vars->links;
     char *link;
     if(vars->linked_moby!=-1) target=g_moby_pool_start_l06[0]+vars->linked_moby*256;
-    if ((unsigned char)moby->mission == MISSION_NONE || !(g_moby_group_flags[(unsigned char)moby->mission+g_current_map_index_gp*16]&128)) {
+    if ((unsigned char)moby->mission == MISSION_NONE || !MISSION_IS_DONE_ON(g_current_map_index_gp, (unsigned char)moby->mission)) {
         if ((unsigned char)moby->state) {
             { int j; char *scan;
             for(j=0;j<5;j++){ scan=links+j*8;
@@ -28,7 +30,7 @@ void link_watcher_update(Moby *moby) {
                     Moby *other=g_moby_pool_start_l06[0]+*(int *)(scan)*256;
                     if(other && other->oclass==*(short *)(scan+4) && (unsigned char)(char)other->state!=MOBY_FREE && (unsigned char)(char)other->state!=MOBY_DELETED) {
                         unsigned short bits=(unsigned short)other->uid;
-                        int n=g_moby_nibble_table[((short)bits>>1)+g_current_map_index[0]*1024];
+                        int n=KILL_COUNT_BYTE_ON(g_current_map_index[0], bits);
                         if (bits & 1) { if ((n >> 4) & 7) continue; }
                         else if (n & 7) continue;
                         if(((signed char)scan[6]==-1 || (unsigned char)(char)other->state!=(signed char)scan[6])) count++;

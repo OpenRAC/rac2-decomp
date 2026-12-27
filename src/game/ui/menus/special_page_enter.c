@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "structs/weapon_row.h"
 #include "game/ui.h"
@@ -28,7 +29,7 @@ extern UiState *g_ui;
 extern int g_extras_unlock_flag_a __attribute__((sda));
 extern int g_extras_unlock_flag_b __attribute__((sda));
 extern int g_special_items_unlock_flag __attribute__((sda));
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
 extern Menu g_special_rows;
@@ -79,19 +80,19 @@ int special_page_enter(void)
                 }
             }
         }
-        if (!g_extras_unlocked_flag) {
-            g_special_rows.entries[0].text_id = 0x2DC0;
+        if (!g_challenge_mode_count) {
+            g_special_rows.entries[0].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[0].data = 0;
-            g_special_rows.entries[1].text_id = 0x2DC0;
+            g_special_rows.entries[1].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[1].data = 0;
-            g_special_rows.entries[2].text_id = 0x2DC0;
+            g_special_rows.entries[2].text_id = TEXT_QUESTION_MARKS;
             g_special_rows.entries[2].data = 0;
         } else {
-            g_special_rows.entries[0].text_id = 0x3202;
+            g_special_rows.entries[0].text_id = TEXT_SHORT_CUTS;
             g_special_rows.entries[0].data = g_page_short_cuts;
-            g_special_rows.entries[1].text_id = 0x320C;
+            g_special_rows.entries[1].text_id = TEXT_RANDOM_STUFF;
             g_special_rows.entries[1].data = g_page_random_stuff;
-            g_special_rows.entries[2].text_id = 0x323F;
+            g_special_rows.entries[2].text_id = TEXT_FIRST_PERSON_MODE;
             g_special_rows.entries[2].data = g_page_first_person;
         }
         tab_screen_set_tables(&g_ui->tab_screen, g_help_rows, g_options_rows, (char *)&g_special_rows);

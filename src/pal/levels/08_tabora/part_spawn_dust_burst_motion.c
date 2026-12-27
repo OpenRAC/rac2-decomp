@@ -42,7 +42,7 @@ void part_spawn_dust_burst_motion_pal(Moby *moby, void *position, int count,
                 vec_scale_to_length(velocity, offset, math_random_float_range(range * 0.25f, range));
             }
             velocity[2] += math_random_float_range(rise * 0.25f, rise) * PAL_SPEED(PER_SEC(1));
-            if (moby->state == 5) {
+            if (moby->state == DUNE_MONSTER_IS_HIT) {
                 qcopy(motion, vars->reaction.velocity);
                 motion[2] = 0;
                 FastVecScale(motion, vars->reaction.velocity, 0.8f);

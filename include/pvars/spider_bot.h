@@ -3,6 +3,19 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum SpiderBotState {
+    SPIDER_BOT_IS_THROWN = 1, /* and grows */
+    SPIDER_BOT_LANDS = 2,
+    SPIDER_BOT_WALKS = 3, /* the hero steers it */
+    SPIDER_BOT_FALLS = 4,
+    SPIDER_BOT_EXPLODES = 5,
+    SPIDER_BOT_HAS_EXPLODED = 6, /* the camera stays for a moment */
+    SPIDER_BOT_IS_STOPPED = 7,
+    SPIDER_BOT_IS_REMOVED = 8,
+    SPIDER_BOT_STARTS_TO_EXPLODE = 9
+};
+
 /*
  * Class 2904 (MOBY_CLASS_SPIDER_BOT).
  * Its update: spider_bot_update.

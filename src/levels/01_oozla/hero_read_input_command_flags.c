@@ -8,7 +8,7 @@
 
 
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_hero_input_enabled __attribute__((sda));
+extern u8 g_has_gravity_boots __attribute__((sda));
 
 /* Hand-adapted from hero_process_input_command. */
 /* Reads the latest player input and turns it into button flags. It starts an attack or a glide-type move when the hero is in the right state. */
@@ -30,7 +30,7 @@ void hero_read_input_command_flags(void)
     if (command == GROUND_MAGNET && !g_hero.grab_lockout &&
         (!g_hero.frames_off_ground || g_hero.ground_distance < 2.5f)) {
         g_hero.on_magnet_ground = 1;
-        if (!g_hero.vehicle_mode && g_hero_input_enabled) g_hero.magnet_mode = 1;
+        if (!g_hero.vehicle_mode && g_has_gravity_boots) g_hero.magnet_mode = 1;
     }
     if (command == GROUND_QUICKSAND) g_hero.on_quicksand = 1;
     if (command == GROUND_DEADLY) g_hero.on_deadly_ground = 1;

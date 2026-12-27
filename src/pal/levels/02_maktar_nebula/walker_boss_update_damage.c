@@ -52,7 +52,7 @@ void walker_boss_update_damage_pal(Moby *moby) {
         init_vars->info.unk_09 = 0;
         *(int *)&init_vars->move.radius = 0;
         owner_moby = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);
-        owner_moby->flags |= 6;
+        owner_moby->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
         vars->delay = 50;
         get_moby_color(moby, &vars->color, &vars->color_2, &vars->color_3);
         FastMemSet(&vars->part_170, 0, 0x40);

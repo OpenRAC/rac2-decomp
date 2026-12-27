@@ -38,7 +38,7 @@ void barlow_water_register_update(char *mobyArg)
     } else {
         set_moby_color(moby, g_barlow_water_color_r, g_barlow_water_color_g, g_barlow_water_color_b);
         gfx_add_draw_callback_first(water_draw_ripple_surface, moby);
-        moby->flags = (moby->flags & ~1) | 1;
+        moby->flags = (moby->flags & ~MOBY_HIDDEN) | 1;
         moby->draw_dist = 0;
     }
 }

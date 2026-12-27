@@ -22,7 +22,7 @@ typedef struct { short s[12]; } Win;
 typedef struct { char pad[0x3C]; int so; } LabelSO;
 extern char g_str_label_text_a[], g_str_label_text_b[], g_str_two_string_fmt[], g_str_label_text_c[];
 extern unsigned char g_font_glyphs_small[], g_font_glyphs_large[], g_font_glyphs_medium[], g_item_slot_to_record[];
-extern unsigned char g_item_owned_flags[] MACRO_ADDR, g_game_flag_table[] MACRO_ADDR, g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_item_owned_flags[] MACRO_ADDR, g_game_flag_table[] MACRO_ADDR, g_skill_points[] MACRO_ADDR;
 extern int g_selected_map_index NOT_SDA;
 extern int g_is_pal_video[] MACRO_ADDR;
 extern int g_current_map_index __attribute__((sda));
@@ -198,7 +198,7 @@ int menu_label_draw_us2(LabelSO *label) {
         if (helpResult < 0) text = TEXT(0x31B8);
         center_y += 8;
     }
-    if (*(int *)((u8 *)label + 0x30) & LABEL_SKILL_POINT) if (g_item_enabled_flags[content] == 0) {
+    if (*(int *)((u8 *)label + 0x30) & LABEL_SKILL_POINT) if (g_skill_points[content] == 0) {
         text = TEXT(0x2C56);
         layout_flags |= 3;
     }

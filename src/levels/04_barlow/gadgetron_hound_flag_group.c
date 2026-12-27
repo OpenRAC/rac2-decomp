@@ -138,7 +138,7 @@ void barlow_effect_burst_update(Moby *object)
     switch (object->state) {
     case 0:
         object->in_view = 0;
-        object->flags |= 1;
+        object->flags |= MOBY_HIDDEN;
         moby_set_state(object, 1, -1);
         break;
     case 1:

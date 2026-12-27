@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/ship_item.h"
@@ -49,10 +50,10 @@ void space_pickup_home_and_heal(Moby *object)
             int add = g_ship_items_alt[slot].max_ammo;
 
             if (math_random_int_below(4) != 0) {
-                thrown_object_update(GetLocalizedString(0x1283), -1);
+                thrown_object_update(GetLocalizedString(TEXT_GOT_PARTIAL_SHIELD), -1);
                 add = 0x21;
             } else {
-                thrown_object_update(GetLocalizedString(0x1284), -1);
+                thrown_object_update(GetLocalizedString(TEXT_GOT_FULL_SHIELD), -1);
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             g_ship_items_alt[slot].ammo += add;

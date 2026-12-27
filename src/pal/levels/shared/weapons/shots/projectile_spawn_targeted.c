@@ -55,7 +55,7 @@ Moby *projectile_spawn_targeted_pal(Moby *owner, char *pos, Moby *target, char *
         projectile->in_view = on;
         projectile->state = 0;
         projectile->draw_dist = 255;
-        projectile->flags |= 0x100;
+        projectile->flags |= MOBY_OWN_MATRIX;
         data = projectile->pvars;
 
         if ((unsigned)g_projectile_slot_index >= 9)

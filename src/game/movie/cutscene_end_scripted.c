@@ -60,5 +60,5 @@ void cutscene_end_scripted(void)
     if (owner->items[2].moby) { DeleteMoby(owner->items[2].moby); owner->items[2].moby = 0; } }
     if (g_dialogue_talk_state.moby) g_dialogue_talk_state.moby->flags &= ~1;
     obj = g_menu_system.scene_moby;
-    if (obj) { obj->flags &= ~1; g_menu_system.scene_moby = 0; }
+    if (obj) { obj->flags &= ~MOBY_HIDDEN; g_menu_system.scene_moby = 0; }
 }

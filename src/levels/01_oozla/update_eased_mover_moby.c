@@ -150,7 +150,7 @@ void UpdateEasedMoverMoby(MoverObject *object)
                 state->wait = state->returnWait;
                 moby_set_state(object, 7, -1);
             } else if (fast_dec_word_timer(&state->cycleWait)) {
-                moby_set_byte_on_group(object->index, 0);
+                moby_set_group_command(object->index, 0);
                 moby_set_state(object, 1, -1);
                 object->timer = 0;
             } else {

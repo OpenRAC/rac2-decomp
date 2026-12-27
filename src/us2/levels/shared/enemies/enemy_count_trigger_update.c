@@ -9,8 +9,8 @@ extern int g_current_map_index[] __attribute__((sda));
 extern char *g_moby_list_head_l02[] __attribute__((sda));
 extern int g_hovering_object_count SDATA(D_L02_001AEC78);
 extern int g_level_frame_count_l02[] __attribute__((sda));
-extern unsigned char g_enemy_count_trigger_low_done __attribute__((nosda));
-extern unsigned char g_enemy_count_trigger_high_done __attribute__((nosda));
+extern unsigned char g_skill_point_vandalize __attribute__((nosda));
+extern unsigned char g_skill_point_destroy_all_breakables __attribute__((nosda));
 extern int g_scene_trigger_flag_l02 __attribute__((nosda));
 extern void value_set_entry_by_index_us2(int, int);
 
@@ -51,15 +51,15 @@ void enemy_count_trigger_update_us2(Moby *object) {
     case 1:
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA) {
             if (g_level_frame_count_l02[0] == 2) g_hovering_object_count = 0x71;
-            if (g_hovering_object_count >= 11 || g_enemy_count_trigger_low_done) return;
-            g_enemy_count_trigger_low_done = state;
+            if (g_hovering_object_count >= 11 || g_skill_point_vandalize) return;
+            g_skill_point_vandalize = state;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_us2(0x1233, -1);
             g_scene_trigger_flag_l02 = state;
         } else if (g_current_map_index[0] == LEVEL_ENDAKO) {
             if (g_level_frame_count_l02[0] == 2) g_hovering_object_count = 0x70;
-            if (g_hovering_object_count >= 12 || g_enemy_count_trigger_high_done) return;
-            g_enemy_count_trigger_high_done = state;
+            if (g_hovering_object_count >= 12 || g_skill_point_destroy_all_breakables) return;
+            g_skill_point_destroy_all_breakables = state;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_us2(0x1233, -1);
             g_scene_trigger_flag_l02 = state;

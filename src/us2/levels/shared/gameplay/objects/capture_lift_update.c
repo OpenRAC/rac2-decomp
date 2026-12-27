@@ -11,7 +11,7 @@
 
 typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 extern CheckpointState g_level_state_l02, g_level_checkpoint_l02;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index MACRO_ADDR;
 
 /* Advance the captured child's rising and settling states. */
@@ -21,11 +21,11 @@ void capture_lift_update_us2(Moby *object)
     if (capture->child && moby_is_state_six(capture->child)) {
         int map_offset=g_current_map_index<<10;
         unsigned short save_index;
-        g_level_state_l02.mobys.gone[*(short *)(capture->child+0xB2)]=0;
-        g_level_checkpoint_l02.mobys.gone[*(short *)(capture->child+0xB2)]=0;
-        save_index=*(unsigned short *)(capture->child+0xB2);
+        g_level_state_l02.mobys.gone[((Moby *)capture->child)->uid]=0;
+        g_level_checkpoint_l02.mobys.gone[((Moby *)capture->child)->uid]=0;
+        save_index=((Moby *)capture->child)->uid;
         {
-            u8 *entry=&g_moby_nibble_table[((short)save_index>>1)+map_offset];
+            u8 *entry=&g_moby_kill_counts[((short)save_index>>1)+map_offset];
             unsigned flags=*entry;
             unsigned value=flags&0xF8;
             if (save_index&1) value=flags&0x8F;
@@ -42,7 +42,7 @@ void capture_lift_update_us2(Moby *object)
         if(object->next_seq) anim_start_blended(object,0,0,7);
         return;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if(object->next_seq!=1) anim_start_blended(object,1,0,7);
             object->anim_speed=1;
         }
@@ -50,43 +50,43 @@ void capture_lift_update_us2(Moby *object)
             moby_set_state(object,4,-1);
             return;
         }
-        *(float *)(capture->child+0x18)+=capture->speed;
-        *(float *)(capture->child+0xF8)=FastAddRotations(*(float *)(capture->child+0xF8),capture->turn);
+        ((Moby *)capture->child)->position[2]+=capture->speed;
+        ((Moby *)capture->child)->rot[2]=FastAddRotations(((Moby *)capture->child)->rot[2],capture->turn);
         if (!(object->anim_flags&MOBY_ANIM_ENDED)) return;
         moby_set_state(object,3,-1);
         return;
     case 3:
-        if (flag_set_first_pending(object)) object->anim_speed=0;
+        if (moby_enters_state(object)) object->anim_speed=0;
         if (!capture->child) {
             moby_set_state(object,4,-1);
             return;
         }
         {
-            u8 *data=*(u8 **)(capture->child+0x68);
-            *(float *)(capture->child+0x18)+=capture->speed;
-            *(float *)(capture->child+0xF8)=FastAddRotations(*(float *)(capture->child+0xF8),capture->turn);
+            u8 *data=((u8 *)((Moby *)capture->child)->pvars);
+            ((Moby *)capture->child)->position[2]+=capture->speed;
+            ((Moby *)capture->child)->rot[2]=FastAddRotations(((Moby *)capture->child)->rot[2],capture->turn);
             *(int *)(data+0xAC)=2;
-            if (!(*(float *)(capture->child+0x18)>object->position[2]+0.2f)) return;
+            if (!(((Moby *)capture->child)->position[2]>object->position[2]+0.2f)) return;
             *(int *)(data+0xAC)=8;
         }
         moby_set_state(object,4,-1);
         return;
     case 4:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if(object->next_seq!=2) anim_start_blended(object,2,0,7);
             object->anim_speed=1;
         }
         if (!(object->anim_flags&MOBY_ANIM_ENDED)) return;
-        if (capture->child) capture->height=*(float *)(capture->child+0x18);
+        if (capture->child) capture->height=((Moby *)capture->child)->position[2];
         moby_set_state(object,1,-1);
         if(object->next_seq) anim_start_blended(object,0,0,7);
         return;
     case 1:
         if (!capture->child) return;
-        if (*(float *)(capture->child+0x18)==capture->height)
-            *(int *)(*(u8 **)(capture->child+0x68)+0xAC)=2;
+        if (((Moby *)capture->child)->position[2]==capture->height)
+            *(int *)(((u8 *)((Moby *)capture->child)->pvars)+0xAC)=2;
         else
-            capture->height=*(float *)(capture->child+0x18);
+            capture->height=((Moby *)capture->child)->position[2];
         return;
     }
 }

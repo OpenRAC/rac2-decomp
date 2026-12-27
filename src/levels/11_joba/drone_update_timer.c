@@ -101,7 +101,7 @@ extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 void drone_update_lock_on(Moby *moby) {
     JobaDroneVars *vars = moby->pvars;
 
-    if (moby->state < 4) {
+    if (moby->state < JOBA_DRONE_PAUSES) {
         vars->unk_1EC = 0;
         vars->target = 0;
     } else {
@@ -115,9 +115,9 @@ void drone_update_lock_on(Moby *moby) {
                 vars->target = vars->aim.moby;
             } else {
                 vars->unk_1EC = 0;
-                if (moby->state == 0xB || moby->state == 8) {
+                if (moby->state == JOBA_DRONE_ATTACKS || moby->state == JOBA_DRONE_FLIES_AT_HERO) {
                     if (vars->path != -1)
-                        moby_set_state(moby, 7, 3);
+                        moby_set_state(moby, JOBA_DRONE_FOLLOWS_PATH, JOBA_DRONE_FIGHTS);
                     else
                         moby_set_state(moby, 5, 2);
                 }
@@ -149,13 +149,13 @@ void drone_init_state(Moby *moby, int delay, int mode)
     cache = definition->collision;
     moby->collision = cache;
     if (vars->mode != 0) {
-        moby_set_state(moby, 7, 3);
-        moby->flags |= 0x100;
+        moby_set_state(moby, JOBA_DRONE_FOLLOWS_PATH, JOBA_DRONE_FIGHTS);
+        moby->flags |= MOBY_OWN_MATRIX;
         moby_spawn_linked(moby, 0, 2.0f, 2.0f);
     } else {
-        moby_set_state(moby, 3, 1);
+        moby_set_state(moby, JOBA_DRONE_ENTERS, 1);
         moby->in_view = 1;
-        moby->flags &= 0xFEFE;
+        moby->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     vec_clear_128(vars->spin);
     value = math_random_float_range(20.0f, 30.0f) * DEG(1);
@@ -191,8 +191,8 @@ void drone_reset_to_idle(Moby *moby)
     }
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
-    moby_set_state(moby, 1, 0);
-    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby_set_state(moby, JOBA_DRONE_IS_OFF, 0);
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | 0x47;
     moby->collision = 0;
     moby->in_view = 0;
     vars->unk_1EC = 0;
@@ -214,8 +214,8 @@ void fighter_update_contacts(Moby *obj)
         state->reaction.height = 0.5f;
         state->move.max_step_up = 0.5f;
         state->is_awake = 0;
-        state->reaction.state = 13;
-        state->reaction.behavior = 4;
+        state->reaction.state = JOBA_FIGHTER_IS_HIT;
+        state->reaction.behavior = JOBA_FIGHTER_WAS_HIT;
         state->reaction.bounce = 0.4f;
         state->move.radius = 1.0f;
         state->move.clearance = 0.25f;
@@ -231,7 +231,7 @@ void fighter_update_contacts(Moby *obj)
     }
 
     if (obj->in_view) {
-        if (obj->state >= 3) {
+        if (obj->state >= JOBA_FIGHTER_ENTERS) {
             hit = moby_get_hit(obj, 0x10000, 1);
             if (hit && (other = hit->source) && !obj->in_view) {
                 if (other->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR || other->oclass == MOBY_CLASS_BEAM_HAZARD)
@@ -268,7 +268,7 @@ void fighter_count_frame_check_contact(Moby *moby)
 void fighter_update_lock_on(Moby *moby) {
     JobaFighterVars *state = moby->pvars;
 
-    if (moby->state < 4) {
+    if (moby->state < JOBA_FIGHTER_WALKS_ABOUT) {
         state->target = 0;
         goto done;
     }
@@ -303,9 +303,9 @@ void fighter_reset_to_idle(Moby *moby)
     vars->target = 0;
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
-    moby_set_state(moby, 1, 0);
+    moby_set_state(moby, JOBA_FIGHTER_IS_OFF, 0);
     moby->collision = 0;
-    moby->flags = (moby->flags & 0xEFFF) | 0x47;
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | 0x47;
     moby->in_view = 0;
 }
 

@@ -31,34 +31,34 @@
 extern volatile s32 g_menu_choice_table;
 extern volatile s32 g_hero_aim_speed_start;
 extern s32 g_current_map_index __attribute__((sda));
-extern volatile u8 g_starting_items_granted;
-extern volatile u8 g_start_grant_flag_a;
-extern volatile u8 g_start_grant_flag_b;
-extern volatile u8 g_start_grant_flag_c;
+extern volatile u8 g_has_commando_suit;
+extern volatile u8 g_has_lancer;
+extern volatile u8 g_has_gravity_bomb;
+extern volatile u8 g_has_megacorp_helmet;
 extern volatile s8 g_start_grant_value;
 extern volatile s8 g_vendor_item_list;
 extern volatile s8 g_start_grant_value_next;
 
 /* Gives the starting items when the player does not have them yet, then checks the item list. */
 void level_grant_starting_items(void) {
-    if (g_start_grant_flag_a == 0) {
-        help_unlock_entry(0x1E);
+    if (g_has_lancer == 0) {
+        give_item(0x1E);
         moby_handle_request_slot_state(0x1E);
         g_vendor_item_list = 0x5E;
         g_menu_choice_table = 0x1E;
     }
-    if (g_start_grant_flag_b == 0) {
-        help_unlock_entry(0x2A);
+    if (g_has_gravity_bomb == 0) {
+        give_item(0x2A);
         moby_handle_request_slot_state(0x2A);
         g_start_grant_value_next = 0x6A;
     }
-    if (g_start_grant_flag_c == 0) {
-        help_unlock_entry(0x2F);
+    if (g_has_megacorp_helmet == 0) {
+        give_item(0x2F);
         g_hero_aim_speed_start = 0x2F;
     }
-    if (g_starting_items_granted == 0) {
+    if (g_has_commando_suit == 0) {
         g_start_grant_value = 1;
-        g_starting_items_granted = 1;
+        g_has_commando_suit = 1;
     }
     level_validate_item_list();
     gfx_run_filter_over_all_slots(g_current_map_index);

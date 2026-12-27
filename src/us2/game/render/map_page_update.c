@@ -27,7 +27,7 @@ extern int g_loader_state_word;
 extern int D_001A7478_sda __attribute__((sda));
 extern int *g_map_id_list __attribute__((sda));
 extern int g_current_map_index;
-extern unsigned char g_map_overlay_flag, g_map_unlocked_flags[];
+extern unsigned char g_has_mapper, g_map_unlocked_flags[];
 extern char g_map_occlusion_data[];
 extern int map_find_cache_slot_by_id(int), map_is_entry_available(int), map_choose_slot_to_reuse(void);
 extern int release_menu_stream_buffer(int);
@@ -103,7 +103,7 @@ close_map:
     if (g_menu_system.current == (MapPage *)g_page_planet_missions)
         g_map_overlay_state.has_picture = 1;
     id = g_map_overlay_state.level;
-    if (g_map_overlay_flag) id += 256;
+    if (g_has_mapper) id += 256;
     slot = map_find_cache_slot_by_id(id);
     if (g_map_overlay_state.level != g_map_overlay_state.loaded_level && slot != -1) {
         reused_slot = map_choose_slot_to_reuse();

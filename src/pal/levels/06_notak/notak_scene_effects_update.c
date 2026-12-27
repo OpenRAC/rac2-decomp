@@ -43,8 +43,8 @@ void notak_scene_effects_update_pal(void)
 
         if (obj && obj->oclass == 0xE29)
             obj->flags |= 0x800;
-        if (obj->oclass == 0xD54)
-            UpdateEquipmentPieces(obj);
+        if (obj->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(obj);
         if (obj && obj->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             char *state = obj->pvars;
 

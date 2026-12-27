@@ -73,7 +73,7 @@ void wrench_update_pal(Moby *m)
     case 0:
         m->parent = g_hero.moby;
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
-            && (g_hero.moby->flags & 1)) {
+            && (g_hero.moby->flags & MOBY_HIDDEN)) {
             hud_add_moby_marker(m, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f);
         }
         if (vars != 0 && vars->glow != 0.0f) {

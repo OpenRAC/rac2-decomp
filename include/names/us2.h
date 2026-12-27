@@ -142,7 +142,7 @@
 #define menu_draw_message_panel_us2                 func_US2_00286378
 #define menu_exit_overlay_us2                       func_US2_00287108
 #define UpdateModalState_us2                        func_US2_00287140
-#define help_show_message_for_id_us2                func_US2_00288F30
+#define item_show_message_us2                       func_US2_00288F30
 #define subtitle_request_voice_line_us2             func_US2_00289840
 #define DrawSubtitleBox_us2                         func_US2_0028A4E8
 #define UpdateBoltCounter_us2                       func_US2_0028AD38
@@ -239,11 +239,11 @@
 #define fast_decompress_us2                         func_US2_0029E308
 #define menu_list_active_entries_us2                func_US2_0029E960
 #define SetDeathBits_us2                            func_US2_002A7AA8
-#define math_is_value_within_step_us2               func_US2_002AF9C8
+#define moby_anim_passes_us2                        func_US2_002AF9C8
 #define snd_play_indexed_us2                        func_US2_002AFF10
 #define value_set_entry_by_index_us2                func_US2_002B1880
 #define value_forward_three_args_us2                func_US2_002B18B0
-#define save_count_filled_slots_us2                 func_US2_002B1C20
+#define count_platinum_bolts_us2                    func_US2_002B1C20
 #define save_count_entries_above_threshold_us2      func_US2_002B1C90
 #define level_get_table_value_us2                   func_US2_002B1D18
 #define mode_get_global_value_a_us2                 func_US2_002B5B30
@@ -376,7 +376,7 @@
 #define menu_stream_chunk_claim_free_us2            func_US2_002DF368
 #define menu_update_unlock_entries_us2              func_US2_002DFE60
 #define snd_compute_voice_pan_us2                   func_US2_002E5520
-#define UpdateEquipmentPieces_us2                   func_US2_002E72D8
+#define ship_update_parts_us2                       func_US2_002E72D8
 #define level_transition_scene_start_us2            func_US2_002E7BE0
 #define scene_reset_state_on_start_us2              func_US2_002E7E70
 #define scene_init_list_us2                         func_US2_002E7EE8

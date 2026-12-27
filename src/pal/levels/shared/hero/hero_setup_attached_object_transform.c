@@ -44,7 +44,7 @@ void hero_setup_attached_object_transform_pal(void)
     }
 
     object = g_hero.items[0].moby;
-    if (!moby_is_class_71(object))
+    if (!moby_is_wrench(object))
         return;
     g_hero.items[0].thrown = 1;
     if (special)

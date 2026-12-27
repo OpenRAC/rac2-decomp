@@ -3,6 +3,23 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum SiberiusGroupEntityBehavior {
+    GROUP_ENTITY_IS_CALM = 0,
+    GROUP_ENTITY_FIGHTS = 2
+};
+
+/* Moby.state */
+enum SiberiusGroupEntityState {
+    GROUP_ENTITY_FOLLOWS_GROUP = 1,
+    GROUP_ENTITY_FLIES_AT_TARGET = 3,
+    GROUP_ENTITY_STARTS_ATTACK = 4,
+    GROUP_ENTITY_ATTACKS = 5,
+    GROUP_ENTITY_HAS_HIT = 6,
+    GROUP_ENTITY_SLOWS_DOWN = 9,
+    GROUP_ENTITY_GROWS = 10
+};
+
 /*
  * Class 3357.
  * Its update: group_entity_update.

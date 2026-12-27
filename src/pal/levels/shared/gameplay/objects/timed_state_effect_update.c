@@ -34,7 +34,7 @@ void timed_state_effect_update_pal(Moby *object) {
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(object))
+        if (moby_enters_state(object))
             qcopy(object->position, state);
         if (fast_dec_word_timer(&state->timer)) {
             state->timer = state->unk_18;
@@ -60,7 +60,7 @@ void timed_state_effect_update_pal(Moby *object) {
         rope_update_strand_points(object);
         gfx_add_draw_callback_third(gfx_draw_beam_segment_pairs_any, object);
     }
-    if (flag_is_third_pending_set(object)) {
+    if (moby_is_switched_on(object)) {
         position.quad = 0;
         position.values[2] = 1.0f;
         FastVecAdd(&position, &position, object->position);

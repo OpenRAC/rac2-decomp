@@ -27,8 +27,8 @@ void megaturret_aim_at_target(Moby *object)
     if ((void *)vars->target == 0
             || vars->target->state == MOBY_FREE
             || vars->target->state == MOBY_DELETED
-            || !(vars->target->flags & 0x1000)) {
-        object->state = 3;
+            || !(vars->target->flags & MOBY_IS_TARGET)) {
+        object->state = MEGATURRET_LOOKS_FOR_TARGET;
         vars->target = 0;
         return;
     }

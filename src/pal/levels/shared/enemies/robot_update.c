@@ -123,12 +123,12 @@ void robot_update_l02_pal(Moby *self)
         self->flags &= ~MOBY_IS_TARGET;
         self->collision = 0;
         if (vars->entries != 0 && vars->unk_2A4 != 0) {
-            *(u16 *)((vars->unk_2A4) + 0x34) |= 0x41;
-            *(u16 *)((vars->unk_2A4) + 0x34) &= ~0x1000;
-            *(int *)((vars->unk_2A4) + 0x98) = 0;
-            *(u16 *)((vars->entries) + 0x34) |= 0x41;
-            *(u16 *)((vars->entries) + 0x34) &= ~0x1000;
-            *(int *)((vars->entries) + 0x98) = 0;
+            ((Moby *)vars->unk_2A4)->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            ((Moby *)vars->unk_2A4)->flags &= ~MOBY_IS_TARGET;
+            ((Moby *)vars->unk_2A4)->collision = 0;
+            ((Moby *)vars->entries)->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+            ((Moby *)vars->entries)->flags &= ~MOBY_IS_TARGET;
+            ((Moby *)vars->entries)->collision = 0;
         }
         return;
     }
@@ -137,17 +137,17 @@ void robot_update_l02_pal(Moby *self)
     self->flags |= MOBY_IS_TARGET;
     self->collision = self->pclass->collision;
     if (vars->entries != 0 && vars->unk_2A4 != 0) {
-        *(u16 *)((vars->unk_2A4) + 0x34) &= ~0x41;
-        *(u16 *)((vars->unk_2A4) + 0x34) |= 0x1000;
-        *(int *)((vars->unk_2A4) + 0x98) = *(int *)(*(char **)((vars->unk_2A4) + 0x24) + 0x10);
-        *(u16 *)((vars->entries) + 0x34) &= ~0x41;
-        *(u16 *)((vars->entries) + 0x34) |= 0x1000;
-        *(int *)((vars->entries) + 0x98) = *(int *)(*(char **)((vars->entries) + 0x24) + 0x10);
+        ((Moby *)vars->unk_2A4)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)vars->unk_2A4)->flags |= MOBY_IS_TARGET;
+        ((Moby *)vars->unk_2A4)->collision = ((Moby *)vars->unk_2A4)->pclass->collision;
+        ((Moby *)vars->entries)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        ((Moby *)vars->entries)->flags |= MOBY_IS_TARGET;
+        ((Moby *)vars->entries)->collision = ((Moby *)vars->entries)->pclass->collision;
     }
 
     switch (self->behavior) {
     case 0:
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (vars->unk_258 == 1 && vars->unk_294 != 0 && g_current_game_mode != GAME_MODE_CUTSCENE) {
             if (fast_dec_word_timer((char *)vars + 0x2D0) != 0) {
@@ -184,7 +184,7 @@ void robot_update_l02_pal(Moby *self)
         break;
     case 2: {
         Impact *hit;
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         self->collision = 0;
         if (vars->unk_258 == 1 && vars->unk_294 != 0 && vars->unk_2E4 == 0) {
@@ -219,7 +219,7 @@ void robot_update_l02_pal(Moby *self)
         break;
     }
     case 3:
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if ((vars->unk_258 == 1 || vars->unk_25C == 1) && vars->unk_294 != 0
             && g_hero.motion.pos[2] - self->position[2] < 3.25f) {
@@ -238,7 +238,7 @@ void robot_update_l02_pal(Moby *self)
         }
         break;
     case 4:
-        if (flag_set_second_pending(self) != 0)
+        if (moby_enters_behavior(self) != 0)
             moby_set_controller_speed_limits(self, 0.0048f, 0.120000005f, 0.0016755164f, 0.12566373f);
         if ((vars->unk_258 != 1 && vars->unk_25C != 1)
             || vars->unk_238 - self->position[2] >= 3.25f) {
@@ -259,7 +259,7 @@ void robot_update_l02_pal(Moby *self)
             PlayMobySound(0xD, 0, self);
             group_destroy_attached_parts(self, &vars->entries);
             child = vars->child;
-            if (child != 0 && child->oclass == 0xAB7)
+            if (child != 0 && child->oclass == MOBY_CLASS_HIT_BOX)
                 DeleteMoby(child);
             *(VecQuad *)v = 0;
             v[2] = 0.75f;
@@ -403,7 +403,7 @@ void robot_update_l02_pal(Moby *self)
                 anim_start_blended_pal(self, 0xF, 0, 2);
             self->collision = self->pclass->collision;
             child = vars->child;
-            if (child->oclass == 0xAB7)
+            if (child->oclass == MOBY_CLASS_HIT_BOX)
                 DeleteMoby(child);
             vars->unk_30 = 0.5f;
             self->flags |= MOBY_IS_TARGET;

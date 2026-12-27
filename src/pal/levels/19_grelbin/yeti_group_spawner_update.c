@@ -15,7 +15,7 @@ extern u16 *g_moby_group_lists_l19[];
 extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
 extern s32 g_moby_group_count_l19[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
-extern char g_moby_nibble_table[];
+extern char g_moby_kill_counts[];
 extern s32 g_active_yeti_count __attribute__((sda));
 extern s32 g_max_active_yetis __attribute__((sda));
 extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
@@ -36,9 +36,9 @@ void yeti_group_spawner_update_pal(Moby *moby)
         return;
     state = moby->pvars;
     if (*(s32 *)(state + 0x120) == -1 ||
-        (moby->mission != 0xFF &&
+        (moby->mission != MISSION_NONE &&
          (g_level_checkpoint_l19.mobys.gone[(s16)(u16)moby->uid] != 0 ||
-          ((saved_count = *(u8 *)(g_moby_nibble_table + (((s16) (u16)moby->uid >> 1) + (g_current_map_index << 10)))),
+          ((saved_count = *(u8 *)(g_moby_kill_counts + (((s16) (u16)moby->uid >> 1) + (g_current_map_index << 10)))),
            ((u16)moby->uid & 1) ? ((saved_count >> 4) & 7) != 0 : (saved_count & 7) != 0)))) {
         DeleteMoby(moby);
         return;
@@ -111,7 +111,7 @@ void yeti_group_spawner_update_pal(Moby *moby)
                     other_moby->position[2] = coll_probe_ground_height_below(other_moby->position, 0, 1.0f);
                     found = 1;
                     *(s32 *)(other_vars + 0x26C) = 0;
-                    other_moby->flags &= 0xFF7F;
+                    other_moby->flags &= ~MOBY_HIDDEN_BY_SCENE;
                     break;
                 }
             }

@@ -18,7 +18,7 @@
 
 /* snivelak_room_scene_update_pal, the PAL copy of snivelak_room_scene_update: the same C, where the frame numbers
    820, 822 and 870 and the particle lifetimes 20 and 30 go through the 50 Hz scale, the effect
-   call's 0.0610865f becomes 0.0733038f, UpdateEquipmentPieces and part_spawn_masked_debris take their PAL names,
+   call's 0.0610865f becomes 0.0733038f, ship_update_parts and part_spawn_masked_debris take their PAL names,
    and PAL adds the g_current_map_index test. That test takes the first loop to 51 RTL insns; with `id` set
    before the load, 4000 has the lifetime for loop's first pass, so it stays ahead of the giv init
    while 0x33 waits for the second pass. */
@@ -44,7 +44,7 @@ void snivelak_room_scene_update_pal(void)
         Moby *entry = g_scene_playback_state_l16.objects[i];
         if (entry && entry->oclass == 0xe29)
             entry->flags |= 0x800;
-        if (entry->oclass == 0xd54)
+        if (entry->oclass == MOBY_CLASS_PLAYER_SHIP)
             update_equipment_pieces_pal(entry);
         if (entry) {
             int id = 4000;

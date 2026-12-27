@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -169,7 +170,7 @@ int RenderLocalizedUiEntryList(MenuDescriptor *menu) {
                 }
             }
             if (menu->items[selection_index].enabled == 2) {
-                text_id = GetLocalizedString(0x2DC0);
+                text_id = GetLocalizedString(TEXT_QUESTION_MARKS);
             }
             x = half_width - (measure_text_width(text_id, -1, glyphs) >> 1);
             if (menu->flags & 0x40) {

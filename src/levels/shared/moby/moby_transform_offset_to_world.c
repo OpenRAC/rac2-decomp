@@ -221,7 +221,7 @@ void UpdateMobyLinks(void)
                 continue;
             hit = g_moby_link_line_hit.moby;
             if (!hit || hit->oclass == moby->oclass || hit == g_hero.moby
-                || !(hit->flags & 0x1000))
+                || !(hit->flags & MOBY_IS_TARGET))
                 continue;
             if (fast_vec_dist(hit->position, moby->position) < fast_vec_dist(hit->position, other->position))
                 other = moby;

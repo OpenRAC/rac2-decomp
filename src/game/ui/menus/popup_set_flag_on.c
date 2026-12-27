@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -21,10 +22,10 @@ void popup_set_row(UiPopup *popup, s32 row) { popup->row = row; }
 /* Sets the pop-up's three texts and resets its scale, then clears its flag. */
 void popup_init_texts_hidden(UiPopup *popup)
 {
-    int first = GetLocalizedString(11678);
-    int second = GetLocalizedString(11676);
+    int first = GetLocalizedString(TEXT_SAVE_GAME);
+    int second = GetLocalizedString(TEXT_SELECT_FILE);
 
-    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(11599));
+    prompt_bar_set_texts(&popup->prompts, first, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_spacing(&popup->prompts, 0.0f);
     popup->unk_2FC = 0;
 }
@@ -38,9 +39,9 @@ void popup_init_texts_shown(UiPopup *popup)
     void *thirdText;
     UiPromptBar *box = &popup->prompts;
 
-    firstText = GetLocalizedString(11677);
-    secondText = GetLocalizedString(11676);
-    thirdText = GetLocalizedString(11599);
+    firstText = GetLocalizedString(TEXT_LOAD_GAME);
+    secondText = GetLocalizedString(TEXT_SELECT_FILE);
+    thirdText = GetLocalizedString(TEXT_EXIT);
 
     prompt_bar_set_texts(box, firstText, secondText, thirdText);
     prompt_bar_set_spacing(box, 0.0f);

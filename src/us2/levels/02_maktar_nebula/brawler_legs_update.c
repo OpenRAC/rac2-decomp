@@ -15,7 +15,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 typedef struct Actor Actor;
 typedef struct {
     u8 pad000[0x30];
@@ -78,7 +78,7 @@ struct Actor {
 };
 extern CameraSystem g_camera_l02;
 extern int g_scene_trigger_flag_l02;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern Actor *g_moby_pool_start_l02;
 extern float g_brawler_target_position[4] __attribute__((sda));
 extern float g_brawler_home_position[4] __attribute__((sda));
@@ -135,7 +135,7 @@ void brawler_legs_update_us2(Actor *self)
         break;
     case 2:
         state->forced = 0;
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->phase = 0;
             self->state_time = 0;
             anim_start_blended(self, 0, 0, 3);
@@ -209,7 +209,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->phase = 0;
             qcopy(state->home, g_brawler_home_position);
             if (self->anim != 1) {
@@ -265,7 +265,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 4:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->anim) {
                 anim_start_blended(self, 0, 0, 10);
             }
@@ -279,7 +279,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 5:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->anim != 1) {
                 anim_start_blended(self, 1, 0, 15);
             }
@@ -331,7 +331,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 6:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->previous_anim == 7) {
                 self->phase = 1;
                 if (PROXY->anim != 10) {
@@ -397,7 +397,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 7:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (PROXY->anim != 7) {
                 anim_start_blended(PROXY, 7, 0, 15);
             }
@@ -408,7 +408,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 8:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->anim != 8) {
                 anim_start_blended(self, 8, 0, 20);
             }
@@ -421,7 +421,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 9:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (PROXY->anim != 12) {
                 anim_start_blended(PROXY, 12, 0, 15);
             }
@@ -437,7 +437,7 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 10:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             sound = state->sound;
             if (sound != -1) {
                 slot = VOICE_ROW(sound);
@@ -478,9 +478,9 @@ void brawler_legs_update_us2(Actor *self)
         }
         break;
     case 11:
-        if (flag_set_first_pending(self)) {
-            if (!state->forced && !g_item_enabled_flags[ITEM_GRAVITY_BOOTS]) {
-                g_item_enabled_flags[ITEM_GRAVITY_BOOTS] = 1;
+        if (moby_enters_state(self)) {
+            if (!state->forced && !g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT]) {
+                g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_us2(0x1233, -1);
                 g_scene_trigger_flag_l02 = 1;

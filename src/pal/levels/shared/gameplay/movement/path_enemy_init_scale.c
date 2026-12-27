@@ -24,7 +24,7 @@ void path_enemy_init_scale_pal(Moby *moby) {
         state->last_position[3] = moby->rot[2];
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, PATH_ENEMY_IS_GONE, 0);
         if (moby->next_seq != 0) {
             anim_start_blended_pal(moby, 0, 0, 0);
         }

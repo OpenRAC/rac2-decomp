@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/gs.h"
 #include "moby_classes.h"
 #include "structs/gs_packet.h"
@@ -146,14 +147,14 @@ void UpdateMuseumExplosionTester(Moby *moby) {
         break;
     case 1:
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
-            ForceClaimNotice(1, 0x27E6, 1);
+            ForceClaimNotice(1, TEXT_MAKE_YOUR_OWN_EFFECT, 1);
             buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
             buttons &= 3;
             if (buttons == 3) moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             *(char **)(&vars->child_2C) = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_04, g_str_tweak_toggle_label, 1, 0, 1);
             MuseumTweakMenuAddItem(*(void **)(&vars->child_2C), &vars->unk_0C, g_str_tweak_value_label_a, 0, 0, 50);
@@ -194,7 +195,7 @@ void museum_effect_object_spawn(Moby *moby) {
     if (spawned == 0) return;
     moby_init_child_from_parent(spawned, moby);
     euler_rotation_basis(spawned->rot_rows, spawned->rot);
-    spawned->flags |= 0x100;
+    spawned->flags |= MOBY_OWN_MATRIX;
     vars->holder = spawned;
 }
 
@@ -214,12 +215,12 @@ void UpdateMuseumParticleTester(Moby *moby) {
         break;
     case 1:
         if (vars->cuboid_index != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
-            ForceClaimNotice(1, 0x27E6, 1);
+            ForceClaimNotice(1, TEXT_MAKE_YOUR_OWN_EFFECT, 1);
             if ((((PadDwords *)&g_pad_state)->held_pressed.l & (PAD_L2 | PAD_R2)) == 3) moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, &vars->velocity_x, g_str_effect_pos_x, 1, -1000, 1000);
             MuseumTweakMenuAddItem(vars->child, &vars->velocity_y, g_str_effect_pos_y, 1, -1000, 1000);

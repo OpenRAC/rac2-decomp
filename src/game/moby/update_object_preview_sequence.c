@@ -74,7 +74,7 @@ void UpdateObjectPreviewSequence(void)
             tangent = sine / FastCos(angle);
             g_fov_tangent = tangent;
             UpdateViewContext();
-            object->flags &= ~0x41;
+            object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         } else {
             gfx_register_final_draw_callback(shop_draw_preview_fade_overlay, 0);
         }
@@ -139,7 +139,7 @@ void UpdateObjectPreviewSequence(void)
             shop_setup_preview_object();
             g_object_preview_state.object = 0;
             menu_advance_chain_entry(g_object_preview_state.item);
-            help_show_message_for_id(g_object_preview_state.item);
+            item_show_message(g_object_preview_state.item);
             if (g_object_preview_state.spin)
                 moby_handle_request_slot_state(g_object_preview_state.item);
             g_object_preview_state.state = 7;

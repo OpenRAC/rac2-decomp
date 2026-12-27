@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/checkpoint.h"
 #include "pvars/linked3840.h"
 #include "structs/voice.h"
@@ -10,12 +11,12 @@
 
 extern CheckpointState g_level_checkpoint_l12;
 
-extern s32 flag_is_third_pending_set(void);
+extern s32 moby_is_switched_on(void);
 extern void set_moby_color(void *, s32, s32, s32);
 extern void coll_push_out_of_rectangle(void *, void *);
 extern void offset_moby_class_point_pairs(void *, s32, s32);
 
-extern char g_moby_nibble_table[];
+extern char g_moby_kill_counts[];
 extern u8 g_level_event_flag_b[];
 
 extern s32 g_current_map_index MACRO_ADDR;
@@ -26,7 +27,7 @@ extern s32 g_level_frame_count_l12 MACRO_ADDR;
 
 /* Each object has a three-bit counter in one half of a packed byte. */
 #define OBJECT_COUNTERS(o) \
-    ((u8 *)g_moby_nibble_table)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (g_current_map_index << 10)]
+    ((u8 *)D_0019B4A8)[((s16)*(u16 *)((o) + 0xB2) >> 1) + (g_current_map_index << 10)]
 #define INCREMENT_OBJECT_COUNTER(o) { \
     if (*(u16 *)((o) + 0xB2) & 1) { \
         if (((OBJECT_COUNTERS(o) >> 4) & 7) != 7) OBJECT_COUNTERS(o) += 16; \
@@ -43,10 +44,10 @@ void UpdateLinkedMobyFade(Moby *object) {
     u16 index;
     s32 bits;
 
-    if (flag_is_third_pending_set()) goto kill;
+    if (moby_is_switched_on()) goto kill;
     index = (u16)object->uid;
     if (g_level_checkpoint_l12.mobys.gone[(s16)index]) goto kill;
-    bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
+    bits = (u8)KILL_COUNT_BYTE(index);
     if (index & 1) {
         if ((bits >> 4) & 7) goto kill;
     } else if (bits & 7) {
@@ -95,10 +96,10 @@ dispatch:
 
             if (id != -1) {
                 linked = &g_moby_pool_start_l12[id];
-                if (!linked || linked->state == 0xFE || linked->state == 0xFD)
+                if (!linked || linked->state == MOBY_FREE || linked->state == MOBY_DELETED)
                     goto activate;
                 index = linked->uid;
-                bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
+                bits = (u8)KILL_COUNT_BYTE(index);
                 if (index & 1) {
                     if ((bits >> 4) & 7) goto activate;
                     else goto update;

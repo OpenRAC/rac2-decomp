@@ -16,7 +16,7 @@
 extern Impact g_impact_queue_l23[];
 extern s32 g_hero_contact_push_flag __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
-extern u8 g_contact_hit_flag __attribute__((sda));
+extern u8 g_multiplier_kills __attribute__((sda));
 
 extern void charged_shot_release(u8 *, s32);
 
@@ -53,7 +53,7 @@ s32 hero_apply_contact_push_l23_us2(s32 apply_push) {
         return 0;
     }
     if (e->damage != 0.0f) {
-        g_contact_hit_flag = 0;
+        g_multiplier_kills = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {

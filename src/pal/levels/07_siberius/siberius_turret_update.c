@@ -8,7 +8,7 @@
 typedef float Vector[4];
 extern void fuse_tick_explode_pal(u8 *);
 extern void moby_set_state(u8 *, u8, s32);
-extern s32 flag_set_first_pending(u8 *);
+extern s32 moby_enters_state(u8 *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void swing_update_yaw(s8 *, f32);
 extern int PlayMobySound(int, int, char *);
@@ -36,12 +36,12 @@ void siberius_turret_update_pal(u8 *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
-            ((Moby *)moby)->flags = (((Moby *)moby)->flags & 0xFFBE) | 0x1000;
+        if (moby_enters_state(moby)) {
+            ((Moby *)moby)->flags = (((Moby *)moby)->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             ((Moby *)moby)->collision = (((Moby *)moby)->pclass)->collision;
             if (((Moby *)moby)->next_seq) anim_start_blended_pal(moby, 0, 0, 1);
         }
-        if (((Moby *)moby)->anim_flags & 2) {
+        if (((Moby *)moby)->anim_flags & MOBY_ANIM_ENDED) {
             if (((Moby *)moby)->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 1);
             moby_set_state(moby, 3, -1);
         }

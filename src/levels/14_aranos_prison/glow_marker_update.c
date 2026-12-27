@@ -57,14 +57,14 @@ void glow_marker_update(Moby *object)
             PlayMobySound(2, 0, object);
             g_glow_marker_flag = 1;
             if (state->linked_moby != -1) {
-                moby_set_flag_bit(&g_moby_pool_start_l14[state->linked_moby], 1);
+                moby_switch(&g_moby_pool_start_l14[state->linked_moby], 1);
                 {
                     int child = state->child;
                     unsigned char *base = D_L14_001B259C_1[0];
-                    moby_set_flag_bit(base + (child << 8), 1);
+                    moby_switch(base + (child << 8), 1);
                 }
             }
-            moby_mark_table_entry_flagged(state->group_flag);
+            mission_set_done(state->group_flag);
         }
         object->glow_color = glow | (int)0x80000000;
     } else if (object->state == 2) {

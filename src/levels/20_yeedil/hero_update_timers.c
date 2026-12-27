@@ -18,7 +18,7 @@ extern unsigned char g_hero_timer_records_l20[];
 extern int g_current_game_mode_l20;
 extern float g_black_fade_l20, g_white_fade_l20;
 /* The equipment flag at 0x1A7AFF: a small-data object at a nonzero offset, length 2 for reorg. */
-extern unsigned char g_hero_event_flags[] __attribute__((sda));
+extern unsigned char g_skill_points_from_16[] __attribute__((sda));
 
 /* Modes 1 and 4 have equal arms on purpose: retail keeps them apart until jump2 cross-jumps them.
    Written as `case 1: case 4:`, the dispatch inverts in jump1, cse carries the base into the default
@@ -171,7 +171,7 @@ history_done:
             g_hero.reach_height = 1.25f;
             break;
         default:
-            if (g_hero_event_flags[0x8F]) {
+            if (g_skill_points_from_16[0x88 + ITEM_ARMOR_MAGNETIZER]) {
                 g_hero.reach_distance = 14;
                 g_hero.reach_height = 4.5f;
             }

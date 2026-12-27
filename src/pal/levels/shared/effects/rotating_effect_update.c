@@ -36,24 +36,24 @@ void rotating_effect_update_pal(Moby *m) {
     m->rot[2]=FastAddRotations(m->rot[2],PAL_SPEED(PER_SEC(DEG(180))));
     moby_bob(m,&s->phase,&delta,0.01f,PAL_SPEED(PER_SEC(DEG(360))),s->base_height);
     mode=g_level_frame_count_l04;
-    vec_copy(s->first_child + 0x10, m->position);
-    vec_copy(s->second_child + 0x10, m->position);
-    vec_copy(s->third_child + 0x10, m->position);
-    vec_copy(s->first_child + 0xF0, m->rot);
-    vec_copy(s->second_child + 0xF0, m->rot);
-    vec_copy(s->third_child + 0xF0, m->rot);
+    vec_copy(s->first_child->position, m->position);
+    vec_copy(s->second_child->position, m->position);
+    vec_copy(s->third_child->position, m->position);
+    vec_copy(s->first_child->rot, m->rot);
+    vec_copy(s->second_child->rot, m->rot);
+    vec_copy(s->third_child->rot, m->rot);
     switch((mode%50)/12) {
-    case 0: *(int *)(s->first_child + 0x78)=0x804040FF;*(int *)(s->second_child + 0x78)=0x80000040;*(int *)(s->third_child + 0x78)=0x80000040;break;
-    case 1: *(int *)(s->first_child + 0x78)=0x80000040;*(int *)(s->second_child + 0x78)=0x804040FF;*(int *)(s->third_child + 0x78)=0x80000040;break;
-    case 2: *(int *)(s->first_child + 0x78)=0x80000040;*(int *)(s->second_child + 0x78)=0x80000040;*(int *)(s->third_child + 0x78)=0x804040FF;break;
-    case 3: *(int *)(s->first_child + 0x78)=0x80000040;*(int *)(s->second_child + 0x78)=0x80000040;*(int *)(s->third_child + 0x78)=0x80000040;break;
+    case 0: s->first_child->glow_color=0x804040FF;s->second_child->glow_color=0x80000040;s->third_child->glow_color=0x80000040;break;
+    case 1: s->first_child->glow_color=0x80000040;s->second_child->glow_color=0x804040FF;s->third_child->glow_color=0x80000040;break;
+    case 2: s->first_child->glow_color=0x80000040;s->second_child->glow_color=0x80000040;s->third_child->glow_color=0x804040FF;break;
+    case 3: s->first_child->glow_color=0x80000040;s->second_child->glow_color=0x80000040;s->third_child->glow_color=0x80000040;break;
     }
     if(fast_dec_word_timer(s)) {
-        m->flags&=0xFFBE; *(unsigned short *)(s->first_child + 0x34)&=0xFFBE;
-        *(unsigned short *)(s->second_child + 0x34)&=0xFFBE; *(unsigned short *)(s->third_child + 0x34)&=0xFFBE;
+        m->flags&=0xFFBE; s->first_child->flags&=0xFFBE;
+        s->second_child->flags&=0xFFBE; s->third_child->flags&=0xFFBE;
         glow_ring_update_pal(m);
     }else{
-        m->flags|=0x41; *(unsigned short *)(s->first_child + 0x34)|=0x41;
-        *(unsigned short *)(s->second_child + 0x34)|=0x41; *(unsigned short *)(s->third_child + 0x34)|=0x41;
+        m->flags|=0x41; s->first_child->flags|=0x41;
+        s->second_child->flags|=0x41; s->third_child->flags|=0x41;
     }
 }

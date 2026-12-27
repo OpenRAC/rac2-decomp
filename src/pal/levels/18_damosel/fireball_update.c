@@ -70,7 +70,7 @@ void fireball_update_pal(Moby *obj) {
     float fade, radius, minimum;
     switch(mode) {
     case 0: case 1:
-        if(flag_set_first_pending(obj)) PlayMobySound(1,0,obj);
+        if(moby_enters_state(obj)) PlayMobySound(1,0,obj);
         FastVecAdd(delta,obj->position,st->velocity);
         st->velocity[2]-=st->velocity[3];
         if(obj->state==1 && st->velocity[2]<0) moby_set_state(obj,0,-1);
@@ -143,7 +143,7 @@ void fireball_update_pal(Moby *obj) {
         break;
     /* Explodes, then damages whatever is inside a growing radius. */
     case 3:
-        if(flag_set_first_pending(obj)) {
+        if(moby_enters_state(obj)) {
             part_spawn_ring_of_sparks_l18_pal(obj->position,g_fireball_ring_spark_count);
             SpawnExplosionEffects_pal(obj,st->velocity,obj->position,0,0,3,3,5,1,0.2f,9,1,-1,0,1,1,-1,0,0x810001);
             PlayMobySound(0,0,obj);

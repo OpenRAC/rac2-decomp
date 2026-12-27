@@ -20,7 +20,7 @@ typedef struct { MenuSlot *slots; } MenuSlots;
 
 
 extern MenuSlots *g_radial_menu_pages[] __attribute__((sda));
-extern int g_help_entry_state[], g_item_ammo_counts[];
+extern int g_weapon_experience[], g_item_ammo_counts[];
 extern int g_player_stats[] __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
 extern UiState *g_ui[] __attribute__((sda));
@@ -59,7 +59,7 @@ void UpdateItemStatusHud(UiHud *self)
     UiMorph *ammoWidgetA;
     UiMorph *bolt;
     UIWord slotWord;
-    self->other_item_count = save_count_items_above_baseline();
+    self->other_item_count = count_free_platinum_bolts();
     if (g_radial_menu_pages[0]) {
         int i;
         for (i = 0; i < 8; i++) {
@@ -91,7 +91,7 @@ void UpdateItemStatusHud(UiHud *self)
                     if (capacity || enabled) {
                         bar_set_max(widget, capacity);
                         if ((&g_weapon_table[g_item_slot_to_record[g_radial_menu_pages[0]->slots[i].item]])->xp_next > 0)
-                            bar_set_value(widget, g_help_entry_state[g_radial_menu_pages[0]->slots[i].item] >> 5);
+                            bar_set_value(widget, g_weapon_experience[g_radial_menu_pages[0]->slots[i].item] >> 5);
                     }
                 }
             }
@@ -235,7 +235,7 @@ heroFallback:
     if (selected && present) {
         int count;
         if ((&g_weapon_table[g_item_slot_to_record[selected]])->xp_next > 0) {
-            width = (float)(g_help_entry_state[selected] >> 5) / (float)(&g_weapon_table[g_item_slot_to_record[selected]])->xp_next;
+            width = (float)(g_weapon_experience[selected] >> 5) / (float)(&g_weapon_table[g_item_slot_to_record[selected]])->xp_next;
             scale = g_hud_ammo_scale_factor * (0.5f - width * 0.5f);
             width *= 30.0f;
             scale = scale > 1.0f ? scale : 1.0f;

@@ -44,7 +44,7 @@ u8 *flying_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position
         payload->parent = parent;
         payload->radius = radius;
         payload->size = 0.15f;
-        obj->flags |= 0x208;
+        obj->flags |= MOBY_SEE_THROUGH | MOBY_BLENDS_ADD;
         obj->rot[2] = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), DEG(90));
         obj->rot[0] = -fast_arc_tan(vec_length_xy(direction), ((float *)direction)[2]);
         rotationRandom = math_random_angle();

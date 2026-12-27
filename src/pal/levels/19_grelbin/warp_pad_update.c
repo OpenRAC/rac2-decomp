@@ -17,7 +17,7 @@ extern int g_notice_owner_l19 __attribute__((sda));
 extern CameraSystem g_camera_l19;
 extern float g_black_fade_l19;
 extern Cuboid *g_cuboids_l19;
-extern void load_scene_chunk_pal(int, int);
+extern void level_load_chunk_pal(int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 
 /* Warp pad: when the hero stands on it and presses the button, glows, loads the linked scene and moves the hero to the target (PAL: 50 Hz timings). */
@@ -53,7 +53,7 @@ void warp_pad_update_pal(Moby *moby)
             target = &g_cuboids_l19[vars->target_index];
             g_hero.water_surface_z = 0;
             g_hero.sink_surface_z = 0;
-            load_scene_chunk_pal(vars->chunk, vars->chunk_state);
+            level_load_chunk_pal(vars->chunk, vars->chunk_state);
             hero_reset_position_and_direction_pal(target->position, target->rotation, 0, 1);
             g_black_fade_l19 = 1.0f;
             moby_set_state(moby, 3, -1);

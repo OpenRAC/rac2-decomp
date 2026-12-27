@@ -46,7 +46,7 @@ void miniturret_fire_shot_pal(Moby *moby)
                 vars->timer_40 = PAL_FRAMES(g_miniturret_shot_param);
                 vars->unk_44 = 5;
                 if (--vars->shot_delay <= 0)
-                    moby->state = 8;
+                    moby->state = MINITURRET_EXPLODES;
                 weapon_def = ((char *)&g_weapon_table[g_item_slot_to_record[0x29]]);
                 vars->timer_5C = 1.0f / weapon_def->shots_per_second;
             }

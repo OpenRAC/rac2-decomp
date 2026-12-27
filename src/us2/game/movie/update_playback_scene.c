@@ -72,7 +72,7 @@ extern char g_robot_part_ids_c[] __attribute__((sda));
 extern Moby *g_moby_pool_end[] __attribute__((sda));
 extern Moby *g_transition_effect_list;
 extern Cuboid *g_cuboids[] __attribute__((sda));
-extern Moby *g_equipment_pieces[];
+extern Moby *g_ship_parts[];
 extern LevelPath *g_paths[];
 extern float g_black_fade __attribute__((sda));
 extern float g_white_fade __attribute__((sda));
@@ -80,7 +80,7 @@ extern int g_is_pal_video __attribute__((sda));
 extern int g_mode_change_flag __attribute__((sda));
 extern int g_level_is_over __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
-extern unsigned int g_equipment_bits[] __attribute__((sda));
+extern unsigned int g_ship_parts_shown[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
 extern void gfx_register_world_draw_callback(void *,void *);
@@ -90,7 +90,7 @@ extern void part_spawn_object_sparks(void *,float), ship_spawn_exhaust_puffs(voi
 extern int transition_update_scene_us2(void);
 
 extern void ref_US2_002EA0C0_00(void);
-extern void ref_US2_002EA0C0_01(void *), UpdateEquipmentPieces_us2(void *);
+extern void ref_US2_002EA0C0_01(void *), ship_update_parts_us2(void *);
 
 /* Runs one frame of a story cutscene: moves the camera and every actor along their paths, handles skipping and fades, and ends the scene (USA v2.00). */
 int UpdatePlaybackScene_us2(void)
@@ -183,7 +183,7 @@ int UpdatePlaybackScene_us2(void)
             state->object->flags&=0xFFFE;
             {
                 int resetIndex;
-                for (resetIndex=0;g_equipment_pieces[resetIndex];resetIndex++) if (g_equipment_pieces[resetIndex]->metal_dist) g_equipment_pieces[resetIndex]->metal_dist=8;
+                for (resetIndex=0;g_ship_parts[resetIndex];resetIndex++) if (g_ship_parts[resetIndex]->metal_dist) g_ship_parts[resetIndex]->metal_dist=8;
             }
             {
                 char *scan_moby;
@@ -261,18 +261,18 @@ int UpdatePlaybackScene_us2(void)
                 if (object->shadow_range) moby_run_ground_check(object);
                 if (object->oclass==MOBY_CLASS_CLANK_2) ref_US2_002EA0C0_01(object);
                 if (object->oclass==MOBY_CLASS_RATCHET) stub_empty_16(object,0);
-                if (object->oclass==0xD54 /* moby class 3412 */) {
+                if (object->oclass==MOBY_CLASS_PLAYER_SHIP) {
                     Moby *cast_moby;
                     int j, cast;
                     object->metal_dist=4;
-                    UpdateEquipmentPieces_us2(object);
-                    if (!g_transition_effect_list || g_transition_effect_list->oclass==0xD54 /* moby class 3412 */) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
+                    ship_update_parts_us2(object);
+                    if (!g_transition_effect_list || g_transition_effect_list->oclass==MOBY_CLASS_PLAYER_SHIP) gfx_register_overlay_draw_callback(render_environment_mapped_object,object);
                     gfx_register_world_draw_callback(gfx_draw_ground_shadow,object);
                     cast_moby=0;
-                    j=*(short *)((u8 *)g_robot_part_ids_c + (((g_equipment_bits[0]>>3)&2)));
-                    for(cast=0;g_equipment_pieces[cast];cast++) {
-                        if(g_equipment_pieces[cast]->metal_dist>=5) g_equipment_pieces[cast]->metal_dist=4;
-                        if(j==g_equipment_pieces[cast]->oclass) {cast_moby=g_equipment_pieces[cast];break;}
+                    j=*(short *)((u8 *)g_robot_part_ids_c + (((g_ship_parts_shown[0]>>3)&2)));
+                    for(cast=0;g_ship_parts[cast];cast++) {
+                        if(g_ship_parts[cast]->metal_dist>=5) g_ship_parts[cast]->metal_dist=4;
+                        if(j==g_ship_parts[cast]->oclass) {cast_moby=g_ship_parts[cast];break;}
                     }
                     if(cast_moby) {
                         if(state->mode==0) {
@@ -495,7 +495,7 @@ int UpdatePlaybackScene_us2(void)
             g_level_is_over=1;
             g_black_fade=1.0f;
         }
-        UpdateEquipmentPieces_us2(state->object);
+        ship_update_parts_us2(state->object);
         gfx_register_overlay_draw_callback(ship_draw_engine_flames,state->object);
         cam_update_state_us2();
         UpdateSoundVoices();

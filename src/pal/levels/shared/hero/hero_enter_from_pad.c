@@ -46,10 +46,10 @@ void hero_enter_from_pad_pal(Moby *moby) {
     qcopy_nc(moby->rot, g_hero.motion.rot);
     if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 0);
     set_hero_animation_pal(0x7B, 0, 0.0f);
-    if (g_cheat_mirrored_hero) moby->flags |= 0x8000;
+    if (g_cheat_mirrored_hero) moby->flags |= MOBY_MIRRORED;
     g_hero.hide_item = 1;
     g_cutscene_active_flag_l01 = 1;
-    moby->state = 2;
+    moby->state = PLATINUM_BOLT_IS_SHOWN;
     vars->glint_delay = 50;
 }
 
@@ -69,7 +69,7 @@ void gold_bolt_update_pal(Moby *moby)
 
     moby->scale = ((MobyClass *)moby->pclass)->scale * g_collectible_height_scale;
 
-    if (moby->state == 1) {
+    if (moby->state == PLATINUM_BOLT_WAITS) {
         bob = FastSin(moby->rot[3]);
         moby->position[2] = vars->base_position[2] + g_bob_base_height + g_bob_amplitude * bob;
         moby->rot[0] = FastAddRotations(moby->rot[0], vars->spin_z);

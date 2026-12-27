@@ -20,13 +20,13 @@ void fighter_choose_action(Moby *object)
     Vec4 copy, probe;
 
     if (target == 0) {
-        moby_set_state(object, 4, 2);
+        moby_set_state(object, JOBA_FIGHTER_WALKS_ABOUT, JOBA_FIGHTER_WAITS);
         return;
     }
 
     distance = vec_distance_xy(object->position, target + 0x10);
     if (distance < g_fighter_close_distance) {
-        moby_set_state(object, 7, 3);
+        moby_set_state(object, JOBA_FIGHTER_RUNS, JOBA_FIGHTER_FIGHTS);
     } else {
         probe.q = 0;
         probe.f[0] = object->position[0];
@@ -35,11 +35,11 @@ void fighter_choose_action(Moby *object)
         probe.f[3] = 0.5f;
         copy.q = (VecQuad)probe.q;
         if (fast_bsphere_check(&copy, 128.0f) <= 0) {
-            moby_set_state(object, 7, 3);
+            moby_set_state(object, JOBA_FIGHTER_RUNS, JOBA_FIGHTER_FIGHTS);
         } else if (distance > g_fighter_retreat_distance || math_random_int_below(g_fighter_retreat_chance) == 0) {
-            moby_set_state(object, 9, 3);
+            moby_set_state(object, JOBA_FIGHTER_CHARGES, JOBA_FIGHTER_FIGHTS);
         } else {
-            moby_set_state(object, 7, 3);
+            moby_set_state(object, JOBA_FIGHTER_RUNS, JOBA_FIGHTER_FIGHTS);
         }
     }
 }

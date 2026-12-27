@@ -48,7 +48,7 @@ extern LoaderArchives g_loader_archives MACRO_ADDR;
 extern int g_current_map_index;
 extern int g_vram_clut_third;
 extern int g_vram_pixel_base;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern unsigned char g_mission_flags_l00[] MACRO_ADDR;
 extern unsigned long long g_mirror_gs_regs_l00[3];
 extern unsigned long long g_gif_packet_template_second[3];
@@ -73,8 +73,8 @@ extern int g_class_cache_sizes_l00[];
 extern short g_moby_class_ids_l00[];
 extern MobyClass *g_moby_classes_l00[];
 extern unsigned char g_moby_class_slots_l00[];
-extern short g_current_texture_pack;
-extern int g_iop_block_table;
+extern short g_armor;
+extern int g_loaded_armor;
 extern int g_current_weapon_channel;
 extern int g_gfx_hero_slot;
 extern int g_tie_class_table[];
@@ -137,7 +137,7 @@ int LoadLevelArchiveResources_pal(int load, int resume)
         table_reset_entries();
         g_level_chunks_l00.current = 0;
         FastMemCopy(index, (char *)(archive->index.offset + (int)archive), archive->index.size);
-        mem_copy_aligned(g_mission_flags_l00, g_moby_group_flags + g_current_map_index * 16, 16);
+        mem_copy_aligned(g_mission_flags_l00, g_saved_mission_flags + g_current_map_index * 16, 16);
         UploadTextureImages((char *)(archive->pictures.offset + (int)archive), index->image_count, index->palette_count, LIST(images));
         FlushCache(0);
         decompressed_size = fast_decompress_pal((char *)(archive->data.offset + (int)archive), base);
@@ -225,9 +225,9 @@ int LoadLevelArchiveResources_pal(int load, int resume)
             g_load_slots.h[0x12 / 2] = count;
             g_moby_class_count_l00 = count + 1;
         }
-        if (g_iop_block_table != g_current_texture_pack) {
-            tex_build_draw_packets(g_current_texture_pack);
-            g_iop_block_table = g_current_texture_pack;
+        if (g_loaded_armor != g_armor) {
+            tex_build_draw_packets(g_armor);
+            g_loaded_armor = g_armor;
         }
         load_copy_header_relocate_pointers(g_moby_classes_l00[0], g_level_memory_l00.armor_class);
         g_class_cache_sizes_l00[0] = 0xFFFC0000;
@@ -375,7 +375,7 @@ int LoadLevelArchiveResources_pal(int load, int resume)
     else
         mem_clear_work_areas();
     g_scene_trigger.unk_008 = 0;
-    if (g_player_stats.enabled != 0) {
+    if (g_player_stats.challenge_mode_count != 0) {
         int m;
         for (m = g_moby_pool_start_l00; m != g_moby_pool_end_l00[0]; m += 0x100)
             moby_scale_by_difficulty(m);

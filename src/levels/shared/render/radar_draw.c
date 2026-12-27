@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/vector.h"
@@ -23,43 +24,8 @@ extern u16 *g_moby_group_lists_l08[];
 extern CameraSystem g_camera_l08;
 
 extern int g_hud_mode_l08;
-/* Scales a vertical HUD coordinate for the display and returns it truncated to an integer. The
-   tests on the layout mode and the handle have no effect on the result. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l08;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-
-/* Scales a HUD coordinate for the display and returns it truncated to an integer. The tests
-   after the conversion have no effect on the result. */
-static __inline__ int hud_coord(float value, float scale, float half)
-{
-    int mode = g_hud_mode_l08;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    int copy;
-
-    if (mode == 1)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l08, g_hud_mode_l08)
+HUD_LABEL_Y(g_hud_scale_l08, g_hud_mode_l08)
 
 /* Draws the radar on screen: three text labels, a centre marker, and a fading dot for every
    nearby object, placed by its direction and distance from the hero's vehicle. */
@@ -81,11 +47,11 @@ void radar_draw(Moby *vehicle)
     label1 = image_table_find(g_ui_l08 + 0x8710, 0xBA);
     label2 = image_table_find(g_ui_l08 + 0x8710, 0xBB);
     label3 = image_table_find(g_ui_l08 + 0x8710, 0xBC);
-    gfx_draw_scaled_object_two_axes(label1, 0x60442D00, g_radar_origin_x + 4.0f, (f32)label_y(label1, g_radar_origin_y + 4.0f, g_hud_scale_l08, 0.5f, 1), 0.8f, -0.8f, 0.0f);
+    gfx_draw_scaled_object_two_axes(label1, 0x60442D00, g_radar_origin_x + 4.0f, (f32)hud_label_y(label1, g_radar_origin_y + 4.0f), 0.8f, -0.8f, 0.0f);
     half = 0.5f;
-    gfx_draw_scaled_object_two_axes(label2, 0x60241700, g_radar_origin_x + 4.0f, (f32)label_y(label1, g_radar_origin_y + 4.0f, g_hud_scale_l08, 0.5f, 1), 0.8f, -0.8f, 0.0f);
-    gfx_draw_scaled_object_two_axes(label3, 0x55F0C070, g_radar_origin_x + 4.0f, (f32)label_y(label3, g_radar_origin_y + 4.0f, g_hud_scale_l08, half, 1), 0.8f, -0.8f, 0.0f);
-    dot_y = (f32)label_y(vehicle, g_radar_origin_y, g_hud_scale_l08, 0.5f, 1);
+    gfx_draw_scaled_object_two_axes(label2, 0x60241700, g_radar_origin_x + 4.0f, (f32)hud_scale_y(g_radar_origin_y + 4.0f), 0.8f, -0.8f, 0.0f);
+    gfx_draw_scaled_object_two_axes(label3, 0x55F0C070, g_radar_origin_x + 4.0f, (f32)hud_scale_y(g_radar_origin_y + 4.0f), 0.8f, -0.8f, 0.0f);
+    dot_y = (f32)hud_scale_y(g_radar_origin_y);
     texture = GetEffectTextureDescriptor(g_radar_dot_texture_id);
     AppendSubpixelTexturedScreenQuad(g_radar_origin_x, dot_y, g_radar_dot_base_size, g_radar_quad_height,
                      0, 0, g_radar_quad_u, g_radar_quad_v, 0x80808080UL, texture);
@@ -115,7 +81,7 @@ void radar_draw(Moby *vehicle)
             if (dot_size > g_radar_dot_base_size + g_radar_dot_base_size) dot_size = g_radar_dot_base_size + g_radar_dot_base_size;
             else if (dot_size < 0.0f) dot_size = 0.0f;
             dot_x = offset.f[0] + g_radar_origin_x;
-            dot_y = (f32)hud_coord(g_radar_origin_y - offset.f[1], g_hud_scale_l08, 0.5f);
+            dot_y = (f32)hud_scale_y(g_radar_origin_y - offset.f[1]);
             dot_color = (s32)(g_radar_dot_color | ((u32)dot_alpha << 24));
             texture = GetEffectTextureDescriptor(g_radar_dot_texture_id);
             AppendSubpixelTexturedScreenQuad(dot_x, dot_y, dot_size, dot_size, 0, 0, g_radar_quad_u, g_radar_quad_v, dot_color, texture);

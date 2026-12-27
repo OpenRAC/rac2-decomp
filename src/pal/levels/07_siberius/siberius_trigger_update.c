@@ -16,7 +16,7 @@ extern u8 g_trigger_explode_part_bytes_a[16] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_b[8] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_c[8] __attribute__((sda));
 extern s32 g_trigger_explode_sound_slot __attribute__((sda));
-extern u8 g_hero_event_flags __attribute__((nosda));
+extern u8 g_skill_points_from_16 __attribute__((nosda));
 extern u8 D_001A7A70_read[] __asm__("D_001A7A70") __attribute__((sda));
 extern s32 g_scene_trigger_flag_l07[] __attribute__((sda));
 extern f32 g_spark_burst_saved_value __attribute__((sda));
@@ -59,7 +59,7 @@ void siberius_trigger_update_pal(Moby *moby)
         part_spawn_spark_burst_l07_pal(moby);
         vars->timer = 400;
         if (!D_001A7A70_read[0]) {
-            g_hero_event_flags = 1;
+            g_skill_points_from_16 = 1;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_pal(0x1233, -1);
             g_scene_trigger_flag_l07[0] = 1;

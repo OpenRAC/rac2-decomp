@@ -58,7 +58,7 @@ void three_part_turret_init_update_pal(Moby *moby)
     int hit_result;
     u16 *member;
     Moby *other;
-    char *other_vars;
+    OtherVars *other_vars;
     if ((unsigned char)moby->state == 0) {
         vars->unk_018 = ((char *)&vars->unk_110);
         vars->sound = 1;
@@ -179,14 +179,14 @@ void three_part_turret_init_update_pal(Moby *moby)
                 other = &g_moby_pool_start[*member & 0x7FFF];
                 if (other->oclass == OTHER_CLASS) {
                     other_vars = other->pvars;
-                    if (((OtherVars *)other_vars)->may_attack == 0) {
-                        ((OtherVars *)other_vars)->may_attack = 1;
+                    if (other_vars->may_attack == 0) {
+                        other_vars->may_attack = 1;
                         break;
                     }
                 } else if (other->oclass == TURRET_CLASS) {
                     other_vars = other->pvars;
-                    if (*(int *)(other_vars + 0x264) == 0) {
-                        *(int *)(other_vars + 0x264) = 1;
+                    if (*(int *)(((char *)other_vars) + 0x264) == 0) {
+                        *(int *)(((char *)other_vars) + 0x264) = 1;
                         goto group_done_0;
                     }
                 }
@@ -206,14 +206,14 @@ void three_part_turret_init_update_pal(Moby *moby)
                 other = &g_moby_pool_start[*member & 0x7FFF];
                 if (other->oclass == OTHER_CLASS) {
                     other_vars = other->pvars;
-                    if (((OtherVars *)other_vars)->may_attack == 0) {
-                        ((OtherVars *)other_vars)->may_attack = 1;
+                    if (other_vars->may_attack == 0) {
+                        other_vars->may_attack = 1;
                         break;
                     }
                 } else if (other->oclass == TURRET_CLASS) {
                     other_vars = other->pvars;
-                    if (*(int *)(other_vars + 0x264) == 0) {
-                        *(int *)(other_vars + 0x264) = 1;
+                    if (*(int *)(((char *)other_vars) + 0x264) == 0) {
+                        *(int *)(((char *)other_vars) + 0x264) = 1;
                         goto group_done_1;
                     }
                 }

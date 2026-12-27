@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -26,7 +27,7 @@ extern MobyStates g_level_state_mobys_l06;
 extern int PadPressedWithin(u32 mask, int, void *out);
 extern void divide_vector_xyz(void *, void *, float);
 extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
-extern char g_moby_nibble_table[], g_moby_group_flags[];
+extern char g_moby_kill_counts[], g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_cheat_mirrored_hero;
 extern Cuboid *g_cuboids_l06 MACRO_ADDR, *g_target_list_l06[];
@@ -63,8 +64,8 @@ void UpdateBoltCrank(Moby *obj)
     case 1:
         id=(u16)obj->uid;
         if (g_level_checkpoint_l06.mobys.gone[(short)id]) goto used;
-        packed=*(unsigned char *)((u8 *)g_moby_nibble_table + (((short)id>>1)+(g_current_map_index<<10)));
-        if ((id&1) ? ((packed>>4)&7) : (packed&7)) {
+        packed=*(unsigned char *)((u8 *)g_moby_kill_counts + (((short)id>>1)+(g_current_map_index<<10)));
+        if KILL_COUNT_IN(packed, id) {
 used:
             obj->state=5; obj->position[2]-=0.5f; ctx->progress=1.0f; break;
         }
@@ -94,8 +95,8 @@ used:
             obj->position[2]+=PER_SEC_SQ(30);
             if(obj->position[2]>=ctx->start_z) obj->position[2]=ctx->start_z;
         } else if(ctx->is_done) {
-            if(ctx->checkpoint_cuboid!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
-                save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); moby_mark_table_entry_flagged(obj->mission);
+            if(ctx->checkpoint_cuboid!=-1 && !(*(unsigned char *)((u8 *)g_saved_mission_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
+                save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); mission_set_done(obj->mission);
                 if(ctx->checkpoint_cuboid!=-1) level_capture_checkpoint_state(g_cuboids_l06[ctx->checkpoint_cuboid].position,g_cuboids_l06[ctx->checkpoint_cuboid].rotation);
             }
             obj->position[2]-=PER_SEC_SQ(30);
@@ -113,15 +114,15 @@ used:
                 save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); obj->state=4;
                 id=(u16)obj->uid;
                 if(id&1) {
-                    save=(unsigned char *)g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));
+                    save=&KILL_COUNT_BYTE(id);
                     if(((*save>>4)&7)!=7) *save+=16;
                 } else {
-                    save=(unsigned char *)g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));
+                    save=&KILL_COUNT_BYTE(id);
                     if((*save&7)!=7) ++*save;
                 }
                 PlayMobySound(0,0,obj);
-                if(ctx->checkpoint_cuboid!=-1 && !(*(unsigned char *)((u8 *)g_moby_group_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
-                    save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); moby_mark_table_entry_flagged(obj->mission);
+                if(ctx->checkpoint_cuboid!=-1 && !(*(unsigned char *)((u8 *)g_saved_mission_flags + (obj->mission+(g_current_map_index_gp<<4)))&0x80)) {
+                    save_moby_bytes(ctx,4,obj,2,&g_level_state_mobys_l06); mission_set_done(obj->mission);
                     if(ctx->checkpoint_cuboid!=-1) level_capture_checkpoint_state(g_region_table_sda+(ctx->checkpoint_cuboid<<7)+0x30,g_region_table_sda+(ctx->checkpoint_cuboid<<7)+0x70);
                 }
             }

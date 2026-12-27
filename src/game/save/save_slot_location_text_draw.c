@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/menu.h"
 #include "structs/memcard.h"
 #include "game/text.h"
@@ -26,7 +27,7 @@ int save_slot_location_text_draw(int *box)
     SetupGifPaging(0);
     if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && g_menu_system.card_idle_frames >= 11 && g_memcard_state.card[0].type == CARD_TYPE_PS2) {
         if (locationIndex == -1) {
-            text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(0x2F14), -1);
+            text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(TEXT_EMPTY), -1);
         } else {
             extraText = g_menu_text_id_table[locationIndex * 2 + 1];
             lineOffset = 0;

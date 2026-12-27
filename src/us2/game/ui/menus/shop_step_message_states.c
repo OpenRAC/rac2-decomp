@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/memcard.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -36,14 +37,14 @@ void shop_step_message_states_us2(void) {
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[0].rac1_save == 1) {
-                    shop_set_message_text((char *)GetLocalizedString(0x313A));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_BUY_AMMO));
                 } else if (g_memcard_state.card[0].rac1_save >= 3) {
-                    shop_set_message_text((char *)GetLocalizedString(0x3138));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3138));
                 } else {
-                    shop_set_message_text((char *)GetLocalizedString(0x3139));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_USE_TRACTOR));
                 }
             } else {
-                shop_set_message_text((char *)GetLocalizedString(0x3137));
+                shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3137));
             }
             shop_mark_bought_special_items_owned();
             if (g_vendor_menu_state.special_step != 0) {
@@ -66,14 +67,14 @@ void shop_step_message_states_us2(void) {
         if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) {
             if (g_special_items_bought_flags & 0x80) {
                 if (g_memcard_state.card[1].rac1_save == 1) {
-                    shop_set_message_text((char *)GetLocalizedString(0x313A));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_BUY_AMMO));
                 } else if (g_memcard_state.card[1].rac1_save >= 3) {
-                    shop_set_message_text((char *)GetLocalizedString(0x3138));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3138));
                 } else {
-                    shop_set_message_text((char *)GetLocalizedString(0x3139));
+                    shop_set_message_text((char *)GetLocalizedString(TEXT_USE_TRACTOR));
                 }
             } else {
-                shop_set_message_text((char *)GetLocalizedString(0x3137));
+                shop_set_message_text((char *)GetLocalizedString(TEXT_E3_ONLY_3137));
             }
             shop_mark_bought_special_items_owned();
             g_vendor_menu_state.special_step = 6;

@@ -87,7 +87,7 @@ void hero_check_under_falling_object_pal(Moby *self)
                                 snd_resume_music_stream();
                         }
                         if (object->group != MOBY_NO_GROUP)
-                            moby_set_byte_on_group(object->group, object->command);
+                            moby_set_group_command(object->group, object->command);
                     }
                 }
                 vars->has_burst = 0;

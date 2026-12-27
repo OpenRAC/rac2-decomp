@@ -27,7 +27,7 @@ extern int g_requested_game_mode MACRO_ADDR;
 extern float g_black_fade MACRO_ADDR;
 extern void moby_spawn_model_parts(void);
 extern int scene_load_chunk_data(int);
-extern void UpdateEquipmentPieces_us2(void *);
+extern void ship_update_parts_us2(void *);
 
 /* Advances the scripted scene one frame: fades in, lets the player skip once the fade is
    done, pages in the next chunk every 80 or 96 ticks and poses each actor between its two
@@ -60,7 +60,7 @@ int cutscene_update_scripted_actors_us2(void)
     skip = 0;
     done = g_scene_playback_state.frame >= g_scene_playback_state.end;
     if (g_scene_playback_state.frame >= 18 && g_black_fade == 0.0f) {
-        if ((g_player_stats.enabled || g_player_stats.has_double_bolts_2 || g_loader_state_word || g_current_map_index <= 0)
+        if ((g_player_stats.challenge_mode_count || g_player_stats.has_double_bolts || g_loader_state_word || g_current_map_index <= 0)
             && (g_pad_state.pressed & PAD_START))
             skip = 1;
         else if ((((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) == 0x8000000000FULL)
@@ -99,7 +99,7 @@ int cutscene_update_scripted_actors_us2(void)
             type = actor->oclass;
             if (type == 0xD54) {
                 actor->metal_dist = 8;
-                UpdateEquipmentPieces_us2(actor);
+                ship_update_parts_us2(actor);
                 if (!g_transition_effect_list || g_transition_effect_list->oclass == type)
                     gfx_register_overlay_draw_callback(render_environment_mapped_object, actor);
             }

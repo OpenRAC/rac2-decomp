@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -100,16 +101,16 @@ void hint_message_controller_update_pal(Moby *obj) {
             Moby *child = *(Moby **)((u8 *)door->pvars + 0xc);
             if (!g_item_owned_flags[ITEM_GRAVITY_BOOTS]) {
                 door->collision = 0;
-                door->flags |= 0x43;
+                door->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 if (child) {
                     child->collision = 0;
-                    child->flags |= 0x43;
+                    child->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM;
                 }
             } else {
-                door->flags &= 0xffbc;
+                door->flags &= ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM);
                 door->collision = door->pclass->collision;
                 if (child) {
-                    child->flags &= 0xffbc;
+                    child->flags &= ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_ANIM);
                     child->collision = child->pclass->collision;
                 }
             }
@@ -188,7 +189,7 @@ void hint_message_controller_update_pal(Moby *obj) {
     if (level_get_table_entry_short(3) == 2 && level_get_table_entry_short(1) != 2 && !(g_game_flag_table[PROGRESS_LEVEL_HINTS_B] & 2) &&
         IsPointInCuboid(g_hero.motion.pos, hints->missionArea)) {
         g_game_flag_table[PROGRESS_LEVEL_HINTS_B] |= 2;
-        hud_queue_hint_message(0xa3c, 0x93);
+        hud_queue_hint_message(TEXT_MISSION_LIST_HELP, 0x93);
     }
     for (i = 0; i < 11; i++) {
         if (IsPointInCuboid(g_hero.motion.pos, hints->dialogueAreas[i]))

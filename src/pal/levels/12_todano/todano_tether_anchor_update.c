@@ -42,15 +42,15 @@ void todano_tether_anchor_update(Moby *moby) {
             part_spawn_object_following_effect(&vector, moby, 0x20000012, 315000.0f, -1, 0, 0.0f, 12, 0, -1);
             part_spawn_object_following_effect(&vector, moby, 0x20000012, 315000.0f, -1, 1, 0.0f, 12, 0, -1);
         }
-        ((Moby *)moby)->glow_color = color | 0x800C0C00;
-        if (flag_is_third_pending_set(moby)) {
+        moby->glow_color = color | 0x800C0C00;
+        if (moby_is_switched_on(moby)) {
             PlayMobySound(0, 0, moby);
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2: {
         float force, spring;
-        ((Moby *)moby)->glow_color = 0xFF0CFF0C;
+        moby->glow_color = 0xFF0CFF0C;
         force = g_tether_anchor_force * 0.00040000002f;
         spring = anchor->position * 0.00040000002f * g_tether_anchor_spring;
         force += spring;

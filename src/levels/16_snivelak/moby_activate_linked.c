@@ -176,7 +176,7 @@ void trigger_box_update(Moby *moby) {
     if (moby->state == 0) {
         moby->state = 1;
         moby->in_view = 0;
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
     }
     if (moby->state != 1)
         return;

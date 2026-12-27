@@ -14,7 +14,7 @@ extern float g_menu_alpha_scale;
 extern int sprintf(char *, char *, ...);
 extern int g_skill_points_cursor __attribute__((sda));
 extern int g_menu_title_y_c __attribute__((sda));
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern short g_skill_text_entries[][3];
 
 /* Draws the skill points progress menu: five rows around the cursor, the skill point count out of 30 and the description of the selected entry. (PAL) */
@@ -36,7 +36,7 @@ int skill_points_page_draw_pal(void) {
     gfx_disable_screen_flag();
     text_draw_centered_small(0xB9, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(0xC20), -1);
     format_text = GetLocalizedString(0xE54);
-    sprintf(buf, format_text, save_count_nonzero_flags(), 30);
+    sprintf(buf, format_text, count_skill_points(), 30);
     text_draw_small(0x46, 0x175, 0x80F0F0F0ULL, buf, -1);
     gfx_enable_screen_flag();
     text_draw_centered_small(0x1AD, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0xB60), -1);
@@ -51,7 +51,7 @@ int skill_points_page_draw_pal(void) {
         if (entry_index >= 30) entry_index -= 30;
         color = 0x80F0F0F0;
         row_text = GetLocalizedString(g_skill_text_entries[entry_index][0]);
-        if (g_item_enabled_flags[entry_index]) color = 0x7029A1FF;
+        if (g_skill_points[entry_index]) color = 0x7029A1FF;
         color &= 0xFFFFFF;
         if (i == 0 || i == 4) color |= 0x10000000;
         else if (i == 1 || i == 3) color |= VIF_DIRECT(0);

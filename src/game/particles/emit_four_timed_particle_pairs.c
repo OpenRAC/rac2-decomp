@@ -80,7 +80,7 @@ int EmitFourTimedParticlePairs(Moby *moby)
             }
 
             mix = math_fabs(0.5f - IntToFloat(255 - TIMER(timer_offset)) * 0.003921569f /* 1/255 */);
-            if (vars->uses_second_colors) {
+            if (vars->is_purple) {
                 color = FastTweenColor(g_spark_color_b_from, g_spark_color_b_to, mix);
             } else {
                 color = FastTweenColor(g_spark_color_a_from, g_spark_color_a_to, mix);

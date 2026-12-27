@@ -57,7 +57,7 @@ void gorn_ships_reset_pal(Moby *self) {
         *(int *)(state + 0x27C) = 0;
         vec_clear_128(state + 0x400);
         self->alpha = 0x7F;
-        self->flags &= 0xFFF7;
+        self->flags &= ~MOBY_SEE_THROUGH;
         g_moby_pool_start_l15[0][id].state = 1;
         path = (GornPath *)g_paths_l15[*(int *)(state + 0x448)];
         *(int *)(state + 0x44C) = 1;

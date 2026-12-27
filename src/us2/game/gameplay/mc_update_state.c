@@ -1120,7 +1120,7 @@ void mc_update_state_us2(void)
             if (save_verify_block_checksum(g_memcard_checked_block) != 0) {
                 s32 *p = g_memcard_checked_block + 2;
                 if (*p != -1) {
-                    s32 flags = *(s32 *)((u8 *)&g_player_stats + 0x20);
+                    s32 flags = g_player_stats.special_items_bought;
                     do {
                         if (p[0] == 0xA) {
                             u8 *b = (u8 *)(p + 2);
@@ -1150,7 +1150,7 @@ void mc_update_state_us2(void)
                         }
                         p = (s32 *)((u8 *)p + (((p[1] + 3) / 4) * 4 + 8));
                     } while (*p != -1);
-                    *(s32 *)((u8 *)&g_player_stats + 0x20) = flags;
+                    g_player_stats.special_items_bought = flags;
                 }
             }
             g_memcard_state.sub++;

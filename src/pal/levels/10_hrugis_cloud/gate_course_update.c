@@ -52,7 +52,7 @@ extern LevelPath *g_paths_l10[];
 extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern CameraSystem g_camera_l10;
 extern int g_current_map_index;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern void cloud_destroy_leftover_objects(void);
 extern void space_spawn_enemy_group_pal(void *, int);
 extern void hrugis_finish_mission_reward_pal(void *, int), hrugis_reset_mission_state(void *);
@@ -96,7 +96,7 @@ void gate_course_update_pal(GateObject *controller)
         g_space_mission_state_l10.race_path = *(int *)(st + 0x20);
         space_set_no_enemies(0);
         list = space_get_enemy_kinds();
-        count = level_get_saved_value();
+        count = cam_is_look_skipped();
         for (i = 0; i < count; i++) {
             if (list[i]->classId == MOBY_CLASS_FOLLOW_POINT_ROUTE)
                 space_spawn_enemy_group_pal(list[i], 1);
@@ -104,7 +104,7 @@ void gate_course_update_pal(GateObject *controller)
         path = (GatePath *)g_paths_l10[*(int *)(st + 0x20)];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].v.w != -1) {
-                gate = CreateMoby(0x114a);
+                gate = CreateMoby(MOBY_CLASS_COURSE_GATE);
                 gate->opacity = 255;
                 gate->drawFlags = 0x1ff;
                 gate->flags |= 0x100;
@@ -190,7 +190,7 @@ void gate_course_update_pal(GateObject *controller)
         g_gate_second = 0;
         while (!g_gate_second && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].v.w != -1) {
-                gate = CreateMoby(0x114a);
+                gate = CreateMoby(MOBY_CLASS_COURSE_GATE);
                 gate->opacity = 255;
                 gate->drawFlags = 0x1ff;
                 gate->flags |= 0x100;
@@ -230,7 +230,7 @@ void gate_course_update_pal(GateObject *controller)
     if (g_gate_second) {
         effect_set_enabled(g_gate_second, 1);
         effect_set_color(g_gate_second, 0x40808000);
-    } else if (!g_gate_frame_counter && !g_gate_pending_moby && !g_level_progress_flags[g_current_map_index * 4]) {
+    } else if (!g_gate_frame_counter && !g_gate_pending_moby && !g_platinum_bolts[g_current_map_index * 4]) {
         g_gate_pending_moby = pickup_spawn_if_not_taken_pal(&g_gate_first->position, 0, -1, -1);
     }
 }

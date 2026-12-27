@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "pvars/space_pickup_d.h"
 #include "units.h"
 #include "enums/level.h"
@@ -45,7 +46,7 @@ void glow_pickup_collect_slot4_us2(Moby *object)
         }
         if (distance < 0.5f) {
             ship_item_add_ammo(4, 1);
-            resident_msg_box_init_localized(0x1285, 1, -1);
+            resident_msg_box_init_localized(TEXT_GOT_NUKE_AMMO, 1, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);
             return;

@@ -1,6 +1,7 @@
 /* challenge_controller_update_us2, the USA v2.00 copy of challenge_controller_update: the same C, where the sound id 0x27BD becomes
    0x130F, entering state 9 saves fovScale and sets it to tan(0.56217057f), and leaving state 6 by the button restores it. */
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/cuboid.h"
 #include "globals/view_params.h"
 #include "structs/collision.h"
@@ -38,7 +39,7 @@ typedef struct {
     int linked[2], disabled, restore_mode;
     struct Moby *gates[20];
     char *platforms[20];
-    char *rotators[20];
+    Moby *rotators[20];
     int gate_count, platform_count, rotator_count, completed;
     u8 *decoration;
     int unknown124;
@@ -66,9 +67,9 @@ typedef struct {
     int camera_request;
 } PlayerView;
 
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index;
-extern u8 g_challenge_nearby_flag;
+extern u8 g_has_electrolyzer;
 extern WeaponRow g_weapon_table_l02[];
 extern CheckpointState g_level_checkpoint_l02;
 extern int g_challenge_pad_flags __attribute__((nosda));
@@ -151,13 +152,13 @@ void challenge_controller_update_us2(Moby *object)
                 if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED && state->gate_count < 20) {
                     state->gates[state->gate_count] = actor;
                     *(float *)(actor->pvars + 0x10) = (float)state->delay_frames * 0.016666668f;
-                    actor->flags |= 0x41;
+                    actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     state->gate_count++;
                 }
                 if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED_B && state->platform_count < 20) {
                     state->platforms[state->platform_count] = actor;
                     *(float *)(actor->pvars + 4) = (float)state->delay_frames * 0.016666668f;
-                    actor->flags |= 0x41;
+                    actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     state->platform_count++;
                 }
                 if (actor->oclass == MOBY_CLASS_ROTATING_PIECE && state->rotator_count < 20) {
@@ -180,12 +181,12 @@ void challenge_controller_update_us2(Moby *object)
             STUB_printf(g_str_challenge_debug_c_l02, object->uid);
         id = (u16)object->uid;
         if (g_level_checkpoint_l02.mobys.gone[(short)id] != 0
-            || (status = g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400],
+            || (status = KILL_COUNT_BYTE(id),
                 (id & 1) ? ((status >> 4) & 7) != 0 : (status & 7) != 0)) {
-                moby_set_flag_bit(object, 1);
+                moby_switch(object, 1);
             for (i = 0; i < 2; i++) {
                 if (state->linked[i] != -1)
-                    moby_set_flag_bit(&g_moby_pool_start_l02[state->linked[i]], 1);
+                    moby_switch(&g_moby_pool_start_l02[state->linked[i]], 1);
             }
             moby_set_state(object, 5, -1);
         } else {
@@ -201,7 +202,7 @@ void challenge_controller_update_us2(Moby *object)
         int nearby = moby_is_hero_inside_trigger_boxes(object);
         int mode = g_current_game_mode_l02;
 
-        if (nearby && g_challenge_nearby_flag) {
+        if (nearby && g_has_electrolyzer) {
             ForceClaimNotice(12, 0x130F, 1);
             ids = g_item_slot_to_record;
             slots = (WeaponRow *)&g_weapon_table_l02[0].is_weapon;
@@ -265,7 +266,7 @@ void challenge_controller_update_us2(Moby *object)
         vec_clamp_length(g_hero.motion.platform_delta, PER_SEC(1.5f));
         angle = FastAddRotations(object->rot[2], PI);
         StepAngleTowardTarget(&g_hero.motion.rot[2], 0, angle, PER_SEC(DEG(60)));
-        if (g_hero.anim_flags & 2)
+        if (g_hero.anim_flags & MOBY_ANIM_ENDED)
             set_hero_animation(HERO_ANIM_INFILTRATOR_LOOP, 0, 7.0f);
         position.f[0] = FastCos(object->rot[2]) * 3.0f;
         position.f[1] = FastSin(object->rot[2]) * 3.0f;
@@ -289,7 +290,7 @@ void challenge_controller_update_us2(Moby *object)
         int status;
         ForceClaimNotice(1, 0, 1);
         g_hero.gadget_hold_timer = 3;
-        if (g_hero.anim_flags & 2)
+        if (g_hero.anim_flags & MOBY_ANIM_ENDED)
             set_hero_animation(HERO_ANIM_INFILTRATOR_LOOP, 0, 0.0f);
         moby_transform_joint_to_world(object, 0, &position);
         if (fast_vec_dist(g_camera_l02.pos, &position) <= 0.5f) {
@@ -305,12 +306,12 @@ void challenge_controller_update_us2(Moby *object)
             state->decoration = (u8 *)CreateMoby(0xB12);
             if (state->decoration != 0) {
                 state->decoration[0x30] = 0x80;
-                *(u16 *)(state->decoration + 0x32) = 0x80;
-                *(u16 *)(state->decoration + 0x34) &= 0xFFBE;
+                ((Moby *)state->decoration)->draw_dist = 0x80;
+                ((Moby *)state->decoration)->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
                 decoration = state->decoration;
                 qcopy(decoration + 0x10, record->position);
                 *(float *)(decoration + 0x18) += 15.0f;
-                *(u16 *)(state->decoration + 0x34) &= 0xFF7F;
+                ((Moby *)state->decoration)->flags &= ~MOBY_HIDDEN_BY_SCENE;
             } else {
                 STUB_printf(g_str_challenge_debug_d);
             }
@@ -342,13 +343,13 @@ void challenge_controller_update_us2(Moby *object)
         record = &g_cuboids_l02[state->record];
         if (fast_vec_dist(g_camera_l02.pos, record->position) <= 1.0f) {
             if (g_current_game_mode_l02 == 7) {
-                object->flags &= 0xFF7F;
+                object->flags &= ~MOBY_HIDDEN_BY_SCENE;
                 if (moby_count_group_not_in_state((u8)object->group, -1) >= 2) {
                     list = g_moby_group_lists_l02[(u8)object->group];
                     actors = g_moby_pool_start_l02;
                     do {
                         actor = (char *)&actors->bsphere[((*list & 0x7FFF)) * 64];
-                        actor->flags &= 0xFF7F;
+                        actor->flags &= ~MOBY_HIDDEN_BY_SCENE;
                         if (actor->oclass == MOBY_CLASS_ROTATING_PIECE) {
                             *(u16 *)(*(char **)(actor->pvars + 0x1C) + 0x34) &= 0xFF7F;
                         }
@@ -393,8 +394,8 @@ void challenge_controller_update_us2(Moby *object)
                 }
                 puzzle_reset_linked_part_group(object);
                 for (i1 = 0; i1 < state->rotator_count; i1++) {
-                    *(float *)(state->rotators[i1] + 0xF8) = *(float *)(*(char **)(state->rotators[i1] + 0x68) + 0x10);
-                    euler_rotation_basis(state->rotators[i1] + 0xC0, state->rotators[i1] + 0xF0);
+                    state->rotators[i1]->rot[2] = *(float *)(((char *)state->rotators[i1]->pvars) + 0x10);
+                    euler_rotation_basis(state->rotators[i1]->rot_rows, state->rotators[i1]->rot);
                 }
                 g_fog_near_intensity_l02 = state->saved_brightness;
                 g_fog_far_intensity_l02 = state->saved_alpha;
@@ -467,8 +468,8 @@ void challenge_controller_update_us2(Moby *object)
             }
             puzzle_reset_linked_part_group(object);
             for (m = 0; m < state->rotator_count; m++) {
-                *(float *)(state->rotators[m] + 0xF8) = *(float *)(*(char **)(state->rotators[m] + 0x68) + 0x10);
-                euler_rotation_basis(state->rotators[m] + 0xC0, state->rotators[m] + 0xF0);
+                state->rotators[m]->rot[2] = *(float *)(((char *)state->rotators[m]->pvars) + 0x10);
+                euler_rotation_basis(state->rotators[m]->rot_rows, state->rotators[m]->rot);
             }
             g_fog_near_intensity_l02 = state->saved_brightness;
             g_fog_far_intensity_l02 = state->saved_alpha;
@@ -492,17 +493,17 @@ void challenge_controller_update_us2(Moby *object)
                 break;
             id = (u16)object->uid;
             if (id & 1) {
-                if (((g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] >> 4) & 7) != 7)
-                    g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] += 16;
+                if (((KILL_COUNT_BYTE(id) >> 4) & 7) != 7)
+                    KILL_COUNT_BYTE(id) += 16;
             } else {
-                if ((g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] & 7) != 7)
-                    g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] += 1;
+                if ((KILL_COUNT_BYTE(id) & 7) != 7)
+                    KILL_COUNT_BYTE(id) += 1;
             }
-            moby_mark_table_entry_flagged((u8)object->mission);
-            moby_set_flag_bit(object, 1);
+            mission_set_done((u8)object->mission);
+            moby_switch(object, 1);
             for (j = 0; j < 2; j++) {
                 if (state->linked[j] != -1)
-                    moby_set_flag_bit(&g_moby_pool_start_l02[state->linked[j]], 1);
+                    moby_switch(&g_moby_pool_start_l02[state->linked[j]], 1);
             }
             cam_set_mode_state(3);
             g_hero.pending_item[0] = state->saved_camera;
@@ -524,17 +525,17 @@ void challenge_controller_update_us2(Moby *object)
                 break;
             id = (u16)object->uid;
             if (id & 1) {
-                if (((g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] >> 4) & 7) != 7)
-                    g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] += 16;
+                if (((KILL_COUNT_BYTE(id) >> 4) & 7) != 7)
+                    KILL_COUNT_BYTE(id) += 16;
             } else {
-                if ((g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] & 7) != 7)
-                    g_moby_nibble_table[((short)id >> 1) + g_current_map_index * 0x400] += 1;
+                if ((KILL_COUNT_BYTE(id) & 7) != 7)
+                    KILL_COUNT_BYTE(id) += 1;
             }
-            moby_mark_table_entry_flagged((u8)object->mission);
-            moby_set_flag_bit(object, 1);
+            mission_set_done((u8)object->mission);
+            moby_switch(object, 1);
             for (k = 0; k < 2; k++) {
                 if (state->linked[k] != -1)
-                    moby_set_flag_bit(&g_moby_pool_start_l02[state->linked[k]], 1);
+                    moby_switch(&g_moby_pool_start_l02[state->linked[k]], 1);
             }
             cam_set_mode_state(3);
             g_hero.pending_item[0] = state->saved_camera;
@@ -571,8 +572,8 @@ void challenge_controller_update_us2(Moby *object)
                 }
                 puzzle_reset_linked_part_group(object);
                 for (i = 0; i < state->rotator_count; i++) {
-                    *(float *)(state->rotators[i] + 0xF8) = *(float *)(*(char **)(state->rotators[i] + 0x68) + 0x10);
-                    euler_rotation_basis(state->rotators[i] + 0xC0, state->rotators[i] + 0xF0);
+                    state->rotators[i]->rot[2] = *(float *)(((char *)state->rotators[i]->pvars) + 0x10);
+                    euler_rotation_basis(state->rotators[i]->rot_rows, state->rotators[i]->rot);
                 }
                 g_fog_near_intensity_l02 = state->saved_brightness;
                 g_fog_far_intensity_l02 = state->saved_alpha;
@@ -618,8 +619,8 @@ void challenge_controller_update_us2(Moby *object)
             }
             puzzle_reset_linked_part_group(object);
             for (i = 0; i < state->rotator_count; i++) {
-                *(float *)(state->rotators[i] + 0xF8) = *(float *)(*(char **)(state->rotators[i] + 0x68) + 0x10);
-                euler_rotation_basis(state->rotators[i] + 0xC0, state->rotators[i] + 0xF0);
+                state->rotators[i]->rot[2] = *(float *)(((char *)state->rotators[i]->pvars) + 0x10);
+                euler_rotation_basis(state->rotators[i]->rot_rows, state->rotators[i]->rot);
             }
             g_fog_near_intensity_l02 = state->saved_brightness;
             g_fog_far_intensity_l02 = state->saved_alpha;
@@ -638,20 +639,20 @@ void challenge_controller_update_us2(Moby *object)
         gfx_add_draw_callback_first(menu_draw_challenge_us2, object);
         completed = 0;
         for (i1 = 0; i1 < state->rotator_count; i1++) {
-            vars = *(char **)(state->rotators[i1] + 0x68);
-            angle = FastDiffRots(*(float *)(vars + 0x10), *(float *)(state->rotators[i1] + 0xF8));
+            vars = ((char *)state->rotators[i1]->pvars);
+            angle = FastDiffRots(*(float *)(vars + 0x10), state->rotators[i1]->rot[2]);
             if (math_fabs(angle) >= 0.08f) {
-                *(float *)(state->rotators[i1] + 0xF8) = FastAddRotations(*(float *)(state->rotators[i1] + 0xF8), 0.052359883f);
-                euler_rotation_basis(state->rotators[i1] + 0xC0, state->rotators[i1] + 0xF0);
+                state->rotators[i1]->rot[2] = FastAddRotations(state->rotators[i1]->rot[2], 0.052359883f);
+                euler_rotation_basis(state->rotators[i1]->rot_rows, state->rotators[i1]->rot);
             } else {
                 completed++;
             }
         }
         if (completed == state->rotator_count) {
             for (i2 = 0; i2 < state->rotator_count; i2++) {
-                vars = *(char **)(state->rotators[i2] + 0x68);
-                *(float *)(state->rotators[i2] + 0xF8) = *(float *)(vars + 0x10);
-                euler_rotation_basis(state->rotators[i2] + 0xC0, state->rotators[i2] + 0xF0);
+                vars = ((char *)state->rotators[i2]->pvars);
+                state->rotators[i2]->rot[2] = *(float *)(vars + 0x10);
+                euler_rotation_basis(state->rotators[i2]->rot_rows, state->rotators[i2]->rot);
             }
             moby_set_state(object, 6, -1);
         }

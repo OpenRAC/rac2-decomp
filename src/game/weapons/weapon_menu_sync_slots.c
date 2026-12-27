@@ -24,7 +24,7 @@
  * SOFTWARE.
  */
 
-extern s32 g_weapon_menu_slots[];
+extern s32 g_quick_select_items[];
 extern HudRingSlot **g_radial_menu_pages;
 
 /* Copies the eight weapon slot ids from the menu entries back into the weapon list. */
@@ -36,7 +36,7 @@ void weapon_menu_sync_slots(void) {
     s32 old_value;
 
     offset = 0;
-    slot = g_weapon_menu_slots;
+    slot = g_quick_select_items;
     for (i = 0; i < 8; i++) {
         new_value = ((HudRingSlot *)(offset + (s32)*g_radial_menu_pages))->choice;
         old_value = *slot;

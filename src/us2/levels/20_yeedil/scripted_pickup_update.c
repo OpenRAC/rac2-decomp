@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/checkpoint.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -15,7 +16,7 @@ extern void group_raise_from_saved_heights(void *);
 extern void hero_exit_vehicle_mode_us2(void *);
 extern void group_lower_save_heights(void *);
 extern Moby *g_moby_pool_start_l20;
-extern u8 g_moby_nibble_table[] NOT_SDA;
+extern u8 g_moby_kill_counts[] NOT_SDA;
 extern s32 g_current_map_index[] __attribute__((sda));
 
 /* Updates moby class 1352: a scripted pickup. It waits for a linked moby to reach a state, records it in the save data, plays a sound, and finishes after two seconds (USA v2.00). */
@@ -36,8 +37,8 @@ void scripted_pickup_update_us2(Moby *self) {
             self->state = 3;
             break;
         }
-        bits = g_moby_nibble_table[((s16)uid >> 1) + (g_current_map_index[0] << 10)];
-        if ((uid & 1) ? (bits >> 4) & 7 : bits & 7) {
+        bits = KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
+        if KILL_COUNT_IN(bits, uid) {
             self->state = 3;
             break;
         }
@@ -51,23 +52,23 @@ void scripted_pickup_update_us2(Moby *self) {
         if (g_moby_pool_start_l20[state->target].state == state->expected_state) {
             uid = (u16)self->uid;
         } else {
-            if (!state->unk_15 || !flag_is_third_pending_set(self))
+            if (!state->unk_15 || !moby_is_switched_on(self))
                 break;
             uid = (u16)self->uid;
         }
         if (uid & 1) {
-            u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
+            u8 *entry = &KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
 
             if (((*entry >> 4) & 7) != 7)
                 *entry += 0x10;
         } else {
-            u8 *entry = g_moby_nibble_table + (((s16)uid >> 1) + (g_current_map_index[0] << 10));
+            u8 *entry = &KILL_COUNT_BYTE_ON(g_current_map_index[0], uid);
 
             if ((*entry & 7) != 7)
                 ++*entry;
         }
         if (state->unk_17)
-            moby_mark_table_entry_flagged(self->mission);
+            mission_set_done(self->mission);
         self->state = 2;
         state->frames = 120;
         {

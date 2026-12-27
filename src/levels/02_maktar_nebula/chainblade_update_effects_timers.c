@@ -84,7 +84,7 @@ void chainblade_reset_to_idle(Moby *self) {
     MobyAnimAdvance(self);
     moby_set_state(self, CHAINBLADE_WAITS, 0);
     self->flags =
-        (self->flags & 0xEFFF) | 3;
+        (self->flags & ~MOBY_IS_TARGET) | 3;
     self->collision = 0;
     self->in_view = 0;
 }
@@ -367,7 +367,7 @@ extern void blade_ball_wake(char *, int);
 void chainblade_release_held_actors(Moby *self) {
     float anchor[4];
     SlidingPlatformVars *state = self->pvars;
-    char *actor;
+    Moby *actor;
     int i;
     int count;
 
@@ -407,13 +407,13 @@ void chainblade_release_held_actors(Moby *self) {
         if (actor == 0) {
             continue;
         }
-        *(int *)(actor + 0xF0) = 0;
-        *(int *)(actor + 0xF4) = 0;
-        ((Moby *)actor)->rot[2] =
-            fast_arc_tan(g_hero.motion.pos[0] - ((Moby *)actor)->position[0],
-                          g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
-        *(int *)(actor + 0xFC) = 0;
-        switch (((Moby *)actor)->oclass) {
+        *(int *)(((char *)actor) + 0xF0) = 0;
+        *(int *)(((char *)actor) + 0xF4) = 0;
+        actor->rot[2] =
+            fast_arc_tan(g_hero.motion.pos[0] - actor->position[0],
+                          g_hero.motion.pos[1] - actor->position[1]);
+        *(int *)(((char *)actor) + 0xFC) = 0;
+        switch (actor->oclass) {
         case MOBY_CLASS_MEGACORP_GLADIATOR: /* moby class 2506 */
             armed_enemy_setup(actor, 0);
             break;
@@ -424,7 +424,7 @@ void chainblade_release_held_actors(Moby *self) {
             flamethrower_robot_wake(actor, 0);
             break;
         case MOBY_CLASS_PX6_BLADEBALL: /* PX6 BladeBall */
-            ((Moby *)actor)->position[2] = ((Moby *)actor)->position[2] + 0.5f;
+            actor->position[2] = actor->position[2] + 0.5f;
             blade_ball_wake(actor, FloatToInt((float)count * PER_SEC(10)));
             break;
         }

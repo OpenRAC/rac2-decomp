@@ -47,7 +47,7 @@ void RestoreSavedHeroState(void) {
     g_sound_state.reverb_commands |= (REVERB_NEW_TYPE | REVERB_NEW_DELAY | REVERB_AUTO);
     g_music_state.primary.track = g_level_checkpoint_l00.music_track;
     if (((int *)&g_level_chunks_l00)[0] != g_level_checkpoint_l00.map_mode)
-        load_scene_chunk(g_level_checkpoint_l00.map_mode, g_level_checkpoint_l00.music_track);
+        level_load_chunk(g_level_checkpoint_l00.map_mode, g_level_checkpoint_l00.music_track);
     g_fog_color_red_l00[0] = g_level_checkpoint_l00.fog_color[0];
     g_fog_color_green_l00[0] = g_level_checkpoint_l00.fog_color[1];
     g_fog_color_blue_l00[0] = g_level_checkpoint_l00.fog_color[2];

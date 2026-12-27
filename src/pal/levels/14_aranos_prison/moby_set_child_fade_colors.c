@@ -63,7 +63,7 @@ void scrolling_texture_update_l14_pal(Moby *moby) {
     if (vars->offset_v >= 8.0f) {
         vars->offset_v = vars->offset_v - 8.0f;
     }
-    if (flag_is_third_pending_set(self) != 0) {
+    if (moby_is_switched_on(self) != 0) {
         vars->has_started = 0;
     }
     if (vars->has_started != 0) {

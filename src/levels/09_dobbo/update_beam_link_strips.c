@@ -29,7 +29,7 @@ void UpdateBeamLinkStrips(void *object, int slot)
     int i, alpha, first, second;
     char *payload;
     Particle *effect;
-    if (!level_is_resident_flag_clear()) return;
+    if (!game_is_playing()) return;
     alpha = g_sound_slot_ptrs[slot][0][0x23];
     FastVecSub(delta.f, g_sound_slot_positions[slot].f, g_sound_slot_origins[slot][0].f);
     first = slot * 2;

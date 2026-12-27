@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -18,7 +20,7 @@
 extern CheckpointState g_level_checkpoint_l12;
 extern CheckpointState g_level_state_l12;
 
-extern u8 g_moby_nibble_table[], g_moby_group_flags[], g_camera_eye_l12[], g_coll_hit_point_l12[];
+extern u8 g_moby_kill_counts[], g_saved_mission_flags[], g_camera_eye_l12[], g_coll_hit_point_l12[];
 extern u8 g_mission_flags_l12[] __attribute__((sda));
 extern s32 g_current_map_index MACRO_ADDR;
 extern s32 g_current_map_index_gp SDATA(D_001A79F0);
@@ -43,7 +45,7 @@ void path_wandering_enemy_update(Moby *self)
     s32 was0=0, was1=0;
     u16 id=self->uid;
     if (g_level_checkpoint_l12.mobys.gone[(s16)id]) { DeleteMoby(self); return; }
-    { s32 flags=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
+    { s32 flags=KILL_COUNT_BYTE(id);
     flags = ((id & 1) ? flags >> 4 : flags) & 7;
     if(flags) { DeleteMoby(self); return; } }
     path=(int *)g_paths_l12[st->zone];
@@ -58,7 +60,7 @@ void path_wandering_enemy_update(Moby *self)
     }
     if (!self->behavior) {
         if (self==g_hero.lock_moby) {
-            moby_set_state(self,5,1); qcopy(st->home,self->position);
+            moby_set_state(self,FLYING_HOOK_CARRIES_HERO,FLYING_HOOK_HOLDS_HERO); qcopy(st->home,self->position);
         } else {
             if (vec_distance_xy(self->position,g_hero.motion.pos)<st->target_distance) self->flags|=0x1000;
             else self->flags&=0xefff;
@@ -72,21 +74,21 @@ void path_wandering_enemy_update(Moby *self)
         st->move.max_slope=DEG(90); st->move.walk_angle=DEG(30);
         st->move.flags|=1; st->move.body_turns[1]=&st->joint_turn;
         st->number=0; qcopy(self->position,path->points);
-        self->state=1; self->update_dist=128; self->flags|=0x1000;
+        self->state=FLYING_HOOK_HOVERS; self->update_dist=128; self->flags|=0x1000;
         break;
-    case 1:
-        if (flag_set_first_pending(self)) {
+    case FLYING_HOOK_HOVERS:
+        if (moby_enters_state(self)) {
             s32 anim=self->next_seq; if(anim!=math_random_int_below(2)) anim_start_blended(self,math_random_int_below(2),0,10);
             st->wait_frames=vec_distance_xy(self->position,&path->points[st->target])>24.0f?30:180;
         }
         if (st->wait_frames<self->state_time) {
             if (st->number<st->target && vec_distance_xy(self->position,&path->points[st->target])>20.0f)
-                moby_set_state(self,4,-1);
-            else moby_set_state(self,2,-1);
+                moby_set_state(self,FLYING_HOOK_FLIES_AHEAD,-1);
+            else moby_set_state(self,FLYING_HOOK_FLIES_TO_POINT,-1);
         }
         break;
-    case 4:
-        if(flag_set_first_pending(self)) {
+    case FLYING_HOOK_FLIES_AHEAD:
+        if(moby_enters_state(self)) {
             if(self->next_seq!=5) anim_start_blended(self,5,0,20);
             math_step_int_toward_target((s32 *)&st->number,st->target,1);
             { f32 speed=g_wanderer_fast_move_rate;
@@ -98,31 +100,31 @@ void path_wandering_enemy_update(Moby *self)
             if(!CollLine(from,to,2,self,0)) st->number++;
         }
         moby_turn_toward_target_l01(self,&path->points[st->number]);
-        if(vec_distance_xy(self->position,&path->points[st->target])<8.0f) moby_set_state(self,1,-1);
+        if(vec_distance_xy(self->position,&path->points[st->target])<8.0f) moby_set_state(self,FLYING_HOOK_HOVERS,-1);
         break;
-    case 2:
-        if(flag_set_first_pending(self)) {
+    case FLYING_HOOK_FLIES_TO_POINT:
+        if(moby_enters_state(self)) {
             if(self->next_seq!=4) anim_start_blended(self,4,0,20);
             { s32 next=path_pick_random_visible_point(self,1);
             f32 rate=g_wanderer_slow_move_rate*PER_SEC(1); st->number=next;
             moby_set_controller_speed_limits(self,PER_SEC_SQ(4),rate,DEG_PER_SEC(3),PER_SEC(DEG(360))); }
             st->wait_frames=vec_distance_xy(self->position,&path->points[st->target])>24.0f?900:300;
         }
-        if((moby_turn_toward_target_l01(self,&path->points[st->number])&128)||self->state_time>=300) moby_set_state(self,1,-1);
+        if((moby_turn_toward_target_l01(self,&path->points[st->number])&128)||self->state_time>=300) moby_set_state(self,FLYING_HOOK_HOVERS,-1);
         break;
-    case 3:
-        if(flag_set_first_pending(self)) {
+    case FLYING_HOOK_FLIES_AWAY:
+        if(moby_enters_state(self)) {
             if(self->next_seq!=5) anim_start_blended(self,5,0,20);
             { s32 next=path_pick_random_visible_point(self,0);
             f32 rate=g_wanderer_fast_move_rate*PER_SEC(1); st->number=next;
             moby_set_controller_speed_limits(self,PER_SEC_SQ(14),rate,DEG(0.2f),PER_SEC(DEG(1440))); }
         }
         if(moby_turn_toward_target_l01(self,&path->points[st->number])&128) st->number=path_pick_random_visible_point(self,1);
-        if(self->state_time>=420) moby_set_state(self,1,-1);
+        if(self->state_time>=420) moby_set_state(self,FLYING_HOOK_HOVERS,-1);
         break;
-    case 5: {
+    case FLYING_HOOK_CARRIES_HERO: {
         f32 dot;
-        if(flag_set_first_pending(self)) {
+        if(moby_enters_state(self)) {
             if(self->next_seq!=7) anim_start_blended(self,7,0,10);
             st->timer=0;
         }
@@ -137,17 +139,17 @@ void path_wandering_enemy_update(Moby *self)
         if(st->linked_moby_2!=-1) beam_restore_child_collision(&g_moby_list_start_gp[st->linked_moby_2]);
         pushable_moby_update(self,st->push_velocity,0.7f,0.5f,0.1f,st->extent);
         spark_timer_restart_sound(self);
-        if(flag_is_third_pending_set(self)) moby_set_state(self,6,-1);
-        else if(self!=g_hero.lock_moby) { moby_set_state(self,3,0); goto choose_path; }
+        if(moby_is_switched_on(self)) moby_set_state(self,FLYING_HOOK_IS_LET_GO,-1);
+        else if(self!=g_hero.lock_moby) { moby_set_state(self,FLYING_HOOK_FLIES_AWAY,FLYING_HOOK_IS_FREE); goto choose_path; }
         break;
     }
-    case 6:
-        if(flag_set_first_pending(self)) { if(self->next_seq!=10) anim_start_blended(self,10,0,10); }
+    case FLYING_HOOK_IS_LET_GO:
+        if(moby_enters_state(self)) { if(self->next_seq!=10) anim_start_blended(self,10,0,10); }
         moby_start_effect_from_entry(self,fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]));
         spark_timer_restart_sound(self);
         break;
-    case 8:
-        if(flag_set_first_pending(self)) {
+    case FLYING_HOOK_IS_GONE:
+        if(moby_enters_state(self)) {
             Moby *p=CreateMoby(MOBY_CLASS_TIMED_CHILD_EFFECTS);
             if(p) {
                 TimedChildEffectsVars *ps;
@@ -161,12 +163,12 @@ void path_wandering_enemy_update(Moby *self)
         if(self->state_time>60) {
             g_level_state_l12.mobys.gone[self->uid]=self->mission+2;
             { s32 saveid=self->mission;
-            if(saveid==255 || (!(g_mission_flags_l12[(u8)saveid]&128) && (g_moby_group_flags[(u8)saveid+(g_current_map_index_gp<<4)]&128)))
+            if(saveid==255 || (!(g_mission_flags_l12[(u8)saveid]&128) && MISSION_IS_DONE_ON(g_current_map_index_gp, (u8)saveid)))
                 g_level_checkpoint_l12.mobys.gone[self->uid]=saveid+2; }
             DeleteMoby(self); return;
         }
         break;
-    case 7:
+    case FLYING_HOOK_FALLS:
         FastVecAdd(self->position,self->position,st->bounce_velocity);
         st->bounce_velocity[2]-=g_wanderer_timer_rate*PER_SEC_SQ(1);
         spark_timer_restart_sound(self);
@@ -184,7 +186,7 @@ void path_wandering_enemy_update(Moby *self)
                 FastVecScale(st->bounce_velocity,st->bounce_velocity,0.5f);
             }
             if(*(f32 *)((u8 *)g_coll_hit_point_l12 + 0x18)>=0.95f) {
-                self->flags|=0x1000; moby_set_state(self,1,0);
+                self->flags|=0x1000; moby_set_state(self,FLYING_HOOK_HOVERS,FLYING_HOOK_IS_FREE);
                 qcopy(st->home,self->position); vec_clear_128(st->push_velocity);
             choose_path:
                 st->number=path_find_visible_point(self);

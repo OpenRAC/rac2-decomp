@@ -55,7 +55,7 @@ Moby *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int lifet
         state->f24 = 0;
         state->f28 = 0;
         trail_lifetime = lifetime * 5 / 4;
-        moby->flags |= 0x200;
+        moby->flags |= MOBY_BLENDS_ADD;
         moby->alpha = 0x40;
         SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, trail_lifetime, -1);
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, trail_lifetime, -1);

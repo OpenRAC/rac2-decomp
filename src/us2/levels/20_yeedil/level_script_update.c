@@ -52,8 +52,8 @@ void level_script_update_us2(void *incoming)
             object = g_scene_playback_state_l20.objects[i];
             if (object && object->oclass == 0xE29 /* moby class 3625 */)
                 object->flags |= 0x800;
-            if (object->oclass == 0xD54 /* moby class 3412 */)
-                UpdateEquipmentPieces(object);
+            if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
+                ship_update_parts(object);
             if (object) {
                 /* Set ahead of the load: its longer life is what lets loop.c move
                  * this constant out in its first pass, ahead of the object pointer. */

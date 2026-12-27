@@ -24,7 +24,7 @@
 
 extern int sprintf(char *, const char *, ...);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void load_scene_chunk_pal(int, int);
+extern void level_load_chunk_pal(int, int);
 extern int ui_show_help_short_l00_pal(char *, int);
 extern void chainblade_reset_to_idle(char *);
 extern void chainblade_set_helper(char *, char *);
@@ -106,7 +106,7 @@ typedef struct MaktarState {
     s32 camera;           
     s32 counts[6];        
     char *slots[10];      
-    char *owner;          
+    Moby *owner;          
     s32 frames;           
     s32 slot;             
     u8 pad0DC[0x108 - 0xDC];
@@ -174,7 +174,7 @@ void UpdateArenaController_pal(char *actor) {
         break;
     case 2: {
         Cuboid *a;
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0;
             break;
         }
@@ -188,7 +188,7 @@ void UpdateArenaController_pal(char *actor) {
             }
             arena->fade=g_arena_fade_value;
             gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
-            if (g_level_chunks_l02.current!=1) load_scene_chunk_pal(1,arena->music);
+            if (g_level_chunks_l02.current!=1) level_load_chunk_pal(1,arena->music);
             a=&g_cuboids_l02[0][arena->camera];
             hero_reset_position_and_direction_pal(a->position,a->rotation,0x6f,1);
             level_capture_checkpoint_state(g_hero.motion.pos,g_hero.motion.rot);
@@ -203,7 +203,7 @@ void UpdateArenaController_pal(char *actor) {
             if (arena->fade>0) break;
             if (!g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]) {
                 g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]=1; OBJ->command=1;
-                moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate1],1);
+                moby_switch(&g_moby_pool_start_l02[0][arena->gate1],1);
                 OBJ->state_time=0;
                 break;
             }
@@ -234,7 +234,7 @@ void UpdateArenaController_pal(char *actor) {
             break;
         }
     case 4:
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             if (OBJ->state==5) scene_start_count_views_pal(actor,arena->cls);
             arena_run_scenery_setup(actor); arena_reset_group_enemies_pal(actor);
             arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0);
@@ -254,18 +254,18 @@ void UpdateArenaController_pal(char *actor) {
         moby_set_state(actor,4,-1);
         break;
     case 11:
-        if (flag_set_first_pending(actor)) { arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0; }
+        if (moby_enters_state(actor)) { arena_match_active_count_a(actor,0); arena_match_active_count_b(actor,0); OBJ->command=0; }
         if (!OBJ->command) {
             if (OBJ->state_time<150) {
                 g_hero.reach_distance=200.0f;
                 arena_update_group_enemies_pal(actor); gfx_add_draw_callback_first(DrawRadialQuadEffect_pal,actor);
-            } else { moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate2],1); OBJ->command=1; }
+            } else { moby_switch(&g_moby_pool_start_l02[0][arena->gate2],1); OBJ->command=1; }
         } else if (g_hero.health.hp>0 && g_current_game_mode_l02[0]!=2 && OBJ->state_time>=201) {
-            OBJ->state=5; OBJ->pending_flags&=0xfe;
+            OBJ->state=5; OBJ->state_flags&=~MOBY_STATE_STARTED;
         }
         break;
     case 6:
-        if (flag_set_first_pending(actor) && !g_game_flag_table[arena_get_challenge_save_index(arena->cls)]) {
+        if (moby_enters_state(actor) && !g_game_flag_table[arena_get_challenge_save_index(arena->cls)]) {
             switch(arena->cls) {
             case 0: arena_start_announcer_message(actor,10); break;
             case 3: arena_start_announcer_message(actor,13); break;
@@ -276,10 +276,10 @@ void UpdateArenaController_pal(char *actor) {
         break;
     case 7: {
         int choice;
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             choice=g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
-                           (choice>=12 && !flag_is_byte_set()) ||
+                           (choice>=12 && !is_challenge_mode()) ||
                            (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level) ||
                            (choice==8 && !g_gravity_bomb_weapon_index[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level))) choice=0;
             arena->result=choice;
@@ -293,7 +293,7 @@ void UpdateArenaController_pal(char *actor) {
         Moby *entity;
         int elapsed_frames, spawned, out_of_ammo;
         arena_get_challenge_save_index(0);
-        if (flag_set_first_pending(actor)) {
+        if (moby_enters_state(actor)) {
             int i, k;
             char *wave_row;
             arena->wave=0;

@@ -54,7 +54,7 @@ void breakable_machine_update_pal(Moby *moby) {
  if(vars->info.health<0) moby_set_state(moby,2,-1);
  gfx_update_color_fade_pal(moby,&vars->fade); ((unsigned char *)moby)[0xA8]=255; break;
  case 2:
- if(flag_set_first_pending(moby)) {
+ if(moby_enters_state(moby)) {
  SpawnExplosion_pal(moby->position,1,25,20,20,20,45,1,1,20,1,1,0,0);
  PlayMobySound(1,0,moby);
  }
@@ -74,7 +74,7 @@ void breakable_machine_update_pal(Moby *moby) {
  if(moby->rot[1]>1.2566371f) moby_set_state(moby,3,-1);
  break;
  case 3:
- if(flag_set_first_pending(moby)) {
+ if(moby_enters_state(moby)) {
  *(VecQuad *)pos=0; pos[2]=0.080000006f;
  part_spawn_masked_debris_pal(moby,0x6FF,pos,255,3,6,3,7);
  PlayMobySound(0,0,moby);

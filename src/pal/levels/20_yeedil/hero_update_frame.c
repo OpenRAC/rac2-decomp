@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/bot_command.h"
 #include "structs/usage_stat.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -95,13 +96,13 @@ void hero_update_frame_l20_pal(void)
         UpdateHeroGlowAndExtraManipulators_pal();
         UpdateHeroJointEffect_pal();
         hero_update_held_object_pal();
-        if (g_hero.antenna_flash_request != 0) {
-            PlayMobySound((void *)(g_hero.antenna_flash_request + 0x10), 0,
+        if (g_hero.bot_command != BOT_COMMAND_NONE) {
+            PlayMobySound((void *)(g_hero.bot_command + 0x10), 0,
                           (void *)((u32)g_hero.moby));
             g_hero.antenna_flash_timer = 0x2f;
-            g_hero.antenna_flash_kind = g_hero.antenna_flash_request;
+            g_hero.antenna_flash_kind = g_hero.bot_command;
         }
-        g_hero.antenna_flash_request = 0;
+        g_hero.bot_command = BOT_COMMAND_NONE;
     }
     {
         char *pos = &g_hero.motion;

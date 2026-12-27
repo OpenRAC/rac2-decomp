@@ -19,7 +19,7 @@ char *CreateTransformClone(Moby *source, float scale_factor)
         new_obj->draw_dist = 0xFF;
         new_obj->in_view = 1;
         new_obj->alpha = 0x60;
-        new_obj->flags |= 0x108;
+        new_obj->flags |= MOBY_SEE_THROUGH | MOBY_OWN_MATRIX;
         new_obj->state = 0;
         *(char **)vars = source;
         dst = (VecQuad *)new_obj->position;

@@ -45,7 +45,7 @@ int read_mpeg_pal(char *vd, char *rb, int *file) {
             if (n == 2 && g_pad_state.held != 0 &&
                 g_pad_state.pressed == 0) {
                 hit = 1;
-            } else if (((*(int *)&g_player_stats.unk_000[8] & 0xffff0000) || g_loader_state_word[0] != 0 ||
+            } else if (((*(int *)&g_player_stats.holds_wrench & 0xffff0000) || g_loader_state_word[0] != 0 ||
                         g_current_map_index[0] <= 0) && (g_pad_state.pressed & PAD_START)) {
                 hit = 1;
             } else if ((((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) == 0x8000000000FULL) {

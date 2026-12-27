@@ -39,8 +39,8 @@ void UpdateGornStageEffects(void)
         if (obj && obj->oclass == 0xE29) {
             obj->flags |= 0x800;
         }
-        if (obj->oclass == 0xD54) {
-            UpdateEquipmentPieces(obj);
+        if (obj->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts(obj);
         }
         if (obj && obj->oclass == MOBY_CLASS_TV_SCREENS) {
             if (obj->pvars) {

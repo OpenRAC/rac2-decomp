@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -22,6 +23,7 @@
 #include "game/particles.h"
 #include "structs/impact.h"
 #include "globals/player_stats.h"
+#include "enums/skill_point.h"
 
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
@@ -49,7 +51,7 @@ void brawler_switch_off_actor(Moby *arg0) {
     MobyAnimAdvance(arg0);
     arg0->in_view = 0;
     arg0->collision = 0;
-    arg0->flags = (arg0->flags & 0xEFFF) | 3;
+    arg0->flags = (arg0->flags & ~MOBY_IS_TARGET) | 3;
     g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].flags |= 1;
     g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].in_view = 0;
     g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].collision = 0;
@@ -141,7 +143,7 @@ typedef struct {
 } SlotReelState;
 
 /* Advances the actor's three tracks (position +0x60, countdown +0x6C, mode +0x78, speed +0x84,
-   wanted table entry +0x90), each position kept in [0, 9). The first time flag_set_first_pending agrees the
+   wanted table entry +0x90), each position kept in [0, 9). The first time moby_enters_state agrees the
    countdowns are set (100 for the middle track, 50 and 180 for the others, swapped when bit 15 of
    +0x34 is set) and every mode becomes 1. Mode 1 moves the position back by its speed and becomes
    mode 2 when fast_dec_word_timer says its countdown is over. Mode 2 moves it the same way until the
@@ -152,11 +154,11 @@ void slot_machine_update_reels(Moby *actor) {
     SlotReelState *st = actor->pvars;
     int i;
 
-    if (flag_set_first_pending(actor)) {
+    if (moby_enters_state(actor)) {
         st->timer[1] = 100;
         st->timer[0] = 50;
         st->timer[2] = 180;
-        if (actor->flags & 0x8000) {
+        if (actor->flags & MOBY_MIRRORED) {
             st->timer[0] = 180;
             st->timer[2] = 50;
         }
@@ -205,7 +207,7 @@ extern PlayerStats g_player_stats __attribute__((sda));
    an effect (part_spawn_bolt_pickups). Mode 2 sets the word at +0xA4, decrements g_hovering_object_count and
    changes the actor's state to 5. Mode 3 scales by 0.35 the state of the object SpawnWeaponAmmoPickup
    makes at the point. Mode 4 calls moby_create_effect_at_position and prints g_str_slot_award. Mode 5 runs a
-   one-shot (the flag at g_player_stats + 0x79, snd_play_from_global_bank, msg_box_show_short_text_id and g_scene_trigger_flag_l02) and
+   one-shot (SKILL_POINT_CLANK_NEEDS_A_NEW_PAIR_OF_SHOES, snd_play_from_global_bank, msg_box_show_short_text_id and g_scene_trigger_flag_l02) and
    adds 300 to g_player_bolts. Modes 1, 3, 4 and 5 call PlayMobySound with 2 first, any other mode
    with 3. */
 void slot_machine_award_prize(Moby *actor) {
@@ -244,10 +246,10 @@ void slot_machine_award_prize(Moby *actor) {
         return;
     case 4:
         PlayMobySound(2, 0x20, actor);
-        if (g_player_stats.once == 0) {
-            g_player_stats.once = 1;
+        if (g_player_stats.skill_points[SKILL_POINT_CLANK_NEEDS_A_NEW_PAIR_OF_SHOES] == 0) {
+            g_player_stats.skill_points[SKILL_POINT_CLANK_NEEDS_A_NEW_PAIR_OF_SHOES] = 1;
             snd_play_from_global_bank(1, 0, 0);
-            msg_box_show_short_text_id(0x1233, -1);
+            msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
             g_scene_trigger_flag_l02 = 1;
         }
         g_player_bolts += 300;
@@ -272,7 +274,7 @@ void actor_prepare_first_frame(Moby *actor) {
     moby_set_state(actor, 1, -1);
     actor->collision = 0;
     actor->flags =
-        (actor->flags & 0xEFFF) | 0x43;
+        (actor->flags & ~MOBY_IS_TARGET) | 0x43;
 }
 
 typedef struct {
@@ -474,7 +476,7 @@ void swaying_actor_update(Moby *actor) {
         vars->b48 = FloatToInt(15.0f);
         vars->b4A = FloatToInt(12.0f);
         if (math_random_int_below(2) == 1)
-            actor->flags |= 0x8000;
+            actor->flags |= MOBY_MIRRORED;
         vars->f4CC = 8.0f;
         vars->f90 = 0.8f;
         vars->b70 = 10;
@@ -574,7 +576,7 @@ void actor_revive(Moby *actor, int value) {
     state->reaction.flags = 0;
     moby_set_controller_speed_limits(actor, PER_SEC_SQ(16), PER_SEC(8),
                   DEG_PER_SEC(4), PER_SEC(DEG(360)));
-    moby_set_state(actor, 3, 0);
+    moby_set_state(actor, COMBAT_ACTOR_STANDS, 0);
     actor->collision = actor->pclass->collision;
     state->reaction.phase = 0;
     actor->in_view = 1;
@@ -649,7 +651,7 @@ void actor_tear_down(Moby *actor) {
     actor->in_view = 0;
     actor->collision = 0;
     actor->flags =
-        (actor->flags & 0xEFFF) | 0x47;
+        (actor->flags & ~MOBY_IS_TARGET) | 0x47;
 }
 
 /* Remembers the actor's current state and a byte of its data, then switches it
@@ -659,7 +661,7 @@ void actor_save_state_and_switch(Moby *actor) {
 
     state->next_state = actor->state;
     state->sub_state = actor->behavior;
-    moby_set_state(actor, 6, 4);
+    moby_set_state(actor, COMBAT_ACTOR_IS_THROWN, COMBAT_ACTOR_FIGHTS);
 }
 
 extern char *g_shrub_table_l02 __attribute__((sda));

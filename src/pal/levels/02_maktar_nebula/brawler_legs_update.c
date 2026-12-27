@@ -19,7 +19,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -27,6 +26,7 @@
 #include "game/gameplay.h"
 #include "game/collision.h"
 #include "structs/camera.h"
+#include "enums/skill_point.h"
 
 typedef struct {
     u8 pad000[0x30];
@@ -63,7 +63,7 @@ typedef struct {
 } SentryState;
 extern CameraSystem g_camera_l02;
 extern int g_scene_trigger_flag_l02;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern Moby *g_moby_pool_start_l02;
 extern float g_brawler_target_position[4] __attribute__((sda));
 extern float g_brawler_home_position[4] __attribute__((sda));
@@ -122,7 +122,7 @@ void brawler_legs_update_pal(Moby *self)
         break;
     case 2:
         state->forced = 0;
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->command = 0;
             self->state_time = 0;
             anim_start_blended_pal(self, 0, 0, 3);
@@ -149,7 +149,7 @@ void brawler_legs_update_pal(Moby *self)
             moby_aim_move_record_at_target(self, direction, PAL_SPEED(PER_SEC(20)), state->x7C);
             break;
         }
-        else if (self->command == 1 && (self->anim_flags & 2)) {
+        else if (self->command == 1 && (self->anim_flags & MOBY_ANIM_ENDED)) {
             self->command = 2;
             if (self->next_seq != 4) {
                 anim_start_blended_pal(self, 4, 0, 6);
@@ -179,7 +179,7 @@ void brawler_legs_update_pal(Moby *self)
                 state->x292 = 1;
                 PlayMobySound(0, 0, self);
             }
-            if (self->anim_flags & 2) {
+            if (self->anim_flags & MOBY_ANIM_ENDED) {
                 g_camera_l02.shake[0].amplitude = 0.35f;
                 g_camera_l02.shake[0].frames = PAL_FRAMES(25);
                 g_camera_l02.shake[0].frames_max = 0;
@@ -196,7 +196,7 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->command = 0;
             qcopy(state->home, g_brawler_home_position);
             if (self->next_seq != 1) {
@@ -224,7 +224,7 @@ void brawler_legs_update_pal(Moby *self)
                 break;
             }
         }
-        if (self->command == 1 && (self->anim_flags & 2)) {
+        if (self->command == 1 && (self->anim_flags & MOBY_ANIM_ENDED)) {
             self->command = 2;
             self->state_time = 0;
             if (self->next_seq != 4) {
@@ -247,12 +247,12 @@ void brawler_legs_update_pal(Moby *self)
                 anim_start_blended_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 8, 0, 8);
                 break;
             }
-        } else if (self->command == 3 && (self->anim_flags & 2)) {
+        } else if (self->command == 3 && (self->anim_flags & MOBY_ANIM_ENDED)) {
             moby_set_state(self, 4, -1);
         }
         break;
     case 4:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq) {
                 anim_start_blended_pal(self, 0, 0, 8);
             }
@@ -266,7 +266,7 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 5:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 1) {
                 anim_start_blended_pal(self, 1, 0, 12);
             }
@@ -318,7 +318,7 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 6:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->seq == 7) {
                 self->command = 1;
                 if ((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body)->next_seq != 10) {
@@ -326,7 +326,7 @@ void brawler_legs_update_pal(Moby *self)
                 }
             } else if (self->seq == 6) {
                 self->command = 0;
-                self->flags &= 0xEFFF;
+                self->flags &= ~MOBY_IS_TARGET;
             } else {
                 if (self->next_seq != 6) {
                     anim_start_blended_pal(self, 6, 0, 0);
@@ -335,7 +335,7 @@ void brawler_legs_update_pal(Moby *self)
                     anim_start_blended_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 9, 0, 8);
                 }
                 self->command = 0;
-                self->flags &= 0xEFFF;
+                self->flags &= ~MOBY_IS_TARGET;
             }
         } else if (self->command == 0 && frame > 28.0f) {
             if (self->next_seq != 7) {
@@ -346,7 +346,7 @@ void brawler_legs_update_pal(Moby *self)
             }
             self->command = 1;
             state->x30 = 1.5f;
-            self->flags |= 0x1000;
+            self->flags |= MOBY_IS_TARGET;
             if (!snd_is_voice_playing_for_owner(self, state->sound)) {
                 state->sound = PlayMobySound(6, 4, self);
             }
@@ -360,7 +360,7 @@ void brawler_legs_update_pal(Moby *self)
                     anim_start_blended_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 11, 0, 8);
                 }
                 self->command = 2;
-                self->flags &= 0xEFFF;
+                self->flags &= ~MOBY_IS_TARGET;
             }
         }
         if (self->command == 1 && g_hero.damage_source_moby) {
@@ -370,7 +370,7 @@ void brawler_legs_update_pal(Moby *self)
         if (self->command == 2 && frame > 45.0f) {
             state->x30 = 11.0f;
             self->ray_collision = 0;
-            self->flags |= 0x1000;
+            self->flags |= MOBY_IS_TARGET;
             state->timer = PAL_FRAMES(FloatToInt(math_random_float_range(600.0f, 1200.0f)));
             moby_set_state(self, 5, -1);
             sound = state->sound;
@@ -384,7 +384,7 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 7:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if ((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body)->next_seq != 7) {
                 anim_start_blended_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 7, 0, 12);
             }
@@ -395,7 +395,7 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 8:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if (self->next_seq != 8) {
                 anim_start_blended_pal(self, 8, 0, 17);
             }
@@ -408,7 +408,7 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 9:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             if ((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body)->next_seq != 12) {
                 anim_start_blended_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 12, 0, 12);
             }
@@ -424,7 +424,7 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 10:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             sound = state->sound;
             if (sound != -1) {
                 slot = VOICE_ROW(sound);
@@ -451,7 +451,7 @@ void brawler_legs_update_pal(Moby *self)
             }
             break;
         }
-        if (self->command == 0 && (self->anim_flags & 2)) {
+        if (self->command == 0 && (self->anim_flags & MOBY_ANIM_ENDED)) {
             self->command = 1;
             if ((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body)->next_seq != 13) {
                 anim_start_blended_pal((g_moby_pool_start_l02 + ((BrawlerLegsVars *)self->pvars)->body), 13, 0, 12);
@@ -465,9 +465,9 @@ void brawler_legs_update_pal(Moby *self)
         }
         break;
     case 11:
-        if (flag_set_first_pending(self)) {
-            if (!state->forced && !g_item_enabled_flags[ITEM_GRAVITY_BOOTS]) {
-                g_item_enabled_flags[ITEM_GRAVITY_BOOTS] = 1;
+        if (moby_enters_state(self)) {
+            if (!state->forced && !g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT]) {
+                g_skill_points[SKILL_POINT_2B_OR_NOT_2B_HIT] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_scene_trigger_flag_l02 = 1;
@@ -489,7 +489,7 @@ void brawler_legs_update_pal(Moby *self)
             moby_set_anim_type_three_pal(self, 0, -1);
             state->x1F2 = 1;
             state->scale[0] = state->scale[1] = state->scale[2] = 2.0f;
-            self->flags &= 0xEFFF;
+            self->flags &= ~MOBY_IS_TARGET;
         }
         value = IntToFloat(self->state_time) * -0.013333267f + 2.0f;
         if (value < 0.0f) {

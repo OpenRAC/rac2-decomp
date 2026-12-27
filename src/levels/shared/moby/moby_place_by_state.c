@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "missions.h"
 #include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
@@ -108,7 +110,7 @@ int moby_compute_scaled_entry_value(int entry) {
         else if (value < 500.0f)
             value = 500.0f;
     }
-    if (flag_is_byte_set() != 0)
+    if (is_challenge_mode() != 0)
         value *= 10.0f;
     return FloatToInt(value);
 }
@@ -181,7 +183,7 @@ int moby_compute_aligned_direction(Moby *object, char *output)
 extern Moby *g_moby_pool_start_l02 __attribute__((sda));
 
 extern int g_current_map_index[] __attribute__((sda));
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned char g_map_visited_flags[] __attribute__((sda));
 extern RequestQueue g_request_queue_l02;
@@ -202,9 +204,9 @@ void portal_update(Moby *obj) {
         qcopy(vars->start_position, obj->position);
         qcopy(vars->start_rotation, obj->rot);
         level_row = g_current_map_index[0] << 4;
-        vars->is_done = g_moby_group_flags[obj->mission + level_row] >> 7;
-        if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
-            if (vars->linked_moby) moby_set_flag_bit(&g_moby_pool_start_l02[vars->linked_moby], 1);
+        vars->is_done = g_saved_mission_flags[obj->mission + level_row] >> 7;
+        if (g_saved_mission_flags[obj->mission + level_row] & 0x80) {
+            if (vars->linked_moby) moby_switch(&g_moby_pool_start_l02[vars->linked_moby], 1);
         }
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && g_game_flag_table[PROGRESS_SHIP_ARRIVAL_SCENE] == 26) {
             state_set_flag_one();
@@ -227,25 +229,25 @@ void portal_update(Moby *obj) {
                 g_hero.jump_lock_timer = 2;
                 dest_level = 2;
                 if (currentLevel == LEVEL_JAMMING_ARRAY) {
-                    TryClaimNotice(8, 0x27b1, 1);
+                    TryClaimNotice(8, TEXT_RETURN_TO_THE_MEGACORP_SPACE_CASINO, 1);
                 } else {
-                    TryClaimNotice(8, g_moby_group_flags[obj->mission + (currentLevel << 4)] & 0x80 ? 0x27cd : 0x27b0, 1);
+                    TryClaimNotice(8, MISSION_IS_DONE_ON(currentLevel, obj->mission) ? TEXT_RETURN_TO_DISABLED_JAMMING_ARRAY : TEXT_SABOTAGE_THE_THUGS_4_LESS_JAMMING_ARRAY, 1);
                     dest_level = 26;
                 }
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
-                    data_set_small_value_and_refresh(dest_level, 1);
+                    level_leave_for(dest_level, 1);
                     if (dest_level == 26) g_game_flag_table[PROGRESS_JAMMING_ARRAY_FOUND] = 1;
                 }
             }
         }
-        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && (g_moby_group_flags[0x1a0 + obj->mission] & 0x80)) {
+        if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && (g_saved_mission_flags[0x1a0 + obj->mission] & 0x80)) {
             if (g_map_visited_flags[4]) return;
             if (req_push_queue(&g_request_queue_l02, 0xa7)) {
                 req_push_queue(&g_request_queue_l02, 4);
                 req_push_queue(&g_request_queue_l02, 0xa8);
                 req_launch_queued(&g_request_queue_l02);
-                game_set_stored_value_pair(moby_call_helper_two_one, obj);
+                cutscene_set_end_callback(moby_call_helper_two_one, obj);
                 g_hero.vent_updraft = 0;
                 moby_mark_flag_and_append_to_list(4);
                 moby_set_state(obj, 3, -1);

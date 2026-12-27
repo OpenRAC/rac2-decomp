@@ -50,7 +50,7 @@ void swingshot_update(Moby *moby)
         if (swingshot_vars->hook == 0)
             goto have;
     }
-    hook_vars = *(u8 **)(swingshot_vars->hook + 0x68);
+    hook_vars = ((u8 *)((Moby *)swingshot_vars->hook)->pvars);
 have:
     if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 2) {
         hud_add_moby_marker(moby, 1.0f, 0xFF0000FF, 0, 0x24, 0.0f, -1, 90.0f, 4);

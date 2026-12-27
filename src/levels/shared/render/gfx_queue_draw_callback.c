@@ -176,17 +176,17 @@ void moby_set_visibility_flags(void *moby_arg, s32 hide_mode, s32 active_mode, s
         return;
     if (hide_mode != -1) {
         if (hide_mode != 0)
-            moby->flags &= 0xFFFD;
+            moby->flags &= ~MOBY_NO_UPDATE;
         else
-            moby->flags |= 2;
+            moby->flags |= MOBY_NO_UPDATE;
     }
     if (active_mode != -1) {
         if (active_mode != 0) {
             moby->in_view = 1;
-            moby->flags &= 0xFFFE;
+            moby->flags &= ~MOBY_HIDDEN;
         } else {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
     }
     if (collision_mode != -1) {
@@ -534,7 +534,7 @@ Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifetime)
         pvars->was_approaching = 0;
         pvars->flyby_sound_played = 0;
         trail_lifetime = lifetime * 5 / 4;
-        moby->flags |= 0x200;
+        moby->flags |= MOBY_BLENDS_ADD;
         moby->alpha = 0x40;
         SpawnJointFollowParticle(moby, 400000.0f, 0x2F7F4F4F, trail_lifetime, -1);
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, trail_lifetime, -1);

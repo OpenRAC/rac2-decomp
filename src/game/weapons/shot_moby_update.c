@@ -75,7 +75,7 @@ void shot_moby_update(Moby *moby)
             target = ((Candidate *)g_nearby_mobys)[i].item;
             target_data = moby_get_target_info(target);
             if (target->oclass == MOBY_CLASS_PLASMA_COIL || target == g_hero.moby
-                || !((s16)target->flags & 0x1000))
+                || !((s16)target->flags & MOBY_IS_TARGET))
                 continue;
             if (target_data) {
                 qcopy(moby->position, target->position);

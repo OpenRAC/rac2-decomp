@@ -11,11 +11,11 @@
 extern char g_str_mpeg_buf_add_dma[];
 
 /* Adds a number of bytes to the amount of data waiting in the video buffer. */
-void mpeg_vibuf_add_pending_bytes(u8 *buf, s32 byteCount) {
-    WaitSema(*(s32 *)(buf+0x40));
-    *(s32 *)(buf+0x14) += (s32)byteCount;
-    *(long *)(buf+0x48) = (long)byteCount + *(long *)(buf+0x48);
-    SignalSema(*(s32 *)(buf+0x40));
+void mpeg_vibuf_add_pending_bytes(ViBuf *buf, s32 byteCount) {
+    WaitSema(*(s32 *)((u8 *)buf+0x40));
+    *(s32 *)((u8 *)buf+0x14) += (s32)byteCount;
+    *(long *)((u8 *)buf+0x48) = (long)byteCount + *(long *)((u8 *)buf+0x48);
+    SignalSema(*(s32 *)((u8 *)buf+0x40));
 }
 /* Refills the video buffer's DMA tags after the decoder has used up some data, then restarts the transfer. */
 int viBufAddDMA(ViBuf *vb) {

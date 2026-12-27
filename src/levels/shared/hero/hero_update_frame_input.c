@@ -386,7 +386,7 @@ void protopet_end_action(void *self, void *immediate_arg)
 
     vars->info.health = 0;
     moby_set_state(moby, 0x13, 0);
-    moby->flags &= 0xEFFF;
+    moby->flags &= ~MOBY_IS_TARGET;
     vars->remaining -= 1;
     remaining = vars->remaining;
     if (remaining != -1 || vars->mode == 0xE) {
@@ -410,11 +410,11 @@ void protopet_reset_to_idle(BatchA_A18_u8 *moby) {
     *(unsigned short *)((char *)pvars + 0x88) = 0;
     ((Moby *)moby)->collision = 0;
     ((Moby *)moby)->flags =
-        (unsigned short)((((Moby *)moby)->flags & 0xEFFF) | 0x43);
+        (unsigned short)((((Moby *)moby)->flags & ~MOBY_IS_TARGET) | 0x43);
     moby_set_state(moby, 1, 0);
     ((Moby *)moby)->collision = 0;
     ((Moby *)moby)->flags =
-        (unsigned short)(((Moby *)moby)->flags & 0xEFFF);
+        (unsigned short)(((Moby *)moby)->flags & ~MOBY_IS_TARGET);
 }
 
 /* The group id lists, the entity bank base and the resident group count. The two scalars are
@@ -454,7 +454,7 @@ u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
 
 /* the object's state flags and aim angle are set, then the target is handed
    over to the object's controller */
-void protopet_attach_to_target(Moby *moby, u8 *target, s32 flip) {
+void protopet_attach_to_target(Moby *moby, Moby *target, s32 flip) {
     float local[4];
     ProtopetVars *vars;
     MobyClass *info;
@@ -466,28 +466,28 @@ void protopet_attach_to_target(Moby *moby, u8 *target, s32 flip) {
     if (state == 1) {
         info = moby->pclass;
         moby->flags =
-            (unsigned short)((moby->flags & 0xFFBE) | 0x1000);
+            (unsigned short)((moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000);
         link_value = (s32)info->collision;
         moby->flags =
-            (unsigned short)(moby->flags & 0xFFFD);
+            (unsigned short)(moby->flags & ~MOBY_NO_UPDATE);
         moby->collision = link_value;
         vars->info.morph = state;
         moby->unk_7F = 0;
         vars->info.health = (float)vars->info.max_health;
-        vec_scale_to_length(local, target + 0xC0, -0.5f);
-        FastVecAdd(moby->position, target + 0x10, local);
+        vec_scale_to_length(local, ((u8 *)target) + 0xC0, -0.5f);
+        FastVecAdd(moby->position, ((u8 *)target) + 0x10, local);
         if (flip != 0) {
-            vec_scale_to_length(local, target + 0xD0, 0.5f);
+            vec_scale_to_length(local, ((u8 *)target) + 0xD0, 0.5f);
         } else {
-            vec_scale_to_length(local, target + 0xD0, -0.5f);
+            vec_scale_to_length(local, ((u8 *)target) + 0xD0, -0.5f);
         }
-        FastVecAdd(moby->position, target + 0x10, local);
+        FastVecAdd(moby->position, ((u8 *)target) + 0x10, local);
         moby->rot[2] =
-            fast_arc_tan(((Moby *)target)->position[0] - moby->position[0],
-                          ((Moby *)target)->position[1] - moby->position[1]);
+            fast_arc_tan(target->position[0] - moby->position[0],
+                          target->position[1] - moby->position[1]);
     }
     vars->linked_pet = (s32)target;
-    moby_set_state(moby, 0xB, 2);
+    moby_set_state(moby, PROTOPET_CHASES_PET, 2);
     protopet_set_ready_flag((u8 *)vars->linked_pet);
 }
 
@@ -500,13 +500,13 @@ void protopet_choose_anim_by_target(u8 *self) {
     }
     vars = moby->pvars;
     if (vars->linked_pet != 0) {
-        moby_set_state(moby, 0xB, 2);
+        moby_set_state(moby, PROTOPET_CHASES_PET, 2);
     } else if (vars->route_278 != -1) {
-        moby_set_state(moby, 0xD, 2);
+        moby_set_state(moby, PROTOPET_FOLLOWS_ROUTE, 2);
     } else {
-        moby_set_state(moby, 0xC, 2);
+        moby_set_state(moby, PROTOPET_CHASES, 2);
     }
-    moby_set_state(moby, 7, -1);
+    moby_set_state(moby, PROTOPET_LANDS, -1);
 }
 
 extern void protopet_choose_anim_by_target(BatchA_A18_u8 *a0);
@@ -762,7 +762,7 @@ static __inline__ int L18_SelectionGroupId(char *pvars, int i, int base) {
 /* Selects the source, secondary member and target from the owner's three group
    lists. The first target scan prefers entries passing the flag and distance tests. */
 int SelectGroupMembersAndTarget(Moby *owner, int slot) {
-    char *secondary[2];
+    Moby *secondary[2];
     DamoselGroupTriggerVars *state = owner->pvars;
     Moby *source = 0;
     Moby *selected = 0;

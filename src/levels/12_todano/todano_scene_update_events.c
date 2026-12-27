@@ -59,8 +59,8 @@ void todano_scene_update_events(void)
         if (obj && ((Moby *)obj)->oclass == 0xE29) {
             ((Moby *)obj)->flags |= 0x800;
         }
-        if (((Moby *)obj)->oclass == 0xD54) {
-            UpdateEquipmentPieces(obj);
+        if (((Moby *)obj)->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts(obj);
         }
         if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS) {
             char *p = ((Moby *)obj)->pvars;

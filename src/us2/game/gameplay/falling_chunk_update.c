@@ -61,7 +61,7 @@ void falling_chunk_update_us2(Moby *moby)
             else {
                 if (state->lock_mode) {
                     moby->position[2]+=1;
-                    vec_copy(velocity, ((Moby *)moby)->position);
+                    vec_copy(velocity, moby->position);
                     part_spawn_ground_impact_effect(velocity);
                     moby->position[2]-=1;
                     SampleSurfaceHeightMap(&moby->position[2], velocity, moby->position[0], moby->position[1], moby->position[2]);
@@ -84,7 +84,7 @@ void falling_chunk_update_us2(Moby *moby)
             moby->state=3;
             state->timer=80;
             moby->position[2]+=1;
-            vec_copy(position, ((Moby *)moby)->position);
+            vec_copy(position, moby->position);
             part_spawn_ground_impact_effect(position);
             moby->position[2]-=1;
             SampleSurfaceHeightMap(&moby->position[2], velocity, moby->position[0], moby->position[1], moby->position[2]);

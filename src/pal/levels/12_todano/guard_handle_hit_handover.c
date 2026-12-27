@@ -89,7 +89,7 @@ void guard_handle_hit_handover_pal(Moby *moby) {
                 vars->torso->anim_speed=moby->anim_speed;
                 if (!(vars->torso->parts_left&0x80)) {
                     vars->is_blind=1;
-                    if(moby->behavior!=9) moby_set_state(moby,13,8);
+                    if(moby->behavior!=TROOPER_IS_HIT) moby_set_state(moby,TROOPER_SHOOTS_WILDLY,TROOPER_IS_BLIND);
                 }
                 { Moby *partner=vars->torso;
                 if(!(partner->parts_left&0x10)) partner->parts_left|=0x100; }
@@ -125,7 +125,7 @@ void guard_aim_partner_hands_pal(Moby *moby) {
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8,&vars->torso_turn_velocity,0,vars->torso_yaw,vars->move.turn_accel,vars->move.turn_braking,vars->move.max_turn_speed);
         vars->torso->anim_speed=moby->anim_speed;
-        if(moby->state>=1 && moby->state<=3) guard_spray_flame_sprites_pal(moby);
+        if(moby->state>=1 && moby->state<=TROOPER_FOLLOWS_PATH) guard_spray_flame_sprites_pal(moby);
         if(vars->aim.found==1 && !vars->is_blind) {
             moby_transform_joint_to_world(vars->torso,4,vec);
             FastVecSub(vec,vars->aim.position,vec);

@@ -37,7 +37,7 @@ void UpdateItemPurchaseConfirmation_pal(int *confirmed) {
             g_vendor_menu_state_l00.buy_step = 3;
     } else if (state == 3) {
         *confirmed = 0;
-        if (save_count_items_above_baseline() < cost) {
+        if (count_free_platinum_bolts() < cost) {
             PlayMobySound(2, 17, (&g_vendor_menu_state_l00)->moby);
             g_vendor_menu_state_l00.buy_step = 4;
         } else {
@@ -49,10 +49,10 @@ void UpdateItemPurchaseConfirmation_pal(int *confirmed) {
         }
     } else if (state == 4) {
         if (*confirmed != 0) {
-        if (save_count_items_above_baseline() >= cost) {
+        if (count_free_platinum_bolts() >= cost) {
             shop_set_message_text((void *)GetLocalizedString(0xBDC));
             PlayMobySound(7, 17, (&g_vendor_menu_state_l00)->moby);
-            level_try_spend_counter(cost);
+            spend_platinum_bolts(cost);
             level_spawn_on_second_mode(g_spawn_second_mode_table[g_vendor_menu_state_l00.selected]);
             bought_mod = g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].mod;
             bought_item = g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].item;

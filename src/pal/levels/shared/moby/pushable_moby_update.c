@@ -62,12 +62,12 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
     if ((phase & 15) == (((int)moby >> 8) & 15)) {
         float dist = fast_vec_dist(g_hero.motion.pos, moby->position);
 
-        if (moby->flags & 0x1000) {
+        if (moby->flags & MOBY_IS_TARGET) {
             if (state->distance < dist) {
-                moby->flags &= 0xEFFF;
+                moby->flags &= ~MOBY_IS_TARGET;
             }
         } else if (dist < state->distance) {
-            moby->flags |= 0x1000;
+            moby->flags |= MOBY_IS_TARGET;
         }
     }
     qcopy(&old, moby->position);

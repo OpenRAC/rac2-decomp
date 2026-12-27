@@ -69,7 +69,7 @@ void tube_start_update_us2(Moby *actor)
                 coll_sweep_from_object(actor, actor->position, 0x10000, 0, 1, 0, 2.5f, 100.0f, 1.0f);
                 moby_set_state(actor,2,-1);
             }
-        } else if (flag_is_third_pending_set(actor)) {
+        } else if (moby_is_switched_on(actor)) {
             moby_set_state(actor,5,-1);
             actor->collision=0;
             actor->flags=(actor->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
@@ -94,7 +94,7 @@ void tube_start_update_us2(Moby *actor)
         }
         break;
     case 3:
-        if (flag_set_first_pending(actor)) { state->hero_blend=0; actor->update_dist=255; }
+        if (moby_enters_state(actor)) { state->hero_blend=0; actor->update_dist=255; }
         actor->state_time++;
         g_hero.item_select_blocked=1;
         ApproachValue(&state->hero_blend,DEG(90),PER_SEC(DEG(360)));
@@ -111,7 +111,7 @@ void tube_start_update_us2(Moby *actor)
         }
         break;
     case 4:
-        if (flag_set_first_pending(actor) && state->sets_group_flag) g_tube_start_flags[0]=1;
+        if (moby_enters_state(actor) && state->sets_group_flag) g_tube_start_flags[0]=1;
         ApproachValue(&state->hero_blend,0.0f,PER_SEC(DEG(360)));
         g_hero.scale_sequence_step=1;
         g_hero.body_scale[0]=g_hero.body_scale[1]=1.0f-FastSin(state->hero_blend);
@@ -124,7 +124,7 @@ void tube_start_update_us2(Moby *actor)
         }
         break;
     case 5:
-        if ((!state->needs_group_flag && !flag_is_third_pending_set(actor)) || (state->needs_group_flag && g_tube_start_flags[0])) {
+        if ((!state->needs_group_flag && !moby_is_switched_on(actor)) || (state->needs_group_flag && g_tube_start_flags[0])) {
             moby_set_state(actor,6,-1);
             actor->flags|=MOBY_OWN_MATRIX;
             basis_row=actor->rot_rows; scale_factor=&state->first_amount;
@@ -140,7 +140,7 @@ void tube_start_update_us2(Moby *actor)
     case 6:
         step=g_tube_start_step*PER_SEC_SQ(1);
         rate=g_tube_start_rate*PER_SEC(1);
-        if (flag_set_first_pending(actor)) PlayMobySound(1,0,actor);
+        if (moby_enters_state(actor)) PlayMobySound(1,0,actor);
         scale_factor=&state->first_amount;
         one=1.0f;
         i=0; basis_row=actor->rot_rows; velocityPtr=state->velocity; scalePtr=scale_factor;

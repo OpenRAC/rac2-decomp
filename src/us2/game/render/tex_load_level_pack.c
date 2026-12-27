@@ -4,7 +4,7 @@
 extern void tex_load_pack_to_vram_us2(int);
 extern u8 *g_moby_classes_l03[];
 extern unsigned char *g_level_pack_data;
-extern int g_iop_block_table[] __attribute__((sda));
+extern int g_loaded_armor[] __attribute__((sda));
 
 /* tex_load_level_pack_pal, the PAL copy of tex_load_level_pack: the same C, where tex_load_pack_to_vram
    becomes tex_load_pack_to_vram_pal and 0x001A7290 becomes 0x001A7310. */
@@ -13,7 +13,7 @@ void tex_load_level_pack_us2(void *level)
     tex_load_pack_to_vram_us2(level);
     tex_build_draw_packets(level);
     load_copy_header_relocate_pointers(g_moby_classes_l03[0], g_level_pack_data);
-    g_iop_block_table[0] = (int)level;
+    g_loaded_armor[0] = (int)level;
 }
 
 

@@ -122,7 +122,7 @@ void wake_actors_trigger_update_pal(Moby *moby)
     PatrolShooterVars *actor_vars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
-        moby->state = 1;
+        moby->state = PATROL_SHOOTER_STANDS;
     }
     vars = moby->pvars;
     hit = moby_get_hit(moby, 0x10000, 0);

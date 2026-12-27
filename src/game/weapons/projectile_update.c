@@ -15,6 +15,7 @@
 /* projectile_update: per-frame update of the actor (boot copy of decoy_update) and its state block. */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/decoy.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileVars {
@@ -50,11 +51,11 @@ void projectile_update(Moby *actor) {
     ++vars->unk_3C;
     switch (actor->state) {
     case 0:
-        actor->state = 1;
+        actor->state = DECOY_IS_THROWN;
         if (actor->next_seq) anim_start_blended(actor, 0, 0, 0);
         actor->collision = 0;
         /* fall through */
-    case 1: {
+    case DECOY_IS_THROWN: {
         int collision;
         Moby *hit;
         float halfAngle;
@@ -87,7 +88,7 @@ void projectile_update(Moby *actor) {
             vec_add_random_offset(scratch.scatter.f, 0.5f);
             SpawnExplosionEffects(actor, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
-            actor->state = 6;
+            actor->state = DECOY_IS_GONE;
         }
         if (collision != 2) break;
         hit = scratch.phase.query.moby;
@@ -118,24 +119,24 @@ response_done:
             vec_add_random_offset(scratch.scatter.f, 0.5f);
             SpawnExplosionEffects(actor, &scratch.scatter, 0, 0.0f, 0.0f, 0, 0, 0,
                          4.0f, 3.0f, 9.0f, 1.0f, 2, 12.0f, 1, 1, -1, 0, 0x810001);
-            actor->state = 6;
+            actor->state = DECOY_IS_GONE;
         }
         break;
     }
-    case 2: actor->state = 3; break;
-    case 3:
-        if (actor->anim_flags & 2) {
+    case DECOY_LANDS: actor->state = DECOY_STANDS; break;
+    case DECOY_STANDS:
+        if (actor->anim_flags & MOBY_ANIM_ENDED) {
             if (actor->next_seq != 2) anim_start_blended(actor, 2, 0, 10);
             actor->anim_speed = math_random_float_range(0.7f, 1.05f);
         }
         moby_spring_away_from_player(actor); moby_apply_hit_damage(actor);
         break;
-    case 5: actor->state = 4; break;
-    case 4:
+    case DECOY_STARTS_TO_SHRINK: actor->state = DECOY_SHRINKS; break;
+    case DECOY_SHRINKS:
         actor->scale -= actor->scale * 0.02f;
-        if (actor->scale < actor->pclass->scale * 0.1f) actor->state = 6;
+        if (actor->scale < actor->pclass->scale * 0.1f) actor->state = DECOY_IS_GONE;
         break;
-    case 6:
+    case DECOY_IS_GONE:
         effect_slot_free(vars->unk_20);
         if (!vars->unk_40) RemoveMobyFromIndexList(actor, g_decoy_moby_index_list);
         DeleteMoby(actor);

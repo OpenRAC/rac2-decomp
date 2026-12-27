@@ -96,7 +96,7 @@ void enemy_relocate_near_hero(Moby *moby) {
     mothership_project_point_onto_surface(moby->position, 0.0f);
     vec_copy(pvars->start_position, moby->position);
     enemy_reset_calm(moby);
-    moby_set_state(moby, 5, 0);
+    moby_set_state(moby, DAMOSEL_WALKER_STANDS, DAMOSEL_WALKER_IS_CALM);
     moby_play_anim_and_link(moby, 3, 0, 0x14, 3, 1.0f);
     g_boss_part_index = (g_boss_part_index + 1) % g_enemy_relocate_slot_count;
     g_enemy_relocate_count = g_enemy_relocate_count + 1;

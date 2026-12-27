@@ -24,12 +24,12 @@
  */
 
 extern s8 g_status_bit_words[];
-extern u8 g_extras_unlocked_flag;
+extern u8 g_challenge_mode_count;
 /* Returns 1 when one status bit is set and a flag byte is clear, otherwise 0. */
 s32 menu_is_status_bit_set_flag_clear(void) {
     s32 result;
 
-    if ((g_extras_unlocked_flag != 0) || (result = 1, ((*(s32 *)((s32)g_status_bit_words) & 0x08000000) == 0))) {
+    if ((g_challenge_mode_count != 0) || (result = 1, ((*(s32 *)((s32)g_status_bit_words) & 0x08000000) == 0))) {
         result = 0;
     }
     return result;

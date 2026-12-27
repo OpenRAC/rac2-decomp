@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/vector.h"
 #include "structs/ui.h"
 #include "game/save.h"
@@ -57,28 +58,28 @@ void planet_screen_draw_counters(UiPlanetScreen *object)
 {
     float zero = 0.0f;
 
-    sprintf(object->counter_texts, g_str_string_format, GetLocalizedString(0x2DBB));
+    sprintf(object->counter_texts, g_str_string_format, GetLocalizedString(TEXT_FOUND));
     label_set_alignment(object->counters, 0);
     label_draw(object->counters);
-    sprintf(object->counter_texts, g_str_count_format, save_count_filled_slots());
+    sprintf(object->counter_texts, g_str_count_format, count_platinum_bolts());
     widget_set_position(object->counters, widget_get_position(object->counters)[0] + (float)g_info_panel_counter_shift_x,
                   widget_get_position(object->counters)[1], zero, zero);
     label_set_alignment(object->counters, 2);
     label_draw(object->counters);
 
-    sprintf(object->counter_texts[1], g_str_string_format, GetLocalizedString(0x2DBC));
+    sprintf(object->counter_texts[1], g_str_string_format, GetLocalizedString(TEXT_USED));
     label_set_alignment(&object->counters[1], 0);
     label_draw(&object->counters[1]);
-    sprintf(object->counter_texts[1], g_str_count_format, save_get_baseline_count());
+    sprintf(object->counter_texts[1], g_str_count_format, count_spent_platinum_bolts());
     widget_set_position(&object->counters[1], widget_get_position(&object->counters[1])[0] + (float)g_info_panel_counter_shift_x,
                   widget_get_position(&object->counters[1])[1], zero, zero);
     label_set_alignment(&object->counters[1], 2);
     label_draw(&object->counters[1]);
 
-    sprintf(object->counter_texts[2], g_str_string_format, GetLocalizedString(0x2DBD));
+    sprintf(object->counter_texts[2], g_str_string_format, GetLocalizedString(TEXT_REMAIN));
     label_set_alignment(&object->counters[2], 0);
     label_draw(&object->counters[2]);
-    sprintf(object->counter_texts[2], g_str_count_format, save_count_items_above_baseline());
+    sprintf(object->counter_texts[2], g_str_count_format, count_free_platinum_bolts());
     widget_set_position(&object->counters[2], widget_get_position(&object->counters[2])[0] + (float)g_info_panel_counter_shift_x,
                   widget_get_position(&object->counters[2])[1], zero, zero);
     label_set_alignment(&object->counters[2], 2);

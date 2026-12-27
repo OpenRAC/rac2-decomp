@@ -151,7 +151,7 @@ void eased_mover_moby_update_pal(MoverObject *moby)
                 state->wait = PAL_FRAMES(state->returnWait);
                 moby_set_state(moby, 7, -1);
             } else if (fast_dec_word_timer(&state->cycleWait)) {
-                moby_set_byte_on_group(moby->index, 0);
+                moby_set_group_command(moby->index, 0);
                 moby_set_state(moby, 1, -1);
                 moby->timer = 0;
             } else {

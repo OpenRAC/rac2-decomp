@@ -28,7 +28,7 @@ typedef struct {
     float amp1[3];          /* 0x7C */
     int life;               /* 0x88: timer, frees the record when it expires */
     char *owner;            /* 0x8C */
-    char *target;           /* 0x90 */
+    Moby *target;           /* 0x90 */
     int time;               /* 0x94: timer, also counts the approach */
     int duration;           /* 0x98 */
     int hit;                /* 0x9C */
@@ -152,9 +152,9 @@ void spark_update_targeted_pal(Moby *owner)
             if (other) {
                 gravity_get_dir_at_object(slot->target, v, 1);
                 FastVecScale(v, v, other->aim_height);
-                FastVecAdd(slot->pos, v, slot->target + 0x10);
+                FastVecAdd(slot->pos, v, slot->target->position);
             } else {
-                qcopy(slot->pos, slot->target + 0x10);
+                qcopy(slot->pos, slot->target->position);
             }
             ratio = IntToFloat(slot->time);
             ratio /= IntToFloat(slot->duration);
@@ -162,7 +162,7 @@ void spark_update_targeted_pal(Moby *owner)
         }
         if (!fast_dec_word_timer(&slot->time))
             continue;
-        if (*(int *)(slot->target + 0x98) && !slot->hit) {
+        if (slot->target->collision && !slot->hit) {
             FastVecSub(v, slot->pos, slot->start);
             vec_scale_to_length(v, v, PAL_SPEED(PER_SEC(2)));
             damage = Class31DEE8At(g_item_slot_to_record[ITEM_PLASMA_COIL])->damage_more[0];

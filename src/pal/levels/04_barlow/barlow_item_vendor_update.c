@@ -38,18 +38,18 @@ typedef struct BarlowItemVendorUpdateVars {
     /* 0x110 */ u8 pad_110[0x4];
     /* 0x114 */ s32 timer_114;
     /* 0x118 */ s32 timer_118;
-    /* 0x11C */ void *child;
+    /* 0x11C */ Moby *child;
     /* 0x120 */ s32 cuboid_index;
     /* 0x124 */ s32 unk_124;
     /* 0x128 */ s32 unk_128;
     /* 0x12C */ s32 unk_12C;
 } BarlowItemVendorUpdateVars;
 
-extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
+extern u8 g_has_thermanator, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
 extern u32 g_scene_played_bits[];
 extern int g_current_map_index MACRO_ADDR;
 extern int g_player_bolts[] __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern WeaponRow g_weapon_table_l04[];
 extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
 extern int g_level_frame_count_l04, g_current_game_mode_l04;
@@ -76,9 +76,9 @@ void barlow_item_vendor_update_pal(Moby *moby)
 
     switch ((u8)(s8)moby->state) {
     case 0: {
-        char *child;
+        Moby *child;
         if (g_level_frame_count_l04 < 2) return;
-        if (g_skill_point_zone_flag) {
+        if (g_has_thermanator) {
             Moby *other;
             unsigned index;
             int save;
@@ -90,7 +90,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
-                u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
+                u8 *entry = &g_moby_kill_counts[((short)index>>1)+save];
                 unsigned flags = *entry;
                 unsigned value = flags & 0xf8;
                 if (index&1) value = flags & 0x8f;
@@ -109,7 +109,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
         child = vars->child;
         if (child) {
             (((char *)vars->child))[0x30] = (s8)moby->update_dist;
-            *(u16 *)((u8 *)(vars->child) + 0x32) = (u16)moby->draw_dist;
+            vars->child->draw_dist = (u16)moby->draw_dist;
             (((char *)vars->child))[0x31] = 1;
             refresh_moby_spatial_bounds(vars->child);
             moby_copy_hero_light(vars->child);
@@ -140,7 +140,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
         g_weapon_wheel_slot_seven_l04[1] = 1;
         if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -151,7 +151,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             hero_reset_position_and_direction_pal(&target,&rotation,0,1);
             g_weapon_wheel_slot_seven_l04[1] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xfffe;
+            moby->flags &= ~MOBY_HIDDEN;
             if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
             if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price) moby_set_state(moby,3,-1);
             else moby_set_state(moby,4,-1);
@@ -187,7 +187,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
         g_weapon_wheel_slot_seven_l04[1] = 1;
         if (g_current_game_mode_l04 == GAME_MODE_CUTSCENE) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
             target.f[0] = 338.0f;
@@ -198,12 +198,12 @@ void barlow_item_vendor_update_pal(Moby *moby)
             hero_reset_position_and_direction_pal(&target,&rotation,0,1);
             g_weapon_wheel_slot_seven_l04[1] = 0;
             moby->in_view = 1;
-            moby->flags &= 0xfffe;
-            if (moby->group != 255) moby_set_byte_on_group(moby->group,1);
-            if (!g_skill_point_zone_flag) {
+            moby->flags &= ~MOBY_HIDDEN;
+            if (moby->group != 255) moby_set_group_command(moby->group,1);
+            if (!g_has_thermanator) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price;
                 module_call_table_handler(150);
-                help_unlock_entry(39);
+                give_item(39);
                 moby_handle_request_slot_state(39);
                 value_set_entry_by_index_pal(0x122a,-1);
             }
@@ -216,7 +216,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             g_level_checkpoint_l04.mobys.gone[other->uid] = 0;
             index = (u16)other->uid;
             {
-                u8 *entry = &g_moby_nibble_table[((short)index>>1)+save];
+                u8 *entry = &g_moby_kill_counts[((short)index>>1)+save];
                 unsigned flags = *entry;
                 unsigned value = flags & 0xf8;
                 if (index&1) value = flags & 0x8f;

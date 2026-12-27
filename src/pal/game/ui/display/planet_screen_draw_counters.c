@@ -31,7 +31,7 @@ void planet_screen_draw_counters_pal(char *self)
     sprintf(self + 0x6C0, g_str_string_format, GetLocalizedString(0xBCC));
     label_set_alignment(self + 0x470, 0);
     label_draw_pal(self + 0x470);
-    sprintf(self + 0x6C0, g_str_count_format, save_count_filled_slots());
+    sprintf(self + 0x6C0, g_str_count_format, count_platinum_bolts());
     widget_set_position(self + 0x470, widget_get_position(self + 0x470)[0] + (float)g_info_panel_counter_shift_x,
                   widget_get_position(self + 0x470)[1], 0.0f, 0.0f);
     label_set_alignment(self + 0x470, 2);
@@ -40,7 +40,7 @@ void planet_screen_draw_counters_pal(char *self)
     sprintf(self + 0x6D8, g_str_string_format, GetLocalizedString(0xBCD));
     label_set_alignment(self + 0x4C8, 0);
     label_draw_pal(self + 0x4C8);
-    sprintf(self + 0x6D8, g_str_count_format, save_get_baseline_count());
+    sprintf(self + 0x6D8, g_str_count_format, count_spent_platinum_bolts());
     widget_set_position(self + 0x4C8, widget_get_position(self + 0x4C8)[0] + (float)g_info_panel_counter_shift_x,
                   widget_get_position(self + 0x4C8)[1], 0.0f, 0.0f);
     label_set_alignment(self + 0x4C8, 2);
@@ -49,7 +49,7 @@ void planet_screen_draw_counters_pal(char *self)
     sprintf(self + 0x6F0, g_str_string_format, GetLocalizedString(0xBCE));
     label_set_alignment(self + 0x520, 0);
     label_draw_pal(self + 0x520);
-    sprintf(self + 0x6F0, g_str_count_format, save_count_items_above_baseline());
+    sprintf(self + 0x6F0, g_str_count_format, count_free_platinum_bolts());
     widget_set_position(self + 0x520, widget_get_position(self + 0x520)[0] + (float)g_info_panel_counter_shift_x,
                   widget_get_position(self + 0x520)[1], 0.0f, 0.0f);
     label_set_alignment(self + 0x520, 2);

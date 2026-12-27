@@ -36,7 +36,7 @@ extern int g_mission_time_value MACRO_ADDR;
 extern Moby *g_moby_pool_start_l10 MACRO_ADDR;
 extern CameraSystem g_camera_l10 NOT_SDA;
 extern int g_current_map_index;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern void cloud_destroy_leftover_objects(void);
 extern void hrugis_finish_mission_reward_us2(void *, int), hrugis_reset_mission_state(void *);
 extern void pad_set_raw_input_value(unsigned int);
@@ -80,12 +80,12 @@ void gate_course_update_us2(Moby *self)
         space_set_is_race(1);
         g_space_mission_state_l10.race_path = state->unk_20;
         space_set_no_enemies(0);
-        list = space_get_enemy_kinds(); n = level_get_saved_value();
+        list = space_get_enemy_kinds(); n = cam_is_look_skipped();
         for (i = 0; i < n; i++) if (((Moby *)list[i])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) space_spawn_enemy_group(list[i], 1);
         path = g_paths_l10[state->unk_20];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].w != -1) {
-            object = CreateMoby(0x114A);
+            object = CreateMoby(MOBY_CLASS_COURSE_GATE);
             object->update_dist = 0xFF;
             object_flags = object->flags;
             old_first = g_gate_first;
@@ -139,8 +139,8 @@ void gate_course_update_us2(Moby *self)
         DeleteMoby(g_gate_first); g_gate_first = g_gate_second; g_gate_second = 0;
         while (!g_gate_second && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].w != -1) {
-            object = CreateMoby(0x114A);
-            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= 0x100;
+            object = CreateMoby(MOBY_CLASS_COURSE_GATE);
+            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= MOBY_OWN_MATRIX;
             g_gate_second = object;
             if (g_gate_path_index_l10 == path->count - 1) {
                 FastVecSub(object->rot_rows, (Vec4 *)&path->points[g_gate_path_index_l10 - 1], &path->points[g_gate_path_index_l10]);
@@ -167,5 +167,5 @@ void gate_course_update_us2(Moby *self)
         else effect_set_color(g_gate_first, 0x4000C6FF);
     }
     if (g_gate_second) { effect_set_enabled(g_gate_second, 1); effect_set_color(g_gate_second, 0x40808000); }
-    else if (!g_gate_frame_counter && !g_gate_pending_moby && !g_level_progress_flags[g_current_map_index * 4]) g_gate_pending_moby = pickup_spawn_if_not_taken(g_gate_first + 0x10, 0, -1, -1);
+    else if (!g_gate_frame_counter && !g_gate_pending_moby && !g_platinum_bolts[g_current_map_index * 4]) g_gate_pending_moby = pickup_spawn_if_not_taken(g_gate_first + 0x10, 0, -1, -1);
 }

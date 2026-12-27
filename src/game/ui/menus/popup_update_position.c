@@ -23,10 +23,10 @@ int popup_update_position(UiPopup *popup)
     prompt_bar_set_position_l00(((float *)((int)popup->position))[0], ((float *)((int)popup->position))[1], box);
     prompt_bar_update(box);
     if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
-        math_ping_pong_blend_values(0, 0, 1, 0, 1);
+        color_ping_pong(0, 0, 1, 0, 1);
     label = &popup->highlight;
     colorSlot = widget_get_colors(label);
-    *(int *)colorSlot = math_ping_pong_blend_values(0x60442D00, 0x70FFFEED, 20, 0, 0);
+    *(int *)colorSlot = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
     labelX = ((float *)((int)popup->position))[0] + (float)g_popup_label_x_offset;
     labelY = ((float *)((int)popup->position))[1]
         + (float)(popup->row * g_popup_row_spacing);

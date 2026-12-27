@@ -7,7 +7,7 @@
 
 #include "pvars/destructible_machine.h"
 #include "structs/moby.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces_pal(char *);
@@ -19,7 +19,7 @@ extern int g_machine_hit_counter;
 extern int g_machine_hit_flag[] __attribute__((sda));
 extern int g_machine_hit_flag_gp SDATA(D_L06_001B3758);
 extern int g_scene_trigger_flag_l06;
-extern unsigned char g_item_enabled_flags[ITEM_SPIDERBOT_GLOVE] __attribute__((sda));
+extern unsigned char g_skill_points[32] __attribute__((sda));
 extern CameraSystem g_camera_l06;
 
 /* Runs a destructible machine: it waits until hit, then charges up and finally blows apart with a big effect. */
@@ -43,11 +43,11 @@ void destructible_machine_update_pal(Moby *obj)
         obj->hit_slot = MOBY_NO_HIT;
         break;
     case 3:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             part_spawn_debris_pieces_pal(obj);
             obj->scale *= .9f;
             set_moby_color(obj, 255, 127, 127);
-            obj->flags |= 0x200;
+            obj->flags |= MOBY_BLENDS_ADD;
             vars->timer = 150;
             g_camera_l06.shake[2].amplitude = .02f;
             g_camera_l06.shake[2].frames = 150;
@@ -61,10 +61,10 @@ void destructible_machine_update_pal(Moby *obj)
         if (fast_dec_word_timer(&vars->timer)) moby_set_state(obj, 4, -1);
         break;
     case 4:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             PlayMobySound(1, 0, obj);
-            if (!g_item_enabled_flags[ITEM_DECOY_GLOVE]) {
-                g_item_enabled_flags[ITEM_DECOY_GLOVE] = 1;
+            if (!g_skill_points[SKILL_POINT_PLANET_BUSTER]) {
+                g_skill_points[SKILL_POINT_PLANET_BUSTER] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_scene_trigger_flag_l06 = 1;

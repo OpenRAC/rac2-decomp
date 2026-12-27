@@ -80,8 +80,8 @@ void UpdateCutsceneEffects(void)
             actor->flags |= 0x800;
         /* Retail makes this test without a null check: it also reads an
          * empty slot. */
-        if (actor->oclass == 0xd54 /* moby class 3412 */)
-            UpdateEquipmentPieces(actor);
+        if (actor->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(actor);
         if (actor && actor->oclass == MOBY_CLASS_TV_SCREENS && actor->pvars)
             math_store_angle_update_result(actor, (float *)(actor->pvars + 0xc), 0x80aaaad2, 0x80396464, PER_SEC(DEG(210)));
     }
@@ -224,7 +224,7 @@ void linked_object_watcher_update(Moby *moby)
         }
         if (vars->needed_count == 0) {
             moby->state = 2;
-            moby->flags |= 2;
+            moby->flags |= MOBY_NO_UPDATE;
         }
     } else if (moby->state == 1) {
         int *ids = vars->ids;
@@ -258,7 +258,7 @@ void moby_toggle_active_by_level_mode(Moby *moby)
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
     } else {
-        moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+        moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
         moby->collision = moby->pclass->collision;
     }
 }

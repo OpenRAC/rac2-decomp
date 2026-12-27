@@ -53,7 +53,7 @@ void ant_bridge_update_pal(char *moby)
     case 2: {
         VoicePoolRow *sound_slot;
 
-        if (flag_is_third_pending_set(g_moby_pool_start_l03 + vars->anchor_moby * 0x100) == 0) {
+        if (moby_is_switched_on(g_moby_pool_start_l03 + vars->anchor_moby * 0x100) == 0) {
             break;
         }
         sound_slot = VOICE_ROW(vars->sound);

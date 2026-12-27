@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/hit_info.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
@@ -33,7 +34,7 @@ extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern int g_leviathan_particle_param __attribute__((sda));
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int leviathan_update_helper(void *);
 extern void leviathan_draw_charge_flash(void *), part_emit_beam_muzzle_glow(void *), DrawGrelbinBeamEffect(void *);
 extern void moby_tick_timers_age(void *);
@@ -143,17 +144,17 @@ void leviathan_update(Moby *moby)
         if (moby->anim_flags&MOBY_ANIM_ENDED) {SetDeathBits(moby,0,3);DeleteMoby(moby);return;}
     {
     HomingCollectibleVars *childState;
-    if (vars->info.health<=0.0f && math_is_value_within_step(moby,45.0f) && !(g_level_checkpoint_l19.mobys.gone[(s16)(flags=(u16)moby->uid)])) {
-        int counts=g_moby_nibble_table[((s16)flags>>1)+(g_current_map_index<<10)];
+    if (vars->info.health<=0.0f && moby_anim_passes(moby,45.0f) && !(g_level_checkpoint_l19.mobys.gone[(s16)(flags=(u16)moby->uid)])) {
+        int counts=KILL_COUNT_BYTE(flags);
         if (!((flags&1) ? (counts>>4)&7 : counts&7)) {
             spawnedActor=CreateMoby(MOBY_CLASS_HOMING_COLLECTIBLE);
             if (spawnedActor) {
                 u16 id=(u16)moby->uid;
                 if (id&1) {
-                    u8 *marks=g_moby_nibble_table+(((s16)id>>1)+(g_current_map_index<<10));
+                    u8 *marks=&KILL_COUNT_BYTE(id);
                     if (((*marks>>4)&7)!=7) *marks+=0x10;
                 } else {
-                    u8 *marks=g_moby_nibble_table+(((s16)id>>1)+(g_current_map_index<<10));
+                    u8 *marks=&KILL_COUNT_BYTE(id);
                     if ((*marks&7)!=7) *marks+=1;
                 }
                 spawnedActor->alpha=0x50;
@@ -233,7 +234,7 @@ void leviathan_update(Moby *moby)
         }
         break;
     case LEVIATHAN_DIVES:
-        if (math_is_value_within_step(moby,13.0f)) PlayMobySound(4,0,moby);
+        if (moby_anim_passes(moby,13.0f)) PlayMobySound(4,0,moby);
         if (moby_get_anim_value(moby)>17.0f && moby->seq==2) {
             moby->anim_speed=0.5f;gfx_add_draw_callback_first(leviathan_draw_charge_flash,moby);
             if (moby->anim_flags&MOBY_ANIM_ENDED) {
@@ -309,7 +310,7 @@ void leviathan_update(Moby *moby)
                 if (moby->next_seq!=1) anim_start_blended(moby,1,0,10);
             }
         }
-        if (math_is_value_within_step(moby,11.0f) && moby->seq==6) {
+        if (moby_anim_passes(moby,11.0f) && moby->seq==6) {
             Moby *next;
             Moby *dead=vars->aim.moby;
             --g_active_yeti_count;

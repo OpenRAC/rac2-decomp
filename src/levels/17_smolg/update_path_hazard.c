@@ -132,7 +132,7 @@ void UpdatePathHazard(Moby *moby)
         moby->hit_slot = 0xFF;
         break;
     case 4:
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             vars->unk_30 = 5;
         if (fast_dec_word_timer(&vars->unk_30))
             moby_set_state(moby, 5, -1);

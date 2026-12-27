@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -9,8 +10,8 @@
 typedef struct { int ids[2]; } SolTextPair2;
 extern SolTextPair2 g_on_off_text_ids_l00;
 extern char g_str_menu_option_format_l00[];
-extern unsigned char g_weapon_wheel_enabled __attribute__((sda));
-extern unsigned char g_option_toggle_b __attribute__((sda));
+extern unsigned char g_quick_select_pauses __attribute__((sda));
+extern unsigned char g_vibration_option __attribute__((sda));
 extern int sprintf(char *, const char *, ...);
 
 /* Draws the prompt bar and two on/off option lines, the upper for one toggle and the lower for
@@ -29,14 +30,14 @@ void controls_screen_draw(UiToggleScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0x2D9A);
-    second = GetLocalizedString(pair.ids[g_option_toggle_b != 0]);
+    first = GetLocalizedString(TEXT_VIBRATION);
+    second = GetLocalizedString(pair.ids[g_vibration_option != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0x96, color, buffer, -1);
 
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
-    label = GetLocalizedString(0x31E3);
-    second = GetLocalizedString(pair.ids[g_weapon_wheel_enabled != 0]);
+    label = GetLocalizedString(TEXT_QUICK_SELECT_PAUSE);
+    second = GetLocalizedString(pair.ids[g_quick_select_pauses != 0]);
     sprintf(buffer, format, label, second);
     text_draw_centered_small(0x100, 0xBE, color, buffer, -1);
 }

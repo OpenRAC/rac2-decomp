@@ -5,7 +5,7 @@
 #include "structs/moby.h"
 
 extern s32 g_trigger_event_list_head __attribute__((sda));
-extern u8 g_trigger_event_flags __attribute__((nosda));
+extern u8 g_skill_points_from_24 __attribute__((nosda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 extern void value_set_entry_by_index_pal(s32, s32);
 
@@ -30,8 +30,8 @@ void moby_wait_no_active_trigger_event_pal(Moby *moby)
         }
         if (active_found != 0)
             break;
-        if (g_trigger_event_flags == 0) {
-            g_trigger_event_flags = 1;
+        if (g_skill_points_from_24 == 0) {
+            g_skill_points_from_24 = 1;
             snd_play_from_global_bank(1, 0, 0);
             value_set_entry_by_index_pal(0x1233, -1);
             g_trigger_event_flag = 1;

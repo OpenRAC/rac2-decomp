@@ -45,7 +45,7 @@ void museum_explosion_tweak_update_pal(char *moby) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             *(char **)(state + 0x2C) = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 4, g_str_tweak_toggle_label, 1, 0, 1);
             MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 12, g_str_tweak_value_label_a, 0, 0, 50);

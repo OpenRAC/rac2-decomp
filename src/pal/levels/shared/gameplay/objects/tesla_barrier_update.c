@@ -29,7 +29,7 @@
    Its own unit for -G8, -g (the nop pair before the ratio's div.s) and -frac2-mult-add-no-flatten (the
    ribbon point givs); flags in config/cflags.txt. */
 extern int g_current_game_mode_l00;
-extern HelpEntryState g_help_entry_state;
+extern HelpEntryState g_weapon_experience;
 extern CameraSystem g_camera_l00;
 extern Vec4 g_tesla_barrier_points[][10];
 extern Vec4 D_L00_00240080_1[][10];
@@ -128,7 +128,7 @@ void tesla_barrier_update_pal(Moby *self)
         return;
     }
     if(value!=ctx->value) {
-        g_help_entry_state.changed+=FloatToInt(math_fabs(ctx->value-value));
+        g_weapon_experience.changed+=FloatToInt(math_fabs(ctx->value-value));
         ctx->value=value;
         ctx->timer=PAL_FRAMES(g_tesla_timer_length);
     }

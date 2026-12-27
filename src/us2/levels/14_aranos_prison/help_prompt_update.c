@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "missions.h"
 #include "structs/vector.h"
 #include "structs/usage_stat.h"
 #include "structs/weapon_row.h"
@@ -24,15 +26,15 @@ typedef struct {
 } PrisonHelpState;
 
 /* help_prompt_update_us2, the USA v2.00 copy of help_prompt_update: the same C, where the gadget
-   level limit 2 becomes limit = flag_is_byte_set() ? 5 : 2, and the two-armed menu_seek_chain_entry call
-   becomes menu_seek_chain_entry(10, limit). */
+   level limit 2 becomes limit = is_challenge_mode() ? 5 : 2, and the two-armed weapon_set_level call
+   becomes weapon_set_level(10, limit). */
 
 extern Vec4 g_zero_vector_l14 __attribute__((sda));
 extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_help_prompt_flags;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern WeaponRow g_weapon_table_l14[];
 extern int g_current_game_mode_l14 __attribute__((sda));
 extern short g_weapon_wheel_slot_six_l14[] __attribute__((sda));
@@ -77,7 +79,7 @@ void help_prompt_update_us2(Moby *obj)
     float vel[4] __attribute__((aligned(16)));
     int limit = 2;
 
-    if (flag_is_byte_set())
+    if (is_challenge_mode())
         limit = 5;
 
     switch (obj->state) {
@@ -95,7 +97,7 @@ void help_prompt_update_us2(Moby *obj)
                 st->active = 0;
         } else {
             if (st->moby) {
-                ((Moby *)st->moby)->flags |= 1;
+                ((Moby *)st->moby)->flags |= MOBY_HIDDEN;
                 st->moby[0x31] = 0;
             }
             st->active = 0;
@@ -103,7 +105,7 @@ void help_prompt_update_us2(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(obj))
+        if (moby_enters_state(obj))
             st->count = 0;
         if (IsPointInCuboid(g_hero.motion.pos, st->zone[0])) {
             if (!prisonGadgetUpgraded(limit))
@@ -116,13 +118,13 @@ void help_prompt_update_us2(Moby *obj)
         }
         break;
     case 2:
-        if (flag_set_first_pending(obj))
+        if (moby_enters_state(obj))
             st->count = 0;
         if (g_current_game_mode_l14 != 2 && st->count >= 6) {
-            menu_seek_chain_entry(10, limit);
+            weapon_set_level(10, limit);
             gfx_run_screen_update_steps(2);
             if (st->moby) {
-                ((Moby *)st->moby)->flags |= 1;
+                ((Moby *)st->moby)->flags |= MOBY_HIDDEN;
                 st->moby[0x31] = 0;
             }
             st->active = 0;
@@ -132,15 +134,15 @@ void help_prompt_update_us2(Moby *obj)
     }
 
     if (IsPointInCuboid(g_hero.motion.pos, st->zone[1]) && !(g_help_prompt_flags & 2))
-        prisonHelpTimed(0xA2C, 131);
+        prisonHelpTimed(TEXT_DOOR_NEEDS_MICRO_BOTS_HELP, 131);
     if (IsPointInCuboid(g_hero.motion.pos, st->zone[2])) {
-        prisonHelp(0xA09, 96);
+        prisonHelp(TEXT_CATAPULT_HELP, 96);
         g_subtitle_history[97].count = 0xFFFF;
     }
     if (IsPointInCuboid(g_hero.motion.pos, st->zone[3]) && g_weapon_wheel_slot_six_l14[2])
-        prisonHelp(0xA0A, 97);
-    if (IsPointInCuboid(g_hero.motion.pos, st->hintZone) && !(g_moby_group_flags[st->row + g_current_map_index * 16] & 0x80) &&
+        prisonHelp(TEXT_HAMMER_HELP, 97);
+    if (IsPointInCuboid(g_hero.motion.pos, st->hintZone) && !MISSION_IS_DONE(st->row) &&
         g_subtitle_history[94].count < 2)
-        prisonHelp(0xA07, 94);
+        prisonHelp(TEXT_FORCEFIELD_HELP, 94);
     st->count++;
 }

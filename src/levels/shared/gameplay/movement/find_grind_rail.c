@@ -2,7 +2,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern u8 g_hero_option_flag __attribute__((sda));
+extern u8 g_has_grindboots __attribute__((sda));
 extern s32 nearest_rail_point(void *, void *, void *, void *, void *, void *, void *, s32, s32);
 
 /* Finds a nearby grind rail and records its contact point and rail parameters. */
@@ -13,7 +13,7 @@ void FindGrindRail(void)
     s32 mode_value;
     float gap;
 
-    if (g_hero_option_flag != 0) {
+    if (g_has_grindboots != 0) {
         g_hero.grind_rail = 0;
         if (g_hero.rail_grab_lockout == 0) {
             mode_value = g_hero.state.control_mode;

@@ -82,12 +82,12 @@ void minirocket_tube_update_pal(Moby *moby)
     fast_dec_float_timer(vars);
     if (g_hero.state.current == HERO_STATE_LOOK)
         hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
-    if (moby->seq == moby->next_seq && (moby->anim_flags & 2))
+    if (moby->seq == moby->next_seq && (moby->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     if (g_hero.lock_target != 0)
         g_hero.aim_target = g_hero.lock_target;
 
-    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & 1)) {
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & MOBY_HIDDEN)) {
         unsigned int color;
         if (vars->aiming == 0) {
             vars->target = 0;

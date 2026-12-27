@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/path.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
@@ -9,7 +10,6 @@
 #include "structs/hero.h"
 #include "pvars/oozla_swamp_beast.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "structs/moby_blocks.h"
 #include "game/animation.h"
@@ -18,6 +18,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "enums/skill_point.h"
 
 
 extern float g_moby_probe_length __attribute__((sda));
@@ -80,7 +81,7 @@ extern float g_flying_target_speed_scale __attribute__((sda));
 extern float g_flying_target_damping __attribute__((sda));
 extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l01;
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
@@ -112,7 +113,7 @@ void path_flying_target_update(Moby *object)
         object->position[2] += state->bob;
         state->path_distance += state->speed;
         if (state->path_distance > path->count) state->path_distance -= path->count;
-        if (object->anim_flags & 2) {
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (oldHeight < object->position[2]) {
                 if (object->next_seq != 0) anim_start_blended(object,0,0,10);
             } else if (object->next_seq != 1) anim_start_blended(object,1,0,10);
@@ -122,16 +123,16 @@ void path_flying_target_update(Moby *object)
         matrix_mul_vec3(state->up,state->up,object->rot_rows);
         count = g_flying_target_tick_count + 1;
         state->up[2] = -PER_SEC(3);
-        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_item_enabled_flags[ITEM_SWINGSHOT]) {
-            g_item_enabled_flags[ITEM_SWINGSHOT] = 1;
+        if ((g_flying_target_tick_count = count) > 3 && (mode = g_current_map_index) == LEVEL_OOZLA && !g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE]) {
+            g_skill_points[SKILL_POINT_PREHISTORIC_RAMPAGE] = 1;
             snd_play_from_global_bank(1,0,0);
-            msg_box_show_short_text_id(0x1233,-1);
+            msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT,-1);
             g_scene_trigger_flag_l01 = mode;
         }
         moby_set_state(object,2,-1);
         break;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             part_spawn_explosion_with_sparks(object,object->position,-1,0.5f,13.0f);
             PlayMobySound(0,0,object);
         }
@@ -147,7 +148,7 @@ void path_flying_target_update(Moby *object)
         }
         break;
     case 3:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             OozlaSpawnSplashParticles(object);
             PlayMobySound(1,0,object);
             part_spawn_scaled_bolts(object,1,0.0f);
@@ -202,7 +203,7 @@ void swamp_beast_update_awareness(Moby *object)
         else common->reaction.area_path = common->move.area_path;
         swamp_beast_release_group_slot(object);
         swamp_beast_alert_group(object);
-        if (object->behavior < 3) {
+        if (object->behavior < SWAMP_BEAST_IS_ON_LAND) {
             common->reaction.phase = 2;
             if (object->next_seq != 4) anim_start_blended(object,4,0,15);
             common->unk_320 = 0;
@@ -214,7 +215,7 @@ void swamp_beast_update_awareness(Moby *object)
         angle = fast_arc_tan(goal->position[0]-object->position[0],goal->position[1]-object->position[1]);
         state->joint6_turn.goal[2] = fast_subtract_rotations(angle,object->rot[2]);
         joint_turn_update(object,&state->joint6_turn,4,0.03f,0.3f);
-        if (object->position[2] <= level_get_water_height()+0.3f && (object->behavior >= 2 || math_random_int_below(9) == 0))
+        if (object->position[2] <= level_get_water_height()+0.3f && (object->behavior >= SWAMP_BEAST_JUMPS_OUT || math_random_int_below(9) == 0))
             swamp_beast_spawn_bubbles(object);
     }
     if (object->group != 255 && *((int *)state->group_stage) != g_level_frame_count_l01) {

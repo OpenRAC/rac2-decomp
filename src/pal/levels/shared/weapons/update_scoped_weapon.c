@@ -109,7 +109,7 @@ void UpdateScopedWeapon_pal(Moby *moby)
                     TargetInfo *health = moby_get_target_info(hit);
                     if (moby_is_in_special_class_range(hit) != 0
                         || ((float *)health != 0 && health->health > 0.0f && hit->pclass != 0
-                            && ((Moby *)hit)->pclass->type == 5)) {
+                            && hit->pclass->type == 5)) {
                         st->target = hit;
                         st->locked = 1;
                     }

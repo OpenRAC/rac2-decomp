@@ -46,7 +46,7 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
     math_approach_with_velocity(moby->rot, &vars->roll_velocity, angle, factor * PAL_ACCEL(0.035f), 0.648f, factor * 0.03316126f, 0);
     if ((unsigned char *)vars->child) {
         Moby *child = (unsigned char *)vars->child;
-        if ((child->anim_flags & 2) && child->seq) anim_start_blended_pal(child, 0, 0, 2);
+        if ((child->anim_flags & MOBY_ANIM_ENDED) && child->seq) anim_start_blended_pal(child, 0, 0, 2);
         vars->child->draw_dist = 30;
         ((unsigned char *)vars->child)[0x31] = 1;
         vec_copy(vars->child->position, moby->position);
@@ -54,7 +54,7 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
         ((unsigned char *)vars->child)[0x30] = 0;
         func_PAL_002A0F68(vars->child);
         refresh_moby_spatial_bounds(vars->child);
-        vars->child->flags |= 6;
+        vars->child->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
     } else vars->child = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
     if (((unsigned char *)vars->target)[0xbc] == 5) {
         if (vec_apply_scaled_value(moby, 20.0f) != -1) {

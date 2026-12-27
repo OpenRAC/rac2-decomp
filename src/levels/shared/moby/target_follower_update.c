@@ -29,7 +29,7 @@ typedef struct TargetFollowerState {
     s32 gate;           /* 0x40 */
     f32 x44;            /* 0x44 */
     s32 spawn;          /* 0x48 */
-    u8 *moby;           /* 0x4C */
+    Moby *moby;           /* 0x4C */
     u8 pad50[0x58 - 0x50];
     f32 angle;          /* 0x58 */
     u8 pad5C[0x70 - 0x5C];
@@ -87,8 +87,8 @@ void target_follower_update_l00(Moby *self)
             st->moby = moby;
             if (moby != 0) {
                 moby_init_child_from_parent(moby, self);
-                ((Moby *)st->moby)->flags |= 0x41;
-                ((Moby *)st->moby)->flags |= 0x5000;
+                st->moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
+                st->moby->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
             }
         }
         BuildObjectAttachmentTransforms(self, st->track, 100, st->group_b, st->group, st->x18, 8, 0);
@@ -100,7 +100,7 @@ void target_follower_update_l00(Moby *self)
             } while ((s16)*moby_ids++ >= 0);
         }
         if (st->moby != 0) {
-            vec_clear_128(st->moby + 0xF0);
+            vec_clear_128(st->moby->rot);
             st->target = 0;
             for (scan_id = g_instance_groups[st->group];
                  scan_id != 0 && ((s16)scan_id[-1] >= 0 || scan_id == g_instance_groups[st->group]); scan_id++) {
@@ -120,12 +120,12 @@ void target_follower_update_l00(Moby *self)
         break;
     case 1:
         if (st->moby != 0 && (entry = st->target) != 0) {
-            qcopy_nc(st->moby + 0x10, entry + 0x30);
-            ((Moby *)st->moby)->rot[2] = fast_arc_tan(*(f32 *)entry, *(f32 *)(entry + 4));
+            qcopy_nc(st->moby->position, entry + 0x30);
+            st->moby->rot[2] = fast_arc_tan(*(f32 *)entry, *(f32 *)(entry + 4));
             if (moby_get_hit(st->moby, 0x10000, 0) != 0) {
-                ((Moby *)st->moby)->scale = ((Moby *)st->moby)->pclass->scale * 1.35f;
-                euler_rotation_basis(st->moby + 0xC0, st->moby + 0xF0);
-                if (math_fabs(((Moby *)st->moby)->rot[2]) > 1.6f) {
+                st->moby->scale = st->moby->pclass->scale * 1.35f;
+                euler_rotation_basis(st->moby->rot_rows, st->moby->rot);
+                if (math_fabs(st->moby->rot[2]) > 1.6f) {
                     qcopy_nc(cols, g_follower_color_table);
                     qcopy_nc(&cols[1], &g_follower_color_vec);
                 } else {
@@ -137,7 +137,7 @@ void target_follower_update_l00(Moby *self)
                 snd_play_from_class_bank(0, 0, st->moby, 0xE9B /* moby class 3739 */);
                 here = *(FollowerColorVec *)self->position;
                 part_spawn_random_spark_rays(st->moby, (char *)&here, 1.5f, PER_SEC(7));
-                SpawnExplosion(st->moby + 0x10, 0.85f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
+                SpawnExplosion(st->moby->position, 0.85f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);
                 for (clear_ids = g_instance_groups[st->group];
                      clear_ids != 0 && ((s16)clear_ids[-1] >= 0 || clear_ids == g_instance_groups[st->group]); clear_ids++) {
                     marker_b = g_tie_table_l00 + ((*clear_ids & 0x7FFF) << 5);

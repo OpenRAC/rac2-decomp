@@ -38,5 +38,5 @@ void linked_effect_update(Moby *m)
     m->flags = (m->flags | 0x41) & 0xEFFF;
     v->reaction.flags = 0;
     v->info.morph = 1;
-    moby_set_state(m, 0x17, 4);
+    moby_set_state(m, 0x17, BRUTE_ARRIVES);
 }

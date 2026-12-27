@@ -34,8 +34,8 @@ extern char g_drive_velocity_view[];
 extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
-extern u8 g_status_flag_b[0x40] MACRO_ADDR;
-extern u8 g_hero_override_flag MACRO_ADDR;
+extern u8 g_has_sheepinator[0x40] MACRO_ADDR;
+extern u8 g_has_box_breaker MACRO_ADDR;
 extern f32 g_hero_walk_speed_ranges_l03[][4] MACRO_ADDR;
 extern s32 g_spherical_world_l03 MACRO_ADDR;
 extern u8 g_hero_state_buffer[];
@@ -91,7 +91,7 @@ extern void hero_build_relative_point(void *, s32, f32, f32, f32);
 extern void hero_apply_mode_transform_reversed(void *, void *, f32);
 extern void moby_trail_add_copy(void *, s32, s32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
-extern s32 hero_get_gadget_value(s32);
+extern s32 hero_get_idle_anim_off_ice(s32);
 extern void DeflectHeroOffSteepSurface_pal(s32);
 extern char g_impact_effect_data[] MACRO_ADDR;
 extern void moby_raise_state_to_8_l00();
@@ -435,7 +435,7 @@ void hero_update_state_machine_l03_pal(void) {
             hero_approach_speed(0.0f, decel);
             vec_clear_128(g_hero.motion.velocity);
             hero_shrink_vector_by_amount(decel);
-            if ((g_hero.on_magnet_ground != 0) && (g_status_flag_b[3] != 0)) {
+            if ((g_hero.on_magnet_ground != 0) && (g_has_sheepinator[3] != 0)) {
                 velocity_addr = g_hero.motion.velocity;
                 if (g_hero.ground_distance > 0.2f) {
                     hero_apply_mode_transform(velocity_addr, velocity_addr + 0x30, 0.0088f);
@@ -485,8 +485,8 @@ void hero_update_state_machine_l03_pal(void) {
             set_hero_animation_pal(forced_anim, 0, (f32) forced_blend);
         } else {
             anim_moby_2f = g_hero.moby;
-            if ((anim_moby_2f->anim_flags & 2) && (anim_moby_2f->seq == 0x36)) {
-                set_hero_animation_pal(hero_get_gadget_value(0), 0, 4.0f);
+            if ((anim_moby_2f->anim_flags & MOBY_ANIM_ENDED) && (anim_moby_2f->seq == 0x36)) {
+                set_hero_animation_pal(hero_get_idle_anim_off_ice(0), 0, 4.0f);
             }
         }
         break;
@@ -590,7 +590,7 @@ void hero_update_state_machine_l03_pal(void) {
         FastVecSub(g_hero.motion.velocity, vec20, g_hero.motion.pos);
         break;
     case HERO_STATE_GRAPPLE_SWING:
-        if ((g_hero.anim_flags & 2) && (ptr_21->next_seq == 0x34)) {
+        if ((g_hero.anim_flags & MOBY_ANIM_ENDED) && (ptr_21->next_seq == 0x34)) {
             set_hero_animation_pal(HERO_ANIM_SWING_ON, 0xA, PAL_TO_USA_SPEED(12.0f));
             g_hero.anim_speed = 0.3f;
         }
@@ -789,7 +789,7 @@ void hero_update_state_machine_l03_pal(void) {
         if (math_is_below_plane_within_depth(25.7f) != 0) {
             actuator_play_pattern(0x19);
             g_hero.item_hold_up_timer = 0x2a;
-            if (g_hero_override_flag != 0) {
+            if (g_has_box_breaker != 0) {
                 g_camera_l03.shake[2].amplitude = 0.1f;
                 g_camera_l03.shake[2].frames = 0x19;
                 g_hero.charge_hit_timer = 0x1d;

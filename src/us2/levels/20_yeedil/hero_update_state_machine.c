@@ -36,8 +36,8 @@ extern UsageStat g_progress_statistics[];
 extern u8 g_hero_state_machine_word[];
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
-extern u8 g_status_flag_b[0x40] MACRO_ADDR;
-extern u8 g_hero_override_flag MACRO_ADDR;
+extern u8 g_has_sheepinator[0x40] MACRO_ADDR;
+extern u8 g_has_box_breaker MACRO_ADDR;
 extern f32 g_hero_walk_speed_ranges_l20[][4] MACRO_ADDR;
 extern s32 g_spherical_world_l20 MACRO_ADDR;
 extern u8 g_hero_state_machine_bytes[];
@@ -545,7 +545,7 @@ void hero_update_state_machine_l20_us2(void) {
             hero_approach_speed(0.0f, decel_rate);
             vec_clear_128(g_hero.motion.velocity);
             hero_shrink_vector_by_amount(decel_rate);
-            if ((g_hero.on_magnet_ground != 0) && (g_status_flag_b[3] != 0)) {
+            if ((g_hero.on_magnet_ground != 0) && (g_has_sheepinator[3] != 0)) {
                 ground_velocity = g_hero.motion.velocity;
                 if (g_hero.ground_distance > 0.2f) {
                     hero_apply_mode_transform(ground_velocity, ground_velocity + 0x30, PER_SEC_SQ(22));
@@ -1031,7 +1031,7 @@ block_224:
             set_hero_animation(next_anim, 0, (f32) next_blend);
         } else {
             landing_moby = g_hero.moby;
-            if ((landing_moby->anim_flags & 2) && (landing_moby->seq == 0x36)) {
+            if ((landing_moby->anim_flags & MOBY_ANIM_ENDED) && (landing_moby->seq == 0x36)) {
                 set_hero_animation(SelectHeroStateAnimation(0), 0, 5.0f);
             }
         }
@@ -1140,7 +1140,7 @@ block_224:
     /* Probably swinging from a grapple point. The rope length is spring-driven, and half a
        pendulum period (pi * sqrt(length / gravity)) times the swing animation. */
     case HERO_STATE_GRAPPLE_SWING:
-        if ((g_hero.anim_flags & 2) && (hero_moby->next_seq == 0x34)) {
+        if ((g_hero.anim_flags & MOBY_ANIM_ENDED) && (hero_moby->next_seq == 0x34)) {
             set_hero_animation(HERO_ANIM_SWING_ON, 0xA, 12.0f);
             g_hero.anim_speed = 0.3f;
         }
@@ -1360,7 +1360,7 @@ block_224:
         if (math_is_below_plane_within_depth(25.7f) != 0) {
             actuator_play_pattern(0x19);
             g_hero.item_hold_up_timer = 0x32;
-            if (g_hero_override_flag != 0) {
+            if (g_has_box_breaker != 0) {
                 g_camera_l20.shake[2].amplitude = 0.1f;
                 g_camera_l20.shake[2].frames = 0x1E;
                 g_hero.charge_hit_timer = 0x23;

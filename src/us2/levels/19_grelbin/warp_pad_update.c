@@ -51,7 +51,7 @@ void warp_pad_update_us2(Moby *moby)
             target = &g_cuboids_l19[vars->target_index];
             g_hero.water_surface_z = 0;
             g_hero.sink_surface_z = 0;
-            load_scene_chunk(vars->chunk, vars->chunk_state);
+            level_load_chunk(vars->chunk, vars->chunk_state);
             hero_reset_position_and_direction(target->position, target->rotation, 0, 1);
             g_black_fade_l19 = 1.0f;
             moby_set_state(moby, 3, -1);

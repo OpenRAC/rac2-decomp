@@ -72,7 +72,7 @@ void ribbon_sequence_update_pal(Moby *obj) {
         moby->rot[2] = angle;
         data->effect = -1;
         data->timer = PAL_FRAMES(FloatToInt(g_ribbon_duration * 60.0f));
-        moby->flags |= 0x41;
+        moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
     }
     case 1: {

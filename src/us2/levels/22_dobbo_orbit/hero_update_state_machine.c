@@ -43,8 +43,8 @@ static __inline__ void stat_bump(StatTable *table, int index)
     if (table->records[index].last_time < clock) table->records[index].last_time = clock;
     table->records[index].level_mask = (table->records[index].level_mask | (1 << g_current_map_index)) | 0x80000000;
 }
-extern u8 g_status_flag_b[0x40] __attribute__((sda));
-extern unsigned char g_hero_override_flag __attribute__((sda));
+extern u8 g_has_sheepinator[0x40] __attribute__((sda));
+extern unsigned char g_has_box_breaker __attribute__((sda));
 extern HeroAttack g_hero_anim_records[];
 extern float g_hero_speed_scale_table_l22[];
 extern int g_hero_flag_a __attribute__((sda));
@@ -348,7 +348,7 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
     hero_approach_speed(0.0f, step);
     vec_clear_128(g_hero.motion.velocity);
     hero_shrink_vector_by_amount(step);
-    if (g_hero.on_magnet_ground && g_status_flag_b[3]) {
+    if (g_hero.on_magnet_ground && g_has_sheepinator[3]) {
         if (g_hero.ground_distance > 0.2f) { hero_apply_mode_transform(g_hero.motion.velocity,g_hero.motion.resolved_velocity,PER_SEC_SQ(22)); break; }
         hero_apply_mode_transform(g_hero.motion.velocity, g_hero.motion.velocity, PER_SEC(0.9f));
         if ((int)g_hero.ground_moby) {
@@ -699,7 +699,7 @@ case HERO_STATE_BIKE_85:
         }
         if (r != -1 && g_hero.moby->seq != HERO_ANIM_ITEM_RELEASE) {
             set_hero_animation(r, 0, (f32)z);
-        } else if (g_hero.moby->anim_flags & 2) {
+        } else if (g_hero.moby->anim_flags & MOBY_ANIM_ENDED) {
             if (g_hero.moby->seq == HERO_ANIM_ITEM_RELEASE) set_hero_animation(shop_get_entry_for_state(0), 0, 5.0f);
         }
         break;
@@ -802,7 +802,7 @@ case HERO_STATE_GRAPPLE_PULL:
         s32 above;
         f32 vz, yaw;
 
-        if ((g_hero.anim_flags & 2) && entry_object->next_seq == 0x34) {
+        if ((g_hero.anim_flags & MOBY_ANIM_ENDED) && entry_object->next_seq == 0x34) {
             set_hero_animation(HERO_ANIM_SWING_ON, 0xA, 12.0f);
             g_hero.anim_speed = 0.3f;
         }
@@ -993,7 +993,7 @@ case HERO_STATE_WRENCH_SLAM:
     if (math_is_below_plane_within_depth(25.7f)) {
         actuator_play_pattern(25);
         g_hero.item_hold_up_timer = 50;
-        if (g_hero_override_flag) {
+        if (g_has_box_breaker) {
             FLD(g_camera_l22, float, 0x180) = 0.1f;
             FLD(g_camera_l22, int, 0x188) = 30;
             g_hero.charge_hit_timer = 35;

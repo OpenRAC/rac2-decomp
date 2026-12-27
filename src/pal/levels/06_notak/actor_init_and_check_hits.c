@@ -79,7 +79,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
         I(0x498) = -1;
         I(0x5A0) = H(0x490);
         qzero_nc(((PatrolShooterVars *)v)->goal);
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, PATROL_SHOOTER_STANDS, PATROL_SHOOTER_IS_CALM);
         if (moby->next_seq != 1)
             anim_start_blended_pal(moby, 1, 0, 0);
         B(0x48) = FloatToInt(20.0f);

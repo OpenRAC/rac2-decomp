@@ -127,14 +127,14 @@ void feltzin_challenge_controller_update_pal(Moby *object)
         g_space_mission_state_l05.hazard_spheres[3] = sub->unk_10;
         p = g_hero.moby;
         if (p)
-            p->flags |= 0x41;
+            p->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         /* fall through */
     case 1:
         one = 1;
         space_pick_attacking_kind();
         subtitle_set_offset((int)(g_hud_scale_l05[0] * -230.0f + 0.5f), 2);
         if (!g_feltzin_init_flag_a) {
-            moby_set_flag_bit(&g_moby_pool_start_l05[0][sub->target],1);
+            moby_switch(&g_moby_pool_start_l05[0][sub->target],1);
             g_feltzin_init_flag_a = one;
             g_feltzin_frame_counter = 0;
         }

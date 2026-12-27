@@ -85,7 +85,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
     distance = vec_distance_xy(self->position, &target);
     switch ((u8)(s8)self->behavior) {
     case ARMED_ENEMY_WANDERS:
-        if (flag_set_second_pending(self)) {
+        if (moby_enters_behavior(self)) {
             owner = self->parent; point = arena_get_camera_point(owner);
             if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, PAL_FRAMES(10));
             self->command = 0; armed_enemy_pick_point_near_target(self, (float *)point); self->state_time = 10000;
@@ -145,7 +145,7 @@ void armed_enemy_update_combat_pal(Moby *self) {
     }
     switch ((u8)(s8)self->state) {
     case ARMED_ENEMY_STANDS:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->command = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); state->move.area_path = -1;
         }
         if (!self->command && (int)self->state_time > (int)state->delay) {
@@ -196,7 +196,7 @@ face_target:
         }
         break;
     case ARMED_ENEMY_BACKS_AWAY:
-        if (flag_set_first_pending(self) && (u8)(s8)self->next_seq != 1) anim_start_blended_pal(self, 1, 0, PAL_FRAMES(10));
+        if (moby_enters_state(self) && (u8)(s8)self->next_seq != 1) anim_start_blended_pal(self, 1, 0, PAL_FRAMES(10));
         moby_step_at_own_position_factor_pal(self, heading);
         /* fall through */
     case 19: case 20:

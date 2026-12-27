@@ -269,7 +269,7 @@ void trooper_legs_update(Moby *moby)
             in_attack_range = 0;
         has_sight = 0;
         checked_sight = 0;
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             pvars->ride_state = 2;
             pvars->turn_velocity = 0;
             pvars->move.flags |= 0x10;

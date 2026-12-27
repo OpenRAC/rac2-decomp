@@ -28,12 +28,12 @@ void UpdateHeroMobyProbedHeightBounds(void)
         g_hero.state.control_mode == 31) {
         if (g_hero.state.control_mode == HERO_MODE_WATER_SURFACE)
             g_hero.height_probe_pitch = 1.56f;
-        (((Moby *)g_hero.moby))->flags &= 0xfbff;
+        (((Moby *)g_hero.moby))->flags &= ~MOBY_HAS_SHADOW;
         return;
     }
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT)
         return;
-    (((Moby *)g_hero.moby))->flags |= 0x400;
+    (((Moby *)g_hero.moby))->flags |= MOBY_HAS_SHADOW;
     if (g_spherical_world_l00 || ((((Moby *)g_hero.moby)->rot_rows[2][2]) < 0.99f && g_hero.state.control_mode != HERO_MODE_SWIM)) {
         (((Moby *)g_hero.moby))->shadow_light = 255;
         /* Locked to a surface or not upright: a single ray along the moby's up axis; the

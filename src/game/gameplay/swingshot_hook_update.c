@@ -250,7 +250,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
         if (moby->oclass == MOBY_CLASS_CRATE && math_random_int_below(2) != 0 && moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
             moby->rotation[2] = FastAddRotations(moby->rotation[2], DEG(90));
         }
-        if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != 0xFF && g_slot_play_counters[moby->mission] < vars->death_count) {
+        if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != MISSION_NONE && g_slot_play_counters[moby->mission] < vars->death_count) {
             DeleteMoby(moby);
             return;
         }
@@ -291,7 +291,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             if (moby->oclass == MOBY_CLASS_CRATE && math_random_int_below(2) != 0 && moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
                 moby->rotation[2] = FastAddRotations(moby->rotation[2], DEG(90));
             }
-            if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != 0xFF && g_slot_play_counters[moby->mission] < vars->death_count) {
+            if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != MISSION_NONE && g_slot_play_counters[moby->mission] < vars->death_count) {
                 DeleteMoby(moby);
             } else {
                 member_flags = vars->flags;
@@ -439,7 +439,7 @@ void emitter_get_slot_position(Moby *emitter, float *position, int index)
     if (slot_particle && emitter->state == 2)
         vec_scale_to_length(offset, offset, *(float *)(slot_particle + 0x28));
     FastVecAdd(position, pvars->gravity_offset, offset);
-    position[2] += pvars->rise_speed;
+    position[2] += pvars->bob_offset;
 }
 
 /* Fills the first free effect slot for owner: random angles, speeds and amplitudes, a timer

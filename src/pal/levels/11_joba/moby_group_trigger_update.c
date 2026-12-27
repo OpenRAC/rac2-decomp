@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -35,7 +36,7 @@ typedef struct JobaGroupMoby {
 extern Moby *g_moby_pool_start_l11 MACRO_ADDR;
 extern short *g_moby_group_lists_l11[];
 extern int g_current_map_index;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern float *moby_get_target_info(void *moby);
 extern char *moby_get_hit(void *moby, int mask, int arg);
 extern void part_spawn_masked_debris_pal(void *moby, int a1, float f12, float f13, float f14, float f15, void *vec, int a3);
@@ -84,13 +85,13 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
     if (self->state == 0) {
         self->state = 1;
         self->flags |= 0x800;
-        parent->flags |= 0x41;
+        parent->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         HIDE_GROUP(1, MOBY_CLASS_JOBA_TRIBESMAN, MOBY_CLASS_TRIBE_FIGHTER, MOBY_CLASS_JOBIAN_SAUR_BEAST)
         HIDE_GROUP(2, MOBY_CLASS_JOBIAN_SAUR_BEAST, MOBY_CLASS_TRIBE_FIGHTER, MOBY_CLASS_JOBA_TRIBESMAN)
     }
     if (self->state == 1) {
-        if (hero_is_current_selected_id((JobaGroupMoby *)parent) || flag_is_third_pending_set((JobaGroupMoby *)parent) ||
-            (g_moby_group_flags[self->index + (g_current_map_index << 4)] & 0x80)) {
+        if (hero_is_current_selected_id((JobaGroupMoby *)parent) || moby_is_switched_on((JobaGroupMoby *)parent) ||
+            MISSION_IS_DONE(self->index)) {
             self->timer = 0;
             self->state = 2;
             PlayMobySound(1, 0, self);

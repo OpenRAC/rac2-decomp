@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
@@ -21,7 +22,7 @@ extern void ScatterObjectPieces_pal(void *, void *, void *, void *, int, int, in
 typedef struct { u8 pad[0x120]; int entries[10]; int count; int active; } EntryGroup;
 extern u8 g_barrel_entry_groups[];
 
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern int g_current_map_index __attribute__((sda));
 extern UsageStat g_subtitle_history[];
 extern int g_moby_group_count_l03;
@@ -64,7 +65,7 @@ void endako_exploding_barrier_update_pal(Moby *obj)
         if (g_level_checkpoint_l03.mobys.gone[index]) {
             DeleteMoby(obj);
         } else {
-            bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];
+            bits = g_moby_kill_counts[(index >> 1) + (g_current_map_index << 10)];
             if ((u16)obj->uid & 1) {
                 if ((bits >> 4) & 7) DeleteMoby(obj);
                 else moby_set_state(obj, 1, -1);
@@ -90,7 +91,7 @@ void endako_exploding_barrier_update_pal(Moby *obj)
         obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
+        if (moby_enters_state(obj)) {
             state->timer = 192;
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 5.0f);
@@ -113,10 +114,10 @@ void endako_exploding_barrier_update_pal(Moby *obj)
             SpawnExplosion_pal(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);
         }
         if ((u16)obj->uid & 1) {
-            counter = g_moby_nibble_table + ((obj->uid >> 1) + (g_current_map_index << 10));
+            counter = &KILL_COUNT_BYTE(obj->uid);
             if (((*counter >> 4) & 7) != 7) *counter += 16;
         } else {
-            counter = g_moby_nibble_table + ((obj->uid >> 1) + (g_current_map_index << 10));
+            counter = &KILL_COUNT_BYTE(obj->uid);
             if ((*counter & 7) != 7) *counter += 1;
         }
         rows = g_subtitle_history;

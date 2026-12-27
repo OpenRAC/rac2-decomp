@@ -42,7 +42,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->selected_challenge<12) {
             for (i=state->selected_challenge+1;i<13;i++) {
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
-                if (i>=11 && !flag_is_byte_set()) continue;
+                if (i>=11 && !is_challenge_mode()) continue;
                 if (i==8) {
                     WeaponRow *choice = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
@@ -60,7 +60,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
                 found=1;
             } else for (i=state->selected_challenge-1;i>=0;i--) {
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
-                if (i>=11 && !flag_is_byte_set()) continue;
+                if (i>=11 && !is_challenge_mode()) continue;
                 if (i==8) {
                     WeaponRow *choice = (WeaponRow *)&g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].is_weapon;
                     if (!choice->level) continue;
@@ -89,7 +89,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
             goto clear_buttons;
         } else {
             if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[state->selected_challenge][2])]) return;
-            if (state->selected_challenge>=11 && !flag_is_byte_set()) return;
+            if (state->selected_challenge>=11 && !is_challenge_mode()) return;
             if (state->selected_challenge==8 && !g_weapon_table_l11[g_item_slot_to_record[ITEM_LANCER]].level) return;
         }
         state->challenge=(unsigned short)state->selected_challenge;

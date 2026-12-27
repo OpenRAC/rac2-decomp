@@ -27,9 +27,9 @@ typedef struct {
 
 /* Stores a value from a received command into the client's result table. */
 /* rac1-decomp src/core/kernel/kprintf.c: sif_cmd_set_sreg_handler() */
-void sif_cmd_store_value(void *packet, void *cmd_data) {
-    int idx = (int)((CmdPkt *)packet)->data;
-    int val = ((CmdPkt *)packet)->data2;
+void sif_cmd_store_value(CmdPkt *packet, void *cmd_data) {
+    int idx = (int)packet->data;
+    int val = packet->data2;
     int *arr = ((CmdData *)cmd_data)->sregs;
     arr[idx] = val;
 }

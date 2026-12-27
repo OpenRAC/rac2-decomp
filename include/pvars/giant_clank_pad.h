@@ -3,6 +3,14 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum GiantClankPadState {
+    GIANT_CLANK_PAD_WAITS = 1,
+    GIANT_CLANK_PAD_STARTS_SCENE = 2,
+    GIANT_CLANK_PAD_SHOWS_SCENE = 3,
+    GIANT_CLANK_PAD_IS_USED = 4
+};
+
 /*
  * Class 3712 (MOBY_CLASS_GIANT_CLANK_PAD).
  * Its update: giant_clank_pad_update.

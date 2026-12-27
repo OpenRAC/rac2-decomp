@@ -6,6 +6,19 @@
 
 struct Moby;
 
+/* Moby.state */
+enum InfiltratorLockState {
+    INFILTRATOR_LOCK_WAITS = 1,
+    INFILTRATOR_LOCK_TAKES_HERO = 2,
+    INFILTRATOR_LOCK_TURNS_VIEW = 3,
+    INFILTRATOR_LOCK_STARTS_PUZZLE = 4,
+    INFILTRATOR_LOCK_WAITS_FOR_PUZZLE = 5,
+    INFILTRATOR_LOCK_PUZZLE_RUNS = 6,
+    INFILTRATOR_LOCK_IS_SOLVED = 7,
+    INFILTRATOR_LOCK_IS_OPEN = 8,
+    INFILTRATOR_LOCK_SHOWS_MENU = 9 /* in the museum */
+};
+
 /*
  * Class 2857 (MOBY_CLASS_INFILTRATOR_LOCK).
  * Its update: infiltrator_lock_update.

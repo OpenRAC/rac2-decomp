@@ -72,7 +72,7 @@ int armed_enemy_is_holding_in_attack(Moby *self, void *candidate) {
     int result = 0;
     if ((int)((ArmedEnemyVars *)self->pvars)->child != 0) {
         unsigned char state_byte = self->state;
-        if (state_byte == 0x13 || state_byte == 4 || self->behavior == 4 ||
+        if (state_byte == 0x13 || state_byte == 4 || self->behavior == ARMED_ENEMY_FIGHTS ||
             state_byte == 0x10 || state_byte == 0x11 || state_byte == 0x12)
             result = 1;
     }
@@ -93,11 +93,11 @@ int enemy_follow_path_toward_point(Moby *self, int target_point) {
 void armed_enemy_return_to_idle(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
     if ((int)(void *)state->child != 0) {
-        moby_set_state(self, 4, 2);
+        moby_set_state(self, 4, ARMED_ENEMY_WANDERS);
         if (self->next_seq != 0)
             anim_start_blended(self, 0, 0, 0xA);
     } else {
-        moby_set_state(self, 5, 2);
+        moby_set_state(self, 5, ARMED_ENEMY_WANDERS);
         if (self->next_seq != 1)
             anim_start_blended(self, 1, 0, 0xA);
     }
@@ -198,7 +198,7 @@ extern int g_current_map_index __attribute__((sda));
 extern void cutscene_draw_intro_overlays(void *);
 
 /* Walks the level's list of mobs (the same walk as level_update_mob_list_by_type): the ones of type 0xE29 get
-   the 0x800 flag, the ones of type 0xD54 are handed to UpdateEquipmentPieces and the ones of type 0xFA0
+   the 0x800 flag, the ones of type 0xD54 are handed to ship_update_parts and the ones of type 0xFA0
    that hold a 0x68 pointer give that pointer's block (from +0xC) to math_store_angle_update_result; the 0xD54
    test reads the type without the null check, as retail does. When the game state is 2 and the
    list's word at +0x30 is 2 as well, it then queues cutscene_draw_intro_overlays. */
@@ -212,8 +212,8 @@ void level_update_moby_list_effects(void) {
 
         if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
-        if (mob->oclass == 0xD54 /* moby class 3412 */)
-            UpdateEquipmentPieces(mob);
+        if (mob->oclass == MOBY_CLASS_PLAYER_SHIP)
+            ship_update_parts(mob);
         if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
             math_store_angle_update_result(mob, (u8 *)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
@@ -449,15 +449,15 @@ int armed_enemy_try_close_attack(Moby *object) {
     if (dist < 4.0f) {
         if (FastDiffRots(ang, object->rot[2]) < DEG_PER_SEC(900)) {
             if (math_random_int_below(5) == 0) {
-                moby_set_state(object, 0xC, 5);
+                moby_set_state(object, ARMED_ENEMY_LAUGHS, ARMED_ENEMY_GESTURES);
                 if (object->next_seq != 7)
                     anim_start_blended(object, 7, 0, 0xA);
             } else if ((int)(void *)state->child != 0) {
-                moby_set_state(object, 0x12, 6);
+                moby_set_state(object, ARMED_ENEMY_ENDS_SWING, ARMED_ENEMY_IS_PUSHED);
                 if (object->next_seq != 0xD)
                     anim_start_blended(object, 0xD, 8, 0xF);
             } else {
-                moby_set_state(object, 0xF, 6);
+                moby_set_state(object, ARMED_ENEMY_ENDS_SPIN, ARMED_ENEMY_IS_PUSHED);
                 if (object->next_seq != 0xA)
                     anim_start_blended(object, 0xA, 8, 0xF);
             }
@@ -529,7 +529,7 @@ void armed_enemy_setup(Moby *self, int delay) {
     state->info.health = (float)state->info.max_health;
     moby_set_controller_speed_limits(PER_SEC_SQ(20), PER_SEC(6.2f), DEG(0.2f),
                 PER_SEC(DEG(1440)));
-    moby_set_state(self, 3, 1);
+    moby_set_state(self, ARMED_ENEMY_STANDS, 1);
     if (self->next_seq != 0)
         anim_start_blended(self, 0, 0, 0xA);
     self->collision = self->pclass->collision;

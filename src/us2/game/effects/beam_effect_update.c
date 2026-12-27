@@ -61,7 +61,7 @@ void beam_effect_update_us2(void *p) {
         beam_obj->position[2] += 0.5f;
         beam_obj->state = 1;
         beam_obj->update_dist = 0xFF;
-        beam_obj->flags |= 1;
+        beam_obj->flags |= MOBY_HIDDEN;
         break;
     case 1:
         if ((stub_empty_29(3) != 3 && stub_empty_29(3) != 8) || !(s32)g_hero.items[3].moby2) {

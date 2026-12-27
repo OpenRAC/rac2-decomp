@@ -159,21 +159,21 @@ void hero_lightning_burst_update_pal(Moby *object)
     progress = FastCos(progress);
     progress = (progress + 1.0f) * 0.5f;
     if (state->first != 0) {
-        **(int **)(state->first + 0x68) = FloatToInt(progress * 32.0f);
-        *(float *)(state->first + 0xf8) = FastAddRotations(*(float *)(state->first + 0xf8), 0.062831864f);
+        *((int *)((Moby *)state->first)->pvars) = FloatToInt(progress * 32.0f);
+        ((Moby *)state->first)->rot[2] = FastAddRotations(((Moby *)state->first)->rot[2], 0.062831864f);
         satellite = state->first;
         euler_rotation_basis((Vec4 *)(satellite + 0xc0), (Vec4 *)(satellite + 0xf0));
-        *(float *)(state->first + 0xc0) *= 0.5f;
-        *(float *)(state->first + 0xd4) *= 0.5f;
-        *(float *)(state->first + 0xe8) = progress * 1.5f;
+        ((Moby *)state->first)->rot_rows[0][0] *= 0.5f;
+        ((Moby *)state->first)->rot_rows[1][1] *= 0.5f;
+        ((Moby *)state->first)->rot_rows[2][2] = progress * 1.5f;
         qcopy(state->first + 0x10, g_hero.moby->position);
     }
     if (state->second != 0) {
-        **(int **)(state->second + 0x68) = FloatToInt(progress * 32.0f);
-        *(float *)(state->second + 0xf8) = fast_subtract_rotations(*(float *)(state->second + 0xf8), 0.062831864f);
+        *((int *)((Moby *)state->second)->pvars) = FloatToInt(progress * 32.0f);
+        ((Moby *)state->second)->rot[2] = fast_subtract_rotations(((Moby *)state->second)->rot[2], 0.062831864f);
         satellite = state->second;
         euler_rotation_basis((Vec4 *)(satellite + 0xc0), (Vec4 *)(satellite + 0xf0));
-        *(float *)(state->second + 0xe8) = progress;
+        ((Moby *)state->second)->rot_rows[2][2] = progress;
         qcopy(state->second + 0x10, g_hero.moby->position);
     }
     if (state->light != -1) {

@@ -22,35 +22,39 @@ typedef union WeaponRecord {
     } f;
 } WeaponRecord;
 typedef struct PlayerProgressState {
-    int f0[4];
-    short f10;
-    unsigned char keep_progress_restart_count;
-    unsigned char f13;
-    int f14;
-    int f18, f1c;
-    short f20, f22;
-    int f24;
-    char f28[0x12];
-    unsigned char f3a, f3b;
-    int f3c;
+    int bolts;
+    int unk_04;
+    int max_health;
+    int item_slot;
+    unsigned char holds_wrench;
+    unsigned char has_thruster_pack;
+    unsigned char challenge_mode_count;
+    unsigned char has_double_bolts;
+    int experience;
+    int missed_experience, missed_bolts;
+    short armor, crystals;
+    int moonstones;
+    char unk_28[0x12];
+    unsigned char multiplier, multiplier_kills;
+    int unk_3C;
 } PlayerProgressState;
 extern char g_save_packet_scratch[];
 extern PlayerProgressState g_player_bolts MACRO_ADDR;
-extern int g_equipment_bits MACRO_ADDR;
-extern int g_equipment_bits_gp SDATA(D_001A7AF0);
+extern int g_ship_parts_shown MACRO_ADDR;
+extern int g_ship_parts_shown_gp SDATA(D_001A7AF0);
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
-extern int g_help_entry_state[];
+extern int g_weapon_experience[];
 extern int g_item_ammo_counts[];
-extern unsigned char g_item_enabled_flags[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
 extern unsigned char g_cheats[] MACRO_ADDR;
 extern unsigned char g_weapon_mods_owned[] MACRO_ADDR;
 extern unsigned char g_weapon_mods_for_sale[] MACRO_ADDR;
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern unsigned char g_game_flag_table[];
-extern int g_weapon_menu_slots[] MACRO_ADDR;
+extern int g_quick_select_items[] MACRO_ADDR;
 extern unsigned char g_subtitles_option[] MACRO_ADDR;
-extern unsigned char g_status_flag_b MACRO_ADDR;
+extern unsigned char g_has_sheepinator MACRO_ADDR;
 
 /* Resets the game for a fresh run but keeps the collected items, weapon records and unlocks. Then it can start saving into a slot. */
 void level_restart_keep_progress_pal(int selected)
@@ -73,19 +77,19 @@ void level_restart_keep_progress_pal(int selected)
     int *words;
     MemoryCardState *state;
     card = g_subtitle_history;
-    g_player_bolts.keep_progress_restart_count++;
-    g_player_bolts.f3a = 1;
-    g_player_bolts.f3b = 0;
-    resident = g_equipment_bits;
+    g_player_bolts.challenge_mode_count++;
+    g_player_bolts.multiplier = 1;
+    g_player_bolts.multiplier_kills = 0;
+    resident = g_ship_parts_shown;
     hadCard = *(unsigned short *)(card + 0x84);
     savedState = g_player_bolts;
     for (j = 0; j < 56; j++) {
         saved.flags[j] = g_item_owned_flags[j];
-        saved.words[j] = g_help_entry_state[j];
+        saved.words[j] = g_weapon_experience[j];
         *(saved.records + j) = *(WeaponRecord *)&g_weapon_table[j].is_weapon;
         saved.slots[j] = g_item_slot_to_record[j];
     }
-    for (i = 0; i < 32; i++) saved32[i] = g_item_enabled_flags[i];
+    for (i = 0; i < 32; i++) saved32[i] = g_skill_points[i];
     for (i = 0; i < 12; i++) saved12[i] = g_cheats[i];
     saved.flags[51] = 0;
     saved.flags[36] = 0;
@@ -102,24 +106,24 @@ void level_restart_keep_progress_pal(int selected)
     saved.flags[4] = 0;
     saved.flags[19] = 0;
     saved.flags[8] = 0;
-    mem_copy_aligned(savedBlock, g_level_progress_flags, 112);
+    mem_copy_aligned(savedBlock, g_platinum_bolts, 112);
     block = g_game_flag_table;
     control = block[0x90];
     for (i = 0; i < 56; i++) saved56[i] = g_weapon_mods_owned[i];
     save_load_game_data_reset_menu();
-    mem_copy_aligned(g_level_progress_flags, savedBlock, 112);
+    mem_copy_aligned(g_platinum_bolts, savedBlock, 112);
     block = g_game_flag_table;
     block[0x90] = control;
     FastMemSet(g_weapon_mods_for_sale, 0, 56);
     for (i = 0; i < 56; i++) g_weapon_mods_owned[i] = saved56[i];
-    { int m; for (m = 7; m >= 0; m--) g_weapon_menu_slots[m] = 0; }
+    { int m; for (m = 7; m >= 0; m--) g_quick_select_items[m] = 0; }
     g_player_bolts = savedState;
-    g_weapon_menu_slots[0] = 30;
-    g_weapon_menu_slots[1] = 42;
-    g_player_bolts.f22 = 0;
-    g_player_bolts.f24 = 0;
-    g_player_bolts.f18 = 0;
-    g_player_bolts.f1c = 0;
+    g_quick_select_items[0] = 30;
+    g_quick_select_items[1] = 42;
+    g_player_bolts.crystals = 0;
+    g_player_bolts.moonstones = 0;
+    g_player_bolts.missed_experience = 0;
+    g_player_bolts.missed_bolts = 0;
     g_subtitles_option[0] = 0;
     g_subtitles_option[1] = 0;
     if (hadCard) {
@@ -129,30 +133,30 @@ void level_restart_keep_progress_pal(int selected)
     }
     for (k = 0; k < 56; k++) {
         g_item_owned_flags[k] = saved.flags[k];
-        g_help_entry_state[k] = saved.words[k];
+        g_weapon_experience[k] = saved.words[k];
         *(WeaponRecord *)&g_weapon_table[k].is_weapon = *(saved.records + k);
         g_item_slot_to_record[k] = saved.slots[k];
         g_item_ammo_counts[k] = g_weapon_table[g_item_slot_to_record[k]].max_ammo;
     }
-    for (i = 0; i < 32; i++) g_item_enabled_flags[i] = saved32[i];
+    for (i = 0; i < 32; i++) g_skill_points[i] = saved32[i];
     for (i = 0; i < 12; i++) g_cheats[i] = saved12[i];
     g_subtitles_option[1] = 0;
     g_subtitles_option[0] = 0;
-    menu_seek_chain_entry(10, 3);
-    if (g_status_flag_b) {
+    weapon_set_level(10, 3);
+    if (g_has_sheepinator) {
         if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level == 0)
-            menu_seek_chain_entry(16, 2);
+            weapon_set_level(16, 2);
         else
-            menu_seek_chain_entry(16, 3);
+            weapon_set_level(16, 3);
         if (g_weapon_table[g_item_slot_to_record[ITEM_SHEEPINATOR]].level == 0) {
-            help_copy_record_at_depth(&first, 16, 2);
-            help_copy_record_at_depth(&second, 16, 0);
-            words = g_help_entry_state;
+            weapon_copy_row_of_level(&first, 16, 2);
+            weapon_copy_row_of_level(&second, 16, 0);
+            words = g_weapon_experience;
             words[16] = (float)first.f.value * (float)words[16] / (float)second.f.value;
         }
     }
     g_hero.pack_disabled = 1;
-    g_equipment_bits_gp = resident;
+    g_ship_parts_shown_gp = resident;
     if (selected >= 0) {
         state = &g_memcard_state;
         state->card[0].save_index = selected;

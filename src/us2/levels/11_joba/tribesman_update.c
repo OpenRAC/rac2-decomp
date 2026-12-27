@@ -10,7 +10,7 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/particles.h"
-/* tribesman_update_l11_us2, the USA v2.00 copy of tribesman_update_l11: the same C, where rename joba_rider_update becomes joba_rider_update_us2; rename SetDeathBits becomes SetDeathBits_us2; rename math_is_value_within_step becomes math_is_value_within_step_us2. */
+/* tribesman_update_l11_us2, the USA v2.00 copy of tribesman_update_l11: the same C, where rename joba_rider_update becomes joba_rider_update_us2; rename SetDeathBits becomes SetDeathBits_us2; rename moby_anim_passes becomes moby_anim_passes_us2. */
 /* tribesman_update_l11_us2: the Joba NPC state machine (two switches over the object's
  * mode bytes 0x95 and 0x20). Its own unit for the -frac2-qcopy profile
  * (config/cflags.txt). Control-flow notes: each arm that ends in a
@@ -42,7 +42,7 @@ extern int joba_rider_update_us2(unsigned char *);
 extern int joba_enemy_apply_source_damage(unsigned char *);
 extern float MobySpringTurn(struct family_27f9_object *, float *, float, float, float, float);
 extern int tribesman_turn_toward_point(char *, char *, float, float, float, float);
-extern int math_is_value_within_step_us2(char *, float);
+extern int moby_anim_passes_us2(char *, float);
 extern char *robot_spawn_debris(void *, void *, void *, int, float);
 extern int coll_sweep_from_object(void *, void *, int, float, float, float, int, int, int);
 extern void tribesman_rearm_guard_nodes(char *);
@@ -104,7 +104,7 @@ void tribesman_update_l11_us2(Moby *object)
             limit = DEG(90);
             angle = fast_arc_tan(g_hero.moby->position[0] - object->position[0], g_hero.moby->position[1] - object->position[1]);
             angle = fast_subtract_rotations(angle, object->rot[2]);
-            if (flag_is_third_pending_set(object) != 0) angle = -angle;
+            if (moby_is_switched_on(object) != 0) angle = -angle;
             if (angle > limit) angle = limit;
             else if (angle < -limit) angle = -limit;
             state->joint4_turn.goal[2] = angle;
@@ -114,7 +114,7 @@ void tribesman_update_l11_us2(Moby *object)
     case JOBA_TRIBESMAN_IS_CALM: {
         Moby *linked;
 
-        if (flag_set_second_pending(object) != 0)
+        if (moby_enters_behavior(object) != 0)
             moby_set_controller_speed_limits(object, PER_SEC_SQ(5.5f), PER_SEC(2.75f), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((*(short *)&state->zone) == 2) {
             if (state->escape_path != -1) {
@@ -223,7 +223,7 @@ void tribesman_update_l11_us2(Moby *object)
     case JOBA_TRIBESMAN_IS_ALERT: {
         Moby *linked;
 
-        if (flag_set_second_pending(object) != 0) state->effect_size = 6.0f;
+        if (moby_enters_behavior(object) != 0) state->effect_size = 6.0f;
         if (state->linked_moby_3 != -1) {
             linked = &g_moby_pool_start_l11[state->linked_moby_3];
             if ((unsigned int)((linked->state) - 5) > 1) {
@@ -293,7 +293,7 @@ void tribesman_update_l11_us2(Moby *object)
     case JOBA_TRIBESMAN_FIGHTS: {
         Moby *linked;
 
-        if (flag_set_second_pending(object) != 0)
+        if (moby_enters_behavior(object) != 0)
             moby_set_controller_speed_limits(object, PER_SEC_SQ(14), PER_SEC(7), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020));
         if ((unsigned int)((state->zone) - 1) > 1 && object->state != JOBA_TRIBESMAN_RUNS_TO_FLYER &&
             object->state != JOBA_TRIBESMAN_ATTACKS && object->state != JOBA_TRIBESMAN_RUNS_TO_POST && math_random_int_below(4) == 1) {
@@ -383,7 +383,7 @@ void tribesman_update_l11_us2(Moby *object)
         }
         break;
     case JOBA_TRIBESMAN_WARNS:
-        if (flag_set_second_pending(object) != 0)
+        if (moby_enters_behavior(object) != 0)
             moby_set_controller_speed_limits(object, PER_SEC_SQ(14), PER_SEC(7), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (state->mood == 1) {
             if (object->next_seq != 15) anim_start_blended(object, 15, 0, 10);
@@ -437,7 +437,7 @@ void tribesman_update_l11_us2(Moby *object)
         break;
     }
     case JOBA_TRIBESMAN_FALLS_OFF:
-        if (flag_set_second_pending(object) != 0 && ((char *)state->child_29C) == 0) {
+        if (moby_enters_behavior(object) != 0 && ((char *)state->child_29C) == 0) {
             ((char *)state->child_29C) = CreateMoby(0x9ac);
             if (((char *)state->child_29C) != 0) {
                 state->child_29C->update_dist = object->update_dist;
@@ -511,8 +511,8 @@ void tribesman_update_l11_us2(Moby *object)
     case JOBA_TRIBESMAN_IS_THROWN_OFF: {
         float range;
 
-        if ((object->anim_flags & 2) != 0) {
-            object->flags |= 0x5000;
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
+            object->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
             ((int)object->collision) = object->pclass->collision;
             moby_set_state(object, JOBA_TRIBESMAN_STANDS, JOBA_TRIBESMAN_IS_ALERT);
             if (state->attack_delay < 300) state->attack_delay = math_random_int_range(480, 600);
@@ -543,7 +543,7 @@ void tribesman_update_l11_us2(Moby *object)
             limit = DEG(90);
             angle = fast_arc_tan(target->position[0] - object->position[0], target->position[1] - object->position[1]);
             angle = fast_subtract_rotations(angle, object->rot[2]);
-            if (flag_is_third_pending_set(object) != 0) angle = -angle;
+            if (moby_is_switched_on(object) != 0) angle = -angle;
             if (angle > limit) angle = limit;
             else if (angle < -limit) angle = -limit;
             state->joint4_turn.goal[2] = angle;
@@ -553,14 +553,14 @@ void tribesman_update_l11_us2(Moby *object)
             if (object->next_seq != 0x1b) anim_start_blended(object, 0x1b, 0, 30);
             if (math_random_int_below(3) == 1) (object->next_seq != 0x1a ? anim_start_blended(object, 0x1a, 0, 30) : (void)0);
         }
-        if ((unsigned int)((object->seq) - 0x1a) < 2 && (object->anim_flags & 2) != 0) {
+        if ((unsigned int)((object->seq) - 0x1a) < 2 && (object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (object->next_seq != 0x1d) anim_start_blended(object, 0x1d, 0, 30);
             if (state->target->oclass == MOBY_CLASS_JOBA_TRIBESMAN) {
                 (*(int *)((char *)((state->target->pvars)) + 0x540)) = 1;
                 state->seat = 2;
             }
         }
-        if (object->seq == 0x1d && (object->anim_flags & 2) != 0) {
+        if (object->seq == 0x1d && (object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (object->next_seq != 0x1e) anim_start_blended(object, 0x1e, 0, 30);
             if (state->seat == 1) (object->next_seq != 0x1c ? anim_start_blended(object, 0x1c, 0, 30) : (void)0);
             if (state->seat == 3) {
@@ -584,7 +584,7 @@ void tribesman_update_l11_us2(Moby *object)
         break;
     case JOBA_TRIBESMAN_STARTS_PATH:
         state->damage_taken = 1;
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             moby_set_state(object, JOBA_TRIBESMAN_FOLLOWS_START_PATH, -1);
             if (object->next_seq != 0x10) anim_start_blended(object, 0x10, 0, 30);
             state->damage_taken = 0;
@@ -614,14 +614,14 @@ void tribesman_update_l11_us2(Moby *object)
         }
         break;
     case JOBA_TRIBESMAN_GESTURES:
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (object->next_seq != 15) anim_start_blended(object, 15, 0, math_random_int_range(5, 15));
             moby_set_state(object, JOBA_TRIBESMAN_FOLLOWS_GOAL_PATH, JOBA_TRIBESMAN_SEES_GRIND);
             state->is_leaving = 1;
         }
         break;
     case JOBA_TRIBESMAN_ENDS_PATH:
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             moby_set_controller_speed_limits(object, PER_SEC_SQ(5.5f), PER_SEC(2.75f), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             if (moby_count_group_not_in_state(object->group, -1) > 1) {
                 ((char *)state->target) = (char *)moby_find_linked_object(object);
@@ -667,7 +667,7 @@ void tribesman_update_l11_us2(Moby *object)
         limit = DEG(90);
         angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]);
         angle = fast_subtract_rotations(angle, object->rot[2]);
-        if (flag_is_third_pending_set(object) != 0) angle = FastAddRotations(angle, DEG(180));
+        if (moby_is_switched_on(object) != 0) angle = FastAddRotations(angle, DEG(180));
         if (angle > limit) angle = limit;
         else if (angle < -limit) angle = -limit;
         turned = FastAddRotations(angle * turn_scale, state->joint4_turn.goal[2]);
@@ -678,13 +678,13 @@ void tribesman_update_l11_us2(Moby *object)
     }
     case JOBA_TRIBESMAN_PAUSES_ALERT:
         moby_step_controller(object, (((char *)object->position)), fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]));
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             moby_set_state(object, JOBA_TRIBESMAN_FOLLOWS_ENTER_PATH_ALERT, -1);
             if (object->next_seq != 0x10) anim_start_blended(object, 0x10, 0, 20);
         }
         break;
     case JOBA_TRIBESMAN_PAUSES:
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             path = g_paths_l11[state->enter_path];
             distance = vec_distance_xy((((char *)object->position)), path->points);
             other_distance = vec_distance_xy((((char *)object->position)), (char *)((u8 *)path + ((path->count)) * 16));
@@ -697,7 +697,7 @@ void tribesman_update_l11_us2(Moby *object)
     case JOBA_TRIBESMAN_STANDS:
         moby_turn_toward_position(object, g_hero.moby, &state->brake,
                      0.001f, 0.01f, 0.1f);
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (object->next_seq != 0x17) anim_start_blended(object, 0x17, 0, 20);
             moby_set_state(object, JOBA_TRIBESMAN_WANDERS, -1);
             state->move.flags |= 0x10;
@@ -725,7 +725,7 @@ void tribesman_update_l11_us2(Moby *object)
         }
         break;
     case JOBA_TRIBESMAN_PAUSES_ON_EXIT_PATH:
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             path = g_paths_l11[state->exit_path];
             distance = vec_distance_xy((((char *)object->position)), path->points);
             other_distance = vec_distance_xy((((char *)object->position)), (char *)((u8 *)path + ((path->count)) * 16));
@@ -832,7 +832,7 @@ void tribesman_update_l11_us2(Moby *object)
                 if (object->next_seq != 15) anim_start_blended(object, 15, 0, 10);
                 moby_set_state(object, JOBA_TRIBESMAN_CHASES, JOBA_TRIBESMAN_FIGHTS);
             }
-            moby_set_flag_bit(linked, 5);
+            moby_switch(linked, 5);
         }
         break;
     }
@@ -855,13 +855,13 @@ void tribesman_update_l11_us2(Moby *object)
             break;
         }
         if ((linked->seq) != 1) break;
-        if (math_is_value_within_step_us2(linked, 6.0f) != 0 || math_is_value_within_step_us2(linked, 12.0f) != 0 || math_is_value_within_step_us2(linked, 0.0f) != 0) {
+        if (moby_anim_passes_us2(linked, 6.0f) != 0 || moby_anim_passes_us2(linked, 12.0f) != 0 || moby_anim_passes_us2(linked, 0.0f) != 0) {
             moby_transform_joint_to_world(linked, 1, &offset);
             FastVecSub(&side, g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
             robot_spawn_debris(linked, &side, &offset, 0, (float)state->info.attack_damage[1]);
             break;
-        } else if (math_is_value_within_step_us2(linked, 3.0f) != 0 || math_is_value_within_step_us2(linked, 9.0f) != 0 || math_is_value_within_step_us2(linked, 15.0f) != 0) {
+        } else if (moby_anim_passes_us2(linked, 3.0f) != 0 || moby_anim_passes_us2(linked, 9.0f) != 0 || moby_anim_passes_us2(linked, 15.0f) != 0) {
             moby_transform_joint_to_world(linked, 0, &offset);
             FastVecSub(&side, g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
@@ -874,13 +874,13 @@ void tribesman_update_l11_us2(Moby *object)
         Moby *linked;
 
         linked = &g_moby_pool_start_l11[state->linked_moby_3];
-        if (math_is_value_within_step_us2(linked, 6.0f) != 0 || math_is_value_within_step_us2(linked, 12.0f) != 0 || math_is_value_within_step_us2(linked, 0.0f) != 0) {
+        if (moby_anim_passes_us2(linked, 6.0f) != 0 || moby_anim_passes_us2(linked, 12.0f) != 0 || moby_anim_passes_us2(linked, 0.0f) != 0) {
             moby_transform_joint_to_world(linked, 1, &offset);
             FastVecSub(&side, g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
             robot_spawn_debris(linked, &side, &offset, 0, (float)state->info.attack_damage[1]);
             break;
-        } else if (math_is_value_within_step_us2(linked, 3.0f) != 0 || math_is_value_within_step_us2(linked, 9.0f) != 0 || math_is_value_within_step_us2(linked, 15.0f) != 0) {
+        } else if (moby_anim_passes_us2(linked, 3.0f) != 0 || moby_anim_passes_us2(linked, 9.0f) != 0 || moby_anim_passes_us2(linked, 15.0f) != 0) {
             moby_transform_joint_to_world(linked, 0, &offset);
             FastVecSub(&side, g_hero.motion.near_ground_point, &offset);
             vec_scale_to_length(&side, &side, 0.5f);
@@ -920,12 +920,12 @@ void tribesman_update_l11_us2(Moby *object)
             object->state_time = 0;
         }
         if (object->seq != 0x20) break;
-        if (math_is_value_within_step_us2(mount, 6.0f) != 0 || math_is_value_within_step_us2(mount, 12.0f) != 0 || math_is_value_within_step_us2(mount, 0.0f) != 0) {
+        if (moby_anim_passes_us2(mount, 6.0f) != 0 || moby_anim_passes_us2(mount, 12.0f) != 0 || moby_anim_passes_us2(mount, 0.0f) != 0) {
             moby_transform_joint_to_world(mount, 1, &offset);
             vec_build_spherical_offset(side.v, 0.5f, object->rot[2],
                           fast_arc_tan(vec_distance_xy(&offset, g_hero.motion.near_ground_point), g_hero.motion.near_ground_point[2] - offset.v[2]));
             robot_spawn_debris(mount, &side, &offset, 0, (float)state->info.attack_damage[1]);
-        } else if (math_is_value_within_step_us2(mount, 3.0f) != 0 || math_is_value_within_step_us2(mount, 9.0f) != 0 || math_is_value_within_step_us2(mount, 15.0f) != 0) {
+        } else if (moby_anim_passes_us2(mount, 3.0f) != 0 || moby_anim_passes_us2(mount, 9.0f) != 0 || moby_anim_passes_us2(mount, 15.0f) != 0) {
             moby_transform_joint_to_world(mount, 0, &offset);
             vec_build_spherical_offset(side.v, 0.5f, object->rot[2],
                           fast_arc_tan(vec_distance_xy(&offset, g_hero.motion.near_ground_point), g_hero.motion.near_ground_point[2] - offset.v[2]));
@@ -936,7 +936,7 @@ void tribesman_update_l11_us2(Moby *object)
     case JOBA_TRIBESMAN_TAUNTS:
         state->damage_taken = 0;
         moby_step_controller(object, (((char *)object->position)), fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]));
-        if ((object->anim_flags & 2) == 0 && state->is_jumping == 0 && object->seq != 15) break;
+        if ((object->anim_flags & MOBY_ANIM_ENDED) == 0 && state->is_jumping == 0 && object->seq != 15) break;
         if (vec_distance_xy((((char *)object->position)), g_hero.motion.pos) < 8.0f) {
             state->damage_taken = 1;
             if (object->next_seq != 0x15) anim_start_blended(object, 0x15, 0, 10);
@@ -973,7 +973,7 @@ void tribesman_update_l11_us2(Moby *object)
                 (*(VecQuad *)object->rot) = (*(VecQuad *)dock->rot);
             }
             ((int)object->collision) = 0;
-            object->flags &= 0xafff;
+            object->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
             {
                 char *dock_state = (state->mount->pvars);
 
@@ -1005,7 +1005,7 @@ void tribesman_update_l11_us2(Moby *object)
             if (object->next_seq != 0x11) anim_start_blended(object, 0x11, 0, 10);
             moby_set_state(object, JOBA_TRIBESMAN_ATTACKS, -1);
         }
-        if (math_random_int_below(3) == 1 && (object->anim_flags & 2) != 0) {
+        if (math_random_int_below(3) == 1 && (object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (object->next_seq != 0x19) anim_start_blended(object, 0x19, 0, 10);
             if (math_random_int_below(3) == 1) (object->next_seq != 0x18 ? anim_start_blended(object, 0x18, 0, 10) : (void)0);
             moby_set_state(object, JOBA_TRIBESMAN_TAUNTS, JOBA_TRIBESMAN_WARNS);
@@ -1092,7 +1092,7 @@ void tribesman_update_l11_us2(Moby *object)
             FastVecAdd(&offset, &offset, &side);
             coll_sweep_from_object(object, &offset, 1, 0.4f, state->touch_damage, 1.0f, 0, 1, 0);
         } else object->anim_speed = 1.0f;
-        if ((object->anim_flags & 2) == 0) break;
+        if ((object->anim_flags & MOBY_ANIM_ENDED) == 0) break;
         if (state->info.health > 1.0f) {
             if (object->next_seq != 0x22) anim_start_blended(object, 0x22, 0, 10);
             if (math_random_int_below(2) == 1) (object->next_seq != 14 ? anim_start_blended(object, 14, 0, 10) : (void)0);
@@ -1109,7 +1109,7 @@ void tribesman_update_l11_us2(Moby *object)
         break;
     }
     case JOBA_TRIBESMAN_RECOVERS:
-        if ((object->anim_flags & 2) != 0) {
+        if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
             if (vec_distance_xy((((char *)object->position)), g_hero.motion.pos) < 2.5f) {
                 if (object->next_seq != 15) anim_start_blended(object, 15, 0, 10);
                 moby_set_state(object, JOBA_TRIBESMAN_CHASES, -1);

@@ -22,11 +22,11 @@ void tether_fin_piece_update_pal(Moby *moby)
         return;
     }
     if (owner != 0) {
-        if ((moby->flags & MOBY_HIDDEN) != (owner->flags & 1)) {
+        if ((moby->flags & MOBY_HIDDEN) != (owner->flags & MOBY_HIDDEN)) {
             u16 flags = moby->flags & ~MOBY_HIDDEN;
 
             moby->flags = flags;
-            flags |= vars->owner->flags & 1;
+            flags |= vars->owner->flags & MOBY_HIDDEN;
             moby->flags = flags;
         }
     }

@@ -68,7 +68,7 @@ void smolg_path_lift_update_pal(Moby *moby)
         /* Waiting at one end. */
         vars->sound = -1;
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
-            if (vars->needs_trigger && !flag_is_third_pending_set(moby))
+            if (vars->needs_trigger && !moby_is_switched_on(moby))
                 break;
             TryClaimNotice(8, 0x12EC, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
@@ -101,7 +101,7 @@ void smolg_path_lift_update_pal(Moby *moby)
 
     case 4:
         /* Leaving the first point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             hero_start_target_state(moby->position, 0, moby->rot[2]);
         if (hero_get_target_state_kind() == 1)
             break;
@@ -110,7 +110,7 @@ void smolg_path_lift_update_pal(Moby *moby)
 
     case 5:
         /* Leaving the last point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             hero_start_target_state(moby->position, 0, moby->rot[2]);
         if (hero_get_target_state_kind() == 1)
             break;
@@ -119,7 +119,7 @@ void smolg_path_lift_update_pal(Moby *moby)
 
     case 1:
         /* Travelling to the last point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             vars->vertical_speed = 0.0f;
         {
             VoicePoolRow *voice = VOICE_ROW(vars->sound);
@@ -187,7 +187,7 @@ void smolg_path_lift_update_pal(Moby *moby)
 
     case 3:
         /* Travelling to the first point. */
-        if (flag_set_first_pending(moby))
+        if (moby_enters_state(moby))
             vars->vertical_speed = 0.0f;
         {
             VoicePoolRow *voice = VOICE_ROW(vars->sound);

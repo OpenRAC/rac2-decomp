@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/moby.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
@@ -20,7 +21,7 @@ extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern Cuboid *g_cuboids_l19;
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_current_map_index_gp SDATA(D_001A79F0);
-extern u8 g_moby_group_flags[], g_moby_nibble_table[];
+extern u8 g_saved_mission_flags[], g_moby_kill_counts[];
 extern CameraSystem g_camera_l19 NOT_SDA;
 extern float g_platform_sound_gain __attribute__((sda));
 extern float g_platform_vec_a_x __attribute__((sda));
@@ -39,10 +40,10 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int,
 #define ADVANCE_GATE() { \
     unsigned int gate_id = actor->packed_gate; \
     if (gate_id & 1) { \
-        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
+        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
         if (((*gate >> 4) & 7) != 7) *gate += 0x10; \
     } else { \
-        u8 *gate = g_moby_nibble_table + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
+        u8 *gate = D_0019B4A8 + (((int)(gate_id << 16) >> 17) + g_current_map_index_gp * 0x400); \
         if ((*gate & 7) != 7) ++*gate; \
     } \
 }
@@ -99,14 +100,14 @@ void triggered_tilting_platform_update_pal(PlatformActor *actor)
         qcopy(&state->start_position, &actor->position);
         qcopy(&state->start_rotation, &actor->rotation);
         if (state->notify && actor->gate_id_byte != 0xff &&
-                (g_moby_group_flags[actor->gate_id_byte + g_current_map_index_gp * 16] & 0x80))
+                MISSION_IS_DONE_ON(g_current_map_index_gp, actor->gate_id_byte))
             goto active;
         if (g_level_checkpoint_l19.mobys.gone[state->trigger])
             goto active;
         if (!state->gate) goto inactive_actor;
         id = actor->packed_gate;
         if (g_level_checkpoint_l19.mobys.gone[(short)id]) goto active;
-        index = g_moby_nibble_table[((int)(id << 16) >> 17) + g_current_map_index[0] * 0x400];
+        index = g_moby_kill_counts[((int)(id << 16) >> 17) + g_current_map_index[0] * 0x400];
         if (id & 1) {
             if ((index >> 4) & 7) goto active;
             goto inactive_actor;
@@ -128,14 +129,14 @@ initialized:
         }
         break;
     case 1:
-        if (actor->triggered || flag_is_third_pending_set(actor) || state->trigger == -1 ||
+        if (actor->triggered || moby_is_switched_on(actor) || state->trigger == -1 ||
                 (g_moby_pool_start_l19[state->trigger].state == 0xfe) ||
                 (g_moby_pool_start_l19[state->trigger].state == 0xfd)) {
             if (state->linked_actor != -1)
                 g_moby_pool_start_l19[state->linked_actor].command = 1;
             if (actor->gate_id_byte != 0xff && state->gate) {
                 ADVANCE_GATE();
-                if (state->notify) moby_mark_table_entry_flagged(actor->gate_id_byte);
+                if (state->notify) mission_set_done(actor->gate_id_byte);
             }
             moby_set_state(actor, 2, -1);
         }
@@ -155,7 +156,7 @@ initialized:
                 actor->attached = 0;
                 if (event_id != 0xff && state->gate) {
                     ADVANCE_GATE();
-                    if (state->notify) moby_mark_table_entry_flagged(actor->gate_id_byte);
+                    if (state->notify) mission_set_done(actor->gate_id_byte);
                 }
             }
             moby_set_state(actor, 2, -1);

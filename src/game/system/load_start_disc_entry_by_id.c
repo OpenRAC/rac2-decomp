@@ -17,7 +17,7 @@ extern int g_menu_panel_flag[] __attribute__((sda));
 
 extern int *g_map_id_list __attribute__((section(".sdata")));
 extern int *g_map_select_list_entries __attribute__((sda));
-extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
+extern unsigned char g_has_mapper __attribute__((section(".sdata")));
 
 extern DiscTable g_disc_table_bytes;
 
@@ -227,7 +227,7 @@ int map_find_cache_slot_by_id(int id) {
 /* looks the level up in the map's table and then walks the levels next to it */
 int PickNextMap(void)
 {
-    int flag = g_map_overlay_flag ? 0x100 : 0;
+    int flag = g_has_mapper ? 0x100 : 0;
     unsigned int id = g_map_overlay_state.level + flag;
     int level;
     int *p;

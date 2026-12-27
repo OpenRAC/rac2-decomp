@@ -166,7 +166,7 @@ void moby_reset_to_saved_position(Moby *self)
     qcopy(dst, vars->unk_210);
     self->rot[2] = vars->unk_210[3];
     vars->unk_224 = 0;
-    self->flags = (self->flags & 0xFFBE) | 0x1000;
+    self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     class_def = self->pclass;
     self->collision = class_def->collision;
     moby_fuse_linked_objects(self, dst, self->rot, 0, 0);

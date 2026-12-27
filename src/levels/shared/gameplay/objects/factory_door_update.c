@@ -2,6 +2,7 @@
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/factory_door.h"
 #include "game/moby.h"
 #include "game/animation.h"
 #include "game/gameplay.h"
@@ -18,12 +19,12 @@ void factory_door_update(Moby *object)
     u8 *vars;
     switch (object->state) {
     case 0:
-        moby_set_state(object, 1, -1);
+        moby_set_state(object, FACTORY_DOOR_IS_SHUT, -1);
         break;
-    case 1:
-        if (flag_is_third_pending_set(object) != 0) {
+    case FACTORY_DOOR_IS_SHUT:
+        if (moby_is_switched_on(object) != 0) {
             f32 initial;
-            moby_set_state(object, 2, -1);
+            moby_set_state(object, FACTORY_DOOR_OPENS, -1);
             anim_start_immediate(object, 1, 0);
             object->collision = 0;
             initial = object->scale / object->pclass->scale;
@@ -32,16 +33,16 @@ void factory_door_update(Moby *object)
             door_spawn_debris_piece(object, object->position, &position, 0x3C);
         }
         break;
-    case 2:
+    case FACTORY_DOOR_OPENS:
         if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
-            moby_set_state(object, 3, -1);
+            moby_set_state(object, FACTORY_DOOR_IS_OPEN, -1);
             if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 1);
         }
         break;
-    case 3:
-        if (flag_is_third_pending_set(object) == 0) {
-            moby_set_state(object, 4, -1);
+    case FACTORY_DOOR_IS_OPEN:
+        if (moby_is_switched_on(object) == 0) {
+            moby_set_state(object, FACTORY_DOOR_SHUTS, -1);
             anim_start_immediate(object, 3, 0);
             scale = object->scale / object->pclass->scale;
             position.q = 0;
@@ -54,14 +55,14 @@ void factory_door_update(Moby *object)
             object->collision = object->pclass->collision;
         }
         break;
-    case 4:
+    case FACTORY_DOOR_SHUTS:
         if ((object->anim_flags & MOBY_ANIM_ENDED) != 0) {
-            moby_set_state(object, 1, -1);
+            moby_set_state(object, FACTORY_DOOR_IS_SHUT, -1);
             if (object->next_seq != 0)
                 anim_start_blended(object, 0, 0, 1);
         }
         break;
-    case 5:
+    case FACTORY_DOOR_FLIES_OFF:
         vars = object->pvars;
         FastVecAdd(object->position, object->position, vars);
         if (fast_dec_word_timer(vars + 0x10) != 0)

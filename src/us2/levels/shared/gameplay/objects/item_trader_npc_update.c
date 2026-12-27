@@ -81,12 +81,12 @@ void item_trader_npc_update_us2(Moby *self)
     mystic_handle_entity_list((L08Thing *)self);
     if (g_current_game_mode_l08[0] == 6) {
         self->in_view = 0;
-        self->flags |= 1;
+        self->flags |= MOBY_HIDDEN;
         self->rot[1] = -PI;
     } else {
         self->in_view = 1;
         self->rot[1] = 0;
-        self->flags &= 0xFFFE;
+        self->flags &= ~MOBY_HIDDEN;
     }
     if (g_level_frame_count_l08 == 5)
         level_get_saved_count();
@@ -101,12 +101,12 @@ void item_trader_npc_update_us2(Moby *self)
         level_get_saved_count();
         moby_reset_vars_defaults(self);
         if (g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) {
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
+            if (g_player_stats.crystals <= 0)
                 moby_set_state(self, 6, -1);
             else
                 moby_set_state(self, 7, -1);
         } else if (g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND]) {
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
+            if (g_player_stats.crystals < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
                 moby_set_state(self, 3, -1);
             else
                 moby_set_state(self, 4, -1);
@@ -126,7 +126,7 @@ void item_trader_npc_update_us2(Moby *self)
     case 2:
         if (g_current_game_mode_l08[0] == 2) {
             self->in_view = 0;
-            self->flags |= 1;
+            self->flags |= MOBY_HIDDEN;
         }
         if (data->unk_124 != -1 && g_current_game_mode_l08[0] == 2) {
             g_moby_pool_start_l08[data->unk_124].flags |= 1;
@@ -136,19 +136,19 @@ void item_trader_npc_update_us2(Moby *self)
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l08[1] = 0;
             self->in_view = 1;
-            self->flags &= 0xFFFE;
+            self->flags &= ~MOBY_HIDDEN;
             if (data->unk_124 != -1) {
                 g_moby_pool_start_l08[data->unk_124].flags &= 0xFFFE;
                 g_moby_pool_start_l08[data->unk_124].in_view = 1;
             }
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
+            if (g_player_stats.crystals < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
                 moby_set_state(self, 3, -1);
             else
                 moby_set_state(self, 4, -1);
         }
         break;
     case 3:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) >= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
+        if (g_player_stats.crystals >= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
             moby_set_state(self, 4, -1);
         else if (hero_is_reachable_for_count(self, 10, 2.5f)) {
             text_print_localized_formatted(0x12F6, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
@@ -156,14 +156,14 @@ void item_trader_npc_update_us2(Moby *self)
         }
         break;
     case 4:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
+        if (g_player_stats.crystals < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
             moby_set_state(self, 3, -1);
         else if (hero_is_reachable_for_count(self, 10, 2.5f)) {
             text_print_localized_formatted(0x12E8, (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]), -1);
             level_apply_index_for_key(self);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l08, 0x5A);
-                (*(s16 *)((u8 *)&g_player_stats + 0x1A)) -= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]);
+                g_player_stats.crystals -= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]);
                 g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
                 req_launch_queued(&g_request_queue_l08);
                 moby_set_state(self, 5, -1);
@@ -173,7 +173,7 @@ void item_trader_npc_update_us2(Moby *self)
     case 5:
         if (g_current_game_mode_l08[0] == 2) {
             self->in_view = 0;
-            self->flags |= 1;
+            self->flags |= MOBY_HIDDEN;
         }
         if (data->unk_124 != -1 && g_current_game_mode_l08[0] == 2) {
             DeleteMoby(&g_moby_pool_start_l08[data->unk_124]);
@@ -183,9 +183,9 @@ void item_trader_npc_update_us2(Moby *self)
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l08[1] = 0;
             self->in_view = 1;
-            self->flags &= 0xFFFE;
+            self->flags &= ~MOBY_HIDDEN;
             if (self->group != MOBY_NO_GROUP)
-                moby_set_byte_on_group(self->group, 1);
+                moby_set_group_command(self->group, 1);
             g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
@@ -196,14 +196,14 @@ void item_trader_npc_update_us2(Moby *self)
             if (data->unk_120 != -1)
                 g_moby_pool_start_l08[data->unk_120].command = 1;
             MemcardSave(0, -1);
-            if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
+            if (g_player_stats.crystals <= 0)
                 moby_set_state(self, 6, -1);
             else
                 moby_set_state(self, 7, -1);
         }
         break;
     case 6:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) > 0)
+        if (g_player_stats.crystals > 0)
             moby_set_state(self, 7, -1);
         else if (hero_is_reachable_for_count(self, 10, 2.5f)) {
             if (!g_saved_entity_count)
@@ -214,19 +214,19 @@ void item_trader_npc_update_us2(Moby *self)
         }
         break;
     case 7:
-        if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
+        if (g_player_stats.crystals <= 0)
             moby_set_state(self, 6, -1);
         else {
-            bolt_multiplier = g_player_stats.enabled ? 10 : 1;
+            bolt_multiplier = g_player_stats.challenge_mode_count ? 10 : 1;
             if (hero_is_reachable_for_count(self, 10, 2.5f)) {
                 bolt_multiplier *= 1000;
-                text_print_localized_formatted(0x12E9, (*(s16 *)((u8 *)&g_player_stats + 0x1A)), (*(s16 *)((u8 *)&g_player_stats + 0x1A)) * bolt_multiplier, -1);
+                text_print_localized_formatted(0x12E9, g_player_stats.crystals, g_player_stats.crystals * bolt_multiplier, -1);
                 level_apply_index_for_key(self);
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_get_saved_count();
-                    g_player_bolts += (*(s16 *)((u8 *)&g_player_stats + 0x1A)) * bolt_multiplier;
+                    g_player_bolts += g_player_stats.crystals * bolt_multiplier;
                     snd_play_from_class_bank(0, 0, self, math_random_int_range(13, 17));
-                    (*(s16 *)((u8 *)&g_player_stats + 0x1A)) = 0;
+                    g_player_stats.crystals = 0;
                     module_call_table_handler(180);
                     moby_set_state(self, 8, -1);
                 }

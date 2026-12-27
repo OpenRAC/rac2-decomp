@@ -31,7 +31,7 @@ void prison_scrolling_surface_update_pal(Moby *object)
         moby_set_state(object, math_random_int_range(2, 3), -1);
         break;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state[16] != -1 && (void *)g_sound_state.voices[state[16]].moby == object && g_sound_state.voices[state[16]].state)
                 snd_stop_voice(state[16]);
             state[16] = -1;
@@ -43,7 +43,7 @@ void prison_scrolling_surface_update_pal(Moby *object)
             moby_set_state(object, 1, -1);
         break;
     case 3:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state[16] != -1 && (void *)g_sound_state.voices[state[16]].moby == object && g_sound_state.voices[state[16]].state)
                 snd_stop_voice(state[16]);
             state[16] = -1;

@@ -4,15 +4,15 @@
    first byte stays split. Without the offset the load moves into a delay slot as one $gp load. */
 
 extern unsigned char g_menu_status_bytes[];
-extern unsigned char g_inventory_have_flags[] __attribute__((sda));
+extern unsigned char g_has_levitator[] __attribute__((sda));
 
 /* Returns 1 only if three separate status bytes are all non-zero. */
 int menu_are_all_status_bytes_set(void)
 {
     if (g_menu_status_bytes[0] == 0)
         return 0;
-    if (g_inventory_have_flags[5] != 0) {
-        if (g_inventory_have_flags[12] != 0)
+    if (g_has_levitator[5] != 0) {
+        if (g_has_levitator[12] != 0)
             return 1;
     }
     return 0;

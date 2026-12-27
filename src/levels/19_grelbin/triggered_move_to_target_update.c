@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/impact.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -21,7 +22,7 @@ extern CheckpointState g_level_checkpoint_l19;
 /* A rotation component written through its int/float union: such a store may alias any later load. */
 typedef union { int i; float f; } Word;
 extern int g_current_map_index;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern Cuboid *g_cuboids_l19 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l19;
 extern CameraSystem g_camera_l19 NOT_SDA;
@@ -49,7 +50,7 @@ void triggered_move_to_target_update(Moby *moby)
         vec_copy(vars->start_position, moby->position);
         vec_copy(vars->start_rotation, moby->rot);
         if (g_level_checkpoint_l19.mobys.gone[vars->linked_moby] ||
-            ((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(vars)+0x92)) && (g_moby_group_flags[(*((u8 *)(moby)+0xB0))+g_current_map_index*16]&128)) ||
+            ((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(vars)+0x92)) && MISSION_IS_DONE((*((u8 *)(moby)+0xB0)))) ||
             (vars->cuboid!=-1 && coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) {
             qcopy_nc(moby->position,g_cuboids_l19[vars->target_index].position);
             qcopy_nc(moby->rot,g_cuboids_l19[vars->target_index].rotation);
@@ -59,13 +60,13 @@ void triggered_move_to_target_update(Moby *moby)
         } else moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (!(*((u8 *)(moby)+0xBC)) && !flag_is_third_pending_set(moby) && vars->linked_moby!=-1 &&
+        if (!(*((u8 *)(moby)+0xBC)) && !moby_is_switched_on(moby) && vars->linked_moby!=-1 &&
             (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby])+0x20))!=254 &&
             (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby])+0x20))!=253 &&
-            !((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(vars)+0x92)) && (g_moby_group_flags[(*((u8 *)(moby)+0xB0))+g_current_map_index*16]&128)) &&
+            !((*((u8 *)(moby)+0xB0))!=255 && (*((u8 *)(vars)+0x92)) && MISSION_IS_DONE((*((u8 *)(moby)+0xB0)))) &&
             (vars->cuboid==-1 || !coll_point_inside_region(g_hero.motion.pos,vars->cuboid))) goto effects;
         if (vars->linked_moby_2!=-1) (*((u8 *)(&g_moby_pool_start_l19[vars->linked_moby_2])+0xBC))=1;
-        if ((*((u8 *)(vars)+0x93))) moby_mark_table_entry_flagged((*((u8 *)(moby)+0xB0)));
+        if ((*((u8 *)(vars)+0x93))) mission_set_done((*((u8 *)(moby)+0xB0)));
         moby_set_state(moby,2,-1);
     effects:
         if (!(*((u8 *)(vars)+0x91)) && moby_get_hit(moby,0x40000,0)) {
@@ -79,13 +80,13 @@ void triggered_move_to_target_update(Moby *moby)
             (*((u8 *)(moby)+0x31))=0;
             moby->collision=0;
             if (moby->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,moby);
-            if ((*((u8 *)(vars)+0x93))) moby_mark_table_entry_flagged((*((u8 *)(moby)+0xB0)));
+            if ((*((u8 *)(vars)+0x93))) mission_set_done((*((u8 *)(moby)+0xB0)));
             moby_set_state(moby,2,-1);
         }
         (*((u8 *)(moby)+0xA8))=255;
         break;
     case 2:
-        if (flag_set_first_pending(moby) && (moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,moby);
+        if (moby_enters_state(moby) && (moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,moby);
         vars->amount+=1.0f/ vars->move_frames;
         if (vars->amount>1) vars->amount=1;
         ease=1.0f-FastCos(vars->amount*PI);

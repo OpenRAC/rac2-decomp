@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/weapon_row.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -41,8 +42,8 @@ void shop_draw_upgrade_price_lines(void) {
                       0x80F0F0F0ULL, (unsigned char *)first, -1);
     }
     text_format_number_with_separators(first, g_vendor_menu_state_l00.rows.mods[g_vendor_menu_state_l00.selected].price);
-    sprintf(second, g_str_shop_price_line_format, (unsigned char *)GetLocalizedString(0x114E), first,
-        (unsigned char *)GetLocalizedString(0x3262));
+    sprintf(second, g_str_shop_price_line_format, (unsigned char *)GetLocalizedString(TEXT_COST), first,
+        (unsigned char *)GetLocalizedString(TEXT_PLATINUM));
     text_draw_centered_medium(g_shop_price_line_x, (int)((float)g_shop_price_line_y * g_pal_aspect_scale_l00 + 0.5f),
                   0x80F0F0F0ULL, (unsigned char *)second, -1);
     colors[0] = 0x60F0F0B0;
@@ -54,8 +55,8 @@ void shop_draw_upgrade_price_lines(void) {
     hud_draw_sprite_gradient(handle, g_shop_price_line_x + (width >> 1) + 4,
                   (int)((float)g_shop_price_line_extra_y * g_pal_aspect_scale_l00 + 0.5f), 16,
                   (int)(g_pal_aspect_scale_l00 * 16.0f + 0.5f), colors);
-    sprintf(first, g_str_shop_upgrade_format, (unsigned char *)GetLocalizedString(0x2F2D),
-        save_count_items_above_baseline(), (unsigned char *)GetLocalizedString(0x3262));
+    sprintf(first, g_str_shop_upgrade_format, (unsigned char *)GetLocalizedString(TEXT_YOUVE_GOT),
+        count_free_platinum_bolts(), (unsigned char *)GetLocalizedString(TEXT_PLATINUM));
     text_draw_centered_medium(g_shop_price_third_x, (int)((float)g_shop_price_third_y * g_pal_aspect_scale_l00 + 0.5f),
                   0x80F0F0F0ULL, (unsigned char *)first, -1);
     handle = GetIconFrame(0xEAA2, 0);

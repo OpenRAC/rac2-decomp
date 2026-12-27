@@ -50,7 +50,7 @@ void BuildObjectAttachmentTransforms(Moby *object, AttachmentEntry *entries, int
         if (!joint_count || joint_count > 40) return;
         for (i = 0; i < joint_count; ++i) moby_transform_joint_point(attachment, i, joints[i]);
         attachment->in_view = 0;
-        attachment->flags |= 1;
+        attachment->flags |= MOBY_HIDDEN;
     }
     euler_rotation_basis(work.matrix, object->rot);
     matrix_from_basis_rows(transpose, work.matrix);

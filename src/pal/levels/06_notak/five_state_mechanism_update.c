@@ -56,7 +56,7 @@ void five_state_mechanism_update_pal(char *moby)
         tail:
             obj->collision = obj->pclass->collision;
             vars->unk_00 = 0x4E2;
-            moby_set_byte_on_group(obj->group, 0);
+            moby_set_group_command(obj->group, 0);
             return;
             return;
     default:

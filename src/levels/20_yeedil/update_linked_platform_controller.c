@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "pvars/linked_platform.h"
@@ -18,7 +19,7 @@ extern void moby_set_scaled_speed_capped(char *);
 extern LevelChunks g_level_chunks_l20 __attribute__((nosda));
 extern float g_death_height_l20;
 extern int g_current_map_index MACRO_ADDR;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_requested_game_mode_l20;
 extern int g_current_game_mode_l20;
 extern void trooper_legs_destroy_group(s32);
@@ -37,8 +38,8 @@ void UpdateLinkedPlatformController(Moby *moby) {
         state->scene = g_level_chunks_l20.current;
         state->frames = 0;
         state->is_started = 0;
-        state->was_started = g_moby_group_flags[state->start_flag + save_offset] >> 7;
-        if ((g_moby_group_flags[state->done_flag + save_offset] & 0x80) == 0) {
+        state->was_started = g_saved_mission_flags[state->start_flag + save_offset] >> 7;
+        if ((g_saved_mission_flags[state->done_flag + save_offset] & 0x80) == 0) {
             state->is_done = 0;
             other_moby = (char *)((state->raised_moby << 8) + (u32)g_moby_pool_start_l20);
             state->raised_start_z = other_moby->position[2];
@@ -50,7 +51,7 @@ void UpdateLinkedPlatformController(Moby *moby) {
     case 1: {
         Moby *other_moby;
         if (state->was_started == 0 &&
-            (g_moby_group_flags[state->start_flag + g_current_map_index * 16] & 0x80) != 0 &&
+            MISSION_IS_DONE(state->start_flag) != 0 &&
             IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_28) != 0) {
             state->was_started = 1;
             MemcardSave(0, -1);
@@ -64,17 +65,17 @@ void UpdateLinkedPlatformController(Moby *moby) {
             }
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_2C) != 0) {
-            if (g_moby_group_flags[state->done_flag + g_current_map_index * 16] & 0x80) return;
-            moby_mark_table_entry_flagged(state->done_flag);
+            if (MISSION_IS_DONE(state->done_flag)) return;
+            mission_set_done(state->done_flag);
             if (state->second_watched_moby >= 0)
-                moby_set_flag_bit(&g_moby_pool_start_l20[state->second_watched_moby], 1);
+                moby_switch(&g_moby_pool_start_l20[state->second_watched_moby], 1);
             trooper_legs_destroy_group(state->group_50);
             trooper_legs_destroy_group(state->group_54);
             state->scene = 2;
             state->stage = 3;
             moby_set_state(moby, 5, -1);
         }
-        if (g_moby_group_flags[state->done_flag + g_current_map_index * 16] & 0x80) return;
+        if (MISSION_IS_DONE(state->done_flag)) return;
         if (g_moby_pool_start_l20[state->lift_moby].command == 1) return;
         if (state->is_done != 0) return;
         other_moby = &g_moby_pool_start_l20[state->first_part];
@@ -90,7 +91,7 @@ void UpdateLinkedPlatformController(Moby *moby) {
     }
     case 2:
     case 3:
-        if (flag_set_first_pending(moby)) state->frames = 125;
+        if (moby_enters_state(moby)) state->frames = 125;
         if (!fast_dec_word_timer(&state->frames)) {
             if (moby->state == 2) state->progress = 1.0f - (float)state->frames * 0.008f;
             else state->progress = (float)state->frames * 0.008f;
@@ -103,8 +104,8 @@ void UpdateLinkedPlatformController(Moby *moby) {
         Cuboid *other_moby;
         s32 *entry = (s32 *)((u32)state + (state->stage * 4));
         other_moby = &g_cuboids_l20[entry[9]];
-        load_scene_chunk(state->scene, state->scene_part);
-        moby_mark_table_entry_flagged(state->flag_to_mark);
+        level_load_chunk(state->scene, state->scene_part);
+        mission_set_done(state->flag_to_mark);
         hero_reset_position_and_direction(other_moby->position, other_moby->rotation, 0x6F, 1);
         hero_load_state_by_game_mode(0);
         state->next_state = 1;
@@ -155,7 +156,7 @@ void UpdateLinkedPlatformController(Moby *moby) {
     }
     case 7: {
         Moby *other_moby;
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             other_moby = &g_moby_pool_start_l20[state->lift_moby];
             other_moby->command = 1;
             {

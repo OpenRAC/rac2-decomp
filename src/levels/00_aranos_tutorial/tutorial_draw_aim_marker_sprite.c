@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "kill_counts.h"
 #include "enums/message_mode.h"
 #include "globals/subtitle_state.h"
 #include "structs/usage_stat.h"
@@ -124,12 +126,12 @@ void tutorial_prompt_trigger_update(Moby *object) {
             else subtitle_request_voice_line(0x9b2,9);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_08) && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1) {
-            if(flag_is_byte_set() && !g_subtitle_history[120].count) {
+            if(is_challenge_mode() && !g_subtitle_history[120].count) {
                 int first,second;
                 g_subtitle_history[120].count=1;
-                first=GetLocalizedString(0x112b);second=GetLocalizedString(0xa21);
+                first=GetLocalizedString(TEXT_TO_CONTINUE);second=GetLocalizedString(TEXT_BOLT_MULTIPLIER_HELP);
                 settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK,MESSAGE_NOTICE,0,0);
-            } else if(!flag_is_byte_set() && !g_subtitle_history[5].count && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
+            } else if(!is_challenge_mode() && !g_subtitle_history[5].count && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[10].count) subtitle_request_voice_line(0x9b3,10);
         break;
@@ -255,7 +257,7 @@ void part_spawn_three_bursts(unsigned char *moby)
 }
 
 extern CheckpointState g_level_checkpoint_l00;
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern Moby *g_moby_pool_start_l00 __attribute__((sda));
@@ -279,7 +281,7 @@ void aranos_controller_update(Moby *object)
         object->update_dist = 255;
         object->state = 1;
         if (!g_level_checkpoint_l00.mobys.gone[(short)(u16)object->uid]) {
-            int count_byte = g_moby_nibble_table[((short)(u16)object->uid >> 1) + (g_current_map_index << 10)];
+            int count_byte = KILL_COUNT_BYTE(object->uid);
             /* One 3-bit count per nibble; the low bit of the number picks the nibble. */
             if (!(((u16)object->uid & 1) ? (count_byte >> 4) & 7 : count_byte & 7)) {
                 return;
@@ -295,7 +297,7 @@ void aranos_controller_update(Moby *object)
     case 1:
         if (g_current_game_mode_l00 != GAME_MODE_CUTSCENE && vars->second_moby != -1) {
             Moby *other = &g_moby_pool_start_l00[vars->second_moby];
-            other->flags = (other->flags & 0xffbe) | 0x1000;
+            other->flags = (other->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             other->collision = other->pclass->collision;
         }
         if (g_scene_playback_state_l00.selected == 1 && g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
@@ -310,12 +312,12 @@ void aranos_controller_update(Moby *object)
                     DeleteMoby(&g_moby_pool_start_l00[vars->extra_moby]);
                 }
                 if ((u16)object->uid & 1) {
-                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
+                    counter = &KILL_COUNT_BYTE(object->uid);
                     if (((*counter >> 4) & 7) != 7) {
                         *counter += 16;
                     }
                 } else {
-                    counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
+                    counter = &KILL_COUNT_BYTE(object->uid);
                     if ((*counter & 7) != 7) {
                         ++*counter;
                     }

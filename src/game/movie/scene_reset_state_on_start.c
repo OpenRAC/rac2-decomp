@@ -56,7 +56,7 @@ extern LevelMemory g_level_memory;
 extern ScenePlaybackState g_scene_playback_state;
 extern int g_current_map_index MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
-extern int g_last_map_index MACRO_ADDR;
+extern int g_next_level MACRO_ADDR;
 
 /* Opens the list: rebases its range on the loaded block and, for the current program, lays
    out the first page (80 or 96 rows a page). */
@@ -83,18 +83,18 @@ void scene_init_list(int level)
         g_scene_playback_state.tick = g_scene_playback_state.frame % level;
     } else {
         MemcardSave(0, level);
-        g_last_map_index = level;
+        g_next_level = level;
         g_hero_moby_default.mode = 1;
         g_hero_moby_default.frame = -1;
     }
 }
 
-extern unsigned int g_equipment_bits __attribute__((sda));
+extern unsigned int g_ship_parts_shown __attribute__((sda));
 
 /* Draws the ship engine flames, three of them or just one depending on a game setting. */
 void ship_draw_engine_flames(void *object)
 {
-    int count = ((g_equipment_bits >> 4) & 1) ? 3 : 1;
+    int count = ((g_ship_parts_shown >> 4) & 1) ? 3 : 1;
     int index;
     for (index = 0; index < count; index++)
         ship_spawn_engine_flame(object, index, 0);

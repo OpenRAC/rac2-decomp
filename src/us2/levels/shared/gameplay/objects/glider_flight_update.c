@@ -77,7 +77,7 @@ extern Vec4 g_zero_vector_l08 MACRO_ADDR;
 extern char g_str_vehicle_debug_printf[];
 extern char g_str_vehicle_debug_message_a[];
 extern char g_str_vehicle_debug_message_b[];
-extern u8 g_level_flag_byte_2;
+extern u8 g_has_glider;
 extern CollisionBoxEntry *g_cuboids_l08;
 
 extern void STUB_printf(void *, ...);
@@ -137,7 +137,7 @@ void glider_flight_update_us2(Moby *obj)
         DI(0xB0) = 0;
         break;
     case 1:
-        if (g_level_flag_byte_2 == 0)
+        if (g_has_glider == 0)
             return;
         {
             if (DI(0x6C) < 0) {
@@ -187,7 +187,7 @@ void glider_flight_update_us2(Moby *obj)
         break;
     }
     case 3: {
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             if (DI(0xBC) != -1) {
                 STUB_printf(g_str_vehicle_debug_message_a);
                 script_queue_keyed_request(DI(0xBC), DI(0xB8));
@@ -205,7 +205,7 @@ void glider_flight_update_us2(Moby *obj)
             DF(0x28) = DF(0x28) - g_vehicle_decel_c * PER_SEC_SQ(1);
             if (DF(0x28) < -(g_vehicle_reverse_limit * PER_SEC(1)))
                 DI(0x9C) = DI(0x9C) | 1;
-            if (g_hero.anim_flags & 2) {
+            if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
                 DI(0x9C) = DI(0x9C) | 2;
                 set_hero_animation(HERO_ANIM_GLIDER_FLY, 0, 15.0f);
             }
@@ -458,7 +458,7 @@ void glider_flight_update_us2(Moby *obj)
     }
     case 9: {
         cam_update_aim_values(d->aim_values, obj);
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             if (DI(0xAC) != -1) {
                 if ((void *)g_sound_state.voices[DI(0xAC)].moby == obj
                     && g_sound_state.voices[DI(0xAC)].state != VOICE_FREE)
@@ -516,7 +516,7 @@ void glider_flight_update_us2(Moby *obj)
         }
         qcopy(d, d->goal);
         DF(0x94) = 0.0f;
-        if (g_hero.anim_flags & 2) {
+        if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
             g_hero.ship_moby = 0;
             g_weapon_anim_blend_a_end_l08 = g_vehicle_saved_x;
             g_weapon_anim_blend_b_end_l08 = g_vehicle_saved_y;

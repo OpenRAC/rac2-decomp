@@ -13,7 +13,7 @@ extern int moby_pack_handle(char *);
 
 typedef struct {
     char pad00[0x10];
-    u8 *owner[4];         /* 0x10: [0] the object, [1..3] the links */
+    Moby *owner[4];         /* 0x10: [0] the object, [1..3] the links */
     unsigned int flags[4];/* 0x20 */
     int handle[4];        /* 0x30 */
     int offset[3];        /* 0x40 */
@@ -55,8 +55,8 @@ int moby_fuse_linked_objects(Moby *moby, VecQuad *position, VecQuad *rotation, u
             multiply_matrix3x3(rotationWork.full, inverse_rotation, linked_mobys[i] + 0xC0);
             mat_get_euler_angles(rotationWork.full, rotationWork.view.angles);
             vec_pack_to_word(rotationWork.view.angles, &fuse_data->angle[i]);
-            ((Moby *)linked_mobys[i])->flags |= 0x102;
-            ((Moby *)linked_mobys[i])->flags |= 1;
+            ((Moby *)linked_mobys[i])->flags |= MOBY_NO_UPDATE | MOBY_OWN_MATRIX;
+            ((Moby *)linked_mobys[i])->flags |= MOBY_HIDDEN;
             linked_mobys[i][0x31] = 0;
             ((Moby *)linked_mobys[i])->collision = 0;
         }

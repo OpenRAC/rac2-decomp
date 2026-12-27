@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "globals/player_stats.h"
 #include "game/ui.h"
 #include "game/audio.h"
@@ -6,7 +7,7 @@
 /* hero_update_collection_progress_pal: the PAL copy of hero_update_collection_progress (src/levels/shared/hero/update_hero_held_object.c).
  * The same C with the 50 Hz duration 0x12C (300 frames) where v1.01 passes 0x168 (360), and
  * the callees that are the release's own functions:
- * help_show_message_for_id is help_show_message_for_id_pal,
+ * item_show_message is item_show_message_pal,
  * ui_show_meter_l00 is ui_show_meter_l00_pal,
  * msg_box_show_short_text_id is value_set_entry_by_index_pal.
  */
@@ -14,19 +15,20 @@
 #include "structs/hero.h"
 #include "game/camera.h"
 #include "game/particles.h"
+#include "enums/skill_point.h"
 
 extern int g_level_frame_count_l00[] __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern unsigned char g_collection_progress_flags[] MACRO_ADDR;
 extern int g_scene_trigger_flag_l00;
 extern unsigned short g_subtitle_history __attribute__((section(".data")));
-extern int g_help_entry_state[];
+extern int g_weapon_experience[];
 extern int g_menu_choice_table[] MACRO_ADDR;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 
 extern void ui_show_meter_l00_pal(int);
 extern void value_set_entry_by_index_pal(int, int);
-extern void help_show_message_for_id_pal(int);
+extern void item_show_message_pal(int);
 extern int g_level_frame_count __attribute__((sda));
 
 static inline int special(int i)
@@ -55,7 +57,7 @@ static inline int unlocked(WeaponRow *entry, int i)
 static inline int owned(int i)
 {
     if ((&g_weapon_table_l00[g_item_slot_to_record[i]])->is_weapon) {
-        int chain_count = menu_count_chain_entries_after_head(i);
+        int chain_count = weapon_count_levels(i);
         if (chain_count >= 2 || (chain_count == 1 && special(i)))
             return 1;
     }
@@ -77,24 +79,24 @@ void hero_update_collection_progress_pal(void)
     for (j = 0; j < 10; j++)
         if (g_collection_progress_flags[j])
             count++;
-    if (*(int *)g_player_stats.unk_000 != count) {
-        if (g_level_frame_count >= 11 && *(int *)g_player_stats.unk_000 < count) {
+    if (g_player_stats.max_health != count) {
+        if (g_level_frame_count >= 11 && g_player_stats.max_health < count) {
             if (!g_subtitle_history)
-                hud_queue_hint_message(0x9A9, 0);
+                hud_queue_hint_message(TEXT_NANOTECH_INCREASED_HELP, 0);
             effect_controller_spawn();
             ui_show_meter_l00_pal(0x12C);
             value_set_entry_by_index_pal(0x1235, -1);
             snd_play_from_global_bank(6, 0, 0);
         }
         g_hero.health.hp = count;
-        *(int *)g_player_stats.unk_000 = count;
+        g_player_stats.max_health = count;
     }
 
     for (item = 0; item < 56; item++) {
         if ((&g_weapon_table_l00[g_item_slot_to_record[item]])->level) {
-            if (!flag_is_byte_set())
+            if (!is_challenge_mode())
                 continue;
-            if (menu_count_chain_entries_after_head(item) == 1)
+            if (weapon_count_levels(item) == 1)
                 continue;
         }
         {
@@ -105,11 +107,11 @@ void hero_update_collection_progress_pal(void)
             if (is_state_3)
                 continue;
         }
-        if (menu_count_chain_entries_after_head(item) <= 0)
+        if (weapon_count_levels(item) <= 0)
             continue;
         {
             WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]];
-            if ((g_help_entry_state[item] >> 5) < entry->xp_next || entry->xp_next <= 0)
+            if ((g_weapon_experience[item] >> 5) < entry->xp_next || entry->xp_next <= 0)
                 continue;
             if (item == 31 || item == 9 || item == 45) {
                 gfx_set_screen_pair_run_effect(item, (&g_weapon_table_l00[g_item_slot_to_record[item]])->next_row);
@@ -124,23 +126,23 @@ void hero_update_collection_progress_pal(void)
                 continue;
             }
         }
-        if (flag_is_byte_set()) {
+        if (is_challenge_mode()) {
             WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]];
             if (!entry->is_weapon)
                 continue;
             if (unlocked(entry, item)) {
                 if (owned(item)) {
                     menu_advance_chain_entry(item);
-                    help_show_message_for_id_pal(item);
+                    item_show_message_pal(item);
                 }
             }
         } else {
             menu_advance_chain_entry(item);
-            help_show_message_for_id_pal(item);
+            item_show_message_pal(item);
         }
     }
 
-    if ((g_level_frame_count_l00[0] & 127) || *(unsigned char *)((u8 *)&g_player_stats + 0x7A))
+    if ((g_level_frame_count_l00[0] & 127) || g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY])
         return;
     all_complete = 1;
     for (item = 0; item < 56; item++) {
@@ -156,7 +158,7 @@ void hero_update_collection_progress_pal(void)
             }
             if (item == 14 || item == 12 || item == 17 || item == 18 || item == 53)
                 continue;
-            if (menu_count_chain_entries_after_head(item) <= 0)
+            if (weapon_count_levels(item) <= 0)
                 continue;
             if (!(&g_weapon_table_l00[g_item_slot_to_record[item]])->level) {
                 all_complete = 0;
@@ -164,8 +166,8 @@ void hero_update_collection_progress_pal(void)
             }
         }
     }
-    if (all_complete && !*(unsigned char *)((u8 *)&g_player_stats + 0x7A)) {
-        *(unsigned char *)((u8 *)&g_player_stats + 0x7A) = 1;
+    if (all_complete && !g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY]) {
+        g_player_stats.skill_points[SKILL_POINT_WEAPON_ENVY] = 1;
         snd_play_from_global_bank(1, 0, 0);
         value_set_entry_by_index_pal(0x1233, -1);
         g_scene_trigger_flag_l00 = 1;

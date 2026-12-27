@@ -35,8 +35,8 @@ extern UsageStat g_progress_statistics[];
 extern u8 g_hero_state_machine_word[];
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
-extern u8 g_status_flag_b[0x40] MACRO_ADDR;
-extern u8 g_hero_override_flag MACRO_ADDR;
+extern u8 g_has_sheepinator[0x40] MACRO_ADDR;
+extern u8 g_has_box_breaker MACRO_ADDR;
 extern f32 g_hero_walk_speed_ranges_l20[][4] MACRO_ADDR;
 extern s32 g_spherical_world_l20 MACRO_ADDR;
 extern u8 g_hero_state_machine_bytes[];
@@ -97,7 +97,7 @@ extern void hero_build_relative_point(void *, s32, f32, f32, f32);
 extern void hero_apply_mode_transform_reversed(void *, void *, f32);
 extern void moby_trail_add_copy(void *, s32, s32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
-extern s32 hero_get_weapon_or_form_id(s32);
+extern s32 hero_get_idle_anim(s32);
 extern void DeflectHeroOffSteepSurface(s32);
 extern s32 g_level_frame_count MACRO_ADDR;
 extern void hero_get_overhead_hand_pos(f32 *);
@@ -537,7 +537,7 @@ void hero_update_move_physics_us2(void) {
             hero_approach_speed(0.0f, var_f20);
             vec_clear_128(g_hero.motion.velocity);
             hero_shrink_vector_by_amount(var_f20);
-            if ((g_hero.on_magnet_ground != 0) && (g_status_flag_b[3] != 0)) {
+            if ((g_hero.on_magnet_ground != 0) && (g_has_sheepinator[3] != 0)) {
                 var_a0_2 = g_hero.motion.velocity;
                 if (g_hero.ground_distance > 0.2f) {
                     hero_apply_mode_transform(var_a0_2, var_a0_2 + 0x30, PER_SEC_SQ(22));
@@ -1019,8 +1019,8 @@ block_224:
             set_hero_animation(anim2F, 0, (f32) blend2F);
         } else {
             temp_v1_15 = g_hero.moby;
-            if ((temp_v1_15->anim_flags & 2) && (temp_v1_15->seq == 0x36)) {
-                set_hero_animation(hero_get_weapon_or_form_id(0), 0, 5.0f);
+            if ((temp_v1_15->anim_flags & MOBY_ANIM_ENDED) && (temp_v1_15->seq == 0x36)) {
+                set_hero_animation(hero_get_idle_anim(0), 0, 5.0f);
             }
         }
         break;
@@ -1124,7 +1124,7 @@ block_224:
         FastVecSub(g_hero.motion.velocity, v20, g_hero.motion.pos);
         break;
     case HERO_STATE_GRAPPLE_SWING:
-        if ((g_hero.anim_flags & 2) && (temp_fp->next_seq == 0x34)) {
+        if ((g_hero.anim_flags & MOBY_ANIM_ENDED) && (temp_fp->next_seq == 0x34)) {
             set_hero_animation(HERO_ANIM_SWING_ON, 0xA, 12.0f);
             g_hero.anim_speed = 0.3f;
         }
@@ -1344,7 +1344,7 @@ block_224:
         if (math_is_below_plane_within_depth(25.7f) != 0) {
             actuator_play_pattern(0x19);
             g_hero.item_hold_up_timer = 0x32;
-            if (g_hero_override_flag != 0) {
+            if (g_has_box_breaker != 0) {
                 g_camera_l20.shake[2].amplitude = 0.1f;
                 g_camera_l20.shake[2].frames = 0x1E;
                 g_hero.charge_hit_timer = 0x23;

@@ -23,10 +23,6 @@ typedef struct {
     s16 fAA; /* 0x0AA */
 } FlyingEnemyInfo;
 
-typedef struct {
-    u8 pad000[0x20];
-    FlyingEnemyInfo *info; /* 0x020 */
-} Found;
 
 extern f32 g_enemy_timer_float_base __attribute__((sda));
 
@@ -66,9 +62,9 @@ void flying_enemy_init_and_update(Moby *moby)
         vars->beam_glow = 0;
         vars->beam = 0;
         vars->timer_2A6 = 0;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         vars->reaction.ignores_small = 1;
-        vars->reaction.state = 12;
+        vars->reaction.state = DAMOSEL_WALKER_IS_HIT;
         vars->reaction.small_anim = 8;
         vars->reaction.big_anim = 8;
         vars->reaction.death_anim = 8;
@@ -81,7 +77,7 @@ void flying_enemy_init_and_update(Moby *moby)
         vars->reaction.death_land_time = -1;
         fps = g_enemy_effect_param;
         vars->reaction.speed = PER_SEC(35);
-        vars->reaction.behavior = 3;
+        vars->reaction.behavior = DAMOSEL_WALKER_WAS_HIT;
         vars->reaction.height = 4.0f;
         vars->reaction.rise_speed = PER_SEC(4);
         vars->reaction.gravity = PER_SEC(2.5f);
@@ -122,11 +118,11 @@ void flying_enemy_init_and_update(Moby *moby)
         else
             g_flying_enemy_active_flag = 0;
     }
-    if (moby->state == 13)
+    if (moby->state == DAMOSEL_WALKER_IS_OFF)
         return;
     moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8), DEG_PER_SEC(6), PER_SEC(DEG(720)));
     size_factor = 1.4f;
-    if (moby->state == 2)
+    if (moby->state == DAMOSEL_WALKER_APPEARS)
         size_factor = 0.7f;
     moby->scale = moby->pclass->scale * size_factor;
     if (vars->target_moby != 0) {
@@ -151,7 +147,7 @@ void flying_enemy_init_and_update(Moby *moby)
         if (found != 0 && (FlyingEnemyInfo *)found->source != 0 && ((FlyingEnemyInfo *)found->source)->fAA == MOBY_CLASS_CHARGED_PROJECTILE)
             vars->info.health = 0;
     }
-    if (moby->state == 2)
+    if (moby->state == DAMOSEL_WALKER_APPEARS)
         vars->reaction.flags = 0;
     moby_apply_damage_to_object(moby, &vars->reaction.fade, 0);
     gravity_get_up_direction(moby->position, vars->up, 0);

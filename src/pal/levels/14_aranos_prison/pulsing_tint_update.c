@@ -25,13 +25,13 @@ void pulsing_tint_update_pal(Moby *self)
         if (hero_is_current_selected_id(self) != 0) {
             link_index = vars->moby_index;
             if (link_index != -1) {
-                moby_set_flag_bit(&g_moby_pool_start_l14[link_index], 1);
+                moby_switch(&g_moby_pool_start_l14[link_index], 1);
             }
             moby_set_state(self, 1, -1);
         }
         break;
     case 1:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             PlayMobySound(0, 0, self);
         }
         color_a = 0x80468CDC;

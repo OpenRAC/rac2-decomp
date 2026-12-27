@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "enums/level.h"
@@ -12,7 +13,7 @@
 
 extern int g_destroyed_target_count __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_one_shot_trigger_done __attribute__((nosda));
+extern unsigned char g_skill_point_moving_violation __attribute__((nosda));
 extern int g_scene_trigger_flag_l02 __attribute__((sda));
 
 
@@ -33,10 +34,10 @@ void one_shot_trigger_update(struct TriggerState *self) {
         return;
     if (g_current_map_index != LEVEL_SNIVELAK)
         return;
-    if (g_one_shot_trigger_done != 0)
+    if (g_skill_point_moving_violation != 0)
         return;
-    g_one_shot_trigger_done = 1;
+    g_skill_point_moving_violation = 1;
     snd_play_from_global_bank(1, 0, 0);
-    msg_box_show_short_text_id(0x1233, -1);
+    msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT, -1);
     g_scene_trigger_flag_l02 = 1;
 }

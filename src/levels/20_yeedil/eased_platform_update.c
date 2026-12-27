@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
@@ -25,7 +26,7 @@ extern CheckpointState g_level_checkpoint_l20;
 
 extern s32 g_current_map_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l20 __attribute__((sda));
-extern u8 g_moby_group_flags[][16] __attribute__((nosda));
+extern u8 g_saved_mission_flags[] __attribute__((nosda));
 extern LinkedMobyEntry *g_cuboids_l20;
 
 /* Moves a platform (moby class 4687) smoothly from its start to the end of a path once it is triggered, then removes it. */
@@ -49,7 +50,7 @@ void eased_platform_update(Moby *moby) {
         moby->flags |= MOBY_OWN_MATRIX;
         if (g_level_checkpoint_l20.mobys.gone[state->needed_flag] != 0
             || (moby->mission != MISSION_NONE && state->uses_mission != 0
-                && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
+                && MISSION_IS_DONE(moby->mission))
             || (state->region != -1
                 && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->region) != 0)) {
             /* Already triggered: snap to the end of the path. */
@@ -61,19 +62,19 @@ void eased_platform_update(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby->command != 0 || flag_is_third_pending_set(moby) != 0
+        if (moby->command != 0 || moby_is_switched_on(moby) != 0
             || state->needed_flag == -1
             || g_moby_pool_start_l20[state->needed_flag].state == 0xFE
             || g_moby_pool_start_l20[state->needed_flag].state == 0xFD
             || (moby->mission != MISSION_NONE && state->uses_mission != 0
-                && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
+                && MISSION_IS_DONE(moby->mission))
             || (state->region != -1
                 && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->region) != 0)) {
             if (state->switch_moby != -1) {
                 g_moby_pool_start_l20[state->switch_moby].command = 1;
             }
             if (state->uses_switch != 0) {
-                moby_mark_table_entry_flagged(moby->mission);
+                mission_set_done(moby->mission);
             }
             moby_set_state(moby, 2, -1);
         }

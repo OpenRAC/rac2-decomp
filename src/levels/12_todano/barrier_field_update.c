@@ -47,7 +47,7 @@ extern Cuboid *g_cuboids_l12[] __attribute__((sda));
 extern Cuboid *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
 extern u8 *g_hud_timer_a_state_l12[] __attribute__((sda));
 extern CollisionHit g_collision_hit_l12;
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern s32 g_current_map_index_gp SDATA(D_001A79F0) __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
@@ -78,7 +78,7 @@ void barrier_field_update(Moby7CA8 *self)
             goto active;
         {
             /* One 3-bit count per nibble; the low bit of the id picks the nibble. */
-            s32 bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index[0] << 10)];
+            s32 bits = g_moby_kill_counts[(index >> 1) + (g_current_map_index[0] << 10)];
             if (rawIndex & 1) {
                 if ((bits >> 4) & 7)
                     goto active;
@@ -153,7 +153,7 @@ active:
                 normal.q = 0;
                 normal.f.z = -3;
                 FastVecSub(&normal, &normal, &push_dir);
-                make_hit_descriptor(&impulse, self, 0x10001, &normal, (f32)(*(s32 *)g_player_stats.unk_000 / 2));
+                make_hit_descriptor(&impulse, self, 0x10001, &normal, (f32)(g_player_stats.max_health / 2));
                 QueueMobyImpact(g_hero.moby, &impulse);
             }
         }
@@ -172,12 +172,12 @@ active:
                 uid = self->uid;
                 if (uid & 1) {
                     s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
-                    if (((g_moby_nibble_table[tableIndex] >> 4) & 7) != 7)
-                        g_moby_nibble_table[tableIndex] += 16;
+                    if (((g_moby_kill_counts[tableIndex] >> 4) & 7) != 7)
+                        g_moby_kill_counts[tableIndex] += 16;
                 } else {
                     s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
-                    if ((g_moby_nibble_table[tableIndex] & 7) != 7)
-                        ++g_moby_nibble_table[tableIndex];
+                    if ((g_moby_kill_counts[tableIndex] & 7) != 7)
+                        ++g_moby_kill_counts[tableIndex];
                 }
             }
         }
@@ -187,12 +187,12 @@ active:
             uid = self->uid;
             if (uid & 1) {
                 s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
-                if (((g_moby_nibble_table[tableIndex] >> 4) & 7) != 7)
-                    g_moby_nibble_table[tableIndex] += 16;
+                if (((g_moby_kill_counts[tableIndex] >> 4) & 7) != 7)
+                    g_moby_kill_counts[tableIndex] += 16;
             } else {
                 s32 tableIndex = ((s16)uid >> 1) + (g_current_map_index_gp << 10);
-                if ((g_moby_nibble_table[tableIndex] & 7) != 7)
-                    ++g_moby_nibble_table[tableIndex];
+                if ((g_moby_kill_counts[tableIndex] & 7) != 7)
+                    ++g_moby_kill_counts[tableIndex];
             }
         }
         if (tracked_object_is_open() && !tracked_moby_is_active()) {

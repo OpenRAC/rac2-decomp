@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -20,7 +21,7 @@ extern Moby *g_moby_pool_start_l12;
 extern int g_rise_controller_duration __attribute__((sda));
 
 /* level 12 data reached absolutely: out of the $gp window */
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 
 typedef struct SingleChildRiseNode {
     s32 f0;               /* 0x00 */
@@ -45,7 +46,7 @@ void single_child_rise_controller_update(Moby *self)
         if (g_level_checkpoint_l12.mobys.gone[(s16)raw_id] != 0)
             goto Destroy;
         {
-            s32 saved_bits = g_moby_nibble_table[((s16)raw_id >> 1) + (g_current_map_index << 10)];
+            s32 saved_bits = KILL_COUNT_BYTE(raw_id);
             if (raw_id & 1) {
                 if (((saved_bits >> 4) & 7) != 0)
                     goto Destroy;
@@ -107,11 +108,11 @@ void single_child_rise_controller_update(Moby *self)
             }
         raw_id = (u16)self->uid;
         if (raw_id & 1) {
-            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
+            u8 *cell = &KILL_COUNT_BYTE(raw_id);
             if (((*cell >> 4) & 7) != 7)
                 *cell += 0x10;
         } else {
-            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
+            u8 *cell = &KILL_COUNT_BYTE(raw_id);
             if ((*cell & 7) != 7)
                 *cell += 1;
         }
@@ -129,11 +130,11 @@ Destroy:
 
         raw_id = (u16)self->uid;
         if (raw_id & 1) {
-            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
+            u8 *cell = &KILL_COUNT_BYTE(raw_id);
             if (((*cell >> 4) & 7) != 7)
                 *cell += 0x10;
         } else {
-            u8 *cell = g_moby_nibble_table + (((s16)raw_id >> 1) + (g_current_map_index << 10));
+            u8 *cell = &KILL_COUNT_BYTE(raw_id);
             if ((*cell & 7) != 7)
                 *cell += 1;
         }

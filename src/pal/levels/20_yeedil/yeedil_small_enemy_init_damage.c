@@ -78,7 +78,7 @@ void yeedil_small_enemy_init_damage_pal(Moby *moby) {
     }
     st->info.morph = 1;
 
-    if (moby->state == 7 && st->info.health > 0.0f) {
+    if (moby->state == YEEDIL_SMALL_ENEMY_IS_THROWN && st->info.health > 0.0f) {
         Impact *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength_pal(moby, hit);
 

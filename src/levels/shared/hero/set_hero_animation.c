@@ -35,7 +35,7 @@ void set_hero_animation(s32 seq, s32 frame, float speed)
     s32 id;
 
     obj = g_hero.moby;
-    if (g_hero.anim_flags & 2)
+    if (g_hero.anim_flags & MOBY_ANIM_ENDED)
         obj->anim_time = 0.0f;
 
     if (g_cheat_mirrored_hero[0] != 0) {

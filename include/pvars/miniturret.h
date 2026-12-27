@@ -7,6 +7,19 @@
 
 struct Moby;
 
+/* Moby.state */
+enum MiniturretState {
+    MINITURRET_IS_THROWN = 1,
+    MINITURRET_OPENS = 2,
+    MINITURRET_AIMS = 3,
+    MINITURRET_SHOOTS = 4,
+    MINITURRET_CLOSES = 5,
+    MINITURRET_WAITS = 6, /* closed, until there is a target */
+    MINITURRET_SINKS = 7,
+    MINITURRET_EXPLODES = 8,
+    MINITURRET_IS_GONE = 9 /* when its last shots are gone */
+};
+
 /*
  * Class 4966 (MOBY_CLASS_MINITURRET).
  * Its update: miniturret_glove_update, miniturret_update.

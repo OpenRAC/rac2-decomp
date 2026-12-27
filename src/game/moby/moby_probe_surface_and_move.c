@@ -78,8 +78,8 @@ void moby_probe_surface_and_move(Moby *self)
             FastVecAdd(total, total, hit);
             result = &g_collision_hit;
             if ((char *)result->moby != 0
-                && *(short *)(*(char **)((char *)result->moby + 0x24) + 0x46) == 5) {
-                self->state = 9;
+                && ((Moby *)result->moby)->pclass->type == 5) {
+                self->state = SPIDER_BOT_STARTS_TO_EXPLODE;
                 state->spider_bot_state = 10;
             }
         }

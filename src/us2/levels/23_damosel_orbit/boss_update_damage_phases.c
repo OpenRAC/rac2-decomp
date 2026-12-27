@@ -18,6 +18,7 @@
  */
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "enums/item_id.h"
 /* Two five-part windows share this ten-pointer table. */
 typedef struct { u8 prefix[0x358]; char *parts[10]; } PartState;
 extern Moby *g_mothership_boss_moby __attribute__((sda));
@@ -40,7 +41,7 @@ void boss_update_damage_phases_us2(Moby *object) {
     unsigned short timer;
     float scale;
     cursor.state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
-    if (*(u8 *)((u8 *)&g_player_stats + 0xFD)) {
+    if (g_player_stats.items_owned[ITEM_MAPPER]) {
         if (object->state_time > g_boss_phase_timer_base + 60) {
             SetDeathBits_us2(object, 0, 3);
             mothership_destroy_parts_us2();
@@ -52,13 +53,13 @@ void boss_update_damage_phases_us2(Moby *object) {
             mothership_destroy_parts_us2();
             return;
         }
-        if (!*(u8 *)((u8 *)&g_player_stats + 0xFD) && object->state_time > g_boss_phase_timer_base + 60) {
+        if (!g_player_stats.items_owned[ITEM_MAPPER] && object->state_time > g_boss_phase_timer_base + 60) {
             char *entryState;
             if (!g_mothership_moby) return;
             entryState = ((Moby *)(u8 *)g_mothership_moby)->pvars;
             entryState[13] = 1;
             entryState[8] = 0;
-            moby_set_flag_bit((unsigned char *)g_mothership_moby, 1);
+            moby_switch((unsigned char *)g_mothership_moby, 1);
             g_mothership_moby = 0;
             return;
         }
@@ -106,8 +107,8 @@ void boss_update_damage_phases_us2(Moby *object) {
                 qcopy(replacement + 0xE0, old + 0xE0);
                 qcopy(replacement + 0x10, old + 0x10);
                 *(unsigned short *)(replacement + 0x34) &= 0xFFF9;
-                *(unsigned short *)(cursor.parts[5] + 0x34) |= 0x4000;
-                *(unsigned short *)(cursor.parts[5] + 0x34) &= 0xFFBE;
+                ((Moby *)cursor.parts[5])->flags |= MOBY_TAKES_HITS;
+                ((Moby *)cursor.parts[5])->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
                 DeleteMoby(*cursor.parts);
                 *cursor.parts = 0;
             }

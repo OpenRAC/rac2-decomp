@@ -55,7 +55,7 @@ void actor_choose_idle_anim_pal(Moby *moby)
     if (vars->is_firing == 1) {
         if (vars->path == -1) {
             if (fast_dec_word_timer(&vars->alert_timer)) {
-                moby_set_state(moby, 7, 2);
+                moby_set_state(moby, PATROL_SHOOTER_LANDS, PATROL_SHOOTER_FIGHTS);
                 if (moby->next_seq != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 17);
                 }
@@ -63,7 +63,7 @@ void actor_choose_idle_anim_pal(Moby *moby)
                 vars->info.look_height = FloatToInt(24.0f);
             }
         } else {
-            moby_set_state(moby, 8, 2);
+            moby_set_state(moby, PATROL_SHOOTER_FOLLOWS_PATH, PATROL_SHOOTER_FIGHTS);
             if (moby->next_seq != 0x12) {
                 anim_start_blended_pal(moby, 0x12, 0, 17);
             }
@@ -72,7 +72,7 @@ void actor_choose_idle_anim_pal(Moby *moby)
         }
     } else if (vars->is_alert != 0 && fast_dec_word_timer(&vars->alert_timer)) {
         vars->is_alert = 0;
-        moby_set_state(moby, 7, 2);
+        moby_set_state(moby, PATROL_SHOOTER_LANDS, PATROL_SHOOTER_FIGHTS);
         if (!math_random_int_below(2)) {
             if (moby->next_seq != 0x11) {
                 anim_start_blended_pal(moby, 0x11, 0, 17);
@@ -87,7 +87,7 @@ void actor_choose_idle_anim_pal(Moby *moby)
             vars->info.look_height = FloatToInt(24.0f);
         }
     } else if (vars->is_alert == 0 && fast_dec_word_timer(&vars->alert_timer)) {
-        moby_set_state(moby, 9, 2);
+        moby_set_state(moby, PATROL_SHOOTER_NOTICES, PATROL_SHOOTER_FIGHTS);
         if (moby->next_seq != 0x12) {
             anim_start_blended_pal(moby, 0x12, 0, 17);
         }

@@ -14,7 +14,7 @@ extern short g_movie_availability_table[];
 
 extern unsigned int g_scene_played_bits[];
 
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 
 /* Marks each movie in the list as available if the player has seen it, or all of them when everything is unlocked. */
 int cinematics_page_enter(void)
@@ -33,7 +33,7 @@ int cinematics_page_enter(void)
         g_menu_system.opened_as = 1;
         entry_table = (char *)g_movie_availability_table;
         seen_mask = g_scene_played_bits;
-        all_unlocked = g_extras_unlocked_flag;
+        all_unlocked = g_challenge_mode_count;
         clear_base = (int)entry_table + 2;
         one = 1;
         enabled_ptr = entry_table + 8;

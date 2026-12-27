@@ -163,7 +163,7 @@ void barlow_enemy_update_common_pal(Moby *obj)
         qzero_nc(obj->rot);
         if (vars->i328 != -1) {
             obj->position[2] = g_moby_pool_start_l04[vars->i328].position[2] + 1.4f;
-            obj->flags |= 0x41;
+            obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             obj->collision = 0;
         }
         vars->i320 = 0;

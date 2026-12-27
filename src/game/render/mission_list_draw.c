@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/map_overlay.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -46,7 +47,7 @@ int mission_list_draw(CheckListMenu *menu)
         x = menu->x;
         y = menu->y;
     }
-    text_draw_small(x, y, 0x80FFA888, (signed char *)GetLocalizedString(0x2DC5), -1);
+    text_draw_small(x, y, 0x80FFA888, (signed char *)GetLocalizedString(TEXT_MISSIONS), -1);
     y += 20;
     memset(&initial_box, 0, 24);
     initial_box.bottom = menu->height;

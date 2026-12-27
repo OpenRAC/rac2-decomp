@@ -94,8 +94,8 @@ int joba_rider_update(Moby *moby)
             pvars->angle_298 = angle * DEG(1);
         }
         if (math_random_int_below(2) == 1) {
-            moby->flags |= 0x8000;
-            moby_set_flag_bit(moby, 1);
+            moby->flags |= MOBY_MIRRORED;
+            moby_switch(moby, 1);
         }
         pvars->reaction.state = 0x24;
         pvars->reaction.behavior = 4;
@@ -145,7 +145,7 @@ int joba_rider_update(Moby *moby)
                 qcopy(moby->position, mount->position);
                 qcopy(moby->rot, mount->rot);
                 moby->collision = 0;
-                moby->flags &= 0xafff;
+                moby->flags &= ~(MOBY_IS_TARGET | MOBY_TAKES_HITS);
                 *(char **)((u8 *)pvars->mount->pvars + 0x27c) = (char *)moby;
                 pvars->child_280 = CreateMoby(0x911 /* moby class 2321 */);
                 if ((void *)pvars->child_280 == 0) return 1;

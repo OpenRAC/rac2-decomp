@@ -94,7 +94,7 @@ void robot_draw_glow_effects(Moby *object)
 {
     HoveringRobotVars *data = object->pvars;
     unsigned int state = object->state;
-    if (state == 4 || state == 5 || object->behavior == 2 || state == 10)
+    if (state == 4 || state == 5 || object->behavior == ROBOT_WAITS_TO_DROP || state == 10)
         gfx_draw_beam_quad_between_points_b(object);
     gfx_draw_camera_facing_flash(object, data->glow_position[1], 0.125f, g_robot_glow_flash_param_a, 0x20000000, 0x20000000);
     gfx_draw_camera_facing_flash(object, data->glow_position[2], 0.15f, g_robot_glow_flash_param_b, 0x30000000, 0x20000000);
@@ -157,10 +157,10 @@ typedef struct {
 
 extern unsigned int stub_empty_19(int);
 extern int g_spherical_world;
-extern unsigned char g_extras_unlocked_flag;
+extern unsigned char g_challenge_mode_count;
 
 /* Spawns an ammo pickup (class 0xCDB, updated by UpdateWeaponAmmoPickup) for a weapon at a position;
-   an amount of -1 takes the weapon's default, doubled while g_extras_unlocked_flag is set. */
+   an amount of -1 takes the weapon's default, doubled while g_challenge_mode_count is set. */
 char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
 {
     float rotation[4] __attribute__((aligned(16)));
@@ -200,7 +200,7 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
                 + slots[stub_empty_19(weapon)] * stride))->pickup_rounds;
         else
             data->amount = amount;
-        if (g_extras_unlocked_flag)
+        if (g_challenge_mode_count)
             data->amount *= 2;
         data->weapon = weapon;
         data->f6C = (float)extra;

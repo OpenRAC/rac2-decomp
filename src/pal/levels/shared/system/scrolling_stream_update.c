@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "pal_units.h"
 #include "pvars/scrolling_stream.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@
 
 extern int g_stream_scroll_flags[];
 extern int g_current_map_index MACRO_ADDR;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern char *g_moby_pool_start_l05;
 extern float g_stream_ring_radius_a __attribute__((sda));
 extern float g_stream_speed_scale __attribute__((sda));
@@ -44,7 +45,7 @@ void scrolling_stream_update_pal(Moby *actor)
 {
     Vec4 position, step, rotation;
     ScrollingStreamVars *state = actor->pvars;
-    if (g_stream_scroll_flags[0] != 0 || (g_moby_group_flags[actor->mission + (g_current_map_index << 4)] & 0x80)) {
+    if (g_stream_scroll_flags[0] != 0 || MISSION_IS_DONE(actor->mission)) {
         DeleteMoby(actor);
         return;
     }

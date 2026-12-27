@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "enums/level.h"
 #include "enums/hero_state.h"
 #include "structs/hero.h"
@@ -41,7 +42,7 @@ extern float g_flare_wave_speed __attribute__((sda));
 extern float g_flare_wave_amplitude __attribute__((sda));
 extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index;
 
 /* Updates a door: sets up the drawing data at the start, opens it when triggered, moves it up and down, and registers it for drawing (PAL: 50 Hz timings). */
@@ -104,9 +105,9 @@ void door_update_pal(Moby *object)
                     ((unsigned long)g_flare_tex_bits_n << 6)) |
                     (long)((unsigned long)g_flare_tex_bits_o << 32));
         g_effect_quad_packets_c.alpha = alpha;
-        ((Moby *)object)->in_view = 0;
-        ((Moby *)object)->flags |= 1;
-        if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
+        object->in_view = 0;
+        object->flags |= MOBY_HIDDEN;
+        if (MISSION_IS_DONE(object->mission)) {
             data->z = 3.1415927f;
             object->behavior = 3;
         } else {
@@ -114,7 +115,7 @@ void door_update_pal(Moby *object)
         }
         break;
     case 1:
-        if ((g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) || flag_is_third_pending_set(object)) {
+        if (MISSION_IS_DONE(object->mission) || moby_is_switched_on(object)) {
             if (g_current_map_index == LEVEL_GRELBIN)
                 snd_start_in_slot(18, 0, object);
             object->behavior = 2;

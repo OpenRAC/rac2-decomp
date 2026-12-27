@@ -116,7 +116,7 @@ void launch_platform_update_pal(Moby *self) {
             }
             s->sound = -1;
         }
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->rot[0] = 0;
             self->rot[1] = 0;
             zero = self->rot[0];

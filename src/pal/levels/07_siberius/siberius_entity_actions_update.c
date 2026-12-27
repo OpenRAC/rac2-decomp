@@ -55,7 +55,7 @@ void siberius_entity_actions_update_pal(Moby *moby)
         case SIBERIUS_ENTITY_FIGHTS:
             follow_camera_set_distance(0, g_follow_cam_distance, 0.003f);
             follow_camera_set_height(g_follow_cam_height, 0.003f);
-            if (flag_set_second_pending(moby))
+            if (moby_enters_behavior(moby))
                 moby_set_controller_speed_limits(moby, g_entity_accel_limit*0.00040000002f, g_entity_speed_limit*0.020000001f, g_entity_turn_accel_limit*6.981318e-6f, g_entity_turn_speed_limit*0.0003490659f);
             if (vars->is_leader != 1 && moby->state != SIBERIUS_ENTITY_HITS) {
                 if (vars->platform) moby_set_state(moby, SIBERIUS_ENTITY_STANDS_ALERT, SIBERIUS_ENTITY_IS_ALERT);
@@ -78,12 +78,12 @@ cleanup:
     }
     switch (moby->state) {
     case SIBERIUS_ENTITY_STANDS:
-        if (flag_set_first_pending(moby) && moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 17);
+        if (moby_enters_state(moby) && moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 17);
         if ((moby->anim_flags & MOBY_ANIM_ENDED) && !vars->platform) moby_set_state(moby, SIBERIUS_ENTITY_WANDERS, -1);
         break;
     case SIBERIUS_ENTITY_WANDERS: {
         float radius, angle;
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != 8) anim_start_blended_pal(moby, 8, 0, 17);
             radius = math_random_float_range(0, 5);
             angle = math_random_angle();
@@ -97,7 +97,7 @@ cleanup:
         break;
     }
     case SIBERIUS_ENTITY_STANDS_ALERT:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             *(struct Choice61 *)choices = g_entity_choice_set;
             if (moby->next_seq != choices[math_random_int_below(4)]) anim_start_blended_pal(moby, choices[math_random_int_below(4)], 0, 17);
         }
@@ -105,7 +105,7 @@ cleanup:
         break;
     case SIBERIUS_ENTITY_WANDERS_ALERT: {
         float radius, angle;
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             if (moby->next_seq != 8) anim_start_blended_pal(moby, 8, 0, 17);
             radius = math_random_float_range(0, 3);
             angle = math_random_angle();
@@ -121,12 +121,12 @@ cleanup:
         break;
     }
     case SIBERIUS_ENTITY_CHASES:
-        if (flag_set_first_pending(moby) && moby->next_seq != 11) anim_start_blended_pal(moby, 11, 0, 17);
+        if (moby_enters_state(moby) && moby->next_seq != 11) anim_start_blended_pal(moby, 11, 0, 17);
         moby_turn_toward_target_and_step_pal(moby, (u8 *)vars + 0x210, 0);
         if (vec_distance_xy(moby->position, (u8 *)vars + 0x210) < g_entity_arrive_distance) moby_set_state(moby, SIBERIUS_ENTITY_HITS, -1);
         break;
     case SIBERIUS_ENTITY_HITS:
-        if (flag_set_first_pending(moby) && moby->next_seq != 12) anim_start_blended_pal(moby, 12, 5, 8);
+        if (moby_enters_state(moby) && moby->next_seq != 12) anim_start_blended_pal(moby, 12, 5, 8);
         anim_time = moby_get_anim_value(moby);
         if (anim_time < 19) moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)((u8 *)vars + 0x210)-moby->position[0], *(float *)((u8 *)vars + 0x214)-moby->position[1]));
         else if (anim_time<=22) {
@@ -144,7 +144,7 @@ cleanup:
         if (!moby_count_group_not_in_state(vars->watched_group, -1) || vars->info.health < vars->info.max_health) moby_set_state(moby, SIBERIUS_ENTITY_GETS_UP, -1);
         break;
     case SIBERIUS_ENTITY_GETS_UP:
-        if (flag_set_first_pending(moby) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 2);
+        if (moby_enters_state(moby) && moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 2);
         if (moby->anim_flags & MOBY_ANIM_ENDED) moby_set_state(moby, SIBERIUS_ENTITY_CHASES, -1);
         break;
     }

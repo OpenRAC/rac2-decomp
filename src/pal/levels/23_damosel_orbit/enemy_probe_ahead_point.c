@@ -87,11 +87,11 @@ void child_update_orientation_pal(Moby *moby) {
     float rate_b;
     float rate_c;
 
-    if (moby->behavior == 2 || vars->timer_2A6 != 0)
+    if (moby->behavior == DAMOSEL_WALKER_FIGHTS || vars->timer_2A6 != 0)
         moby_transform_joint_to_world(moby, 1, vars->target_moby->position);
     else
         moby_copy_joint_transform_to_object(moby, vars->target_moby, 1, 0);
-    if (moby->behavior == 2) {
+    if (moby->behavior == DAMOSEL_WALKER_FIGHTS) {
         if (vars->timer_2A6 == 0)
             vars->brake = 0;
         FastVecSub(base_vec, g_hero.motion.pos, vars->target_moby->position);

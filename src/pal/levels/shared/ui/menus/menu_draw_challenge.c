@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui_pal.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -14,15 +15,7 @@ extern UiState *g_ui_l02;
 extern float g_hud_scale_l02;
 extern int g_hud_mode_l02;
 
-static __inline__ int menu_coord(float scale, float value, float half, int active)
-{
-    float scaled = scale * value + half;
-    int result = scaled;
-
-    if (result != 0 && g_hud_mode_l02 == active)
-        scaled = 1.0f;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l02, g_hud_mode_l02)
 
 static __inline__ int header_y(float value, float scale, float half, int active)
 {
@@ -54,17 +47,17 @@ void menu_draw_challenge_pal(Moby *moby) {
     rounding = 0.5f;
     active_mode = 1;
     icon = image_table_find((char *)((u8 *)g_ui_l02 + node_offset), 0x70);
-    y = menu_coord(g_hud_scale_l02, base_y, rounding, active_mode);
+    y = hud_scale_y(base_y);
     one = 1.0f;
     zero = 0.0f;
     icon_y = (float)y;
     gfx_draw_scaled_object_two_axes(icon, 0x60442D00, 258.0f, icon_y, one, one, zero);
     gfx_draw_scaled_object_two_axes(image_table_find((char *)((u8 *)g_ui_l02 + node_offset), 0x6F), 0x60442D00, 258.0f,
-                  (float)menu_coord(g_hud_scale_l02, base_y, rounding, active_mode), one, one, zero);
+                  (float)hud_scale_y(base_y), one, one, zero);
     gfx_draw_scaled_object_two_axes(image_table_find((char *)((u8 *)g_ui_l02 + node_offset), 0x71), 0x55F0C070, 258.0f,
-                  (float)menu_coord(g_hud_scale_l02, base_y, rounding, active_mode), one, one, zero);
+                  (float)hud_scale_y(base_y), one, one, zero);
     icon = image_table_find((char *)((u8 *)g_ui_l02 + node_offset), 0x72);
-    y = menu_coord(g_hud_scale_l02, base_y, rounding, active_mode);
+    y = hud_scale_y(base_y);
     icon_y = one;
     gfx_draw_scaled_object_two_axes(icon, 0x55F0C070, 258.0f, (float)y, icon_y, icon_y, zero);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

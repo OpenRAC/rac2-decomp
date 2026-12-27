@@ -80,7 +80,7 @@ void enemy_hoverbike_update_pal(Moby *bike)
         axis_row0 = g_hoverbike_axes.rows[0];
         axis_row1 = g_hoverbike_axes.rows[1];
         axis_row2 = g_hoverbike_axes.rows[2];
-        bike->flags |= 0x41;
+        bike->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         bike->lod_dist = 1;
         u.axes.rows[0] = axis_row0;
         u.axes.rows[1] = axis_row1;
@@ -123,7 +123,7 @@ void enemy_hoverbike_update_pal(Moby *bike)
             FastVecSub(u.d, pos, leader->position);
             if (fast_bsphere_check(pos, 60.0f) == -1 && FastVecDot(u.d, u.d) > 25.0f) {
                 bike->collision = bike->pclass->collision;
-                bike->flags = (bike->flags & 0xFFBE) | 0x1400;
+                bike->flags = (bike->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400;
                 if ((u8 *)vars->child != 0)
                     vars->child->flags &= 0xFFBE;
                 FindNearestRoutePoint(bike, leader_vars, &vars->anim_id, &vars->anim_frame, &vars->race_distance, (void *)vars->mode);

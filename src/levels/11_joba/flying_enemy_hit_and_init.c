@@ -21,29 +21,29 @@ void flying_enemy_hit_and_init(Moby *moby) {
     Impact *hit;
     float v[4], angle, z;
     if (moby->state==0) {
-        (((JobaEnemy3Vars *)vars)->info.look_range)=FloatToInt(15.0f);
-        (((JobaEnemy3Vars *)vars)->info.look_height)=FloatToInt(4.0f);
-        (((JobaEnemy3Vars *)vars)->info.unk_09)=1;
-        ((char *)((JobaEnemy3Vars *)vars)->blocks.move)=((char *)&((JobaEnemy3Vars *)vars)->move.radius);
+        vars->info.look_range=FloatToInt(15.0f);
+        vars->info.look_height=FloatToInt(4.0f);
+        vars->info.unk_09=1;
+        ((char *)vars->blocks.move)=((char *)&vars->move.radius);
         angle=math_random_float_range(15.0f,40.0f)*DEG(1);
         if(math_random_int_below(2)) angle=-angle;
-        (((JobaEnemy3Vars *)vars)->angle)=angle;
+        vars->angle=angle;
         if(math_random_int_below(2)==1) moby->flags|=0x8000;
-        (((JobaEnemy3Vars *)vars)->is_dying)=0;
-        (((JobaEnemy3Vars *)vars)->reaction.state)=10;
-        (((JobaEnemy3Vars *)vars)->reaction.behavior)=4;
-        (((JobaEnemy3Vars *)vars)->reaction.height)=0.65f;
-        (((JobaEnemy3Vars *)vars)->reaction.radius)=0.6f;
-        (((JobaEnemy3Vars *)vars)->move.radius)=0.6f;
-        (((JobaEnemy3Vars *)vars)->move.clearance)=0.05f;
-        (((JobaEnemy3Vars *)vars)->reaction.bounce)=0.4f;
-        (((JobaEnemy3Vars *)vars)->move.max_step_up)=0.4f;
-        (((JobaEnemy3Vars *)vars)->move.max_step_down)=0.4f;
-        (((JobaEnemy3Vars *)vars)->move.arrive_distance)=0.01f;
-        (((JobaEnemy3Vars *)vars)->move.max_slope)=DEG(90);
-        (((JobaEnemy3Vars *)vars)->move.walk_angle)=DEG(30);
-        (((JobaEnemy3Vars *)vars)->move.gravity)=PER_SEC_SQ(10);
-        (((JobaEnemy3Vars *)vars)->info.weight)=3;
+        vars->is_dying=0;
+        vars->reaction.state=10;
+        vars->reaction.behavior=4;
+        vars->reaction.height=0.65f;
+        vars->reaction.radius=0.6f;
+        vars->move.radius=0.6f;
+        vars->move.clearance=0.05f;
+        vars->reaction.bounce=0.4f;
+        vars->move.max_step_up=0.4f;
+        vars->move.max_step_down=0.4f;
+        vars->move.arrive_distance=0.01f;
+        vars->move.max_slope=DEG(90);
+        vars->move.walk_angle=DEG(30);
+        vars->move.gravity=PER_SEC_SQ(10);
+        vars->info.weight=3;
         enemy_reset_to_idle(moby);
     }
     if(moby->behavior>=2) {
@@ -52,7 +52,7 @@ void flying_enemy_hit_and_init(Moby *moby) {
             Moby *other=hit->source;
             if(other && !moby->in_view &&
             (other->oclass==MOBY_CLASS_SND_EMITTER || other->oclass==MOBY_CLASS_BEAM_HAZARD)) (*(int *)((char *)hit+0x2C))=0;
-            if((((JobaEnemy3Vars *)vars)->was_hit)) {
+            if(vars->was_hit) {
                 char *velocity=hit->push;
                 FastVecSub(v,(float *)arena_get_center_point(moby->parent),(float *)moby->position);
                 v[2]=0;
@@ -63,19 +63,19 @@ void flying_enemy_hit_and_init(Moby *moby) {
                 vec_scale_to_length(velocity,velocity,angle);
             }
         }
-        if(moby_apply_damage_to_object(moby,&((JobaEnemy3Vars *)vars)->reaction.fade.timer,0)==5) {
-            (*(int *)((JobaEnemy3Vars *)vars)->reaction.spin)=0;
-            (((JobaEnemy3Vars *)vars)->reaction.spin[1])=PER_SEC(DEG(2880));
+        if(moby_apply_damage_to_object(moby,&vars->reaction.fade.timer,0)==5) {
+            (*(int *)vars->reaction.spin)=0;
+            (vars->reaction.spin[1])=PER_SEC(DEG(2880));
         }
         enemy_update_target_lock(moby);
-        if((((JobaEnemy3Vars *)vars)->was_hit)) {
-            matrix_from_basis_rows(((JobaEnemy3Vars *)vars)->rot_rows,moby->rot_rows);
+        if(vars->was_hit) {
+            matrix_from_basis_rows(vars->rot_rows,moby->rot_rows);
             gravity_get_up_direction(moby->position,&vars->pad_220[32],0);
             if(!arena_is_point_in_inner_zone(moby->parent,moby->position)) {
-                (*(int *)&((JobaEnemy3Vars *)vars)->info.health)=0;
-                moby_set_state(moby,11,4);
+                (*(int *)&vars->info.health)=0;
+                moby_set_state(moby,JOBA_FLYER_IS_THROWN_OUT,4);
             }
-            if(moby->state!=11) {
+            if(moby->state!=JOBA_FLYER_IS_THROWN_OUT) {
                 z=moby->position[2];
                 FastVecSub(v,(float *)moby->position,(float *)arena_get_center_point(moby->parent));
                 v[2]=0;
@@ -87,12 +87,12 @@ void flying_enemy_hit_and_init(Moby *moby) {
             }
         }
     }
-    if(!(((JobaEnemy3Vars *)vars)->was_hit) && moby->state!=11 && !g_hollow_world_l11) {
+    if(!vars->was_hit && moby->state!=JOBA_FLYER_IS_THROWN_OUT && !g_hollow_world_l11) {
         moby->flags|=0x400;
         if(moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l11.pos)<24.0f) {
             moby_update_ground_check(moby);
             moby->shadow_range=22;
         }
     } else moby->flags&=0xFBFF;
-    if(moby->state>=2 && (((JobaEnemy3Vars *)vars)->info.morph)==2) enemy_reset_to_idle(moby);
+    if(moby->state>=2 && vars->info.morph==2) enemy_reset_to_idle(moby);
 }

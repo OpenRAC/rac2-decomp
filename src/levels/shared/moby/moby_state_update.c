@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "missions.h"
 #include "structs/vector.h"
 #include "units.h"
 #include "structs/voice.h"
@@ -20,7 +22,7 @@ typedef struct {
     float angle, angularSpeed; int counter, timer; u8 pad30[16];
     int flags, sound; float amount;
 } ObjectState;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u16 g_state_update_id NOT_SDA;
 extern int g_spherical_world_l16 MACRO_ADDR;
@@ -57,7 +59,7 @@ void moby_state_update(Moby *object)
     switch (object->state) {
     case 0: {
         float speed;
-        if (g_moby_group_flags[object->mission+g_current_map_index*16]&0x80) goto remove;
+        if (MISSION_IS_DONE(object->mission)) goto remove;
         object->update_dist=255;
         object->draw_dist=0x113;
         object->flags|=MOBY_TAKES_HITS;
@@ -136,13 +138,13 @@ void moby_state_update(Moby *object)
             if (count!=0) {
                 char *format=g_str_moby_format;
                 char *text=message;
-                string=GetLocalizedString(0x2F3A);
+                string=GetLocalizedString(TEXT_TRANSPONDERS_REMAINING);
                 sprintf(text,format,string,count);
                 string=text;
                 moby_set_state(object,4,-1);
                 ui_show_help_short_l00(string,180);
             } else {
-                string=GetLocalizedString(0x2F3B);
+                string=GetLocalizedString(TEXT_SPHERE_DISABLED_MISSION_COMPLETE);
                 ui_show_help_short_l00(string,180);
                 moby_set_state(object,5,-1);
             }
@@ -159,7 +161,7 @@ remove:
         break;
     case 5:
         if (fast_dec_word_timer(&state->timer)) {
-            if (object->mission!=MISSION_NONE) moby_mark_table_entry_flagged(object->mission);
+            if (object->mission!=MISSION_NONE) mission_set_done(object->mission);
             DeleteMoby(object);
             return;
         }

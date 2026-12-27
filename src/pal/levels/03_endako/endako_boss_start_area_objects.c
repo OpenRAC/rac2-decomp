@@ -10,7 +10,7 @@
 
 extern Moby *g_moby_pool_start_l03 __attribute__((sda));
 extern u8 *g_moby_group_lists_l03[];
-extern u8 g_status_flag_b[0x40] __attribute__((sda));
+extern u8 g_has_sheepinator[0x40] __attribute__((sda));
 extern s32 g_moby_group_count_l03[] __attribute__((sda));
 
 /* Raises the two flags, sets the entity up from the state's words 0x58 and 0x5C, runs the two
@@ -23,9 +23,9 @@ void endako_boss_start_area_objects_pal(Moby *entity) {
     Moby *e;
 
     part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
-    g_status_flag_b[0x04] = 1;
-    g_status_flag_b[0x3C] = 1;
-    help_unlock_entry(13);
+    g_has_sheepinator[0x04] = 1;
+    g_has_sheepinator[0x3C] = 1;
+    give_item(13);
     moby_handle_request_slot_state(13);
     for (p = (u16 *)g_moby_group_lists_l03[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l03[0] &&

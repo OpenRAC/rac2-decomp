@@ -47,11 +47,11 @@ void spawner_update_l08(Moby *moby)
             for(i=0;i<2;i++) {
                 while(!GetFirstMobyInGroup(&found_child,((FVars *)vars)->children[i],0,0)) DeleteMoby(found_child);
             }
-            moby->state=1;
+            moby->state=SPAWNER_WAITS;
         }
         vars->info.unk_09=1;
         break;
-    case 1:
+    case SPAWNER_WAITS:
         if(!FastDecTimer(&vars->timer)) break;
         if(!math_random_int_below(7)) {
             path_arg=0;path_flag=0;target_pos=0;target_id=0;
@@ -66,15 +66,15 @@ void spawner_update_l08(Moby *moby)
         if(vars->target_kind==2) break;
         index=list_count_entries(moby,vars);
         if(vars->max_alive>vars->alive_count && index!=-1) {
-            moby->state=2;
+            moby->state=SPAWNER_THROWS;
             if(moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         }
         break;
-    case 2: {
+    case SPAWNER_THROWS: {
         Cuboid *chosen_target;
         float speed;
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby->state=1;
+            moby->state=SPAWNER_WAITS;
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
             break;
         }
@@ -135,14 +135,14 @@ void spawner_update_l08(Moby *moby)
         vars->alive_count++;
         break;
     }
-    case 3:
+    case SPAWNER_IS_HIT:
         knockback_step(moby,&vars->knock);
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby->state=1;
+            moby->state=SPAWNER_WAITS;
             if(moby->next_seq) anim_start_blended(moby,0,0,20);
         }
         break;
-    case 4:
+    case SPAWNER_IS_KNOCKED_AWAY:
         if(knockback_step(moby,&vars->knock)&0x40) {
             vec_scale_to_length(&frame.target,g_normalize_length_vec,PER_SEC(10));
             SpawnExplosionEffects(moby,&frame.target,0,0.0f,0.0f,30,8,20,8.0f,4.0f,18.0f,1.0f,1,15.0f,1,1,-1,0,0x810001);

@@ -43,7 +43,7 @@ void feltzin_mission_one_update(Moby *actor)
         space_reset_enemy_kinds();
         space_set_no_enemies(0);
         objects = space_get_enemy_kinds();
-        count = level_get_saved_value();
+        count = cam_is_look_skipped();
         point.q = 0;
         point.f[0] = 487.0f;
         point.f[1] = 526.0f;
@@ -86,7 +86,7 @@ void feltzin_mission_one_update(Moby *actor)
         camera_target.f[2] = 535.0f;
         ship_point_camera_at_target(&point, &camera_target);
         objects = space_get_enemy_kinds();
-        object_count = level_get_saved_value();
+        object_count = cam_is_look_skipped();
         if (object_count > 0) {
             int remaining = object_count;
             do {
@@ -109,7 +109,7 @@ void feltzin_mission_one_update(Moby *actor)
             feltzin_mission_clamp_save_counts();
             MemcardSave(0, -1);
             g_feltzin_challenge_data--;
-            moby_set_flag_bit(&g_moby_pool_start_l05[*(int *)&vars->unk_2C], 1);
+            moby_switch(&g_moby_pool_start_l05[*(int *)&vars->unk_2C], 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             space_set_ship_stopped(1);

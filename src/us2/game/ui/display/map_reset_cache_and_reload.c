@@ -10,7 +10,7 @@
 
 /* map_reset_cache_and_reload_us2, the v2.00 copy of map_reset_cache_and_reload: the same C with one added store,
    g_map_overlay_state.picture_sizes[1] = e. */
-extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
+extern unsigned char g_has_mapper __attribute__((section(".sdata")));
 extern int g_current_map_index_small __attribute__((sda));
 extern MapOverlay g_map_overlay_state;
 
@@ -43,7 +43,7 @@ void map_reset_cache_and_reload_us2(void)
     g_map_overlay_state.picture_ids[4] = -1;
     g_map_overlay_state.reading = -1;
     if (g_map_overlay_state.own_picture == -1) goto empty;
-    if (g_map_overlay_state.own_is_full == 0 && g_map_overlay_flag != 0) {
+    if (g_map_overlay_state.own_is_full == 0 && g_has_mapper != 0) {
         int size = g_disc_table.full_maps[g_map_overlay_state.level].size;
         record_count = size << 7;
         load_read_disc_with_pause((void *)picture_buffer, g_disc_table.full_maps[g_map_overlay_state.level].sector + g_disc_table.menu_base, size);
@@ -63,7 +63,7 @@ void map_reset_cache_and_reload_us2(void)
         map_state->picture_sizes[1] = size;
         gfx_upload_records_to_buffer_slot(map_state->pictures[1], map_state->own_picture, 0, size, 0);
         map_state->enabled = 1;
-        map_state->picture_ids[1] = g_current_map_index_small + (g_map_overlay_flag ? 0x100 : 0);
+        map_state->picture_ids[1] = g_current_map_index_small + (g_has_mapper ? 0x100 : 0);
         map_state->loaded_level = -2;
     }
     goto done;

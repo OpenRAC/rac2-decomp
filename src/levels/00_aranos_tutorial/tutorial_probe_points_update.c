@@ -45,7 +45,7 @@ void tutorial_probe_points_update(void) {
         for (i = 0; i < g_scene_playback_state_l00.count; i++) {
             Moby *obj = (void *)g_scene_playback_state_l00.objects[i];
 
-            if (obj->oclass == 0xD54 /* moby class 3412 */) {
+            if (obj->oclass == MOBY_CLASS_PLAYER_SHIP) {
                 found = obj;
                 break;
             }

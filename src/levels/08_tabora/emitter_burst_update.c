@@ -68,7 +68,7 @@ void emitter_burst_update(Moby *spawner) {
         moby_set_state(spawner, 3, -1);
         return; }
     case 3:
-        if (flag_set_first_pending(spawner) != 0) {
+        if (moby_enters_state(spawner) != 0) {
             s32 count;
             spawner->in_view = 0;
             count = g_active_emitter_count;

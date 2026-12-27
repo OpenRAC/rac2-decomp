@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -106,7 +107,7 @@ void UpdateHoverVehicleMoby(Moby *moby) {
         break;
     case 1:
         if(moby_bounds_distance(moby,g_hero.moby)<g_vehicle_pickup_distance && g_hero.state.current!=HERO_STATE_RIDE) {
-            int claimed = TryClaimNotice(7,0x2798,1)!=0;
+            int claimed = TryClaimNotice(7,TEXT_ENTER_SHIP,1)!=0;
             if(g_pad_state.pressed&PAD_TRIANGLE) input.active=claimed;
         }
         if(input.active) {

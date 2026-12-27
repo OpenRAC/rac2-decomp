@@ -448,7 +448,7 @@ void destructible_object_update(Moby *object)
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (state->voice_index != -1 && (void *)g_sound_state.voices[state->voice_index].moby == object && g_sound_state.voices[state->voice_index].state)
                 snd_stop_voice(state->voice_index);
             state->voice_index = -1;

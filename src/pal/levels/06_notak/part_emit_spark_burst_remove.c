@@ -64,6 +64,6 @@ void part_spawn_debris_mask_pal(Moby *object, int mask, void *offset, int color,
                                 object->position, object->rot, velocity, shade,
                                 life, size);
         if (particle)
-            particle->flags |= 0x10;
+            particle->flags |= MOBY_GLOWS;
     }
 }

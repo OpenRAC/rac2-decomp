@@ -25,7 +25,7 @@
  */
 
 extern s32 g_menu_toggle_option;
-extern s32 g_iop_block_table __attribute__((nosda));
+extern s32 g_loaded_armor __attribute__((nosda));
 extern s32 g_current_weapon_channel __attribute__((nosda));
 extern HeroMobyDefault g_hero_moby_default;
 
@@ -34,7 +34,7 @@ void save_reset_slot_ids(void) {
     HeroMobyDefault *p;
 
     p = &g_hero_moby_default;
-    g_iop_block_table = -1;
+    g_loaded_armor = -1;
     p->format = -1;
     g_current_weapon_channel = -1;
     p->audio = -1;

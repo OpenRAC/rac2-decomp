@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/moby.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -10,12 +11,12 @@ typedef struct { u8 *child; float speed,turn,height; } CaptureState;
 
 /* capture_lift_update_pal, the PAL copy of capture_lift_update: the same C, where the anim_start_blended
    argument 7 becomes 6 and a child taken by moby_is_state_six also has its flag bytes and its nibble
-   in g_moby_nibble_table cleared. */
+   in g_moby_kill_counts cleared. */
 
 extern CheckpointState g_level_state_l02;
 extern CheckpointState g_level_checkpoint_l02;
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 
 /* Updates a lift that carries one object up, drops it and tracks its height. */
 void capture_lift_update_pal(Moby *object)
@@ -27,7 +28,7 @@ void capture_lift_update_pal(Moby *object)
         g_level_state_l02.mobys.gone[*(short *)(state->child+0xB2)]=0;
         g_level_checkpoint_l02.mobys.gone[*(short *)(state->child+0xB2)]=0;
         id=*(unsigned short *)(state->child+0xB2);
-        bits=&g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)];
+        bits=&KILL_COUNT_BYTE(id);
         {
             u8 value=*bits;
             u8 low=value&0xF8;
@@ -46,7 +47,7 @@ void capture_lift_update_pal(Moby *object)
         if(object->next_seq) anim_start_blended(object,0,0,6);
         return;
     case 2:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if(object->next_seq!=1) anim_start_blended(object,1,0,6);
             object->anim_speed=1;
         }
@@ -60,7 +61,7 @@ void capture_lift_update_pal(Moby *object)
         moby_set_state(object,3,-1);
         return;
     case 3:
-        if (flag_set_first_pending(object)) object->anim_speed=0;
+        if (moby_enters_state(object)) object->anim_speed=0;
         if (!state->child) {
             moby_set_state(object,4,-1);
             return;
@@ -76,7 +77,7 @@ void capture_lift_update_pal(Moby *object)
         moby_set_state(object,4,-1);
         return;
     case 4:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if(object->next_seq!=2) anim_start_blended(object,2,0,6);
             object->anim_speed=1;
         }

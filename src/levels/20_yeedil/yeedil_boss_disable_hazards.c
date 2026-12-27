@@ -32,7 +32,7 @@ void yeedil_boss_disable_hazards(void) {
             }
         }
         base[0x31] = 0;
-        ((Moby *)base)->flags |= 1;
+        ((Moby *)base)->flags |= MOBY_HIDDEN;
         bound = D_L20_001B2FA0_abs;
     next:
         base += 0x100;

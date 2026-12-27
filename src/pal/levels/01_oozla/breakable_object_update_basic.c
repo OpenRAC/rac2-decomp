@@ -47,7 +47,7 @@ void breakable_object_update_basic_pal(Moby *moby)
         moby_set_state(moby, 3, -1);
         return;
     case 3:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             Moby *retiring = (Moby *)moby;
             unsigned int flags = retiring->flags;
             int count;

@@ -23,7 +23,7 @@ void tutorial_scene_objects_update(void) {
     for(i=0;i<g_scene_playback_state_l00.count;i++) {
             Moby *obj=(char *)g_scene_playback_state_l00.objects[i];
             if (obj && obj->oclass==0xE29 /* moby class 3625 */) obj->flags|=0x800;
-            if (obj->oclass==0xD54 /* moby class 3412 */) UpdateEquipmentPieces(obj);
+            if (obj->oclass==MOBY_CLASS_PLAYER_SHIP) ship_update_parts(obj);
             if (obj && obj->oclass==MOBY_CLASS_TV_SCREENS && obj->pvars) {
                 math_store_angle_update_result(obj,obj->pvars+12,0x80AAAAD2,0x80396464,PER_SEC(DEG(210)));
             }

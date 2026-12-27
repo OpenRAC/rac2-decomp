@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/gameplay.h"
@@ -50,7 +51,7 @@ s32 paintings_page_draw(void) {
     AppendScreenRectPacket(66, hud_coord(330.0f, scale_y, half, one), 463, hud_coord(332.0f, scale_y, half, one), 0x55F0C070, 0);
     center = g_screen_width / 2;
     text_draw_centered_small(center, 311, (u64)0x80F0F0F0, GetLocalizedString(g_page_viewer_text_table[g_page_viewer_page].text), -1);
-    text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(0x2D4F), -1);
+    text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

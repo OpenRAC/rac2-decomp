@@ -33,8 +33,8 @@ extern char g_drive_velocity_view[];
 extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter MACRO_ADDR;
 extern s32 g_current_map_index MACRO_ADDR;
-extern u8 g_status_flag_b[0x40] MACRO_ADDR;
-extern u8 g_hero_override_flag MACRO_ADDR;
+extern u8 g_has_sheepinator[0x40] MACRO_ADDR;
+extern u8 g_has_box_breaker MACRO_ADDR;
 extern f32 g_hero_walk_speed_ranges_l01[][4] MACRO_ADDR;
 extern s32 g_spherical_world_l01 MACRO_ADDR;
 extern u8 g_hero_state_machine_table_l01[];
@@ -322,7 +322,7 @@ void hero_update_state_machine_l01_pal(void) {
             hero_approach_speed(0.0f, decel_rate);
             vec_clear_128(g_hero.motion.velocity);
             hero_shrink_vector_by_amount(decel_rate);
-            if ((g_hero.on_magnet_ground != 0) && (g_status_flag_b[3] != 0)) {
+            if ((g_hero.on_magnet_ground != 0) && (g_has_sheepinator[3] != 0)) {
                 velocity_addr = g_hero.motion.velocity;
                 if (g_hero.ground_distance > 0.2f) {
                     hero_apply_mode_transform(velocity_addr, velocity_addr + 0x30, 0.0088f);
@@ -372,7 +372,7 @@ void hero_update_state_machine_l01_pal(void) {
             set_hero_animation_pal(next_anim_id, 0, (f32) next_anim_blend);
         } else {
             current_hero_moby = g_hero.moby;
-            if ((current_hero_moby->anim_flags & 2) && (current_hero_moby->seq == 0x36)) {
+            if ((current_hero_moby->anim_flags & MOBY_ANIM_ENDED) && (current_hero_moby->seq == 0x36)) {
                 set_hero_animation_pal(hero_get_weapon_anim_id(0), 0, 4.0f);
             }
         }
@@ -432,7 +432,7 @@ void hero_update_state_machine_l01_pal(void) {
         if (math_is_below_plane_within_depth(25.7f) != 0) {
             actuator_play_pattern(0x19);
             g_hero.item_hold_up_timer = 0x2a;
-            if (g_hero_override_flag != 0) {
+            if (g_has_box_breaker != 0) {
                 g_camera_l01.shake[2].amplitude = 0.1f;
                 g_camera_l01.shake[2].frames = 0x19;
                 g_hero.charge_hit_timer = 0x1d;

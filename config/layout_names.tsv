@@ -1347,7 +1347,7 @@ ref_L00_00417868_01	gfx_draw_trail_ribbon_any	the copy of each of 27 programs
 ref_L00_00418230_00	curve_compute_next_neighbour_point_any	the copy of each of 27 programs
 ref_L00_00418230_01	effect_init_transform_record_any	the copy of each of 27 programs
 ref_L00_0041B1B8_00	gfx_init_sprite_packet_small_any	the copy of each of 27 programs
-ref_L00_00427290_00	g_level_saved_value_any	the copy of each of 27 programs
+ref_L00_00427290_00	g_cam_skip_look_any	the copy of each of 27 programs
 ref_L00_00428560_00	moby_clear_visible_flags_any	the copy of each of 27 programs
 ref_L00_00428EB0_00	cam_swingshot_update_any	the copy of each of 27 programs
 ref_L00_00428EB0_01	cam_aim_at_hero_any	the copy of each of 27 programs

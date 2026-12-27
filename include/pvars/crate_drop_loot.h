@@ -3,6 +3,14 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum CrateDropLootState {
+    CRATE_STANDS = 1,
+    CRATE_BREAKS = 3,
+    CRATE_BURNS = 5, /* an explosive crate */
+    CRATE_IS_GONE = 6 /* until it comes back */
+};
+
 /*
  * Classes 500 (MOBY_CLASS_CRATE), 501 (MOBY_CLASS_NANOTECH_CRATE), 505 (MOBY_CLASS_EXPLOSIVE_CRATE), 511
  * (MOBY_CLASS_AMMO_CRATE), 512 (MOBY_CLASS_PURPLE_NANOTECH_CRATE).

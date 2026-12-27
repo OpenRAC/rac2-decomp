@@ -93,7 +93,7 @@ void swinging_mover_update_pal(Moby *self)
         }
         break;
     case 1:
-        flag_set_first_pending(self);
+        moby_enters_state(self);
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) != 0) {
             moby_set_state(self, 2, -1);
         }
@@ -102,7 +102,7 @@ void swinging_mover_update_pal(Moby *self)
         moby_set_state(self, 3, -1);
     case 3:
     case 4:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             moby_wake_children(self);
             vars->timer = 83;
         }
@@ -126,7 +126,7 @@ void swinging_mover_update_pal(Moby *self)
         }
         break;
     case 5:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
         if (vars->swing_time > 0.0f) {
@@ -147,7 +147,7 @@ void swinging_mover_update_pal(Moby *self)
         }
         break;
     case 6:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
         if (vars->swing_time < (PI / 2)) {

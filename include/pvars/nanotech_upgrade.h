@@ -3,6 +3,12 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum NanotechUpgradeState {
+    NANOTECH_UPGRADE_WAITS = 1,
+    NANOTECH_UPGRADE_IS_TAKEN = 2
+};
+
 /*
  * Class 4548 (MOBY_CLASS_NANOTECH_UPGRADE).
  * Its update: nanotech_upgrade_update.

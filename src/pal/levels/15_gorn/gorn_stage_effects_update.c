@@ -44,8 +44,8 @@ void gorn_stage_effects_update_pal(void)
         if (moby && moby->oclass == 0xE29) {
             moby->flags |= 0x800;
         }
-        if (moby->oclass == 0xD54) {
-            UpdateEquipmentPieces(moby);
+        if (moby->oclass == MOBY_CLASS_PLAYER_SHIP) {
+            ship_update_parts(moby);
         }
         if (moby) {
             int class_id = MOBY_CLASS_TV_SCREENS;

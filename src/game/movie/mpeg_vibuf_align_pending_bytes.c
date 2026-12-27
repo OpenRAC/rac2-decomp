@@ -71,32 +71,32 @@ int viBufModifyPts(ViBuf *buf, TimeStamp *new_stamp) {
 /* Adds a timestamp entry to the video buffer's list, if there is room. */
 int mpeg_vibuf_add_timestamp(void *owner, Transfer *message, int unusedArg)
 {
-    char *self = owner;
+    ViBuf *self = owner;
     int result = 0;
-    WaitSema(*(int *)(self + 0x40));
-    if (*(int *)(self + 0x58) < *(int *)(self + 0x54)) {
+    WaitSema(*(int *)((u8 *)self + 0x40));
+    if (*(int *)((u8 *)self + 0x58) < *(int *)((u8 *)self + 0x54)) {
         viBufModifyPts(self, message);
         if ((long long)message->first >= 0 || (long long)message->second >= 0) {
-            (*(Transfer **)(self + 0x50))[*(int *)(self + 0x5C)].first = message->first;
-            (*(Transfer **)(self + 0x50))[*(int *)(self + 0x5C)].second = message->second;
+            (*(Transfer **)((u8 *)self + 0x50))[*(int *)((u8 *)self + 0x5C)].first = message->first;
+            (*(Transfer **)((u8 *)self + 0x50))[*(int *)((u8 *)self + 0x5C)].second = message->second;
             {
                 int offset = message->offset;
-                (*(Transfer **)(self + 0x50))[*(int *)(self + 0x5C)].offset = offset;
+                (*(Transfer **)((u8 *)self + 0x50))[*(int *)((u8 *)self + 0x5C)].offset = offset;
             }
             {
                 int count = message->count;
-                (*(Transfer **)(self + 0x50))[*(int *)(self + 0x5C)].count = count;
+                (*(Transfer **)((u8 *)self + 0x50))[*(int *)((u8 *)self + 0x5C)].count = count;
             }
             {
-                int next = *(int *)(self + 0x5C) + 1;
-                int capacity = *(int *)(self + 0x54);
-                *(int *)(self + 0x58) += 1;
-                *(int *)(self + 0x5C) = next % capacity;
+                int next = *(int *)((u8 *)self + 0x5C) + 1;
+                int capacity = *(int *)((u8 *)self + 0x54);
+                *(int *)((u8 *)self + 0x58) += 1;
+                *(int *)((u8 *)self + 0x5C) = next % capacity;
             }
         }
         result = 1;
     }
-    SignalSema(*(int *)(self + 0x40));
+    SignalSema(*(int *)((u8 *)self + 0x40));
     return result;
 }
 

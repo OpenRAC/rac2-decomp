@@ -68,7 +68,7 @@ void update_paired_actor_movement_pal(Moby *object)
     matrix_from_basis_rows(inverse, g_camera_l00.matrix[0]);
     for (i = 0; i < 2; ++i) {
         actor = context->actors[i];
-        if (actor->flags & 1)
+        if (actor->flags & MOBY_HIDDEN)
             continue;
 
         /* Turn by the stick (degrees per second to radians per frame). */

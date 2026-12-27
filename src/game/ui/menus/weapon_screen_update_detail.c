@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/vector.h"
 #include "structs/ui.h"
 #include "game/ui.h"
@@ -32,14 +33,14 @@ void weapon_screen_update_detail(UiWeaponScreen *menu)
   widget_set_visible(icon,1);widget_set_visible(sprite_a,1);widget_set_visible(sprite_b,1);
   sprite_draw(sprite_a);sprite_draw(sprite_b);
   origin=menu->position;x=(int)(origin[0]+g_item_detail_label_x);y=(int)(origin[1]+g_item_detail_label_y);
-  text_draw_centered_small(x,y,0x80f0f0f0UL,GetLocalizedString(0x31cf),-1);
+  text_draw_centered_small(x,y,0x80f0f0f0UL,GetLocalizedString(TEXT_SHOCK_MOD),-1);
  } else if(g_weapon_mods_owned[item_id]&4) {
   int x,y;
   label_set_text(&menu->first_mark,GetLocalizedString(0x2fcf));icon_set(icon,0xea98,1);
   widget_set_visible(icon,1);widget_set_visible(sprite_a,1);widget_set_visible(sprite_b,1);
   sprite_draw(sprite_a);sprite_draw(sprite_b);
   origin=menu->position;x=(int)(origin[0]+g_item_detail_label_x);y=(int)(origin[1]+g_item_detail_label_y);
-  text_draw_centered_small(x,y,0x80f0f0f0UL,GetLocalizedString(0x31ce),-1);
+  text_draw_centered_small(x,y,0x80f0f0f0UL,GetLocalizedString(TEXT_ACID_MOD),-1);
  }
  label_draw(&menu->first_mark);icon_draw(&menu->icon);
  }
@@ -55,7 +56,7 @@ void weapon_screen_update_detail(UiWeaponScreen *menu)
   origin=menu->position;widget_set_position(sprite_b,origin[0]+g_item_detail_second_sprite_x,(origin[1]+g_item_detail_second_sprite_y)+g_item_detail_lower_row_offset_y,0.0f,0.0f);
   sprite_draw(sprite_a);sprite_draw(sprite_b);
   origin=menu->position;x=(int)(origin[0]+g_item_detail_lower_label_x);y=(int)(origin[1]+g_item_detail_lower_label_y);
-  text_draw_centered_small(x,y,0x80f0f0f0UL,GetLocalizedString(0x31d0),-1);
+  text_draw_centered_small(x,y,0x80f0f0f0UL,GetLocalizedString(TEXT_LOCK_ON_MOD),-1);
   icon_draw(icon);label_draw(text_widget);
  }
 }

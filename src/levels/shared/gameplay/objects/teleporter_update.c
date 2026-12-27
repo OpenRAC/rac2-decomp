@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
@@ -17,9 +19,9 @@
 
 extern CheckpointState g_level_checkpoint_l01;
 extern int g_current_map_index __attribute__((sda));
-extern char g_moby_nibble_table[];
+extern char g_moby_kill_counts[];
 extern void moby_increment_saved_switch_counter(char *), moby_hide_with_linked_parts(char *);
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern PlayerStats g_player_stats __attribute__((sda));
 extern int CarryLevelIndex SDATA(D_001A79F0);
 extern int g_notice_owner_l01 MACRO_ADDR;
@@ -49,7 +51,7 @@ void teleporter_update_l01(Moby *moby)
  unsigned short flags = (u16)moby->uid;
  if (g_level_checkpoint_l01.mobys.gone[(short)flags]) goto completed;
  {
-  int saved_bits = (u8)g_moby_nibble_table[((short)flags>>1)+(g_current_map_index<<10)];
+  int saved_bits = (u8)KILL_COUNT_BYTE(flags);
   if (flags&1) { if ((saved_bits>>4)&7) goto completed; }
   else if(saved_bits&7) goto completed;
   goto flags_checked;
@@ -63,7 +65,7 @@ flags_checked:
   if (moby->state==5) moby_set_state(moby,1,-1);
  }
  if (vars->x3C) {
-  if (!g_player_stats.enabled) {
+  if (!g_player_stats.challenge_mode_count) {
    moby->flags|=MOBY_HIDDEN | MOBY_NO_ANIM;
    moby->collision=0;
    return;
@@ -103,7 +105,7 @@ flags_checked:
   moby_set_state(moby,1,-1);
   
  case 1:
-  if(vars->unlock>=0 && !(g_moby_group_flags[vars->unlock+(CarryLevelIndex<<4)]&0x80)) break;
+  if(vars->unlock>=0 && !MISSION_IS_DONE_ON(CarryLevelIndex, vars->unlock)) break;
   if(vars->target==-1 || g_hero.vehicle_mode==HERO_AS_GIANT_CLANK || g_hero.ground_moby!=moby || g_hero.air_frames) break;
   if(vars->x50) {
    vars->x50=!g_hero.state.current;
@@ -150,7 +152,7 @@ flags_checked:
    Moby *linked_moby=&g_moby_pool_start_l01[vars->target];
    CarryData *linked_vars=linked_moby->pvars;
    qcopy_nc(v, linked_moby->position); v[2]+=0.2f;
-   if(vars->x4C!=-1) load_scene_chunk(vars->x4C,linked_vars->x40);
+   if(vars->x4C!=-1) level_load_chunk(vars->x4C,linked_vars->x40);
    hero_reset_position_and_direction(v,linked_moby->rot,0,1);
    if(linked_vars->x48!=-1) cam_reset_entry(linked_vars->x48);
    script_queue_keyed_request(linked_vars->x40,linked_vars->x44);
@@ -163,7 +165,7 @@ flags_checked:
   }
   break;
  case 4: case 8:
-  if(flag_set_first_pending(moby)) {
+  if(moby_enters_state(moby)) {
    p=vars->children;
    for(i=2;i>=0;i--,p++) if(*p) *(u16 *)(*p+0x34)&=0xFF7F;
   }

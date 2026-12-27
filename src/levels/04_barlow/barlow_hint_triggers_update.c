@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/progress_flag.h"
 #include "structs/usage_stat.h"
 #include "game/math.h"
@@ -27,7 +28,7 @@
 extern UsageStat g_subtitle_history[], g_progress_statistics[], g_statistics_table[];
 extern u8 g_game_flag_table[];
 extern char g_subtitle_state_l04[];
-extern unsigned char g_barlow_hint_inside_flag, g_barlow_hint_seen_flag;
+extern unsigned char g_has_heli_pack, g_has_swingshot;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_current_map_index;
 extern unsigned int g_frame_counter;
@@ -63,16 +64,16 @@ void barlow_hint_triggers_update(Moby *moby)
         if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_00) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_subtitle_history[2519].count && !g_statistics_table[115].count) {
             subtitle_request_voice_line(0x9D7,0x2E); g_subtitle_history[46].count=65535;
         }
-        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_0C) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_barlow_hint_inside_flag) {
+        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_0C) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_has_heli_pack) {
             if (++pvars->frames>1200) { subtitle_request_voice_line(0x9DE,0x35); pvars->frames=0; }
         }
-        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_28) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && g_barlow_hint_inside_flag && (g_hero.state.current==HERO_STATE_IDLE || g_hero.state.current==HERO_STATE_RUN) && (((g_game_flag_table[PROGRESS_LEVEL_HINTS_A]>>g_current_map_index)^1)&1)) {
+        if (IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_28) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && g_has_heli_pack && (g_hero.state.current==HERO_STATE_IDLE || g_hero.state.current==HERO_STATE_RUN) && (((g_game_flag_table[PROGRESS_LEVEL_HINTS_A]>>g_current_map_index)^1)&1)) {
             frame=g_frame_counter; last_frame=g_subtitle_history[35].last_time;
             if(frame-last_frame>300 || !last_frame) subtitle_request_voice_line(0x9CC,0x23);
             else if(last_frame<frame) g_subtitle_history[35].last_time=frame;
         }
         if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_40)) g_game_flag_table[PROGRESS_LEVEL_HINTS_A]|=BarlowLevelBit(g_current_map_index);
-        if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_08) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_barlow_hint_seen_flag && (s32)g_subtitle_history[49].level_mask >= 0) subtitle_request_voice_line(0x9DA,0x31);
+        if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_08) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_has_swingshot && (s32)g_subtitle_history[49].level_mask >= 0) subtitle_request_voice_line(0x9DA,0x31);
         if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_14)) {
                 ++pvars->inside_frames;
                 if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_14) && pvars->inside_frames>240) {
@@ -85,7 +86,7 @@ void barlow_hint_triggers_update(Moby *moby)
             else pvars->inside_frames=0;
         }
         if(!(g_game_flag_table[PROGRESS_LEVEL_HINTS_B]&16) && IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_44) && g_hero.pack_disabled && (g_frame_counter-g_progress_statistics[38].last_time>432000 || !g_progress_statistics[38].count)) {
-            g_game_flag_table[PROGRESS_LEVEL_HINTS_B]|=16; hud_queue_hint_message(0xA3C,0x93);
+            g_game_flag_table[PROGRESS_LEVEL_HINTS_B]|=16; hud_queue_hint_message(TEXT_MISSION_LIST_HELP,0x93);
         }
         if(IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_48) && g_frame_counter-g_progress_statistics[20].last_time>72000 && !(BarlowHintPlayed(&g_subtitle_history[32], g_current_map_index))) subtitle_request_voice_line(0x9C9,0x20);
         if(g_item_owned_flags[ITEM_THERMANATOR] && IsPointInCuboid(g_hero.motion.pos,pvars->cuboid_index_2C)) {

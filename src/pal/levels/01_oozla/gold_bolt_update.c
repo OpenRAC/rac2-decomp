@@ -16,7 +16,7 @@
 #include "structs/moby.h"
 #include "pvars/gold_bolt4688.h"
 
-extern u8 g_hero_override_flag MACRO_ADDR;
+extern u8 g_has_box_breaker MACRO_ADDR;
 extern u8 g_cheat_mirrored_hero MACRO_ADDR;
 extern f32 g_bobbing_scale_factor __attribute__((sda));
 extern f32 g_spin_rate_x __attribute__((sda));
@@ -55,7 +55,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        if (g_hero_override_flag) {
+        if (g_has_box_breaker) {
             goto remove;
         }
         qcopy(&vars->home, (Vec4A *)moby->position);
@@ -98,7 +98,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
         if (vars->unk_0C != 0) {
             g_platinum_bolt_timer = 150;
             value_set_entry_by_index_pal(0xAAA, -1);
-            help_unlock_entry(50);
+            give_item(50);
             PlayMobySound(1, 0, moby);
         remove:
             DeleteMoby(moby);
@@ -135,7 +135,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
         }
         set_hero_animation_pal(0x7B, 0, 0.0f);
         if (g_cheat_mirrored_hero) {
-            moby->flags |= 0x8000;
+            moby->flags |= MOBY_MIRRORED;
         }
         g_hero.hide_item = 1;
         g_cutscene_active_flag_l01 = 1;
@@ -152,18 +152,18 @@ void GoldBoltUpdate_pal(Moby *moby) {
             if (!math_random_int_below(10)) {
                 part_spawn_sparkle_drift_pal(moby);
             }
-            if (moby->anim_flags & 2) {
+            if (moby->anim_flags & MOBY_ANIM_ENDED) {
                 if (moby->next_seq != 0) {
                     anim_start_blended_pal(moby, 0, 0, 0);
                 }
                 moby->in_view = 0;
-                moby->flags |= 1;
+                moby->flags |= MOBY_HIDDEN;
                 for (i = 0; i < 4; i++) {
                     part_spawn_sparkle_drift_pal(moby);
                 }
             }
         }
-        if (g_hero.anim_flags & 2) {
+        if (g_hero.anim_flags & MOBY_ANIM_ENDED) {
             set_hero_animation_pal(HERO_ANIM_IDLE, 0, 25.0f);
         }
         if (moby->seq != 0 || !fast_dec_word_timer(&(*(s32 *)((u8 *)vars + 0x6C)))) {
@@ -171,7 +171,7 @@ void GoldBoltUpdate_pal(Moby *moby) {
         }
         g_platinum_bolt_timer = 150;
         value_set_entry_by_index_pal(0x129A, -1);
-        help_unlock_entry(50);
+        give_item(50);
         g_camera_lock_flag_gp = 0;
         hero_reset_position_and_direction_pal((Vec4A *)&g_hero.motion, (Vec4A *)g_hero.motion.rot, 0, 0);
         cam_set_mode_state(0);

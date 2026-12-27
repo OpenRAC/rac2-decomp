@@ -34,7 +34,7 @@ extern void SetDeathBits_pal(void *, int, int);
 extern float moby_turn_toward_position(void *, void *, void *, float, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern int math_is_value_within_step_pal(void *, float);
+extern int moby_anim_passes_pal(void *, float);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, int, float, float, float);
 extern void path_sample_position(void *, int, void *, void *, int, float);
 extern void hover_enemy_update_body_group_pal(char *);
@@ -70,9 +70,9 @@ void hover_enemy_update_pal(Moby *obj)
         return;
     switch (obj->behavior) {
     case HOVER_ENEMY_IS_CALM:
-        if (pv->waits_for_wake != 0 && flag_is_third_pending_set(obj) == 0)
+        if (pv->waits_for_wake != 0 && moby_is_switched_on(obj) == 0)
             break;
-        if (flag_set_second_pending(obj) != 0)
+        if (moby_enters_behavior(obj) != 0)
             moby_set_controller_speed_limits(obj, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         alert_when_waiting = pv->aim.found;
         if (alert_when_waiting == 1 && pv->is_alert != 0) {
@@ -89,7 +89,7 @@ void hover_enemy_update_pal(Moby *obj)
         }
         break;
     case HOVER_ENEMY_IS_ALERT:
-        if (flag_set_second_pending(obj) != 0) {
+        if (moby_enters_behavior(obj) != 0) {
             moby_set_controller_speed_limits(obj, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             obj->anim_speed = 1.0f;
         }
@@ -105,7 +105,7 @@ void hover_enemy_update_pal(Moby *obj)
         }
         break;
     case HOVER_ENEMY_WAITS_HIGH:
-        if (flag_set_second_pending(obj) != 0)
+        if (moby_enters_behavior(obj) != 0)
             moby_set_controller_speed_limits(obj, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (pv->aim.found == 1 && pv->is_alert != 0) {
             if (fast_dec_word_timer(&pv->alert_delay) == 0)
@@ -120,7 +120,7 @@ void hover_enemy_update_pal(Moby *obj)
             anim_start_blended_pal(obj, 0x19, 0, 3);
         break;
     case HOVER_ENEMY_FIGHTS:
-        if (flag_set_second_pending(obj) != 0) {
+        if (moby_enters_behavior(obj) != 0) {
             moby_set_controller_speed_limits(obj, 0.0048f, PAL_SPEED(0.1f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             obj->anim_speed = 1.0f;
         }
@@ -137,7 +137,7 @@ void hover_enemy_update_pal(Moby *obj)
         }
         break;
     case HOVER_ENEMY_IS_HIT:
-        if (flag_set_first_pending(obj) != 0)
+        if (moby_enters_state(obj) != 0)
             pv->info.hit_timer = 0x32;
         hit_flags = moby_dispatch_action_by_kind_pal(obj, &pv->reaction);
         if ((hit_flags & 1) || pv->info.health <= 0.0f) {
@@ -228,7 +228,7 @@ void hover_enemy_update_pal(Moby *obj)
         }
         break;
     case HOVER_ENEMY_MOVES_UP_OR_DOWN:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             vec_copy(pv->hover_place, obj->position);
             if (pv->takes_turns != 0)
                 pv->hover_place[2] = pv->fight_height + math_random_float_range(4.0f, 7.0f);
@@ -296,7 +296,7 @@ void hover_enemy_update_pal(Moby *obj)
             }
         }
         shot_anim_frame = moby_get_anim_value(obj);
-        if (math_is_value_within_step_pal(obj, 17.0f) != 0) {
+        if (moby_anim_passes_pal(obj, 17.0f) != 0) {
             moby_transform_joint_to_world(obj, 4, muzzle_pos);
             shot_target = pv->aim.moby;
             if (shot_target == g_hero.moby) {
@@ -350,7 +350,7 @@ void hover_enemy_update_pal(Moby *obj)
             pv->claw_hits = 0;
         break;
     case HOVER_ENEMY_FLIES_IN:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             pv->path_position = 0.0f;
             pv->path_velocity = 0.0f;
         }
@@ -382,7 +382,7 @@ void hover_enemy_update_pal(Moby *obj)
             }
         }
         volley_anim_frame = moby_get_anim_value(obj);
-        if (math_is_value_within_step_pal(obj, 16.0f) != 0) {
+        if (moby_anim_passes_pal(obj, 16.0f) != 0) {
             moby_transform_joint_to_world(obj, 4, muzzle_pos);
             volley_target = pv->aim.moby;
             if (volley_target == g_hero.moby) {

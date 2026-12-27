@@ -138,7 +138,7 @@ void drone_update(Moby *moby)
 
     switch (moby->state) {
     case 3: {
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             turn(moby, PER_SEC_SQ(100), PER_SEC(100));
             moby->command = 0;
             moby->state_time = 0;
@@ -155,7 +155,7 @@ void drone_update(Moby *moby)
         break;
     }
     case 4:
-        if (flag_set_first_pending(moby) != 0)
+        if (moby_enters_state(moby) != 0)
             moby->state_time = 0;
         if (moby->state_time < 0x1A)
             break;
@@ -174,7 +174,7 @@ void drone_update(Moby *moby)
             path = g_paths_l11[pvars->unk_1E0];
         else
             path = g_paths_l11[pvars->unk_1C0];
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             p = path->points;
             best = 0;
             turn(moby, PER_SEC_SQ(100), PER_SEC(200));
@@ -234,7 +234,7 @@ void drone_update(Moby *moby)
     }
     case 8: {
         s32 flag;
-        if (flag_set_first_pending(moby) != 0)
+        if (moby_enters_state(moby) != 0)
             turn(moby, PER_SEC_SQ(40), PER_SEC(80));
         flag = 0;
         if (pvars->mode != 0) {
@@ -263,7 +263,7 @@ void drone_update(Moby *moby)
         break;
     }
     case 9:
-        if (flag_set_first_pending(moby) != 0)
+        if (moby_enters_state(moby) != 0)
             anim(moby, 2, 3);
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             anim(moby, 3, 5);
@@ -274,7 +274,7 @@ void drone_update(Moby *moby)
     case 11: {
         s32 k;
         f32 lim;
-        if (flag_set_second_pending(moby) != 0) {
+        if (moby_enters_behavior(moby) != 0) {
             turn(moby, PER_SEC_SQ(8), PER_SEC(4));
             moby->state_time = 0;
         }
@@ -348,7 +348,7 @@ void drone_update(Moby *moby)
         s32 j;
         u8 *t;
         f32 *spin_rates;
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             t = arena_get_center_point(moby->parent);
             FastVecSub(pvars->motion, t, moby->position);
             pvars->motion[2] = 0.0f;

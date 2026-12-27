@@ -1,5 +1,6 @@
 /* Museum vehicle update: collision damage, activation, driving and respawn. */
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
@@ -11,7 +12,7 @@
 #include "structs/pad.h"
 
 extern int TryClaimNotice(int owner, int text_id, int style);
-extern int flag_set_first_pending(struct Moby *moby);
+extern int moby_enters_state(struct Moby *moby);
 typedef struct { char pad[10]; unsigned short offset; char pad2[4]; } PaletteRow;
 extern PadState g_pad_state;
 extern int g_current_game_mode_l30 __attribute__((sda));
@@ -84,7 +85,7 @@ void MuseumVehicleUpdate(Moby *moby) {
     } else vars->height=moby->position[2];
     gfx_update_color_fade(moby,&vars->flash);
 
-    moby->scale=*(float *)((char *)(moby->pclass)+0x24)*g_vehicle_damage_scale;
+    moby->scale=moby->pclass->scale*g_vehicle_damage_scale;
     if (g_hero.ship_moby==moby) g_hero.ship_hp_percent=(int)(g_hero.ship_hp/g_vehicle_max_health*200.0f);
     activate=0;
     /* States: 0 set up, 1 parked, 3 ridden, 4 player leaving, 5 destroyed (respawns at the saved
@@ -110,7 +111,7 @@ void MuseumVehicleUpdate(Moby *moby) {
             g_hero.health.hp<=0 || g_current_game_mode_l30 || !g_hero.grounded_frames) break;
         if (g_hero.ground_moby && (g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER_3 || g_hero.ground_moby->oclass==MOBY_CLASS_TELEPORTER)) break;
         if (moby_bounds_distance(moby,g_hero.moby)<g_vehicle_near_distance && g_hero.state.current!=HERO_STATE_RIDE) {
-            int claimed=TryClaimNotice(7,0x2798,1)!=0;
+            int claimed=TryClaimNotice(7,TEXT_ENTER_SHIP,1)!=0;
             if (g_pad_state.pressed&PAD_TRIANGLE) activate=claimed;
         }
         if (activate) {
@@ -133,17 +134,17 @@ void MuseumVehicleUpdate(Moby *moby) {
         }
         break;
     case 4:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             g_hero.stick_x=0;g_hero.stick_y=-1.0f;hero_set_move_state_l00(HERO_STATE_HIGH_JUMP,1);
             g_hero.ship_moby=0;g_hero.ship_class=-1;
         }
         moby->collision=0;g_hero.moby->ray_collision=0;UpdateHoverVehicleMotion(moby,0);
         { unsigned int timer=moby->state_time; unsigned int old_timer=timer++; moby->state_time=timer;
-        if (old_timer>=31) {moby->collision=*(int *)((char *)(moby->pclass)+0x10);moby->state=1;} }
+        if (old_timer>=31) {moby->collision=moby->pclass->collision;moby->state=1;} }
         break;
     case 6: break;
     case 5:
-        moby->collision=*(int *)((char *)(moby->pclass)+0x10);g_hero.moby->ray_collision=0;
+        moby->collision=moby->pclass->collision;g_hero.moby->ray_collision=0;
         hero_set_move_state_l00(HERO_STATE_IDLE,1);moby_transform_joint_to_world(moby,0,explosion_pos);
         SpawnExplosionEffects(moby,vars,explosion_pos,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         qcopy(moby->position,&vars->spawn);g_hero.ship_class=-1;g_hero.ship_moby=0;moby->state=0;

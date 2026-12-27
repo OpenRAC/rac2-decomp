@@ -330,7 +330,7 @@ void hero_setup_attached_object_transform(void)
         g_hero.aim_pitch = FastAddRotations(-D_L00_001B8C80_A508.y, DEG(7));
     }
     object = g_hero.items[0].moby;
-    if (!moby_is_class_71(object))
+    if (!moby_is_wrench(object))
         return;
     g_hero.items[0].thrown = 1;
     if (special)

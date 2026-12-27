@@ -30,7 +30,7 @@ int draw_item_stats_menu_pal(void)
     int active = 1;
     float alpha, zero = 0.0f;
 
-    inactive = math_ping_pong_blend_values(0x60442D00, 0x80FFDE8D, 25, 0, 0);
+    inactive = color_ping_pong(0x60442D00, 0x80FFDE8D, 25, 0, 0);
     SetupGifPaging(0);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAE), 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
     gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAF), 0x60241700, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);

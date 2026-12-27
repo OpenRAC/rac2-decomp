@@ -1,13 +1,13 @@
 #include "common.h"
+#include "enums/hero_anim.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 
 extern WeaponRow g_weapon_table_l03[];
 extern int hero_slot_item_id(int);
 
-/* hero_get_weapon_or_form_id without the 0x1492 fallback: 0x51 or 0. */
-/* Looks up a number tied to the hero's current gadget, or gives 0x51 in one special mode and 0 otherwise. */
-int hero_get_gadget_value(char *object)
+/* hero_get_idle_anim without the one for ice. */
+int hero_get_idle_anim_off_ice(char *object)
 {
 
     if (g_hero.vehicle_mode == HERO_AS_CLANK)
@@ -18,5 +18,5 @@ int hero_get_gadget_value(char *object)
     }
     if (g_hero.health.hp != 1)
         return 0;
-    return 0x51;
+    return HERO_ANIM_IDLE_HURT;
 }

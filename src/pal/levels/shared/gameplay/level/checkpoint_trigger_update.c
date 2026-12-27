@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "enums/hero_state.h"
 #include "pvars/checkpoint_trigger.h"
 #include "structs/moby.h"
@@ -12,7 +14,7 @@
 #include "structs/checkpoint.h"
 extern int g_level_frame_count_l00;
 extern int g_current_map_index;
-extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
+extern unsigned char g_saved_mission_flags[], g_moby_kill_counts[];
 extern CheckpointState g_level_state_l00, g_level_checkpoint_l00;
 extern char *g_last_checkpoint_actor __attribute__((sda));
 /* Applies a regional activation trigger and records its checkpoint flags. */
@@ -38,7 +40,7 @@ void checkpoint_trigger_update_pal(Moby *actor) {
         state->delay = 0;
         return;
     }
-    if (state->needed_group_flag != -1 && !(g_moby_group_flags[state->needed_group_flag + g_current_map_index * 16] & 0x80)) return;
+    if (state->needed_group_flag != -1 && !MISSION_IS_DONE(state->needed_group_flag)) return;
     if ((flags & 2) && g_hero.vehicle_mode != HERO_AS_CLANK) return;
     if ((flags & 4) && g_hero.vehicle_mode != HERO_AS_HOLOGUISE && g_hero.vehicle_mode != HERO_AS_RATCHET) return;
     if ((flags & 16) && (u32)g_hero.state.control_mode > 1 && (u32)g_hero.state.control_mode != HERO_MODE_NO_CONTROL) return;
@@ -49,7 +51,7 @@ void checkpoint_trigger_update_pal(Moby *actor) {
     {
         unsigned short triggerId = (u16)actor->uid;
         if (g_level_checkpoint_l00.mobys.gone[(short)triggerId]) goto activate;
-        bits = g_moby_nibble_table[((short)triggerId >> 1) + g_current_map_index * 0x400];
+        bits = KILL_COUNT_BYTE(triggerId);
         if (triggerId & 1) {
             if ((bits >> 4) & 7) goto activate;
             goto inactive;
@@ -60,7 +62,7 @@ activate:
     {
         if (state->is_waiting && (state->is_active == 0 || state->delay != 0)) goto finish;
         state->is_waiting = 1;
-        moby_mark_table_entry_flagged(actor->mission);
+        mission_set_done(actor->mission);
         qcopy(point, actor->position);
         point[2] = coll_probe_ground_height_below(point, 0, 0.5f);
         if (math_fabs(actor->position[2] - point[2]) > 2.0f) point[2] = actor->position[2];
@@ -71,7 +73,7 @@ activate:
         {
             int index = (short)id >> 1;
             index += g_current_map_index * 0x400;
-            packed = g_moby_nibble_table + index;
+            packed = g_moby_kill_counts + index;
         }
         bits = *packed;
         {
@@ -89,5 +91,5 @@ activate:
 inactive:
     if (state->is_waiting) state->is_waiting = 2;
 finish:
-    if (actor->state == 0 && (g_moby_group_flags[actor->mission + g_current_map_index * 16] & 0x80)) actor->state = 1;
+    if (actor->state == 0 && MISSION_IS_DONE(actor->mission)) actor->state = 1;
 }

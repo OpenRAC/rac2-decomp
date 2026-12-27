@@ -73,7 +73,7 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
         }
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             hero_start_target_state(self->position, 0, g_hero.moby->rot[2]);
             vars->timer = 0;
         }
@@ -85,7 +85,7 @@ void UpdateTodanoRotatingLift_pal(Moby *self)
         }
         break;
     case 1:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             vars->angularSpeed = 0;
             vars->speed = 0;
         }

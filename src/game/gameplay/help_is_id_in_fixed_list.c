@@ -9,9 +9,9 @@ typedef struct { int id; int value; } MappingEntry;
 
 typedef struct { int v[12]; } Blob;
 
-extern MappingEntry g_help_mapping_table[];
+extern MappingEntry g_vendor_items_by_level[];
 
-extern Blob g_help_fixed_id_list;
+extern Blob g_items_not_in_quick_select;
 
 extern void *memset(u8 *, s32, s32);
 
@@ -43,62 +43,62 @@ typedef struct {
     short pad2;
 } PendingEntry;
 
-extern int g_weapon_menu_slots[] __attribute__((section(".sdata")));
+extern int g_quick_select_items[] __attribute__((section(".sdata")));
 
 extern PendingEntry g_help_pending_entries[];
 
-extern int help_is_id_in_either_table(int);
+extern int item_is_on_menu_page(int);
 
 /* Find a mapped record by its unsigned halfword class and return its opaque word. */
 
 /* req_reset_queue : clears three fields, initializes a block, then sets two flags */
 
 /* 48-byte `ldl/ldr` → `sdl/sdr` stack copy of an absolute global, then a */
-/* Checks whether a help id is in a fixed list of ids. Returns 1 if found, otherwise 0. */
-int help_is_id_in_fixed_list(int helpId)
+/* Returns 1 for the items that never go into the quick select, otherwise 0. */
+int item_never_in_quick_select(int item)
 {
     Blob table;
     int i;
-    table = g_help_fixed_id_list;
+    table = g_items_not_in_quick_select;
     for (i = 0; table.v[i]; i++)
-        if (helpId == table.v[i])
+        if (item == table.v[i])
             return 1;
     return 0;
 }
 
-/* Adds a help id to the small list of waiting help ids, unless it is already handled or blocked. */
-void help_queue_pending_id(int helpId)
+/* Puts a new item into a free place of the quick select, unless it is there already or never goes there. */
+void quick_select_add_item(int item)
 {
     ClassRecord *record;
     short *idPtr;
     int i;
 
-    if (help_is_id_in_either_table(helpId) == 0)
+    if (item_is_on_menu_page(item) == 0)
         return;
     if (g_help_pending_entries[0].value != -1) {
         idPtr = &g_help_pending_entries[0].value;
         do {
-            if (helpId == *idPtr)
+            if (item == *idPtr)
                 return;
             idPtr += 5;
         } while (*idPtr != -1);
     }
-    record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[helpId]].is_weapon;
+    record = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
     if (record->word0C != 0)
         return;
-    if (help_is_id_in_fixed_list(helpId) != 0)
+    if (item_never_in_quick_select(item) != 0)
         return;
     for (i = 0; i < 8; i++) {
-        if (g_weapon_menu_slots[i] == 0 || g_weapon_menu_slots[i] == helpId)
+        if (g_quick_select_items[i] == 0 || g_quick_select_items[i] == item)
             break;
     }
     if (i < 8)
-        g_weapon_menu_slots[i] = helpId;
+        g_quick_select_items[i] = item;
 }
 
 /* search56 byte-mapped E0 records by U16class3C, return opaque32 marker0 elsezero */
 /* Looks through the 56 help records for one with the given class code and returns its first word, or 0. */
-unsigned int help_find_record_marker_by_class(unsigned int key)
+unsigned int icon_is_of_weapon(unsigned int key)
 {
     int i;
     for (i = 0; i < 56; i++) {
@@ -114,15 +114,15 @@ extern HelpMessageIdTables g_help_message_id_tables;
 extern unsigned short g_help_message_flag;
 
 /* Pick the action of the mapped class of PARAM, then hand it to the game. */
-void help_show_message_for_id(int helpId)
+void item_show_message(int item)
 {
     HelpMessageIdTables table;
     int messageId;
     int i;
 
-    if (helpId == 10) {
+    if (item == 10) {
         subtitle_request_voice_line(0x9F8, 0x4F);
-    } else if (helpId == 27) {
+    } else if (item == 27) {
         subtitle_request_voice_line(0x9F7, 0x4E);
     } else if (g_help_message_flag == 0) {
         subtitle_request_voice_line(0x9AA, 1);
@@ -131,18 +131,18 @@ void help_show_message_for_id(int helpId)
     messageId = -1;
     table = g_help_message_id_tables;
     {
-        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[helpId]].is_weapon;
+        WeaponRow *entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[item]].is_weapon;
         int *actionList = 0;
         if (entry->level < 6) {
             actionList = (int *)table.lists[((u8 *)entry)[4]];
         }
         if (actionList) {
             for (i = 0; actionList[i] != -1; i += 2) {
-                if (actionList[i] == helpId) { messageId = actionList[i + 1]; break; }
+                if (actionList[i] == item) { messageId = actionList[i + 1]; break; }
             }
         }
     }
-    if (helpId == 10) {
+    if (item == 10) {
         u8 *levelEntry = (unsigned char *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_WRENCH]].is_weapon;
         int level = levelEntry[4];
         if (level >= 2) messageId = 0x1296;
@@ -156,35 +156,35 @@ void help_show_message_for_id(int helpId)
         msg_box_show_short_text_id(0, -1);
 }
 
-extern int flag_is_byte_set(void);
+extern int is_challenge_mode(void);
 
 /* True when the id is in the mapping table and its value is at or past the
    table's bound while still inside the small id range. */
-int help_is_id_value_in_mapping_range(int id, int value)
+int item_is_sold_on_level(int id, int value)
 {
     int i;
 
-    if (id == 9 && flag_is_byte_set() != 0)
+    if (id == 9 && is_challenge_mode() != 0)
         return 1;
-    for (i = 0; g_help_mapping_table[i].id != -2; i++) {
-        if (id == g_help_mapping_table[i].id && value >= g_help_mapping_table[i].value && value < 0x15)
+    for (i = 0; g_vendor_items_by_level[i].id != -2; i++) {
+        if (id == g_vendor_items_by_level[i].id && value >= g_vendor_items_by_level[i].value && value < 0x15)
             return 1;
     }
     return 0;
 }
 
 /* Returns 1 when the id is in the mapping table. */
-int help_is_id_in_mapping_table(int id) {
+int item_is_sold(int id) {
     int i;
-    for (i = 0; g_help_mapping_table[i].id != -2; i++)
-        if (id == g_help_mapping_table[i].id) return 1;
+    for (i = 0; g_vendor_items_by_level[i].id != -2; i++)
+        if (id == g_vendor_items_by_level[i].id) return 1;
     return 0;
 }
 
 /* Walks to the root of the chain index is in, then depth links down it, and
    copies that entry to dst when its kind byte equals depth.  Returns 1 when
    copied. */
-int help_copy_record_at_depth(ClassRecord *dst, int index, int depth)
+int weapon_copy_row_of_level(ClassRecord *dst, int index, int depth)
 {
     int ret = 0;
     int i;

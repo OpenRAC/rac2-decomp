@@ -242,11 +242,11 @@ void tether_fin_piece_update(Moby *moby)
         return;
     }
     if (owner != 0) {
-        if ((moby->flags & MOBY_HIDDEN) != (owner->flags & 1)) {
+        if ((moby->flags & MOBY_HIDDEN) != (owner->flags & MOBY_HIDDEN)) {
             u16 flags = moby->flags & ~MOBY_HIDDEN;
 
             moby->flags = flags;
-            flags |= vars->owner->flags & 1;
+            flags |= vars->owner->flags & MOBY_HIDDEN;
             moby->flags = flags;
         }
     }
@@ -285,7 +285,7 @@ Moby *tether_create_fin_piece(Moby *owner_arg)
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
-        moby->flags = 0x204;
+        moby->flags = MOBY_NO_BOUNDS | MOBY_BLENDS_ADD;
         moby->alpha = 0x50;
         moby->state = 0;
         vars->owner = owner;

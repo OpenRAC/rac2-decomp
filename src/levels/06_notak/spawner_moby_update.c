@@ -81,7 +81,7 @@ void SpawnerMobyUpdate(Moby *moby)
             target = state->target;
             if (target && target->state != MOBY_FREE &&
                 target->state != MOBY_DELETED) {
-                qcopy(state->target_position, ((target->position)));
+                qcopy(state->target_position, target->position);
             } else {
                 state->target = 0;
                 state->target_kind = 2;
@@ -126,8 +126,8 @@ void SpawnerMobyUpdate(Moby *moby)
              * loop's exit test in front of the loop. */
             for (i = 0; i < 4; i++) {
                 int k = (i + first) % 4;
-                if (((Spawner1885Vars *)state)->member_ids[k] != -1) {
-                    region = &g_cuboids_l06[((Spawner1885Vars *)state)->member_ids[k]];
+                if (state->member_ids[k] != -1) {
+                    region = &g_cuboids_l06[state->member_ids[k]];
                     break;
                 }
             }
@@ -162,7 +162,7 @@ void SpawnerMobyUpdate(Moby *moby)
             FastVecAdd(origin, origin, step);
             delta[2] = weapon_compute_shot_launch_speed(origin, point, 0, distance, -PER_SEC_SQ(9.8f));
         }
-        ((Spawner1885Vars *)state)->members[slot] = flock_create_member(moby, origin, delta,
+        state->members[slot] = flock_create_member(moby, origin, delta,
                                            state->child_state, (unsigned char)slot);
         PlayMobySound(0, 0, moby);
         state->timer = state->start_delay;

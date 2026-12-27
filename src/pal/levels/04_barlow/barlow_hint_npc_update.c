@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "enums/message_mode.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
@@ -83,7 +84,7 @@ void barlow_hint_npc_update_pal(Moby *object) {
     case 3:
         if (!g_game_flag_table[PROGRESS_BARLOW_HINT_GIVEN]) {
             g_game_flag_table[PROGRESS_BARLOW_HINT_GIVEN] = 1;
-            message = GetLocalizedString(0x1137);
+            message = GetLocalizedString(TEXT_CONTINUE);
             settings_store_four(message, 0, GetLocalizedString(0x1B64), 1);
             menu_set_size_limits(0x40, 0);
             game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_NOTICE, 0, 0);

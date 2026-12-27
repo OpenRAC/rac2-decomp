@@ -15,7 +15,7 @@ typedef struct { int value; } MenuColor;
 extern Vec2f g_radial_menu_pos_first[], g_radial_menu_pos_second[], g_radial_menu_pos_third[], g_radial_menu_pos_fourth[], g_radial_menu_pos_fifth[], g_radial_menu_cursor_pos[];
 extern HudRingSlot **g_radial_menu_pages;
 extern UiState *g_ui;
-extern int g_help_entry_state[];
+extern int g_weapon_experience[];
 extern PadState g_pad_state;
 /* Updates the eight item rows, their colors and the current menu selection. */
 int quick_select_screen_update(UiQuickSelectScreen *self, int buttons)
@@ -82,7 +82,7 @@ int quick_select_screen_update(UiQuickSelectScreen *self, int buttons)
                         *secondary = (*secondary & 0xFF000000) | (textColor.value & 0xFFFFFF);
                     }
                     if (g_weapon_table[g_item_slot_to_record[(*g_radial_menu_pages)[i].choice]].xp_next>0)
-                        bar_set_value(bar,g_help_entry_state[(*g_radial_menu_pages)[i].choice]>>5);
+                        bar_set_value(bar,g_weapon_experience[(*g_radial_menu_pages)[i].choice]>>5);
                 }
             }
         }
@@ -104,10 +104,10 @@ int quick_select_screen_update(UiQuickSelectScreen *self, int buttons)
         case 1: quick_select_screen_move_gadget(self,buttons); break;
         }
     }
-    if (g_pad_state.pressed_unmasked&(PAD_L1 | PAD_R1)) math_ping_pong_blend_values(0,0,1,0,1);
+    if (g_pad_state.pressed_unmasked&(PAD_L1 | PAD_R1)) color_ping_pong(0,0,1,0,1);
     {
         int *p=widget_get_colors(&self->ring_cursor);
-        *p=math_ping_pong_blend_values(0x60442D00,0x70FFFEED,20,0,0);
+        *p=color_ping_pong(0x60442D00,0x70FFFEED,20,0,0);
     }
     sprite_set_frame(&self->ring_cursor,(float)self->next_slot);
     return 0;

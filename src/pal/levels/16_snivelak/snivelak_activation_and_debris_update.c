@@ -39,7 +39,7 @@ typedef unsigned long DispatchFlags;
 extern Moby *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, int, float, float);
 extern char *part_spawn_flash_l13_pal(void *, int, int, int, int, int, int, int, float, int, int);
 extern void SetDeathBits_pal(void *, int, int);
-extern int math_is_value_within_step_pal(void *, float);
+extern int moby_anim_passes_pal(void *, float);
 extern u8 *snivelak_spawn_spark_projectile_pal(void *, void *, void *, int, float);
 extern int path_check_entry_for_moby_pal(char *, int);
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
@@ -143,7 +143,7 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
     case 2:
         break;
     case 3:
-        if (math_is_value_within_step_pal(moby, 1.0f)) {
+        if (moby_anim_passes_pal(moby, 1.0f)) {
             moby_transform_joint_to_world(moby, 2, velocity);
             FastVecSub(aim, state->unk_1F0, velocity);
             vec_scale_to_length(aim, aim, 0.50000006f);

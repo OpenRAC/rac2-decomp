@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "pvars/smolg_linked_moby.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -12,7 +13,7 @@
  * gives the state value a3 and the shared -1 t0. */
 extern Moby *g_moby_pool_start_l17;
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern u8 g_str_linked_group_debug_a[],g_str_linked_group_debug_b[],g_str_linked_group_debug_c[];
 extern void STUB_printf(void *,...);
 extern void coll_hit_mobys_inside_box_copy(void *,void *);
@@ -27,7 +28,7 @@ void linked_moby_group_update(Moby *obj)
     SmolgLinkedMobyVars *vars=obj->pvars;
     LinkedMobyGroupLink *links=(LinkedMobyGroupLink *)vars->links,*link;
     if(vars->linked_moby!=-1) target=&g_moby_pool_start_l17[vars->linked_moby];
-    if (obj->mission == MISSION_NONE || !(g_moby_group_flags[obj->mission+g_current_map_index*16]&0x80)) {
+    if (obj->mission == MISSION_NONE || !MISSION_IS_DONE(obj->mission)) {
         if(obj->state!=0) {
             int j;
             for(j=0;j<5;j++) {

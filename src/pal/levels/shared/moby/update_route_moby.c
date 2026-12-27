@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "enums/level.h"
@@ -15,9 +16,9 @@ extern CheckpointState g_level_checkpoint_l06;
 #include "structs/hero.h"
 #include "game/hero.h"
 extern int g_current_map_index;
-extern u8 g_inventory_have_flags;
-extern u8 g_moby_nibble_table[];
-extern u8 g_moby_group_flags[];
+extern u8 g_has_levitator;
+extern u8 g_moby_kill_counts[];
+extern u8 g_saved_mission_flags[];
 extern int currentLevelGp SDATA(D_001A79F0);
 extern int g_notice_owner_l06 __attribute__((sda));
 extern int g_route_flag_l06 __attribute__((sda));
@@ -59,7 +60,7 @@ void UpdateRouteMoby_pal(char *moby)
     Routes *st = ((Moby *)moby)->pvars;
     LevelPath *node;
     if (g_current_map_index == LEVEL_JOBA) {
-      if (!st->persistent && g_inventory_have_flags) {
+      if (!st->persistent && g_has_levitator) {
         DeleteMoby(moby);
         return;
       }
@@ -107,7 +108,7 @@ void UpdateRouteMoby_pal(char *moby)
         {
             u16 id=*(u16 *)(moby + 0xB2);
             if (!g_level_checkpoint_l06.mobys.gone[(s16)id]) {
-                int bits=g_moby_nibble_table[((s16)id>>1)+(currentLevelGp<<10)];
+                int bits=KILL_COUNT_BYTE_ON(currentLevelGp, id);
                 if (!((id & 1) ? ((bits >> 4) & 7) != 0 : (bits & 7) != 0)) break;
             }
             DeleteMoby(moby); return;
@@ -115,7 +116,7 @@ void UpdateRouteMoby_pal(char *moby)
     case 1: {
         int i;
         if (!st->enabled) break;
-        if (!(g_moby_group_flags[*(u8 *)(moby + 0xB0)+(currentLevelGp<<4)]&0x80)) break;
+        if (!(g_saved_mission_flags[*(u8 *)(moby + 0xB0)+(currentLevelGp<<4)]&0x80)) break;
         for(i=0;i<5;i++) {
             if(st->trigger[i]==-1 && st->forced_route!=i) continue;
             if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forced_route!=i) continue;

@@ -5,7 +5,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 
-extern unsigned char g_hero_input_enabled __attribute__((sda));
+extern unsigned char g_has_gravity_boots __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_arena_active_l03 __attribute__((sda));
 
@@ -29,7 +29,7 @@ void hero_handle_action_input(void)
     if (action == GROUND_MAGNET && g_hero.grab_lockout == 0 &&
         (g_hero.frames_off_ground == 0 || g_hero.ground_distance < 2.5f)) {
         g_hero.on_magnet_ground = 1;
-        if (!g_hero.vehicle_mode && g_hero_input_enabled)
+        if (!g_hero.vehicle_mode && g_has_gravity_boots)
             g_hero.magnet_mode = 1;
     }
     if (action == GROUND_BURNING) g_hero.on_burning_ground = 1;

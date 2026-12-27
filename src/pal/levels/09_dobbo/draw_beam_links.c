@@ -17,7 +17,7 @@ extern void DrawDobboPairedGlowQuads(void *, int, int);
 extern void DrawBeamLinkStrip_pal(int, int, void *, int, int, int, int, int);
 
 /* Draws every active beam link whose bounding sphere is visible: a large and a small textured
-   quad per link, with a per-link scroll offset that advances while level_is_resident_flag_clear() is true. */
+   quad per link, with a per-link scroll offset that advances while game_is_playing() is true. */
 void DrawBeamLinks_pal(Moby *moby)
 {
     Vec4 sphere, midpoint;
@@ -40,7 +40,7 @@ void DrawBeamLinks_pal(Moby *moby)
         big = i * 2;
         small = big + 1;
         fade = g_sound_slot_ptrs[i][0][0x23];
-        if (level_is_resident_flag_clear()) {
+        if (game_is_playing()) {
             g_beam_slot_uv_scroll[i] -= PAL_SPEED(0.2f);
             if (g_beam_slot_uv_scroll[i] <= -8.0f)
                 g_beam_slot_uv_scroll[i] += 8.0f;

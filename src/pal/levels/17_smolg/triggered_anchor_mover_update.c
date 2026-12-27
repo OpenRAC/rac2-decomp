@@ -58,7 +58,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
     case 1:
         if (vars->source0 != -1 && vars->destination0 != -1) {
             target = &g_moby_pool_start_l17[vars->source0];
-            if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
+            if (!target || (unsigned char)target->state == MOBY_FREE || (unsigned char)target->state == MOBY_DELETED
                 || (unsigned char)target->state == vars->activeState) {
                 vars->timer = 0;
                 vars->direction = 0;
@@ -68,7 +68,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         }
         if (vars->destination0 == -1 && vars->source1 != -1 && vars->destination1 != -1) {
             target = &g_moby_pool_start_l17[vars->source1];
-            if (!target || (unsigned char)target->state == 254 || (unsigned char)target->state == 253
+            if (!target || (unsigned char)target->state == MOBY_FREE || (unsigned char)target->state == MOBY_DELETED
                 || (unsigned char)target->state == vars->activeState) {
                 vars->timer = 0;
                 vars->direction = 1;

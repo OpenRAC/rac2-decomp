@@ -51,7 +51,7 @@ extern MenuSystem g_menu_system;
    line of the current height), from the start buffer or, when a0 is set, ending at
    0x3FB000, after setting the restore mode (2 with a0, else 1) and bumping the frame
    counter. */
-/* The menu entries are 0x50 apart; g_last_map_index holds the selection and g_level_is_over
+/* The menu entries are 0x50 apart; g_next_level holds the selection and g_level_is_over
  * whether it is enabled. Both scalars and the enable flags are small data: the
  * -G0 compiler addresses them absolutely, and $gp-relative only in delay slots. */
 

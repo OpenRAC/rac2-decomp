@@ -90,7 +90,7 @@ void spark_trail_shot_update_pal(Moby *object)
         }
         break;
     case 1:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             snd_play_from_class_bank(4, 0, object, 0xE5F);
             object->collision = 0;
             object->flags = (object->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

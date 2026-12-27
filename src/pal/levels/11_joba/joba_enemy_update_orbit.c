@@ -38,7 +38,7 @@ void joba_enemy_update_orbit_pal(u8 *moby_arg) {
         break;
     case 0: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: break;
     }
-    if (moby->state == 5 || moby->state == 9) return;
+    if (moby->state == ARACHNOID_BEAM_FOLLOWS || moby->state == 9) return;
     if ((s32)moby->parent) {
         trig = FastCos(vars->orbit_angle);
         moby->position[0] = g_joba_orbit_radius * trig + arena_get_center_point(moby->parent)[0];

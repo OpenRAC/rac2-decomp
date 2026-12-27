@@ -17,10 +17,10 @@
 #include "structs/camera.h"
 
 extern int TryClaimNotice(int owner, int text_id, int style);
-extern int flag_is_byte_set(void);
-extern int flag_set_first_pending(struct Moby *moby);
+extern int is_challenge_mode(void);
+extern int moby_enters_state(struct Moby *moby);
 extern void level_capture_checkpoint_state(void *vec_a, void *vec_b);
-extern void load_scene_chunk(int index, int argument);
+extern void level_load_chunk(int index, int argument);
 extern void script_queue_keyed_request(int request_key, int request_value);
 extern void state_set_flag_one(void);
 /* arena_controller_update_pal, the PAL copy of arena_controller_update: the same C, where these change:
@@ -319,7 +319,7 @@ void arena_controller_update_pal(u8 *obj) {
         g_arena_active_l11 = 0;
         break;
     case 2:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
             OBJ->command = 0;
@@ -340,7 +340,7 @@ void arena_controller_update_pal(u8 *obj) {
                 st->fade = g_arena_fade_value[0];
                 gfx_add_draw_callback_first(hud_draw_fade_bar, obj);
                 if (g_level_chunks_l11.current != 1) {
-                    load_scene_chunk(1, st->music);
+                    level_load_chunk(1, st->music);
                 }
                 camera_entry = &g_cuboids_l11[st->camera];
                 hero_reset_position_and_direction(camera_entry->position, camera_entry->rotation, 0x6F, 1);
@@ -364,7 +364,7 @@ void arena_controller_update_pal(u8 *obj) {
                 if (g_game_flag_table[PROGRESS_JOBA_ARENA_ENTERED] == 0) {
                     g_game_flag_table[PROGRESS_JOBA_ARENA_ENTERED] = 1;
                     OBJ->command = 1;
-                    moby_set_flag_bit((u8 *)&g_moby_pool_start_l11[st->gate1], 1);
+                    moby_switch((u8 *)&g_moby_pool_start_l11[st->gate1], 1);
                     OBJ->state_time = 0;
                 } else if (g_game_flag_table[arena_get_challenge_flag_index(0)] != 0) {
                     moby_set_state(obj, 4, -1);
@@ -399,7 +399,7 @@ void arena_controller_update_pal(u8 *obj) {
             break;
         }
     case 4:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             if (OBJ->state == 5) {
                 arena_start_challenge_result_scene(obj, st->cls);
             }
@@ -433,7 +433,7 @@ void arena_controller_update_pal(u8 *obj) {
         break;
     case 12:
     case 13:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             arena_set_group_a_active_count(obj, 0);
             arena_set_group_b_active_count(obj, 0);
             OBJ->command = 0;
@@ -445,9 +445,9 @@ void arena_controller_update_pal(u8 *obj) {
                 break;
             }
             if (OBJ->state == 12) {
-                moby_set_flag_bit((u8 *)&g_moby_pool_start_l11[st->gate2], 1);
+                moby_switch((u8 *)&g_moby_pool_start_l11[st->gate2], 1);
             } else if (OBJ->state == 13) {
-                moby_set_flag_bit((u8 *)&g_moby_pool_start_l11[st->gate3], 1);
+                moby_switch((u8 *)&g_moby_pool_start_l11[st->gate3], 1);
             }
             OBJ->state_time = 0;
             OBJ->command = 1;
@@ -471,10 +471,10 @@ void arena_controller_update_pal(u8 *obj) {
         joba_menu_select_next(obj);
         break;
     case 7:
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             selection = g_game_flag_table[PROGRESS_JOBA_ARENA_CHOICE];
             if (selection != 0 && (g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table_2_l11[selection]->id)] == 0 ||
-                             (selection >= 11 && flag_is_byte_set() == 0) ||
+                             (selection >= 11 && is_challenge_mode() == 0) ||
                              (selection == 8 && g_arena_choice_enabled[0][(WeaponRow *)&g_weapon_table_l11[0].is_weapon].level == 0))) {
                 selection = 0;
             }
@@ -484,7 +484,7 @@ void arena_controller_update_pal(u8 *obj) {
         break;
     case 8:
         arena_get_challenge_flag_index(1);
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             st->wave = 0;
             for (clear_idx = 0; clear_idx < 8; clear_idx++) {
                 st->counts[clear_idx] = 0;
@@ -682,7 +682,7 @@ void arena_controller_update_pal(u8 *obj) {
         break;
     case 9:
         arena_get_challenge_flag_index(1);
-        if (flag_set_first_pending(obj) != 0) {
+        if (moby_enters_state(obj) != 0) {
             if (st->counts[7] == 0) {
                 if (g_arena_challenge_table_2_l11[st->cls]->records[st->wave].b[1] != 0) {
                     boss_b = arena_activate_boss_of_class(obj, MOBY_CLASS_ARACHNOID, 0);

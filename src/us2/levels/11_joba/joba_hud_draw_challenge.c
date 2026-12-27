@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "globals/view_params.h"
 #include "structs/gs_packet.h"
 #include "structs/font_window.h"
@@ -102,7 +104,7 @@ extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32
 extern s32 sprintf(char *, char *, ...);
 
 extern s32 g_hud_coord_mode;
-#define LBL(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)image_table_find(D_L11_001A904C[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y(ls, (yv), D_L11_001B3E04, half, A), a1, a2, a3); }
+#define LBL(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)image_table_find(D_L11_001A904C[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)hud_label_y_with(ls, (yv), D_L11_001B3E04, half, A), a1, a2, a3); }
 #define LBL4(id, c, xv, yv, a1, a2, a3, A) { char *ls = (char *)image_table_find(D_L11_001A904C[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y4(ls, (yv), D_L11_001B3E04, half, A), a1, a2, a3); }
 #define TITLE(A2, A) \
         LBL(0x4C, g_challenge_label_color_b, g_challenge_label_c_x, g_challenge_label_c_y, -1.0f, g_challenge_label_scale, 0.0f, A2); \
@@ -124,24 +126,11 @@ extern s32 g_hud_coord_mode;
             { s32 c = g_challenge_hud_text_color; s32 n = strlen(buf); fn((r), c, buf, n); }
 #define sprintf_n sprintf
 
-static __inline__ int label_y(JobaHudDraw2Vars *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_coord_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
+HUD_SCALE_Y(g_hud_scale_l11, g_hud_coord_mode)
+HUD_LABEL_Y(g_hud_scale_l11, g_hud_coord_mode)
+HUD_LABEL_Y_WITH(g_hud_coord_mode)
 
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-
-/* label_y4: label_y with the mode test before the rounding and dead stores to value. */
+/* label_y4: hud_label_y_with with the mode test before the rounding and dead stores to value. */
 static __inline__ int label_y4(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_hud_coord_mode;
@@ -156,22 +145,7 @@ static __inline__ int label_y4(void *handle, float value, float scale, float hal
     return result;
 }
 
-static __inline__ int hud_coord(float value, float scale, float half, int active)
-{
-    int mode = g_hud_coord_mode;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    int copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y_WITH(g_hud_coord_mode)
 
 /* Draws the Joba six-box challenge HUD. (USA v2.00) */
 void joba_hud_draw_challenge_us2(Moby *moby)
@@ -208,36 +182,36 @@ void joba_hud_draw_challenge_us2(Moby *moby)
     gfx_append_draw_list_packet_c();
     half = 0.5f;
     data = moby->pvars;
-    x = hud_coord((f32)g_challenge_hud_f_x, g_hud_scale_l11, half, 1);
-    y = hud_coord((f32)g_challenge_hud_f_y[0], g_hud_scale_l11, half, 1);
-    height = hud_coord((f32)g_challenge_hud_f_height, g_hud_scale_l11, half, 1);
+    x = hud_scale_y((f32)g_challenge_hud_f_x);
+    y = hud_scale_y((f32)g_challenge_hud_f_y[0]);
+    height = hud_scale_y((f32)g_challenge_hud_f_height);
     three = 3;
     FontSetWindow(&count_window, x, y, g_challenge_hud_f_window_left[0], g_challenge_hud_f_window_right[0], g_challenge_hud_f_window_flags, height, 0, three);
     {
     s32 x, y;
-    x = label_y(&box_b, (f32)g_challenge_hud_e_x[language_at_least_two_us2()][0], g_hud_scale_l11, half, 1);
-    y = label_y(data, (f32)g_challenge_hud_e_y[language_at_least_two_us2()][0], g_hud_scale_l11, half, 1);
-    FontSetWindow(&box_b, x, y, g_challenge_hud_e_window_left[language_at_least_two_us2()][0], g_challenge_hud_e_window_right[language_at_least_two_us2()][0], g_challenge_hud_e_window_flags, hud_coord((f32)g_challenge_hud_e_height, g_hud_scale_l11, half, 1), 0, three);
+    x = hud_label_y(&box_b, (f32)g_challenge_hud_e_x[language_at_least_two_us2()][0]);
+    y = hud_label_y(data, (f32)g_challenge_hud_e_y[language_at_least_two_us2()][0]);
+    FontSetWindow(&box_b, x, y, g_challenge_hud_e_window_left[language_at_least_two_us2()][0], g_challenge_hud_e_window_right[language_at_least_two_us2()][0], g_challenge_hud_e_window_flags, hud_scale_y((f32)g_challenge_hud_e_height), 0, three);
     }
-    x = hud_coord((f32)g_challenge_hud_b_x, g_hud_scale_l11, half, 1);
+    x = hud_scale_y((f32)g_challenge_hud_b_x);
     do { scaled = (f32)g_challenge_hud_b_y[0] * g_hud_scale_l11 + half; y = scaled; } while (0);
-    height = hud_coord((f32)g_challenge_hud_b_height, g_hud_scale_l11, half, 1);
+    height = hud_scale_y_with((f32)g_challenge_hud_b_height, g_hud_scale_l11, half, 1);
     FontSetWindow(&time_window, x, y, g_challenge_hud_b_window_left[0], g_challenge_hud_b_window_right[0], g_challenge_hud_b_window_flags, height, 0, three);
     three2 = 3;
     {
     s32 x, y;
-    x = label_y(moby, (f32)g_challenge_hud_a_x[language_at_least_two_us2()][0], g_hud_scale_l11, half, 1);
+    x = hud_label_y_with(moby, (f32)g_challenge_hud_a_x[language_at_least_two_us2()][0], g_hud_scale_l11, half, 1);
     k3 = 1;
-    y = label_y(&time_label_window, (f32)g_challenge_hud_a_y[language_at_least_two_us2()][0], g_hud_scale_l11, half, k3);
-    FontSetWindow(&time_label_window, x, y, g_challenge_hud_a_window_left[language_at_least_two_us2()][0], g_challenge_hud_a_window_right[language_at_least_two_us2()][0], g_challenge_hud_a_window_flags, hud_coord((f32)g_challenge_hud_a_height, g_hud_scale_l11, half, k3), 0, three);
+    y = hud_label_y_with(&time_label_window, (f32)g_challenge_hud_a_y[language_at_least_two_us2()][0], g_hud_scale_l11, half, k3);
+    FontSetWindow(&time_label_window, x, y, g_challenge_hud_a_window_left[language_at_least_two_us2()][0], g_challenge_hud_a_window_right[language_at_least_two_us2()][0], g_challenge_hud_a_window_flags, hud_scale_y_with((f32)g_challenge_hud_a_height, g_hud_scale_l11, half, k3), 0, three);
     }
-    x = hud_coord((f32)g_challenge_hud_d_x, g_hud_scale_l11, half, 1);
-    y = hud_coord((f32)g_challenge_hud_d_y[0], g_hud_scale_l11, half, 1);
-    FontSetWindow(&wave_window, x, y, g_challenge_hud_d_window_left[0], g_challenge_hud_d_window_right[0], g_challenge_hud_d_window_flags, hud_coord((f32)g_challenge_hud_d_height, g_hud_scale_l11, half, 1), 0, three2);
-    x = hud_coord((f32)g_challenge_hud_c_x, g_hud_scale_l11, half, k3);
+    x = hud_scale_y_with((f32)g_challenge_hud_d_x, g_hud_scale_l11, half, 1);
+    y = hud_scale_y_with((f32)g_challenge_hud_d_y[0], g_hud_scale_l11, half, 1);
+    FontSetWindow(&wave_window, x, y, g_challenge_hud_d_window_left[0], g_challenge_hud_d_window_right[0], g_challenge_hud_d_window_flags, hud_scale_y_with((f32)g_challenge_hud_d_height, g_hud_scale_l11, half, 1), 0, three2);
+    x = hud_scale_y_with((f32)g_challenge_hud_c_x, g_hud_scale_l11, half, k3);
     do { scaled = (f32)g_challenge_hud_c_y[0] * g_hud_scale_l11 + half; y = scaled; } while (0);
     three3 = 3;
-    FontSetWindow(&wave_label_window, x, y, g_challenge_hud_c_window_left[0], g_challenge_hud_c_window_right[0], g_challenge_hud_c_window_flags, hud_coord((f32)g_challenge_hud_c_height, g_hud_scale_l11, half, k3), 0, three3);
+    FontSetWindow(&wave_label_window, x, y, g_challenge_hud_c_window_left[0], g_challenge_hud_c_window_right[0], g_challenge_hud_c_window_flags, hud_scale_y_with((f32)g_challenge_hud_c_height, g_hud_scale_l11, half, k3), 0, three3);
     one = 1;
     k2 = 1;
     saved_scale = g_view_params_l11.fov;
@@ -251,12 +225,12 @@ void joba_hud_draw_challenge_us2(Moby *moby)
         TITLE(1, 1);
         sprintf_n(buf, g_str_number_format, 0x5A - *(s32 *)(data + 0x188) / 60);
         DRAWBUF(text_draw_window_large, &time_window);
-        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(0x2DF9)));
+        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_QUESTION)));
         LABEL( k3, k2);
         SUM();
         sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_a[*(s16 *)(data + 0x1F2)] + sum - *(s32 *)(data + 0x140));
         DRAWBUF(text_draw_window_large, &count_window);
-        str = (char *)GetLocalizedString(0x2DF7);
+        str = (char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION);
         if (language_at_least_two_us2()) {
             text_draw_window_medium(&box_b, g_challenge_hud_text_color, str, strlen(str));
         } else {
@@ -268,7 +242,7 @@ void joba_hud_draw_challenge_us2(Moby *moby)
         elapsed_frames = *(s32 *)(data + 0x188);
         { s32 minutes_left = 2 - elapsed_frames / 3600; s32 seconds_left = 0x3B - elapsed_frames / 60 % 60; sprintf_n(buf, g_str_time_format, minutes_left, seconds_left); }
         DRAWBUF(text_draw_window_medium, &time_window);
-        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(0x2DF9)));
+        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_QUESTION)));
         LABEL( k3, one);
         LABEL50( one);
         boss_vars = *(u8 **)(*(u8 **)(data + 0x180) + 0x68);
@@ -279,12 +253,12 @@ void joba_hud_draw_challenge_us2(Moby *moby)
         TITLE( k3, 1);
         sprintf_n(buf, g_str_number_format, 0x3C - *(s32 *)(data + 0x188) / 60);
         DRAWBUF(text_draw_window_large, &time_window);
-        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(0x2DF9)));
+        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_QUESTION)));
         LABEL( k2, 1);
         SUM();
         sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_b[*(s16 *)(data + 0x1F2)] + sum - *(s32 *)(data + 0x140));
         DRAWBUF(text_draw_window_large, &count_window);
-        str = (char *)GetLocalizedString(0x2DF7);
+        str = (char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION);
         if (language_at_least_two_us2()) {
             text_draw_window_medium(&box_b, g_challenge_hud_text_color, str, strlen(str));
         } else {
@@ -300,7 +274,7 @@ void joba_hud_draw_challenge_us2(Moby *moby)
         } else {
             do { DRAWBUF(text_draw_window_large, &time_window); } while (0);
         }
-        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(0x2DF9)));
+        DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_QUESTION)));
         if (moby->command != 0) {
             s32 ofs = 0x8710; f32 half = 0.5f;
             LABEL(k2, one);
@@ -312,7 +286,7 @@ void joba_hud_draw_challenge_us2(Moby *moby)
                 sprintf_n(buf, g_str_number_format, 100);
                 DRAWBUF(text_draw_window_small, &count_window);
             }
-            str = (char *)GetLocalizedString(0x2DF7);
+            str = (char *)GetLocalizedString(TEXT_OVERWRITE_SAVE_ON_CARD_QUESTION);
         if (language_at_least_two_us2()) {
             text_draw_window_medium(&box_b, g_challenge_hud_text_color, str, strlen(str));
         } else {
@@ -351,7 +325,7 @@ void joba_hud_draw_challenge_us2(Moby *moby)
             sprintf_n(buf, g_str_wave_name_format, *(s16 *)(data + 0x1F2) + 1, *g_arena_challenge_table_2_l11[*(s16 *)(data + 0x1F0)]);
         }
         DRAWBUF(text_draw_window_large, &wave_window);
-        DRAW(text_draw_window_small, &wave_label_window, ((char *)GetLocalizedString(0x2DF6)));
+        DRAW(text_draw_window_small, &wave_label_window, ((char *)GetLocalizedString(TEXT_CARD_UNFORMATTED_CONTINUE_QUESTION)));
     }
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);

@@ -68,9 +68,9 @@ void thrown_projectile_update_l11(Moby *obj) {
         if(CollLine(vars,&vars->velocity,0,obj,collision)) {
             impact=g_collision_hit_l11.point.f;
             vec_copy(&vars->velocity, impact);
-            if(!flag_is_third_pending_set(obj)) {
+            if(!moby_is_switched_on(obj)) {
                 part_spawn_impact_burst_l11(impact,6);
-                moby_set_flag_bit(obj,1);
+                moby_switch(obj,1);
             }
             DeleteMoby(obj); return;
         }
@@ -95,9 +95,9 @@ void thrown_projectile_update_l11(Moby *obj) {
             if(CollLine(vars,&vars->velocity,0,obj,collision)) {
                 impact=g_collision_hit_l11.point.f;
             vec_copy(&vars->velocity, impact);
-                if(!flag_is_third_pending_set(obj)) {
+                if(!moby_is_switched_on(obj)) {
                     part_spawn_impact_burst_l11(impact,3);
-                    moby_set_flag_bit(obj,1);
+                    moby_switch(obj,1);
                 }
                 DeleteMoby(obj); return;
             }

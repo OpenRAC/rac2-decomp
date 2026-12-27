@@ -1,5 +1,6 @@
 /* gorn_stage_hud_draw_us2, the USA v2.00 copy of DrawGornStageHud: the same C, where rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename ui_draw_help_box_l00 becomes hud_draw_scaled_us2. */
 #include "common.h"
+#include "hud_scale.h"
 #include "structs/ui_us2.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -14,13 +15,8 @@
 #include "structs/space_mission.h"
 
 /* gorn_stage_hud_draw_us2 (DrawGornStageHud): the Gorn stage HUD, ported from DrawHrugisMissionHud
-   draw_hrugis_mission_hud.c. The mission text for the current stage, the ship's health and ammo bars,
-   the weapon icons and the three corner sprites.
-
-   Every text and sprite label y goes through label_y, the HUD label idiom (see its comment). Its tests
-   have no effect on the result and leave no instruction, but retail shows them: after each y
-   conversion retail ends a block (the x and y conversions are made before it, the remaining draw
-   arguments after it), and the display-mode compare holds the 1 that is set up at entry. */
+   draw_hrugis_mission_hud.c. The mission text for the current stage, the ship's health and ammo bars, the
+   weapon icons and the three corner sprites. */
 
 typedef struct { u8 bytes[16]; } GornStageHudBlock;
 
@@ -75,26 +71,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l15;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l15, g_hud_mode_l15)
 
 /* Draws the Gorn stage HUD (USA v2.00): the stage text, health and ammo bars, weapon icons and
    corner sprites. Always returns 1. */
@@ -116,7 +93,7 @@ s32 gorn_stage_hud_draw_us2(void) {
         label = GetLocalizedString(0x3067);
         sprintf(text, g_str_gorn_label_count, label, group_count_alive(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)));
         text_x2 = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
         break;
     }
     case 1: {
@@ -126,7 +103,7 @@ s32 gorn_stage_hud_draw_us2(void) {
         label = GetLocalizedString(0x3067);
         sprintf(text, g_str_gorn_label_count, label, g_space_mission_state_l15.enemies);
         text_x2 = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
         break;
     }
     case 2: {
@@ -136,7 +113,7 @@ s32 gorn_stage_hud_draw_us2(void) {
         label = GetLocalizedString(0x3067);
         sprintf(text, g_str_gorn_label_count, label, CountActiveLinkedListObjects(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)));
         text_x2 = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
         break;
     }
     case 3: {
@@ -147,12 +124,12 @@ s32 gorn_stage_hud_draw_us2(void) {
         label = GetLocalizedString(0x306d);
         sprintf(text, g_str_gorn_label_count, label, g_gorn_course_miss_count);
         text_x = g_gorn_hud_text_x - 60;
-        text_draw_medium(text_x, label_y((void *)text_x, g_gorn_hud_text_y - 8, g_hud_scale_l15, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
         math_split_time_into_parts(g_gorn_course_timer, &minutes, &seconds, &hundredths);
         label = GetLocalizedString(0x2e19);
         sprintf(text, g_str_gorn_label_time, label, minutes, seconds, hundredths);
         text_x2 = g_gorn_hud_icon_x - 80;
-        text_draw_medium(text_x2, label_y((void *)text_x2, g_gorn_hud_icon_y - 8, g_hud_scale_l15, half, 1), 0x80808080, text, 128);
+        text_draw_medium(text_x2, hud_scale_y(g_gorn_hud_icon_y - 8), 0x80808080, text, 128);
         break;
     }
     }
@@ -267,9 +244,9 @@ s32 gorn_stage_hud_draw_us2(void) {
     /* data, done with, holds the second sprite. */
     data = image_table_find(g_ui_l15->images, 187);
     sprite2 = image_table_find(g_ui_l15->images, 188);
-    gfx_draw_scaled_object(sprite0, g_hud_marker_x_l15 + 4.0f, label_y(sprite0, g_hud_marker_y_l15 + 4.0f, g_hud_scale_l15, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
-    gfx_draw_scaled_object(data, g_hud_marker_x_l15 + 4.0f, label_y(data, g_hud_marker_y_l15 + 4.0f, g_hud_scale_l15, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
-    gfx_draw_scaled_object(sprite2, g_hud_marker_x_l15 + 4.0f, label_y(sprite2, g_hud_marker_y_l15 + 4.0f, g_hud_scale_l15, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite0, g_hud_marker_x_l15 + 4.0f, hud_scale_y(g_hud_marker_y_l15 + 4.0f), 0x60442d00, 0.8f, 0.0f);
+    gfx_draw_scaled_object(data, g_hud_marker_x_l15 + 4.0f, hud_scale_y(g_hud_marker_y_l15 + 4.0f), 0x60241700, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite2, g_hud_marker_x_l15 + 4.0f, hud_scale_y(g_hud_marker_y_l15 + 4.0f), 0x55f0c070, 0.8f, 0.0f);
     hud_draw_object_markers();
     return 1;
 }

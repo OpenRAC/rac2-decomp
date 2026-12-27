@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "game/gameplay.h"
 
 /* SPDX-License-Identifier: MIT
@@ -55,12 +56,12 @@ s32 controls_help_page_draw(void) {
         x_pos = x_pos + g_001ABAA8;
         y_pos = g_popup_simple_y;
         y_pos = y_pos + g_popup_simple_offset_a;
-        text_draw_centered_small(x_pos, y_pos, (u64)0x80F0F0F0, GetLocalizedString(0x2D61), -1);
+        text_draw_centered_small(x_pos, y_pos, (u64)0x80F0F0F0, GetLocalizedString(TEXT_CONTROLS), -1);
         x_pos = g_001ABAB0;
         x_pos = x_pos + g_001ABAB8;
         y_pos = g_popup_simple_y;
         y_pos = y_pos + g_popup_simple_offset_b;
-        text_draw_centered_small(x_pos, y_pos, (u64)0x80F0F0F0, GetLocalizedString(0x2D4F), -1);
+        text_draw_centered_small(x_pos, y_pos, (u64)0x80F0F0F0, GetLocalizedString(TEXT_EXIT), -1);
     }
     DoGifPaging();
     return 0;

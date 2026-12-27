@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "structs/draw.h"
@@ -280,7 +281,7 @@ void text_draw_pulsing(void)
     wave = FastCos(wave * PI);
     wave = wave + 1.0f;
     style = FastTweenColor(0x7FE0E0E0, 0x5FF0C070, wave * 0.5f);
-    text = GetLocalizedString(0x2F20);
+    text = GetLocalizedString(TEXT_PRESS_START);
     text_draw_centered_medium(0x5A, y, style, text, -1);
 }
 

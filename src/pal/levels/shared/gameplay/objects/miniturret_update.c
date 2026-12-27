@@ -72,12 +72,12 @@ void miniturret_update_pal(Moby *object) {
     int collision, response, index;
     switch (object->state) {
     case 0:
-        object->state = 1;
+        object->state = MINITURRET_IS_THROWN;
         { int counter = g_megaturret_slot_counter_l03;
         state->counter = counter;
         g_megaturret_slot_counter_l03 = (counter + 1) % 100; }
         object->collision = 0;
-    case 1:
+    case MINITURRET_IS_THROWN:
         moby_get_facing_direction(object->position, &normal);
         vec_scale_to_length(&forward, object->rot_rows[2], 1.0f);
         FastVecCross(&cross, &forward, &normal);
@@ -124,7 +124,7 @@ void miniturret_update_pal(Moby *object) {
                 response = weapon_get_group(query.surface);
                 if (response == 2) {
                     state->unk_08 = -0.030000001f;
-                    object->state = 7;
+                    object->state = MINITURRET_SINKS;
                     if (!query.surface) {
                         RippleDisturb(g_ripple_surfaces_l03, g_ripple_surface_count_l03[0], 1, object->position[0], object->position[1], 0.5f, -0.35f);
                         created = moby_spawn_scaled_effect(2.0f, object->position);
@@ -132,16 +132,16 @@ void miniturret_update_pal(Moby *object) {
                             created[0x23] = 0x70;
                     }
                 } else if (response == 1) {
-                    object->state = 8;
+                    object->state = MINITURRET_EXPLODES;
                 } else {
                     state->list_slot = slot_list_add(&g_miniturret_projectile_pool, object);
                     state_apply_shared_reset_words_l00();
                     if (g_miniturret_projectile_pool.row1[(signed char)state->list_slot]) {
-                        object->state = 2;
+                        object->state = MINITURRET_OPENS;
                         PlayMobySound(1, 0, object);
                         anim_start_blended_with_flags(object, 1, 0, 0, 0);
                     } else {
-                        object->state = 6;
+                        object->state = MINITURRET_WAITS;
                     }
                 }
                 effect_slot_free((signed char)state->effect_slot);
@@ -163,16 +163,16 @@ void miniturret_update_pal(Moby *object) {
             }
         }
         break;
-    case 2:
+    case MINITURRET_OPENS:
         if (moby_get_anim_value(object) >= 6.0f) {
             anim_start_blended_with_flags(object, 2, 0, 0, 0);
-            object->state = 3;
+            object->state = MINITURRET_AIMS;
         }
         break;
-    case 3:
+    case MINITURRET_AIMS:
         projectile_launch_at_target(object);
         goto check_attached;
-    case 4:
+    case MINITURRET_SHOOTS:
         miniturret_aim_at_target(object);
         miniturret_fire_shot_pal(object);
 check_attached:
@@ -184,36 +184,36 @@ check_attached:
             }
             object->collision = 0;
             state->effect_slot = part_alloc_effect_slot(1.0f, 1.0f, 1.0f, object, 0);
-            object->state = 1;
+            object->state = MINITURRET_IS_THROWN;
             state->attached = 0;
         }
         break;
-    case 5:
+    case MINITURRET_CLOSES:
         if (moby_get_anim_value(object) <= 1.0f) {
             anim_start_blended_with_flags(object, 0, 0, 0, 0);
             object->anim_speed = 1.0f;
-            object->state = 6;
+            object->state = MINITURRET_WAITS;
         }
         break;
-    case 6:
+    case MINITURRET_WAITS:
         if (g_miniturret_projectile_pool.row1[(signed char)state->list_slot]) {
-            object->state = 2;
+            object->state = MINITURRET_OPENS;
             PlayMobySound(1, 0, object);
             anim_start_blended_with_flags(object, 1, 0, 0, 0);
             state->slot = slot_alloc_for_object(object, 0);
         }
         break;
-    case 7:
+    case MINITURRET_SINKS:
         projectile_move_check_hit_l00_pal(object);
         part_spawn_object_effect_burst_l00_pal(object);
         break;
-    case 8:
+    case MINITURRET_EXPLODES:
         PlayMobySound(3, 0, object);
         part_spawn_explosion_with_sparks_pal(0.5f, 13.0f, object, object->position, -1);
-        object->state = 9;
-        object->flags |= 0x41;
+        object->state = MINITURRET_IS_GONE;
+        object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
-    case 9:
+    case MINITURRET_IS_GONE:
         if (!state->shots) {
             if (state->slot != -1)
                 manipulator_free(state->slot);
@@ -224,7 +224,7 @@ check_attached:
         }
         break;
     }
-    if (object->state >= 2 && g_miniturret_owner_table_2_l03[state->counter]) {
+    if (object->state >= MINITURRET_OPENS && g_miniturret_owner_table_2_l03[state->counter]) {
         index = state->counter;
         { int entry = index * 12;
         entry += (int)g_miniturret_projectile_offsets;
@@ -238,14 +238,14 @@ check_attached:
     if ((unsigned int)(object->state - 3) < 2)
         moby_advance_child_blend_l00(object);
     fast_dec_float_timer(&state->timer_5C);
-    if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == HERO_STATE_STAND_STILL) && object->state != 9)
-        object->state = 8;
+    if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == HERO_STATE_STAND_STILL) && object->state != MINITURRET_IS_GONE)
+        object->state = MINITURRET_EXPLODES;
     UpdateOwnedParticleTrails(object);
     if ((unsigned int)(object->state - 3) < 2) {
         projectile_check_hit_break(object);
         if (!g_miniturret_projectile_pool.row1[(signed char)state->list_slot]) {
             anim_start_blended_with_flags(object, 1, 9, 0, 0);
-            object->state = 5;
+            object->state = MINITURRET_CLOSES;
             object->anim_speed = -1.0f;
             manipulator_free(state->slot);
             state->slot = -1;
@@ -257,7 +257,7 @@ check_attached:
             qcopy(state->velocity.f, state->normal);
         }
     }
-    if (object->state < 8 && state->attached)
+    if (object->state < MINITURRET_EXPLODES && state->attached)
         moby_follow_source_position_l00(object);
     gfx_add_draw_callback_third(projectile_draw_effects, object);
 }

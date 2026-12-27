@@ -52,7 +52,7 @@ s32 swingshot_hook_spawn(Moby *owner, f32 follow_distance) {
         }
         refresh_moby_spatial_bounds(hook);
         ((s8)hook->state) = 0;
-        hook->flags = hook->flags | 4;
+        hook->flags = hook->flags | MOBY_NO_BOUNDS;
     }
     return hook;
 }

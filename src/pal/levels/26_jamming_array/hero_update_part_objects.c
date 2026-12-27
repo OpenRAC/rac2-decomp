@@ -27,7 +27,7 @@ extern void update_equipment_pieces_pal(void *);
 
 /* hero_update_part_objects_pal, the PAL copy of hero_update_part_objects: the same C, where the id 4000 call also
    requires g_current_map_index != 51, its angle and the particle velocity scale by 6/5, the timer limit is 217
-   and kind, duration and size take the 50 Hz scale. UpdateEquipmentPieces becomes update_equipment_pieces_pal. The
+   and kind, duration and size take the 50 Hz scale. ship_update_parts becomes update_equipment_pieces_pal. The
    bounds after the first three are read at offsets from g_part_kind_range and -1 is passed directly:
    the offset form keeps those absolute macro loads out of call delay slots, and a local for -1 moves
    the stack argument's store after the register moves. */
@@ -55,7 +55,7 @@ void hero_update_part_objects_pal(void) {
         if (object && ((Moby *)object)->oclass == 0xE29 /* moby class 3625 */) {
             ((Moby *)object)->flags |= 0x800;
         }
-        if (((Moby *)object)->oclass == 0xD54) update_equipment_pieces_pal(object);
+        if (((Moby *)object)->oclass == MOBY_CLASS_PLAYER_SHIP) update_equipment_pieces_pal(object);
         if (object && ((Moby *)object)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && ((Moby *)object)->pvars)
             math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.07330384f);

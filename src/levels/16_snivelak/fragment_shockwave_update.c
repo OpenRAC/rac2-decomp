@@ -47,7 +47,7 @@ void fragment_shockwave_update(Moby *self) {
         break;
     }
     case 2:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             SpawnExplosion(self->position, 0.666f, 0, 20, 15, 15, 15, 35, 1, 1, 0, 0, 0, 20.0f);
             self->collision = 0;
             self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;

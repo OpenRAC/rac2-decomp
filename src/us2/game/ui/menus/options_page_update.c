@@ -17,7 +17,7 @@ int options_page_update_us2(void)
     int flags;
     if (menu_get_counter() == 2 && menu_get_mode() == 9) {
         menu_clear_counter();
-        data_set_small_value_and_refresh(-1, 0);
+        level_leave_for(-1, 0);
         return 1;
     }
     menu_clear_counter();

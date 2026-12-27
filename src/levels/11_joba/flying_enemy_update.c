@@ -67,7 +67,7 @@ void flying_enemy_update_l11(Moby *moby)
     }
     distance=fast_vec_dist(moby->position,target_pos);
     if (moby->behavior==2) {
-        if (flag_set_second_pending(moby)) {
+        if (moby_enters_behavior(moby)) {
             SetAnimation(moby,6,0,10);
             moby->command=0;
             moby_set_controller_speed_limits(moby,PER_SEC_SQ(16),PER_SEC(8),DEG(0.4f),PER_SEC(DEG(720)));
@@ -98,7 +98,7 @@ void flying_enemy_update_l11(Moby *moby)
     }
     switch (moby->state) {
     case JOBA_FLYER_STANDS:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             moby->command=0;
             SetAnimation(moby,1,0,0);
             moby->state_time=0;
@@ -112,7 +112,7 @@ void flying_enemy_update_l11(Moby *moby)
         }
         break;
     case JOBA_FLYER_TAKES_OFF:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             SetAnimation(moby,6,0,10);
             moby->state_time=0;
         }
@@ -131,7 +131,7 @@ void flying_enemy_update_l11(Moby *moby)
         if (moby->anim_flags&2) moby_set_state(moby,JOBA_FLYER_CHASES,-1);
         break;
     case JOBA_FLYER_CHASES:
-        if (flag_set_first_pending(moby)) SetAnimation(moby,6,0,15);
+        if (moby_enters_state(moby)) SetAnimation(moby,6,0,15);
         if (moby->seq==5 && distance>14.0f) {
             SetAnimation(moby,6,0,4);
             moby_set_controller_speed_limits(moby,PER_SEC_SQ(16),PER_SEC(8),DEG(0.4f),PER_SEC(DEG(720)));
@@ -154,7 +154,7 @@ void flying_enemy_update_l11(Moby *moby)
         }
         break;
     case JOBA_FLYER_HITS:
-        if (flag_set_first_pending(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(500),PER_SEC(100),DEG(0.2f),PER_SEC(DEG(360)));
+        if (moby_enters_state(moby)) moby_set_controller_speed_limits(moby,PER_SEC_SQ(500),PER_SEC(100),DEG(0.2f),PER_SEC(DEG(360)));
         if (moby->seq==7) {
             if (moby_get_anim_value(moby)<=14.0f) {
                 if (pvars->was_hit) moby_aim_at_target_offset(moby,target_pos);
@@ -197,7 +197,7 @@ void flying_enemy_update_l11(Moby *moby)
         }
         break;
     case JOBA_FLYER_IS_THROWN_OUT:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             FastVecSub(pvars->move.velocity,arena_get_center_point((char *)moby->parent),moby->position);
             pvars->move.velocity[2]=0;
             vec_scale_to_length(pvars->move.velocity,pvars->move.velocity,math_random_float_range(3.0f,5.0f)*PER_SEC(1));

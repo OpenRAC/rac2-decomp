@@ -53,7 +53,7 @@ void part_update_grow_fade_glow(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vec_scale_to_length(vars, vars->target->rot_rows[vars->point], vars->speed * PER_SEC(1));
             {
                 f32 delta = g_glow_end_scale - g_glow_start_scale;
@@ -76,7 +76,7 @@ void part_update_grow_fade_glow(Moby *moby) {
         break;
     case 2: {
         f32 fade;
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->scaleStep = (vars->scale - 1.0f) / (f32)g_glow_fade_frames;
             vars->target->alpha = 0x80;
             vars->target->flags &= 0xFFF7;

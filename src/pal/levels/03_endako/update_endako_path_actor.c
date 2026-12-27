@@ -18,7 +18,7 @@
 
 extern void rivet_bot_init_check_hit_pal(void *), rivet_bot_move_along_path_pal(void *), part_fire_blend_particles_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern int math_is_value_within_step_pal(void *, float);
+extern int moby_anim_passes_pal(void *, float);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern void SetDeathBits_pal(void *, int, int);
 /* Integer and FP arguments retain their independent EE register-bank order. */
@@ -46,7 +46,7 @@ void UpdateEndakoPathActor_pal(Moby *entity)
 
     switch (entity->behavior) {
     case ENDAKO_ACTOR_IS_CALM:
-        if (flag_set_second_pending(entity))
+        if (moby_enters_behavior(entity))
             state->timer = PAL_FRAMES(math_random_int_range(20, 60));
         if ((state->aim.found == 1 || state->was_hit != 0) && FastDecTimer(&state->timer)) {
             moby_set_state(entity, ENDAKO_ACTOR_STARTS_WALK, ENDAKO_ACTOR_FIGHTS);
@@ -56,7 +56,7 @@ void UpdateEndakoPathActor_pal(Moby *entity)
         }
         break;
     case ENDAKO_ACTOR_IS_ALERT:
-        if (flag_set_second_pending(entity))
+        if (moby_enters_behavior(entity))
             state->look_delay = PAL_FRAMES(math_random_int_range(120, 150));
         if (state->aim.found == 1 || state->was_hit) {
             moby_set_state(entity, ENDAKO_ACTOR_AIMS, ENDAKO_ACTOR_FIGHTS);
@@ -76,7 +76,7 @@ void UpdateEndakoPathActor_pal(Moby *entity)
         }
         break;
     case ENDAKO_ACTOR_FIGHTS:
-        if (flag_set_second_pending(entity))
+        if (moby_enters_behavior(entity))
             state->attack_delay = PAL_FRAMES(math_random_int_range(400, 500));
         if (state->aim.found != 1 && entity->state == ENDAKO_ACTOR_AIMS && !state->attack_delay) {
             moby_set_state(entity, ENDAKO_ACTOR_LOOKS_AROUND, ENDAKO_ACTOR_IS_ALERT);
@@ -86,7 +86,7 @@ void UpdateEndakoPathActor_pal(Moby *entity)
         break;
     case ENDAKO_ACTOR_WAS_HIT:
         flags = moby_dispatch_action_by_kind(entity, &state->reaction.fade.timer);
-        if ((flags & 1) || (entity->next_seq == 8 && math_is_value_within_step_pal(entity, 8.0f))) {
+        if ((flags & 1) || (entity->next_seq == 8 && moby_anim_passes_pal(entity, 8.0f))) {
             matrix_mul_vec3(spawnPosition, g_rivet_bot_spawn_offset, entity->rot_rows);
             FastVecAdd(spawnPosition, spawnPosition, entity->position);
             part_spawn_explosion_with_sparks_pal(entity, spawnPosition, -1, 0.5f, 13.0f);
@@ -146,7 +146,7 @@ void UpdateEndakoPathActor_pal(Moby *entity)
         }
         break;
     case ENDAKO_ACTOR_AIMS:
-        if (flag_set_first_pending(entity)) {
+        if (moby_enters_state(entity)) {
             state->throw_distance = 4.0f;
             state->throw_speed = math_random_float_range(3.5f, 4.5f) * PAL_SPEED(PER_SEC(1));
             state->unk_356 = 0;
@@ -174,10 +174,10 @@ void UpdateEndakoPathActor_pal(Moby *entity)
         }
         ApproachValue(&state->throw_distance, 16.0f, state->throw_speed);
         hit = 0;
-        if (math_is_value_within_step_pal(entity, 1.0f)) {
+        if (moby_anim_passes_pal(entity, 1.0f)) {
             hit = 1;
             moby_transform_joint_to_world(entity, 2, spawnPosition);
-        } else if (math_is_value_within_step_pal(entity, 11.0f)) {
+        } else if (moby_anim_passes_pal(entity, 11.0f)) {
             hit = 1;
             moby_transform_joint_to_world(entity, 3, spawnPosition);
         }

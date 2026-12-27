@@ -223,7 +223,7 @@ void UpdateLockOnWeapon(Moby *moby)
     }
     animation = moby->seq;
     if (animation == 2) {
-        if (moby->anim_flags & 2)
+        if (moby->anim_flags & MOBY_ANIM_ENDED)
             anim_start_blended_with_flags(moby, 1, 0, 1, 0);
         if (moby->seq == animation)
             goto done;

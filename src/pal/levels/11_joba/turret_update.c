@@ -1,6 +1,6 @@
 /* turret_update_pal, the PAL copy of TurretUpdate: the same C, where the frame-based
  * delays, rates and speeds take their 50 Hz values and the barrel's fire test becomes
- * math_is_value_within_step_pal. -frac2-gcse-unsplit-edges gives the mount branches their shared address setup.
+ * moby_anim_passes_pal. -frac2-gcse-unsplit-edges gives the mount branches their shared address setup.
  */
 #include "common.h"
 #include "structs/point_light.h"
@@ -39,7 +39,7 @@ extern f32 g_turret_shot_radius_l11 __attribute__((sda)), g_turret_shot_height_o
 extern L11TurretMuzzleOffset g_turret_muzzle_offset_l11 SDATA(D_L11_001B0CA0);
 extern PointLight g_point_lights_l11[];
 extern CameraSystem g_camera_l11;
-extern s32 math_is_value_within_step_pal(void *, f32);
+extern s32 moby_anim_passes_pal(void *, f32);
 extern char *robot_spawn_debris(void *, void *, void *, s32, f32);
 extern void overlay_set_shared_flag(void);
 extern void hud_add_moby_marker(void *, s32, s32, s32, s32, s32, f32, f32, f32);
@@ -66,7 +66,7 @@ void turret_update_pal(Moby *moby) {
 
     vars = moby->pvars;
     if (g_level_chunks_l11.current || moby->state == 6) return;
-    moby->flags &= ~4;
+    moby->flags &= ~MOBY_NO_BOUNDS;
     moby_transform_joint_to_world(moby, 3, &seat);
     seat.v[2] += 0.4f;
     if (moby->state >= 4) {
@@ -217,7 +217,7 @@ void turret_update_pal(Moby *moby) {
             if (g_pad_state.pressed & PAD_CIRCLE) {
                 anim_start_blended(moby, vars->barrel == 0 ? 3 : 2, 0, 1);
             } else if (moby->seq == 2) {
-                if (math_is_value_within_step_pal(moby, 1.1666667f)) {
+                if (moby_anim_passes_pal(moby, 1.1666667f)) {
                     vec_build_spherical_offset(&shot, 1.2f, moby->rot[2], vars->pitch);
                     moby_transform_joint_to_world(moby, 0, &muzzle);
                     robot_spawn_debris(moby, &shot, &muzzle, 0, 6.0f);
@@ -241,11 +241,11 @@ void turret_update_pal(Moby *moby) {
                     }
                     vec_scale_to_length(&shot, &shot, 0.010000001f);
                     part_spawn_velocity_particle(&muzzle, &shot, 0x2F4F7F7F, math_random_int_range(3, 6), 500000.0f);
-                } else if (moby->anim_flags & 2) {
+                } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     anim_start_blended(moby, 3, 0, 1);
                 }
             } else if (moby->seq == 3) {
-                if (math_is_value_within_step_pal(moby, 1.1666667f)) {
+                if (moby_anim_passes_pal(moby, 1.1666667f)) {
                     vec_build_spherical_offset(&shot, 1.2f, moby->rot[2], vars->pitch);
                     moby_transform_joint_to_world(moby, 1, &muzzle);
                     robot_spawn_debris(moby, &shot, &muzzle, 0, 6.0f);
@@ -269,16 +269,16 @@ void turret_update_pal(Moby *moby) {
                     }
                     vec_scale_to_length(&shot, &shot, 0.010000001f);
                     part_spawn_velocity_particle(&muzzle, &shot, 0x2F4F7F7F, math_random_int_range(3, 6), 500000.0f);
-                } else if (moby->anim_flags & 2) {
+                } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
                     anim_start_blended(moby, 2, 0, 1);
                 }
             }
-        } else if (moby->next_seq != 4 && (moby->anim_flags & 2)) {
+        } else if (moby->next_seq != 4 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
             anim_start_blended(moby, 4, 0, 1);
         }
         if (FastDecTimer(&vars->dismount_delay) != 0) {
             refresh_moby_spatial_bounds(moby);
-            moby->flags |= 4;
+            moby->flags |= MOBY_NO_BOUNDS;
             overlay_set_shared_flag();
             moby_transform_joint_to_world(moby, 2, &work);
             vec_build_spherical_offset(&shot, g_turret_shot_radius_l11, moby->rot[2], vars->pitch);

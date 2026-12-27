@@ -234,7 +234,7 @@ void shop_draw_purchase_menu_scene_us2(void)
                 text_draw_scrolling_help();
                 if (g_vendor_menu_state_l00.models_ready) {
                     VU1_setScissor(32, 386, (int)(g_pal_aspect_scale_l00 * 64.0f + 0.5f), (int)(g_pal_aspect_scale_l00 * 229.0f + 0.5f));
-                    handle = math_ping_pong_blend_values(0xffffff, 0x606060, 30, 1, 0);
+                    handle = color_ping_pong(0xffffff, 0x606060, 30, 1, 0);
                     if (g_vendor_menu_state_l00.chosen_models[0] != -1)
                         gfx_pack_render_command_fields(((char *)g_vendor_menu_state_l00.models) + (g_vendor_menu_state_l00.chosen_models[0] << 8), handle, 14, 14, 0);
                     if (g_vendor_menu_state_l00.chosen_models[1] != -1)

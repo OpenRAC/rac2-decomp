@@ -208,7 +208,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
     else
         moby->flags &= ~0x41;
 
-    if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != 0x81E) {
+    if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != MOBY_CLASS_ITEM_THROWER) {
         if (moby->state == 1) {
             DeleteMoby(moby);
             return;
@@ -225,7 +225,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
     if (owner != 0)
         if (owner->state != MOBY_FREE)
             if (owner->state != MOBY_DELETED)
-                if (owner->oClass == 0x81E && vars->s36 == 0 && FastVecLength(vars) > 0.0f) {
+                if (owner->oClass == MOBY_CLASS_ITEM_THROWER && vars->s36 == 0 && FastVecLength(vars) > 0.0f) {
                     if (g_hero.ground_moby == 0 || moby_get_ride(g_hero.ground_moby) == 0) {
                         PredictMineImpact_pal(vars, moby, 1);
                     } else {
@@ -235,7 +235,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 }
 
     if (moby->state == 1) {
-        if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != 0x81E) {
+        if (g_hero.items[0].moby == 0 || ((MobyAE900 *)g_hero.items[0].moby)->oClass != MOBY_CLASS_ITEM_THROWER) {
             DeleteMoby(moby);
             return;
         }
@@ -391,7 +391,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                                 if (FastVecLength(vars) < 0.5f * FRAME_AE900 || landed) {
                                     vec_clear_128(vars);
                                     moby->state |= 4;
-                                    moby->collData = *(int *)(moby->pClass + 0x10);
+                                    moby->collData = ((MobyClass *)moby->pClass)->collision;
                                     if ((MobyAE900 *)g_collision_hit_l00.moby && landed)
                                         vars->ground = g_collision_hit_l00.moby;
                                 }

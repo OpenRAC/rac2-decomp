@@ -45,8 +45,8 @@ void guard_update_attack_sequence(Moby *moby)
             }
             break;
         }
-        case 1:
-        case 6:
+        case TROOPER_SLEEPS:
+        case TROOPER_LOOKS_AROUND:
             path_toggle_handle_cache(moby);
             if(moby->anim_flags&MOBY_ANIM_ENDED) {
                 s32 side=rand()&1;

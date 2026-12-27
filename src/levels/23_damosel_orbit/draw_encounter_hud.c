@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/moby.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -7,19 +9,11 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "globals/hud_counters.h"
-/* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the
- * EAA5 icon with its counter text and up to two counter icons, a pending prompt message and the
- * optional prompt panel. It is the one-sided counterpart of DrawSpaceCombatHud (levels 22 and
- * 23), whose layout and helpers it follows. Its 16-byte colour block g_hud_gradient_colors is reached
- * through $gp, hence -G16 (with -g, which keeps the nop pairs before each div.s) in a unit of
- * its own.
- *
- * NOTE REVIEW: three sites use the accepted dead-test HUD idioms as written: label_y at the two
- * EAA4 icon y coordinates, and upstream's scaled_coord at the counter text y and at the panel's
- * box coordinate (the same FontSetWindow argument upstream rounds with it). Their tests leave no
- * instruction, but retail allocates and schedules those sites as if a block ended there. The
- * plain conversion and a one-pass group were measured at each site and do not match.
- */
+/* Level 23 encounter HUD: three backing sprites, two EAA4 icons, the two ratio bars, the EAA5 icon with its
+   counter text and up to two counter icons, a pending prompt message and the optional prompt panel. It is the
+   one-sided counterpart of DrawSpaceCombatHud (levels 22 and 23), whose layout and helpers it follows. Its
+   16-byte colour block g_hud_gradient_colors is reached through $gp, hence -G16 (with -g, which keeps the nop
+   pairs before each div.s) in a unit of its own. */
 #include "structs/hero.h"
 
 typedef unsigned long long U64;
@@ -112,23 +106,7 @@ static __inline__ int scaled_coord(int value, float scale, float half, int activ
     return result;
 }
 
-/* A text or sprite label's y, scaled for the display and rounded (the accepted label_y). */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_layout_mode_l23;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_y, g_hud_layout_mode_l23)
 
 /* Draw the encounter's meters, counters and optional prompt panel. */
 int L23_DrawEncounterHud(void) {
@@ -167,12 +145,12 @@ int L23_DrawEncounterHud(void) {
     }
     {
         int sprite = GetIconFrame(0xEAA4, one);
-        int labelY = label_y((void *)sprite, (float)g_hud_icon_a_y, g_hud_scale_y, half, 1);
+        int labelY = hud_scale_y((float)g_hud_icon_a_y);
         hud_draw_sprite_gradient(sprite, g_hud_icon_a_x, labelY, g_hud_icon_a_width, g_hud_icon_a_height, g_hud_gradient_colors);
     }
     {
         int sprite = GetIconFrame(0xEAA4, 2);
-        int labelY = label_y((void *)sprite, (float)g_hud_icon_b_y, g_hud_scale_y, half, 1);
+        int labelY = hud_scale_y((float)g_hud_icon_b_y);
         hud_draw_sprite_gradient(sprite, g_hud_icon_b_x, labelY, g_hud_icon_b_width, g_hud_icon_b_height, g_hud_gradient_colors);
     }
     hero_ratio = (float)g_hero.vehicle_hud_time / (float)*(short *)(boss_pvars + 0x2F4);
@@ -216,15 +194,15 @@ int L23_DrawEncounterHud(void) {
     if (g_boss_hud_stat_index != -1 && g_boss_hud_timer == 0) {
         switch (g_boss_hud_stat_index) {
         case 0:
-            ui_show_help_short_l00(GetLocalizedString(0x2FA3), -1);
+            ui_show_help_short_l00(GetLocalizedString(TEXT_HEALTH_ACQUIRED), -1);
             break;
         case 2:
-            GetLocalizedString(0x1241);
-            resident_msg_box_init_localized(0x1241, *(short *)(boss_pvars + 0x2FC), -1);
+            GetLocalizedString(TEXT_GOT_BOMB_AMMO);
+            resident_msg_box_init_localized(TEXT_GOT_BOMB_AMMO, *(short *)(boss_pvars + 0x2FC), -1);
             break;
         case 1:
-            GetLocalizedString(0x1240);
-            resident_msg_box_init_localized(0x1240, g_boss_hud_stat_value, -1);
+            GetLocalizedString(TEXT_GOT_MISSILE_AMMO);
+            resident_msg_box_init_localized(TEXT_GOT_MISSILE_AMMO, g_boss_hud_stat_value, -1);
             break;
         }
         g_boss_hud_display_timer = 0;
@@ -235,8 +213,8 @@ int L23_DrawEncounterHud(void) {
     round = 0.5f;
     if (g_boss_part_age_counter) {
         FontSetWindow(panel, 240, 480, 44, 468, 256, scaled_coord(320, g_hud_scale_y, round, 1), 16, 3);
-        label = GetLocalizedString(0x9FC);
-        hint = GetLocalizedString(0x2F2C);
+        label = GetLocalizedString(TEXT_GIANT_CLANK_CONTROLS);
+        hint = GetLocalizedString(TEXT_PRESS_THE_BUTTON_TO_START);
         level_forward_draw_args(panel, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
     }
     ui_draw_help_box_l00();

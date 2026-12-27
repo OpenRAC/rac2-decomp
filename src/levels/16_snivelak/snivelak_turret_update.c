@@ -59,7 +59,7 @@ void snivelak_turret_update(Moby *self) {
             return;
         }
         coll_get_ground_distance_below(self->position, self, self->position);
-        self->flags |= 0x4000;
+        self->flags |= MOBY_TAKES_HITS;
         qcopy(vars->home, self->position);
         vars->home[3] = self->rot[2];
         vars->strength = 4.0f;
@@ -69,7 +69,7 @@ void snivelak_turret_update(Moby *self) {
         break;
     case 1:
     case 4:
-        if (flag_set_first_pending(self))
+        if (moby_enters_state(self))
             PlayMobySound(3, 0, self);
         state = self->state;
         if ((state == 4 && g_hero.ground_moby != self) || ((hero = ((Global *)&g_hero)), hero->air_frames >= 20))
@@ -93,7 +93,7 @@ void snivelak_turret_update(Moby *self) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             PlayMobySound(3, 0, self);
             vars->turn_offset = 0;
         }

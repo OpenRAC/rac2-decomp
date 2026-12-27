@@ -172,7 +172,7 @@ void carrier_platform_update_pal(Moby *moby)
         if (fast_dec_word_timer(&vars->timer)) { moby_set_state(moby,3,-1); vars->timer=FloatToInt((g_carrier_wait_seconds*300.0f+2.0f)*0.16666667f); }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) PlayMobySound(0,0,platform);
+        if (moby_enters_state(moby)) PlayMobySound(0,0,platform);
         platform->position[2]=height-height_delta; ready=0;
         if (platform_is_waiting(destination)) {
             if (vars->sound != -1 && (Moby *)g_sound_state.voices[vars->sound].moby==moby && g_sound_state.voices[vars->sound].state) snd_stop_voice(vars->sound);

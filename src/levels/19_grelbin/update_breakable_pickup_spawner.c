@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "structs/impact.h"
 #include "structs/collision.h"
 #include "moby_classes.h"
@@ -17,7 +18,7 @@
 
 extern CheckpointState g_level_checkpoint_l19;
 
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern int g_current_map_index SDATA(D_001A79F0);
 extern int g_moby_default_word __attribute__((sda));
 extern CollisionHit g_collision_hit_l19;
@@ -37,7 +38,7 @@ void UpdateBreakablePickupSpawner(Moby *moby)
  if (moby->mission!=MISSION_NONE) {
   unsigned short id=(unsigned short)moby->uid;
   int saved_count;
-  if (g_level_checkpoint_l19.mobys.gone[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
+  if (g_level_checkpoint_l19.mobys.gone[(short)id] || (saved_count=KILL_COUNT_BYTE(id), (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
  }
  if (!moby_is_in_selected_zone(moby->position)) return;
  vars=moby->pvars;

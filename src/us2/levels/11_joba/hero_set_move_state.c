@@ -115,16 +115,16 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
         if (g_hero.on_slip_ground && g_hero.frames_off_ground == 0) { hero_set_move_state_l11_us2(HERO_STATE_SLIP, 1); return 0; }
         g_hero.blink_range = 0x68;
         if (!animate) break;
-        if (hero_get_gadget_value(0) == HERO_ANIM_IDLE_HURT) set_hero_animation(hero_get_gadget_value(0), 0, 18.0f); else set_hero_animation(hero_get_gadget_value(0), 0, -1.0f);
+        if (hero_get_idle_anim_off_ice(0) == HERO_ANIM_IDLE_HURT) set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 18.0f); else set_hero_animation(hero_get_idle_anim_off_ice(0), 0, -1.0f);
         break;
     case HERO_STATE_AT_TARGET_POSE:
         g_hero.state.control_mode = HERO_MODE_IDLE; g_hero.camera_id = HERO_CAMERA_FOLLOW;
         vec_clear_128(g_hero.motion.momentum); g_hero.blink_range = 0x68;
         if (!animate) break;
-        if (hero_get_gadget_value(0) == HERO_ANIM_IDLE_HURT) set_hero_animation(hero_get_gadget_value(0), 0, 18.0f); else set_hero_animation(hero_get_gadget_value(0), 0, -1.0f);
+        if (hero_get_idle_anim_off_ice(0) == HERO_ANIM_IDLE_HURT) set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 18.0f); else set_hero_animation(hero_get_idle_anim_off_ice(0), 0, -1.0f);
         break;
     case HERO_STATE_FIDGET_END:
-        set_hero_animation(hero_get_gadget_value(0), 0, 9.0f);
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 9.0f);
         if (g_hero.fidget_moby) anim_start_blended(g_hero.fidget_moby, 0, 0, 9);
         break;
     case HERO_STATE_DYING:
@@ -145,12 +145,12 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
         g_hero.camera_id = HERO_CAMERA_LOOK;
         g_hero.state.control_mode = HERO_MODE_IDLE;
         if (g_hero.item_anim_held) break;
-        animation_16 = hero_get_gadget_value(1);
+        animation_16 = hero_get_idle_anim_off_ice(1);
         if (g_hero.moby->next_seq == animation_16 || !animate) break;
         set_hero_animation(animation_16, 0, 18.0f); break;
     case HERO_STATE_WAIT_FOR_ITEM_RELEASE_THEN_IDLE:
         g_hero.state.control_mode = HERO_MODE_ITEM_RELEASE_WAIT; g_hero.camera_id = HERO_CAMERA_FOLLOW; vec_copy(g_hero.motion.momentum, g_hero.motion.displacement);
-        set_hero_animation(hero_get_gadget_value(0), 0, 5.0f); g_hero.item_release_timer = 7;
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 5.0f); g_hero.item_release_timer = 7;
         break;
     case HERO_STATE_RUN: case HERO_STATE_WADE:
         g_hero.state.control_mode = HERO_MODE_RUN;
@@ -199,9 +199,9 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
         vec_copy(g_hero.motion.momentum, g_hero.motion.resolved_velocity);
         if (g_hero.on_slip_ground && g_hero.frames_off_ground == 0) { hero_set_move_state_l11_us2(HERO_STATE_SLIP, 1); return 0; }
         if (hero_try_start_grab()) return 0;
-        if (hero_get_gadget_value(0) == HERO_ANIM_IDLE_HURT) {
+        if (hero_get_idle_anim_off_ice(0) == HERO_ANIM_IDLE_HURT) {
             if (!animate) break;
-            if (hero_set_move_state_l11_us2(HERO_STATE_IDLE, 0)) set_hero_animation(hero_get_gadget_value(0), 0, 18.0f);
+            if (hero_set_move_state_l11_us2(HERO_STATE_IDLE, 0)) set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 18.0f);
             return 0;
         }
         if (!animate) break;
@@ -232,7 +232,7 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
         vec_clamp_length(g_hero.motion.momentum, PER_SEC(7));
         if (g_hero.motion.forward_speed > PER_SEC(3.5f)) hero_play_sound(9, 0);
         if (animate) {
-            if (g_hero.moby->seq == hero_get_gadget_value(0)) set_hero_animation(HERO_ANIM_CROUCH, 2, 9.0f);
+            if (g_hero.moby->seq == hero_get_idle_anim_off_ice(0)) set_hero_animation(HERO_ANIM_CROUCH, 2, 9.0f);
             else set_hero_animation(HERO_ANIM_CROUCH, 2, 14.0f);
             hero_select_anim_frame(3, 18);
         }
@@ -633,7 +633,7 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
                 selected_14 = g_hero.state.prev == HERO_STATE_HIGH_JUMP && g_hero.state.prev_timer < 42 ? 17 : 11;
                 set_hero_animation(HERO_ANIM_WRENCH_SLAM, 4, (f32)selected_14);
                 animation_14 = hero_get_slot_object(0);
-                if (moby_is_class_71(animation_14)) anim_start_blended(animation_14, 10, 4, selected_14 + 2);
+                if (moby_is_wrench(animation_14)) anim_start_blended(animation_14, 10, 4, selected_14 + 2);
             }
             break;
         case HERO_STATE_WRENCH_THROW:
@@ -696,7 +696,7 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
             current /= 2;
             set_hero_animation(mode + HERO_ANIM_WRENCH_COMBO, current, (f32)selected_13);
             animation_13 = hero_get_slot_object(0);
-            if (moby_is_class_71(animation_13)) anim_start_blended(animation_13, mode + 3, current, selected_13);
+            if (moby_is_wrench(animation_13)) anim_start_blended(animation_13, mode + 3, current, selected_13);
         }
         break;
         case HERO_STATE_CLANK_ATTACK: {
@@ -732,7 +732,7 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
             still = kind == 0;
             set_hero_animation(kind + HERO_ANIM_WRENCH_COMBO, still, 5.0f);
             object = hero_get_slot_object(0);
-            if (moby_is_class_71(object)) anim_start_blended(object, kind + 0xC, still, 5);
+            if (moby_is_wrench(object)) anim_start_blended(object, kind + 0xC, still, 5);
         }
         break;
     case HERO_STATE_WALL_BONK:
@@ -879,27 +879,27 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
         frames = -3.0f; animation_53 = HERO_ANIM_HURT; { set_hero_animation(animation_53, 2, frames); break; }
     case HERO_STATE_VISIBOMB:
         g_hero.state.control_mode = HERO_MODE_NO_CONTROL; g_hero.item_use_locked = 1; g_hero.camera_id = HERO_CAMERA_FOLLOW;
-        set_hero_animation(hero_get_gadget_value(0), 0, 10.0f); break;
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 10.0f); break;
     case HERO_STATE_LOOK_WITH_WEAPON:
         g_hero.camera_id = HERO_CAMERA_LOOK_WITH_WEAPON; g_hero.state.control_mode = HERO_MODE_IDLE;
-        if (math_return_argument_l00(g_hero.moby->seq) == hero_get_gadget_value(0)) break;
-        set_hero_animation(hero_get_gadget_value(0), 0, 5.0f); break;
+        if (math_return_argument_l00(g_hero.moby->seq) == hero_get_idle_anim_off_ice(0)) break;
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 5.0f); break;
     case HERO_STATE_STAND_STILL_30:
         g_hero.state.control_mode = HERO_MODE_NO_CONTROL; g_hero.camera_id = HERO_CAMERA_FOLLOW;
-        set_hero_animation(hero_get_gadget_value(0), 0, 10.0f); break;
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 10.0f); break;
     case HERO_STATE_STAND_STILL:
         g_hero.state.control_mode = HERO_MODE_NO_CONTROL; g_hero.item_use_locked = 1; g_hero.camera_id = HERO_CAMERA_FOLLOW;
         cancel_hero_item_animation();
         if (!animate) break;
-        set_hero_animation(hero_get_gadget_value(0), 0, 10.0f); break;
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 10.0f); break;
     case HERO_STATE_ITEM_RELEASE_WAIT_38:
         g_hero.state.control_mode = HERO_MODE_ITEM_RELEASE_WAIT; g_hero.camera_id = HERO_CAMERA_FOLLOW;
-        set_hero_animation(hero_get_gadget_value(0), 0, 10.0f); break;
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, 10.0f); break;
     case HERO_STATE_RIDE:
         g_hero.state.control_mode = HERO_MODE_NO_CONTROL; g_hero.camera_id = HERO_CAMERA_FOLLOW; g_hero.item_select_blocked = 1;
         g_hero.tilt_disabled = 1; g_hero.item_use_locked = 1; moby_trail_end((SmallSlotReset128Owner *)(&g_hero.wrench_trail));
         if (!animate) break;
-        set_hero_animation(hero_get_gadget_value(0), 0, -1.0f); break;
+        set_hero_animation(hero_get_idle_anim_off_ice(0), 0, -1.0f); break;
     case HERO_STATE_BEAM_HELD:
         g_hero.state.control_mode = HERO_MODE_NO_CONTROL; g_hero.camera_id = HERO_CAMERA_FOLLOW; g_hero.item_select_blocked = 1; g_hero.item_use_locked = 1;
         vec_clear_128(g_hero.motion.velocity);
@@ -908,7 +908,7 @@ s32 hero_set_move_state_l11_us2(s32 action, s32 animate) {
     case 0x60: case HERO_STATE_CUTSCENE:
         g_hero.state.control_mode = HERO_MODE_CUTSCENE; g_hero.item_use_locked = 1;
         moby_trail_end((SmallSlotReset128Owner *)(&g_hero.wrench_trail)); cancel_hero_item_animation();
-        if (animate) set_hero_animation(hero_get_gadget_value(0), 0, -1.0f);
+        if (animate) set_hero_animation(hero_get_idle_anim_off_ice(0), 0, -1.0f);
         break;
     default:
         break;

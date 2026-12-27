@@ -59,10 +59,10 @@ void kilonoid_update(Moby *moby)
         return;
     if (g_current_game_mode_l00) {
         vars->is_hidden = 1;
-        ((Moby *)moby)->flags |= 0x41;
+        moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         return;
     }
-    if (vars->is_hidden == 1) ((Moby *)moby)->flags &= 0xffbe;
+    if (vars->is_hidden == 1) moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     moby->scale += (moby->pclass->scale-moby->scale)*0.1f;
     switch (moby->state) {
     case 0:
@@ -146,7 +146,7 @@ void kilonoid_update(Moby *moby)
             moby->alpha = 128;
             qzero_nc(vars->velocity);
 destroy:
-            ((Moby *)moby)->flags &= 0xfdff;
+            moby->flags &= ~MOBY_BLENDS_ADD;
             if (vars->slot != -1)
                 g_kilonoid_slots[vars->slot] = 0;
             DeleteMoby(moby);
@@ -166,7 +166,7 @@ destroy:
         n = math_random_int_range(g_kilonoid_random_min, g_kilonoid_random_max);
         f = math_random_float_range(g_kilonoid_float_min, g_kilonoid_float_max);
         part_spawn_ground_effect(scratch, n, color, 2, spin_direction, &zero, 0, f, 0.001f, g_kilonoid_effect_size*PER_SEC_SQ(1));
-        ((Moby *)moby)->flags |= 0x200;
+        moby->flags |= MOBY_BLENDS_ADD;
         moby->alpha -= 128/g_kilonoid_fade_frames;
         moby->rot[2] = FastAddRotations(moby->rot[2], PER_SEC(DEG(1440)));
         break;
@@ -214,6 +214,6 @@ destroy:
         vec_rotate_by_quaternion(moby->rot_rows[1], moby->rot_rows[1], scratch);
         vec_rotate_by_quaternion(moby->rot_rows[2], moby->rot_rows[2], scratch);
     }
-    ((Moby *)moby)->rot_rows[0][3] = ((Moby *)moby)->rot_rows[1][3] = ((Moby *)moby)->rot_rows[2][3] = 0.0f;
+    moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
     return;
 }

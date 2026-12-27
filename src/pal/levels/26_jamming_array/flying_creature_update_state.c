@@ -51,7 +51,7 @@ int flying_creature_update_state_pal(Moby *object) {
             private->info.health = 3.0f;
         }
         enemy_spawn_child_parts(object, (char **)private->wobble_270, 0, 2);
-        moby_set_state(object, 1, 0);
+        moby_set_state(object, FLYING_CREATURE_SLEEPS, FLYING_CREATURE_IS_CALM);
         if (object->next_seq) anim_start_blended_pal(object, 0, 0, 0);
     }
     if (object->in_view && fast_vec_dist(object->position, g_camera_l26.pos) < 24.0f) {

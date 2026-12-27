@@ -35,9 +35,9 @@ char *robot_spawn_debris_pal(Moby *robot, VecQuad *velocity, VecQuad *position, 
         projectile->flags |= MOBY_OWN_MATRIX;
         projectile->scale = math_random_float_range(0.005f, 0.00625f);
         vars->frames = 0;
-        projectile->flags |= 0x200;
+        projectile->flags |= MOBY_BLENDS_ADD;
         size = math_random_float_range(2.0f, 4.0f);
-        projectile->flags |= 0x41;
+        projectile->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         part_spawn_ground_effect(projectile->position, 3, 0x801060E0, 0, 10, &g_zero_vector_l11, size * 0.3f, size, 0.0f, 0);
         part_spawn_ground_effect(projectile->position, 3, -1, 1, -10, &g_zero_vector_l11, size * 0.04f, size * 0.4f, 0.0f, 0);
     }

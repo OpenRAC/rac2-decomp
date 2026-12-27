@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "globals/player_stats.h"
 #include "structs/music.h"
@@ -26,7 +27,7 @@ extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 extern int g_lift_scene_flag_l14;
 extern char g_lift_module_handler_arg[];
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern PlayerStats g_player_stats __attribute__((sda));
 extern int g_current_game_mode_alt __attribute__((sda));
@@ -59,7 +60,7 @@ void lift_scene_update_pal(Moby *moby) {
     case 0:
         moby->update_dist = 0xFF;
         state->fade_length = 0x68;
-        if (g_moby_group_flags[state->text5_c + g_current_map_index * 16] & 0x80) {
+        if (MISSION_IS_DONE(state->switch_mission)) {
             if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
                 hero_reset_position_and_direction_pal(g_cuboids_l14[state->door_camera].position,
                                   g_cuboids_l14[state->door_camera].rotation, 0, 1);
@@ -69,76 +70,76 @@ void lift_scene_update_pal(Moby *moby) {
                 g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
                 g_help_unlocked_flags[3] = 1;
             }
-            if (g_moby_group_flags[state->zone60 + g_current_map_index * 16] & 0x80) {
+            if (MISSION_IS_DONE(state->last_mission)) {
                 moby_activate_group_entities(moby);
-                moby_set_flag_bit(&g_moby_pool_start_l14[state->door], 1);
+                moby_switch(&g_moby_pool_start_l14[state->door], 1);
             }
-            moby_set_state(moby, 7, -1);
+            moby_set_state(moby, LIFT_SCENE_IS_DONE, -1);
         } else {
             g_hero.pack_disabled = 1;
             g_item_owned_flags[ITEM_HELI_PACK] = 0;
             g_help_unlocked_flags[2] = 0;
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 0;
             g_help_unlocked_flags[3] = 0;
-            if (g_moby_group_flags[state->text58 + g_current_map_index * 16] & 0x80) {
+            if (MISSION_IS_DONE(state->exit_mission)) {
                 moby_activate_group_entities(moby);
-                moby_set_state(moby, 5, -1);
-            } else if (g_moby_group_flags[state->text64 + g_current_map_index * 16] & 0x80) {
+                moby_set_state(moby, LIFT_SCENE_WAITS_FOR_SWITCH, -1);
+            } else if (MISSION_IS_DONE(state->lift_mission)) {
                 moby_activate_group_entities(moby);
-                moby_set_state(moby, 4, -1);
-            } else if (g_moby_group_flags[state->text54 + g_current_map_index * 16] & 0x80) {
-                moby_set_state(moby, 3, -1);
+                moby_set_state(moby, LIFT_SCENE_WAY_OUT, -1);
+            } else if (MISSION_IS_DONE(state->guard_mission)) {
+                moby_set_state(moby, LIFT_SCENE_LIFT_MOVES, -1);
             } else if (g_lift_scene_flag_l14 != 0) {
-                moby_set_state(moby, 1, -1);
+                moby_set_state(moby, LIFT_SCENE_WAITS_FOR_HERO, -1);
             } else {
-                moby_set_state(moby, 2, -1);
+                moby_set_state(moby, LIFT_SCENE_GUARD_FIGHT, -1);
             }
         }
         break;
-    case 1:
+    case LIFT_SCENE_WAITS_FOR_HERO:
         if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
             ui_show_help_long_l00(g_lift_module_handler_arg, 1);
             g_notice_style_l14 = 2;
             g_notice_owner_l14 = 8;
             if (g_pad_state.pressed & PAD_TRIANGLE)
-                moby_set_state(moby, 2, -1);
+                moby_set_state(moby, LIFT_SCENE_GUARD_FIGHT, -1);
         }
         break;
-    case 2:
-        if (flag_set_first_pending(moby)) {
+    case LIFT_SCENE_GUARD_FIGHT:
+        if (moby_enters_state(moby)) {
             Moby *liftNow = &g_moby_pool_start_l14[state->lift];
             hero_reset_position_and_direction_pal(liftNow->position, liftNow->rot, 0x6F, 1);
             SetHeroMode_pal(1, 0x3F, liftNow);
-            if (g_music_state.primary.track != state->music7_c)
-                script_queue_keyed_request(state->music7_c, state->music88);
+            if (g_music_state.primary.track != state->fight_music)
+                script_queue_keyed_request(state->fight_music, state->music_fade);
         }
         part_update_slot_triggered_record_pal(moby);
         if (guard_is_defeated(guard)) {
             g_lift_scene_flag = 1;
-            moby_mark_table_entry_flagged(state->text54);
+            mission_set_done(state->guard_mission);
             level_capture_checkpoint_state(moby->rot, moby->rot);
             state->next_state = 3;
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, LIFT_SCENE_FADES, -1);
         }
         break;
-    case 3:
-        if (flag_set_first_pending(moby)) {
+    case LIFT_SCENE_LIFT_MOVES:
+        if (moby_enters_state(moby)) {
             hero_reset_carried_objects(0);
             hero_reset_position_and_direction_pal(moby->position, moby->rot, 0, 1);
             moby_activate_group_entities(moby);
-            g_hero.health.hp = *(int *)g_player_stats.unk_000;
-            if (g_music_state.primary.track != state->music80)
-                script_queue_keyed_request(state->music80, state->music88);
+            g_hero.health.hp = g_player_stats.max_health;
+            if (g_music_state.primary.track != state->calm_music)
+                script_queue_keyed_request(state->calm_music, state->music_fade);
         }
         if (lift_is_moving(&g_moby_pool_start_l14[state->panel])) {
-            moby_mark_table_entry_flagged(state->text64);
+            mission_set_done(state->lift_mission);
             level_capture_checkpoint_state(guard->position, guard->rot);
             state->next_state = 4;
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, LIFT_SCENE_FADES, -1);
         }
         break;
-    case 4:
-        if (flag_set_first_pending(moby)) {
+    case LIFT_SCENE_WAY_OUT:
+        if (moby_enters_state(moby)) {
             Moby *beam;
             lift_request_start(panel);
             if (guard != 0 && guard->state != MOBY_FREE && guard->state != MOBY_DELETED)
@@ -148,35 +149,35 @@ void lift_scene_update_pal(Moby *moby) {
             beam->flags = (beam->flags | 0x41) & ~0x1000;
             hero_reset_position_and_direction_pal(guard->position, guard->rot, 0x6F, 1);
             SetHeroMode_pal(1, 0x3F, lift);
-            if (g_music_state.primary.track != state->music7_c)
-                script_queue_keyed_request(state->music7_c, state->music88);
+            if (g_music_state.primary.track != state->fight_music)
+                script_queue_keyed_request(state->fight_music, state->music_fade);
         }
         part_update_slot_triggered_record_pal(moby);
         if (IsPointInCuboid(g_hero.motion.pos, state->exit_trigger)) {
-            moby_mark_table_entry_flagged(state->text58);
+            mission_set_done(state->exit_mission);
             level_capture_checkpoint_state(&pos, panel->rot);
             state->next_state = 5;
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, LIFT_SCENE_FADES, -1);
         }
         break;
-    case 5:
-        if (flag_set_first_pending(moby)) {
+    case LIFT_SCENE_WAITS_FOR_SWITCH:
+        if (moby_enters_state(moby)) {
             Moby *beam;
             DeleteMoby(lift);
             beam = &g_moby_pool_start_l14[state->beam];
-            beam->flags = (beam->flags & ~0x41) | 0x1000;
+            beam->flags = (beam->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             beam->collision = beam->pclass->collision;
             qcopy(&pos, g_cuboids_l14[state->gate_camera].position);
             if (g_hero.vehicle_mode == HERO_AS_CLANK)
                 hero_reset_carried_objects(0);
             hero_reset_position_and_direction_pal(&pos, g_cuboids_l14[state->gate_camera].rotation, 0, 1);
             lift_set_moving_state(panel);
-            g_hero.health.hp = *(int *)g_player_stats.unk_000;
-            if (g_music_state.primary.track != state->music80)
-                script_queue_keyed_request(state->music80, state->music88);
+            g_hero.health.hp = g_player_stats.max_health;
+            if (g_music_state.primary.track != state->calm_music)
+                script_queue_keyed_request(state->calm_music, state->music_fade);
         }
         if (g_current_game_mode_alt != 2 && g_moby_pool_start_l14[state->switch_entity].state > 0x80) {
-            moby_mark_table_entry_flagged(state->text5_c);
+            mission_set_done(state->switch_mission);
             level_capture_checkpoint_state(g_cuboids_l14[state->door_camera].position,
                           g_cuboids_l14[state->door_camera].rotation);
             g_item_owned_flags[ITEM_HELI_PACK] = 1;
@@ -184,11 +185,11 @@ void lift_scene_update_pal(Moby *moby) {
             g_item_owned_flags[ITEM_THRUSTER_PACK] = 1;
             g_help_unlocked_flags[3] = 1;
             g_hero.pack_disabled = 0;
-            moby_set_state(moby, 7, -1);
+            moby_set_state(moby, LIFT_SCENE_IS_DONE, -1);
         }
         break;
-    case 6:
-        if (flag_set_first_pending(moby)) {
+    case LIFT_SCENE_FADES:
+        if (moby_enters_state(moby)) {
             state->fade_timer = PAL_FRAMES(state->fade_length) * 2;
             state->wait_timer = PAL_FRAMES(state->fade_length);
             hero_set_move_state_l00_pal(HERO_STATE_STAND_STILL, 1);
@@ -196,11 +197,11 @@ void lift_scene_update_pal(Moby *moby) {
         if (fast_dec_word_timer(&state->wait_timer))
             moby_set_state(moby, state->next_state, -1);
         break;
-    case 7:
-        if (flag_set_first_pending(moby))
+    case LIFT_SCENE_IS_DONE:
+        if (moby_enters_state(moby))
             state->frames = 0;
-        if (g_current_game_mode_alt != 2 && state->frames >= 6 && g_music_state.primary.track != state->music84)
-            script_queue_keyed_request(state->music84, state->music88);
+        if (g_current_game_mode_alt != 2 && state->frames >= 6 && g_music_state.primary.track != state->end_music)
+            script_queue_keyed_request(state->end_music, state->music_fade);
         state->frames++;
         break;
     default:

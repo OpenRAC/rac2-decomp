@@ -32,7 +32,7 @@ void level_update_glow_objects_pal(char *object)
     for (i = 0; i < g_scene_playback_state_l00.count; i++) {
         listObject = (void *)g_scene_playback_state_l00.objects[i];
         if (listObject != 0 && (listObject->oclass == MOBY_CLASS_PILOTS_HELMET ||
-                          listObject->oclass == 0xD54)) {
+                          listObject->oclass == MOBY_CLASS_PLAYER_SHIP)) {
             v = listObject->flags;
             listObject->flags = v | 0x800;
         }

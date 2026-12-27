@@ -23,8 +23,8 @@ function: [moby-dispatch-tables.md](moby-dispatch-tables.md) lists them for each
 
 - `Moby.state` is what the moby does now, `Moby.behavior` is what it wants. `moby_set_state` sets both; -1 leaves one of
   them as it is. Each class has its own numbers.
-- `Moby.pending_flags` tells that a state or a behaviour is new. `flag_set_first_pending` returns 1 the first time that
-  it is called after a new state, `flag_set_second_pending` after a new behaviour. That is where a state sets itself up.
+- `Moby.pending_flags` tells that a state or a behaviour is new. `moby_enters_state` returns 1 the first time that
+  it is called after a new state, `moby_enters_behavior` after a new behaviour. That is where a state sets itself up.
 - `Moby.state_time` counts the frames.
 - `MOBY_FREE` and `MOBY_DELETED` in `Moby.state` mean that there is no moby here. Code that keeps a pointer to another moby
   tests both, and mostly its class as well, because the slot may have been used again.

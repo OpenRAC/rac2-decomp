@@ -21,7 +21,7 @@ extern float g_hound_chase_range __attribute__((sda)), g_hound_move_speed __attr
 extern void barlow_enemy_update_common(char *);
 extern void SetDeathBits_us2(void *,int,int);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
-extern int math_is_value_within_step_us2(char *,float);
+extern int moby_anim_passes_us2(char *,float);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern int object_pull_toward_hero(char *);
 extern void barlow_enemy_update_movement(char *);
@@ -186,9 +186,9 @@ void gadgetron_hound_update_us2(Moby *object)
         break;
     case 5:
         if(object->seq!=8) break;
-        if(math_is_value_within_step_us2(object,8.0f)) PlayMobySound(3,0,object);
+        if(moby_anim_passes_us2(object,8.0f)) PlayMobySound(3,0,object);
         if(object->seq!=8) break;
-        if(math_is_value_within_step_us2(object,10.0f)) {
+        if(moby_anim_passes_us2(object,10.0f)) {
             coll_test_hit_at_bone(0.75f,vars->damage,1.0f,object,0,0x4000001,0,1,0);
             break;
         }

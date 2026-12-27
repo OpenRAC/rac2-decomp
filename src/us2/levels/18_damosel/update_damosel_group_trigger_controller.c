@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "enums/game_mode.h"
@@ -16,6 +17,7 @@
 #include "pvars/damosel_group_trigger.h"
 #include "structs/hero.h"
 #include "game/particles.h"
+#include "enums/skill_point.h"
 extern u16 *g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern s32 g_moby_group_count_l18[] __attribute__((sda));
@@ -28,11 +30,11 @@ extern s32 g_weapon_wheel_slot_seven_l18[] __attribute__((sda));
 extern s32 g_current_game_mode_l18[] __attribute__((sda));
 extern s32 g_scene_trigger_flag_l18[] __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern u8 g_game_flag_table[];
 extern RequestQueue g_request_queue_l18;
-extern u8 g_map_overlay_flag[] __attribute__((sda));
-extern u8 g_trigger_event_flags[] __attribute__((sda));
+extern u8 g_has_mapper[] __attribute__((sda));
+extern u8 g_skill_points_from_24[] __attribute__((sda));
 extern void value_set_entry_by_index_us2(int, int);
 extern void hero_detach_from_object_us2(int);
 static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
@@ -54,8 +56,8 @@ static __inline__ int StreamGroup(u8 *state, int i, int base)
     return *(int *)((u8 *)ids + off);
 }
 
-/* The group id and g_trigger_group_byte are read again where the logic needs them: GCSE
- * reduces the rereads to one load and a copy. g_hero_cached_word and g_trigger_group_byte are
+/* The group id and g_skill_point_safety_deposit are read again where the logic needs them: GCSE
+ * reduces the rereads to one load and a copy. g_hero_cached_word and g_skill_point_safety_deposit are
  * written as a base plus offset, which keeps those stores out of delay slots.
  */
 /* Runs the level's main sequence: it tracks four groups of enemies, steps through
@@ -103,7 +105,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             MOBY_AT(base, state->second_actor)->flags |= MOBY_HIDDEN;
             MOBY_AT(base, state->second_actor)->collision = 0;
         }
-        if ((g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80)) {
+        if (MISSION_IS_DONE_ON(g_current_map_index[0], state->done_mission) && !MISSION_IS_DONE_ON(g_current_map_index[0], state->group_flag)) {
             state_set_flag_one();
             hero_reset_position_and_direction(g_moby_pool_start_l18[0][state->placed_moby].position, g_moby_pool_start_l18[0][state->placed_moby].rot, 0, 1);
         }
@@ -127,14 +129,14 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                 g_weapon_wheel_slot_seven_l18[1] = 1;
                 if (g_current_game_mode_l18[0] == GAME_MODE_CUTSCENE) {
                     object->in_view = 0;
-                    object->flags |= 1;
+                    object->flags |= MOBY_HIDDEN;
                 }
             } else {
                 g_weapon_wheel_slot_seven_l18[1] = 0;
                 snd_start_mode_sound(0);
                 g_reset_sequence_stage = 0;
-                if (!g_map_overlay_flag[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
-                    help_unlock_entry(5);
+                if (!g_has_mapper[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
+                    give_item(5);
                     moby_handle_request_slot_state(5);
                     value_set_entry_by_index_us2(0x129F, -1);
                 }
@@ -197,7 +199,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
         }
     }
     gfx_add_draw_callback_third(DrawSegmentedBeams, object);
-    if ((g_moby_group_flags[state->start_mission + g_current_map_index[0] * 16] & 0x80) || ((g_moby_group_flags[state->mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80))) {
+    if (MISSION_IS_DONE_ON(g_current_map_index[0], state->start_mission) || (MISSION_IS_DONE_ON(g_current_map_index[0], state->mission) && !MISSION_IS_DONE_ON(g_current_map_index[0], state->done_mission))) {
         if (state->second_actor != -1 && state->third_actor != -1) {
             Moby *base = g_moby_pool_start_l18[0];
             if ((MOBY_AT(base, state->second_actor)->flags & MOBY_HIDDEN) && ((MOBY_AT(base, state->third_actor)->flags ^ MOBY_HIDDEN) & MOBY_HIDDEN)) {
@@ -213,7 +215,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             }
         }
     }
-    if ((g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80)) {
+    if (MISSION_IS_DONE_ON(g_current_map_index[0], state->done_mission) && !MISSION_IS_DONE_ON(g_current_map_index[0], state->group_flag)) {
         Moby *base = g_moby_pool_start_l18[0];
         if (state->second_actor != -1) {
             MOBY_AT(base, state->second_actor)->flags |= MOBY_NO_UPDATE;
@@ -223,10 +225,10 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             protopet_clear_link_minus_one(&g_moby_pool_start_l18[0][state->linked_moby]);
         }
     }
-    if (!(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80) && flag_is_third_pending_set(object)) {
+    if (!MISSION_IS_DONE_ON(g_current_map_index[0], state->group_flag) && moby_is_switched_on(object)) {
         object->command = 1;
-        object->pending_flags &= 0xFB;
-        moby_mark_table_entry_flagged(state->group_flag);
+        object->state_flags &= ~MOBY_SWITCHED_ON;
+        mission_set_done(state->group_flag);
         hero_detach_from_object_us2(0);
         if (state->first_actor != -1) {
             Moby *base = g_moby_pool_start_l18[0];
@@ -235,12 +237,12 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             MOBY_AT(base, state->first_actor)->collision = MOBY_AT(base, state->first_actor)->pclass->collision;
         }
         if (state->moby_to_switch_on != -1) {
-            if (state->first_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l18[0][state->first_flagged], 1);
-            if (state->second_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l18[0][state->first_flagged], 1);
+            if (state->first_flagged != -1) moby_switch(&g_moby_pool_start_l18[0][state->first_flagged], 1);
+            if (state->second_flagged != -1) moby_switch(&g_moby_pool_start_l18[0][state->first_flagged], 1);
             g_moby_pool_start_l18[0][state->moby_to_switch_on].command = 1;
         }
     }
-    if (object->command && (g_moby_group_flags[state->start_mission + g_current_map_index[0] * 16] & 0x80)) {
+    if (object->command && MISSION_IS_DONE_ON(g_current_map_index[0], state->start_mission)) {
         object->command = 0;
         if (state->second_actor != -1) {
             Moby *base = g_moby_pool_start_l18[0];
@@ -254,13 +256,13 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
             MOBY_AT(base, state->first_actor)->flags |= MOBY_HIDDEN;
             MOBY_AT(base, state->first_actor)->collision = 0;
         }
-        if (state->first_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l18[0][state->first_flagged], 1);
-        if (state->second_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l18[0][state->first_flagged], 1);
+        if (state->first_flagged != -1) moby_switch(&g_moby_pool_start_l18[0][state->first_flagged], 1);
+        if (state->second_flagged != -1) moby_switch(&g_moby_pool_start_l18[0][state->first_flagged], 1);
         protopet_clear_link_zero(&g_moby_pool_start_l18[0][state->protopet]);
         protopet_clear_link_zero(&g_moby_pool_start_l18[0][state->linked_moby]);
     }
     {
-        if (!g_trigger_event_flags[3]) {
+        if (!g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24]) {
             int ready;
             u16 *entry;
             Moby *entity;
@@ -272,7 +274,7 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                 if (!entity) break;
                 if (entity->state != MOBY_FREE) {
                     if (entity->state != MOBY_DELETED) {
-                        if (!(entity->flags & 1)) continue;
+                        if (!(entity->flags & MOBY_HIDDEN)) continue;
                     }
                 }
                 ready = 0;
@@ -301,13 +303,13 @@ void UpdateDamoselGroupTriggerController_us2(Moby *object)
                     }
                 }
                 if (allReady) {
-                    if (!g_trigger_event_flags[3]) {
-                        g_trigger_event_flags[3] = 1;
+                    if (!g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24]) {
+                        g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24] = 1;
                         snd_play_from_global_bank(1, 0, 0);
                         value_set_entry_by_index_us2(0x1233, -1);
                         g_scene_trigger_flag_l18[0] = 1;
                     }
-                    moby_mark_table_entry_flagged(state->flag_to_mark);
+                    mission_set_done(state->flag_to_mark);
                 }
             }
         }

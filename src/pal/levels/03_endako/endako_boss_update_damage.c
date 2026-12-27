@@ -61,7 +61,7 @@ extern void moby_fade_out_update_pal(void);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 extern void endako_boss_play_voice_lines_pal(void *);
 extern Moby *g_moby_pool_start_l03[] __attribute__((sda));
-extern u8 g_moby_group_flags[] NOT_SDA;
+extern u8 g_saved_mission_flags[] NOT_SDA;
 extern int g_current_map_index[] __attribute__((sda));
 extern LevelPath *g_paths_l03[] NOT_SDA;
 extern float g_endako_boss_damage_scale __attribute__((sda));
@@ -81,8 +81,8 @@ void endako_boss_update_damage_pal(Moby *entity) {
         state->timer48 = FloatToInt(30);
         state->timer4A = FloatToInt(32);
         state->hit_mode = 1;
-        moby_set_flag_bit(&g_moby_pool_start_l03[0][state->start_record], 1);
-        if (g_moby_group_flags[(entity->mission & 0x7F) + (g_current_map_index[0] << 4)] & 0x80) {
+        moby_switch(&g_moby_pool_start_l03[0][state->start_record], 1);
+        if (g_saved_mission_flags[(entity->mission & 0x7F) + (g_current_map_index[0] << 4)] & 0x80) {
             DeleteMoby(entity);
             return;
         }
@@ -122,7 +122,7 @@ void endako_boss_update_damage_pal(Moby *entity) {
                 }
             }
         }
-        moby_set_flag_bit(&g_moby_pool_start_l03[0][state->spawn_record], 1);
+        moby_switch(&g_moby_pool_start_l03[0][state->spawn_record], 1);
         endako_boss_process_group(entity);
     }
     entity->scale = entity->pclass->scale * g_endako_boss_damage_scale;

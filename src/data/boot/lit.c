@@ -99,19 +99,19 @@ s32 g_moby_marker_max_alpha DATA_SECTION(D_001A8630) = {
 #include "data_inc/D_001A8630.inc"
 };
 
-char g_bolt_scale_table_a[8] DATA_SECTION(D_001A8678) = {
+char g_bolt_percent_by_kills[8] DATA_SECTION(D_001A8678) = {
 #include "data_inc/D_001A8678.inc"
 };
 
-char g_bolt_scale_table_b[8] DATA_SECTION(D_001A8680) = {
+char g_bolt_percent_by_kills_2[8] DATA_SECTION(D_001A8680) = {
 #include "data_inc/D_001A8680.inc"
 };
 
-char g_reward_scale_table_a[8] DATA_SECTION(D_001A8688) = {
+char g_experience_percent_by_kills[8] DATA_SECTION(D_001A8688) = {
 #include "data_inc/D_001A8688.inc"
 };
 
-char g_reward_scale_table_b[8] DATA_SECTION(D_001A8690) = {
+char g_experience_percent_by_kills_2[8] DATA_SECTION(D_001A8690) = {
 #include "data_inc/D_001A8690.inc"
 };
 
@@ -133,9 +133,9 @@ s16 g_map_two_base_reward DATA_SECTION(D_001A86E8) = {
 
 f32 g_font_vu_offset DATA_SECTION(D_001A86F0) = 0;
 
-s32 D_001A86F4 DATA_SECTION(D_001A86F4) = 0;
+s32 g_underwater DATA_SECTION(D_001A86F4) = 0;
 
-s32 D_001A8758 DATA_SECTION(D_001A8758) = {
+s32 g_underwater_tint DATA_SECTION(D_001A8758) = {
 #include "data_inc/D_001A8758.inc"
 };
 
@@ -173,7 +173,7 @@ QuadPoint g_preview_quad_c DATA_SECTION(D_001A8840) = {
 
 QuadPoint g_preview_quad_d DATA_SECTION(D_001A8850) = {0};
 
-f32 D_001A8900 DATA_SECTION(D_001A8900) = {
+f32 g_follow_cam_lerp_factor DATA_SECTION(D_001A8900) = {
 #include "data_inc/D_001A8900.inc"
 };
 
@@ -257,7 +257,7 @@ s32 g_sound_fade_mode DATA_SECTION(D_001A8B80) = 0;
 
 s32 g_level_is_over DATA_SECTION(D_001A8B84) = 0;
 
-s32 D_001A8B88[2] DATA_SECTION(D_001A8B88) = {0};
+s32 g_game_mode_blocked[2] DATA_SECTION(D_001A8B88) = {0};
 
 s32 g_current_game_mode DATA_SECTION(D_001A8BB0) = 0;
 
@@ -267,7 +267,7 @@ s32 g_requested_game_mode DATA_SECTION(D_001A8BB8) = {
 #include "data_inc/D_001A8BB8.inc"
 };
 
-s32 D_001A8BBC DATA_SECTION(D_001A8BBC) = {
+s32 g_global_sound_count DATA_SECTION(D_001A8BBC) = {
 #include "data_inc/D_001A8BBC.inc"
 };
 
@@ -275,7 +275,7 @@ s32 g_packet_buffer_offset DATA_SECTION(D_001A8BC0) = {
 #include "data_inc/D_001A8BC0.inc"
 };
 
-char D_001A8BD0[16] DATA_SECTION(D_001A8BD0) = {0};
+char g_zero_vector[16] DATA_SECTION(D_001A8BD0) = {0};
 
 s16 g_robot_part_ids_a[4] DATA_SECTION(D_001A8C20) = {
 #include "data_inc/D_001A8C20.inc"
@@ -309,7 +309,7 @@ s16 g_robot_part_ids_h[4] DATA_SECTION(D_001A8C58) = {
 #include "data_inc/D_001A8C58.inc"
 };
 
-s32 D_001A8C60 DATA_SECTION(D_001A8C60) = 0;
+s32 g_notice_style DATA_SECTION(D_001A8C60) = 0;
 
 s32 g_notice_owner DATA_SECTION(D_001A8C64) = 0;
 
@@ -333,19 +333,19 @@ s32 g_menu_panel_flag DATA_SECTION(D_001A8C8C) = 0;
 
 s32 g_spherical_world DATA_SECTION(D_001A8CA0) = 0;
 
-s32 D_001A8CA4 DATA_SECTION(D_001A8CA4) = 0;
+s32 g_hollow_world DATA_SECTION(D_001A8CA4) = 0;
 
 char g_origin_vector[16] DATA_SECTION(D_001A8CB0) = {
 #include "data_inc/D_001A8CB0.inc"
 };
 
-s32 D_001A8CC0 DATA_SECTION(D_001A8CC0) = 0;
+s32 g_arena_active DATA_SECTION(D_001A8CC0) = 0;
 
 s32 g_aim_target_count DATA_SECTION(D_001A8CD4) = 0;
 
-s32 D_001A8CEC DATA_SECTION(D_001A8CEC) = 0;
+s32 g_scene_trigger_flag DATA_SECTION(D_001A8CEC) = 0;
 
-s32 D_001A8CFC DATA_SECTION(D_001A8CFC) = 0;
+s32 g_ui DATA_SECTION(D_001A8CFC) = 0;
 
 s32 g_misc_return_word DATA_SECTION(D_001A8D18) = {
 #include "data_inc/D_001A8D18.inc"
@@ -453,11 +453,11 @@ f32 g_ambient_color[4] DATA_SECTION(D_001A9190) = {
 
 s32 g_heightmap_cache_key DATA_SECTION(D_001A91C0) = 0;
 
-u64 D_001A91D0 DATA_SECTION(D_001A91D0) = {
+u64 g_gs_register_packet_data DATA_SECTION(D_001A91D0) = {
 #include "data_inc/D_001A91D0.inc"
 };
 
-s32 D_001A91E0 DATA_SECTION(D_001A91E0) = 0;
+s32 g_class_reloc_texture_map DATA_SECTION(D_001A91E0) = 0;
 
 char g_str_hud_alloc_file[16] DATA_SECTION(D_001A91F0) = {
 #include "data_inc/D_001A91F0.inc"
@@ -663,27 +663,27 @@ char g_str_memcard_problem_message[40] DATA_SECTION(D_001A9A28) = {
 #include "data_inc/D_001A9A28.inc"
 };
 
-s32 D_001A9A50 DATA_SECTION(D_001A9A50) = 0;
+s32 g_ship_weapon_menu_depth DATA_SECTION(D_001A9A50) = 0;
 
-s32 D_001A9A54 DATA_SECTION(D_001A9A54) = 0;
+s32 g_ship_weapon_menu_enabled DATA_SECTION(D_001A9A54) = 0;
 
-s32 D_001A9A58 DATA_SECTION(D_001A9A58) = {
+s32 g_ship_weapon_menu_result DATA_SECTION(D_001A9A58) = {
 #include "data_inc/D_001A9A58.inc"
 };
 
-char D_001A9A60 DATA_SECTION(D_001A9A60) = {
+char g_ship_weapon_menu_list DATA_SECTION(D_001A9A60) = {
 #include "data_inc/D_001A9A60.inc"
 };
 
-char D_001A9AB8 DATA_SECTION(D_001A9AB8) = {
+char g_ship_weapon_menu_circle DATA_SECTION(D_001A9AB8) = {
 #include "data_inc/D_001A9AB8.inc"
 };
 
-s32 D_001A9AC8[4] DATA_SECTION(D_001A9AC8) = {
+s32 g_ship_weapon_menu_slots[4] DATA_SECTION(D_001A9AC8) = {
 #include "data_inc/D_001A9AC8.inc"
 };
 
-s32 D_001A9AD8 DATA_SECTION(D_001A9AD8) = 0;
+s32 g_ship_weapon_menu_held DATA_SECTION(D_001A9AD8) = 0;
 
 f32 g_map_fallback_x DATA_SECTION(D_001A9B20) = {
 #include "data_inc/D_001A9B20.inc"
@@ -695,7 +695,7 @@ f32 g_map_fallback_y DATA_SECTION(D_001A9B24) = {
 
 s32 g_map_selector_enabled DATA_SECTION(D_001A9DB0) = 0;
 
-s32 D_001A9E70 DATA_SECTION(D_001A9E70) = {
+s32 g_arena_challenge_index DATA_SECTION(D_001A9E70) = {
 #include "data_inc/D_001A9E70.inc"
 };
 
@@ -737,7 +737,7 @@ f32 g_ground_impact_height_offset DATA_SECTION(D_001A9FCC) = {
 #include "data_inc/D_001A9FCC.inc"
 };
 
-f32 D_001A9FD0[4][4] DATA_SECTION(D_001A9FD0) = {
+f32 g_billboard_corners[4][4] DATA_SECTION(D_001A9FD0) = {
 #include "data_inc/D_001A9FD0.inc"
 };
 
@@ -771,13 +771,13 @@ ControllerParamVector g_controller_param_vec_f DATA_SECTION(D_001AA0B0) = {
 
 s32 g_requested_setting_b DATA_SECTION(D_001AA0F4) = 0;
 
-s32 D_001AA0F8 DATA_SECTION(D_001AA0F8) = 0;
+s32 g_requested_mode_arg_a DATA_SECTION(D_001AA0F8) = 0;
 
-s32 D_001AA0FC DATA_SECTION(D_001AA0FC) = 0;
+s32 g_requested_mode_arg_b DATA_SECTION(D_001AA0FC) = 0;
 
-s32 D_001AA100 DATA_SECTION(D_001AA100) = 0;
+s32 g_game_mode_stack_depth DATA_SECTION(D_001AA100) = 0;
 
-s32 D_001AA104 DATA_SECTION(D_001AA104) = 0;
+s32 g_requested_mode_done_flag DATA_SECTION(D_001AA104) = 0;
 
 f32 g_controller_velocity_limit DATA_SECTION(D_001AA108) = {
 #include "data_inc/D_001AA108.inc"
@@ -945,11 +945,11 @@ u8 g_pause_camera_copy_vec[16] DATA_SECTION(D_001AA4A0) = {
 #include "data_inc/D_001AA4A0.inc"
 };
 
-u8 D_001AA4B0[16] DATA_SECTION(D_001AA4B0) = {
+u8 g_save_at_end_action[16] DATA_SECTION(D_001AA4B0) = {
 #include "data_inc/D_001AA4B0.inc"
 };
 
-s32 *D_001AA4F0 DATA_SECTION(D_001AA4F0) = {
+s32 *g_map_id_list DATA_SECTION(D_001AA4F0) = {
 #include "data_inc/D_001AA4F0.inc"
 };
 
@@ -1029,23 +1029,23 @@ s32 g_pause_sprite_values[1] DATA_SECTION(D_001AB7A8) = {
 #include "data_inc/D_001AB7A8.inc"
 };
 
-s32 D_001AB7D0[1] DATA_SECTION(D_001AB7D0) = {
+s32 g_start_menu_texts[1] DATA_SECTION(D_001AB7D0) = {
 #include "data_inc/D_001AB7D0.inc"
 };
 
-s32 D_001AB7F0[1] DATA_SECTION(D_001AB7F0) = {
+s32 g_race_menu_texts[1] DATA_SECTION(D_001AB7F0) = {
 #include "data_inc/D_001AB7F0.inc"
 };
 
-s32 D_001AB808[1] DATA_SECTION(D_001AB808) = {
+s32 g_challenge_menu_texts[1] DATA_SECTION(D_001AB808) = {
 #include "data_inc/D_001AB808.inc"
 };
 
-s32 D_001AB820[1] DATA_SECTION(D_001AB820) = {
+s32 g_challenge_short_menu_texts[1] DATA_SECTION(D_001AB820) = {
 #include "data_inc/D_001AB820.inc"
 };
 
-s32 D_001AB830[1] DATA_SECTION(D_001AB830) = {
+s32 g_short_menu_texts[1] DATA_SECTION(D_001AB830) = {
 #include "data_inc/D_001AB830.inc"
 };
 
@@ -1125,7 +1125,7 @@ s32 g_label_centered_flag DATA_SECTION(D_001AB9A8) = {
 
 s32 g_label_outline_flag DATA_SECTION(D_001AB9AC) = 0;
 
-s32 D_001AB9B0 DATA_SECTION(D_001AB9B0) = {
+s32 g_monsterpedia_cursor DATA_SECTION(D_001AB9B0) = {
 #include "data_inc/D_001AB9B0.inc"
 };
 
@@ -2209,23 +2209,23 @@ char g_str_menu_option_format[8] DATA_SECTION(D_001ADDD8) = {
 #include "data_inc/D_001ADDD8.inc"
 };
 
-s32 D_001ADDE0[2] DATA_SECTION(D_001ADDE0) = {
+s32 g_widescreen_screen_prompt_ids[2] DATA_SECTION(D_001ADDE0) = {
 #include "data_inc/D_001ADDE0.inc"
 };
 
-s32 D_001ADE00 DATA_SECTION(D_001ADE00) = {
+s32 g_camera_screen_label_x_first DATA_SECTION(D_001ADE00) = {
 #include "data_inc/D_001ADE00.inc"
 };
 
-s32 D_001ADE08 DATA_SECTION(D_001ADE08) = {
+s32 g_camera_screen_label_x_second DATA_SECTION(D_001ADE08) = {
 #include "data_inc/D_001ADE08.inc"
 };
 
-s32 D_001ADE10 DATA_SECTION(D_001ADE10) = {
+s32 g_camera_screen_label_x_third DATA_SECTION(D_001ADE10) = {
 #include "data_inc/D_001ADE10.inc"
 };
 
-s32 D_001ADE18 DATA_SECTION(D_001ADE18) = {
+s32 g_camera_screen_label_x_fourth DATA_SECTION(D_001ADE18) = {
 #include "data_inc/D_001ADE18.inc"
 };
 
@@ -2237,19 +2237,19 @@ OptionTriple g_mode_option_text DATA_SECTION(D_001ADE28) = {
 #include "data_inc/D_001ADE28.inc"
 };
 
-s32 D_001ADE48[2] DATA_SECTION(D_001ADE48) = {
+s32 g_sound_screen_prompt_ids[2] DATA_SECTION(D_001ADE48) = {
 #include "data_inc/D_001ADE48.inc"
 };
 
-s32 D_001ADE78[2] DATA_SECTION(D_001ADE78) = {
+s32 g_subtitles_screen_prompt_ids[2] DATA_SECTION(D_001ADE78) = {
 #include "data_inc/D_001ADE78.inc"
 };
 
-s32 D_001ADE88[2] DATA_SECTION(D_001ADE88) = {
+s32 g_controls_screen_prompt_ids[2] DATA_SECTION(D_001ADE88) = {
 #include "data_inc/D_001ADE88.inc"
 };
 
-s32 D_001ADE98[2] DATA_SECTION(D_001ADE98) = {
+s32 g_vibration_screen_prompt_ids[2] DATA_SECTION(D_001ADE98) = {
 #include "data_inc/D_001ADE98.inc"
 };
 
@@ -2461,33 +2461,33 @@ char g_menu_small_icon_desc[8] DATA_SECTION(D_001AE0C0) = {
 #include "data_inc/D_001AE0C0.inc"
 };
 
-s32 D_001AE0C8 DATA_SECTION(D_001AE0C8) = {
+s32 g_tab_screen_tab_values DATA_SECTION(D_001AE0C8) = {
 #include "data_inc/D_001AE0C8.inc"
 };
 
-f32 D_001AE0D8 DATA_SECTION(D_001AE0D8) = {
+f32 g_tab_screen_cursor_offset_x DATA_SECTION(D_001AE0D8) = {
 #include "data_inc/D_001AE0D8.inc"
 };
 
-f32 D_001AE0DC DATA_SECTION(D_001AE0DC) = {
+f32 g_tab_screen_cursor_base_y DATA_SECTION(D_001AE0DC) = {
 #include "data_inc/D_001AE0DC.inc"
 };
 
-f32 D_001AE0E0 DATA_SECTION(D_001AE0E0) = {
+f32 g_tab_screen_cursor_step_y DATA_SECTION(D_001AE0E0) = {
 #include "data_inc/D_001AE0E0.inc"
 };
 
-f32 D_001AE0E8 DATA_SECTION(D_001AE0E8) = {
+f32 g_tab_screen_list_offset_x DATA_SECTION(D_001AE0E8) = {
 #include "data_inc/D_001AE0E8.inc"
 };
 
-f32 D_001AE0EC DATA_SECTION(D_001AE0EC) = {
+f32 g_tab_screen_list_offset_y DATA_SECTION(D_001AE0EC) = {
 #include "data_inc/D_001AE0EC.inc"
 };
 
-f32 D_001AE0F0 DATA_SECTION(D_001AE0F0) = 0;
+f32 g_tab_screen_list_setting_first DATA_SECTION(D_001AE0F0) = 0;
 
-f32 D_001AE0F4 DATA_SECTION(D_001AE0F4) = {
+f32 g_tab_screen_list_setting_second DATA_SECTION(D_001AE0F4) = {
 #include "data_inc/D_001AE0F4.inc"
 };
 

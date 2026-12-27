@@ -132,7 +132,7 @@ void game_mode_apply_request_pal(void)
                     goto E2;
             case 6:
                     if (g_requested_mode_arg_a == 5) {
-                        data_set_small_value_and_refresh(g_requested_mode_arg_b, 1);
+                        level_leave_for(g_requested_mode_arg_b, 1);
                     } else if (g_requested_mode_arg_a == 6) {
                         scene_init_playback_state();
                     } else {

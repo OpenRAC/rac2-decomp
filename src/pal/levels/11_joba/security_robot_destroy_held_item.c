@@ -85,17 +85,17 @@ void security_robot_init_pal(Moby *object, int mode, int active) {
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
     if (state->active != 0) {
-        moby_set_state(object, 4, 2);
-        object->flags |= 0x100;
+        moby_set_state(object, 4, SECURITY_ROBOT_WANDERS);
+        object->flags |= MOBY_OWN_MATRIX;
         anim_start_blended_pal(object, 0, 0, 0);
         func_PAL_002A0F68(object);
         moby_spawn_linked(object, 0, 2.0f, 2.0f);
     } else {
         if (object->next_seq != 0)
             anim_start_blended_pal(object, 0, 0, PAL_FRAMES(10));
-        moby_set_state(object, 3, 1);
+        moby_set_state(object, SECURITY_ROBOT_STANDS, 1);
         object->in_view = 1;
-        object->flags &= 0xFEFE;
+        object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     security_robot_spawn_held_item(object);
     state->mode = mode;

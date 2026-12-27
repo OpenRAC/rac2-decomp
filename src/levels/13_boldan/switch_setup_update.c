@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -26,7 +27,7 @@
 
 extern s32 g_current_map_index;
 extern s32 g_moby_pool_start;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern void DeleteMoby();
 
 /* If this object's switch is set for the current level, it runs two setup steps for the object. */
@@ -34,7 +35,7 @@ void switch_setup_update(Moby *moby) {
     s32 *vars;
 
     vars = moby->pvars;
-    if (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) {
+    if (MISSION_IS_DONE(moby->mission)) {
         DeleteMoby(g_moby_pool_start + (*vars << 8), vars);
         DeleteMoby(moby);
     }

@@ -48,6 +48,6 @@ void teleporter_start_arrival(Moby *moby) {
     if (g_cheat_mirrored_hero) moby->flags |= MOBY_MIRRORED;
     g_hero.hide_item = 1;
     g_cutscene_active_flag_l01 = 1;
-    moby->state = 2;
+    moby->state = PLATINUM_BOLT_IS_SHOWN;
     vars->glint_delay = 60;
 }

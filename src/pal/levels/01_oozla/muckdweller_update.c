@@ -81,7 +81,7 @@ void muckdweller_update_pal(Moby *obj)
                     obj->anim_speed = 51.0f / height;
                 obj->collision = obj->pclass->collision;
                 obj->in_view = 1;
-                obj->flags &= 0xfffe;
+                obj->flags &= ~MOBY_HIDDEN;
                 moby_set_state(obj, 0, MUCKDWELLER_JUMPS_OUT);
             } else {
                 if (state->path_c != -1)

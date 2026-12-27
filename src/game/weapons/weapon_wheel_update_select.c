@@ -16,7 +16,7 @@
 
 extern int g_notice_owner;
 extern unsigned char g_language_settings[] __attribute__((sda));
-#define g_weapon_wheel_enabled g_language_settings[3]
+#define D_001A7BB3 g_language_settings[3]
 extern UiState *g_ui;
 extern int g_wheel_fade_count __attribute__((sda));
 extern int g_radial_menu_page_index __attribute__((sda));
@@ -51,9 +51,9 @@ void weapon_wheel_update_select(HudElement *element)
 
     if (g_notice_owner) return;
     active = 0;
-    if (!g_weapon_wheel_enabled || menu_is_state_seven() || !g_weapon_wheel_enabled) {
+    if (!g_quick_select_pauses || menu_is_state_seven() || !g_quick_select_pauses) {
         active = 1;
-        if (!g_weapon_wheel_enabled) {
+        if (!g_quick_select_pauses) {
             hud_request_open();
             if (!hud_is_open_done()) active = 0;
         }
@@ -65,7 +65,7 @@ void weapon_wheel_update_select(HudElement *element)
     }
     element->timer = 180;
     element->slide = HUD_SLIDE_SHOWN;
-    if (FastDecTimer(&g_hero.item_selector_timer) && !g_weapon_wheel_enabled) g_pad_state.mode = 2;
+    if (FastDecTimer(&g_hero.item_selector_timer) && !g_quick_select_pauses) g_pad_state.mode = 2;
     stick_x = g_pad_state.analog_unmasked[2];
     stick_y = g_pad_state.analog_unmasked[3];
     stick_magnitude = square_root(stick_x * stick_x + stick_y * stick_y);
@@ -159,7 +159,7 @@ void weapon_wheel_update_select(HudElement *element)
                 info = InfoOf(weapon_id);
                 if (info->round_price && info->max_ammo < g_item_ammo_counts[weapon_id]) g_item_ammo_counts[weapon_id] = info->max_ammo;
             }
-            if (g_weapon_wheel_enabled) menu_advance_state_in_mode_seven();
+            if (g_quick_select_pauses) menu_advance_state_in_mode_seven();
             else {
                 hud_clear_flag_b();
                 hud_clear_flag_a();

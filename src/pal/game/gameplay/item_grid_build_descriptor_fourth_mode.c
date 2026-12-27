@@ -90,7 +90,7 @@ void item_grid_build_descriptor_second_mode_pal(UiWeaponScreen *menu)
 
 extern void gadget_screen_move_grid_pal(char *, int);
 extern void gadget_screen_move_pair_pal(char *, int);
-extern int math_ping_pong_blend_values_pal(int,int,int,int,int);
+extern int color_ping_pong_pal(int,int,int,int,int);
 extern int g_selected_item_material __attribute__((sda));
 
 extern Vec2f g_selection_menu_title_offset __attribute__((section(".data")));
@@ -131,9 +131,9 @@ int gadget_screen_update_pal(UiGadgetScreen *menu,int buttons,int *outMode)
  case 3:*outMode=mode;gadget_screen_move_pair_pal(menu,buttons);break;
  case 1:*outMode=mode;gadget_screen_move_column(menu,buttons);break;
  }
- if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) math_ping_pong_blend_values_pal(0,0,1,0,1);
+ if(g_pad_state.pressed_unmasked&PAD_DIRECTIONS) color_ping_pong_pal(0,0,1,0,1);
  color=widget_get_colors(&menu->cursor);
- *color=math_ping_pong_blend_values_pal(0x60442d00,0x70fffeed,20,0,0);
+ *color=color_ping_pong_pal(0x60442d00,0x70fffeed,20,0,0);
  widget_set_position((char *)menu+0x0,g_selection_menu_first_widget_x+menu->position[0],g_selection_menu_first_widget_y[0]+menu->position[1],0.0f,0.0f);
  widget_set_position(&menu->inner,g_selection_menu_second_widget_x+menu->position[0],g_selection_menu_second_widget_y[0]+menu->position[1],0.0f,0.0f);
  widget_set_position(&menu->frame,g_selection_menu_third_widget_x+menu->position[0],g_selection_menu_third_widget_y[0]+menu->position[1],0.0f,0.0f);
@@ -149,7 +149,7 @@ int gadget_screen_update_pal(UiGadgetScreen *menu,int buttons,int *outMode)
 }
 
 typedef struct { unsigned int lo; unsigned int hi; } Word2_462A8;
-extern char g_menu_item_table_second[];
+extern char g_gadgets_page_items[];
 extern Word2_462A8 g_info_word_pair_page __attribute__((nosda));
 extern int g_item_grid_page_desc_a __attribute__((sda));
 extern int g_item_grid_page_desc_b __attribute__((sda));
@@ -176,7 +176,7 @@ void gadget_screen_draw_page_pal(UiGadgetScreen *menu)
     desc_data.f[9] = (int)&g_item_grid_page_desc_g;
     desc_data.f[1] = g_item_grid_page_desc_a;
     desc_data.f[2] = g_item_grid_page_desc_b;
-    desc_data.f[0] = (int)g_menu_item_table_second;
+    desc_data.f[0] = (int)g_gadgets_page_items;
     desc_data.f[17] = (int)&menu->name_label;
     desc_data.f[10] = (int)&menu->panel;
     desc_data.f[12] = (int)&menu->cursor;

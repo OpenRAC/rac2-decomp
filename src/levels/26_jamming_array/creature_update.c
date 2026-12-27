@@ -86,12 +86,12 @@ void creature_update(Moby *object) {
     }
     switch (object->state) {
     case FLYING_CREATURE_HOVERS:
-        if (flag_set_first_pending(object) && object->next_seq != 2)
+        if (moby_enters_state(object) && object->next_seq != 2)
             anim_start_blended(object, 2, 0, 20);
         break;
     case FLYING_CREATURE_HOVERS_ALERT:
         workspace.choices = g_creature_action_choices;
-        if (flag_set_first_pending(object) && object->next_seq != workspace.choices.action[math_random_int_below(4)])
+        if (moby_enters_state(object) && object->next_seq != workspace.choices.action[math_random_int_below(4)])
             anim_start_blended(object, workspace.choices.action[math_random_int_below(4)], 0, 20);
         moby_check_target_point_from_offset(object, g_hero.motion.pos);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
@@ -101,12 +101,12 @@ void creature_update(Moby *object) {
         }
         break;
     case FLYING_CREATURE_WAKES:
-        if (flag_set_first_pending(object) && object->next_seq != 4)
+        if (moby_enters_state(object) && object->next_seq != 4)
             anim_start_blended(object, 4, 0, 10);
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, FLYING_CREATURE_CHASES, -1);
         break;
     case FLYING_CREATURE_CHASES:
-        if (flag_set_first_pending(object) && object->next_seq != 8)
+        if (moby_enters_state(object) && object->next_seq != 8)
             anim_start_blended(object, 8, 0, 20);
         moby_aim_at_target_offset(object, private->aim.position);
         if ((private->move.target_distance < g_creature_float_threshold) &&
@@ -114,7 +114,7 @@ void creature_update(Moby *object) {
             moby_set_state(object, FLYING_CREATURE_HITS, -1);
         break;
     case FLYING_CREATURE_HITS:
-        if (flag_set_first_pending(object) && object->next_seq != 9)
+        if (moby_enters_state(object) && object->next_seq != 9)
             anim_start_blended(object, 9, 8, 20);
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, FLYING_CREATURE_CHASES, -1);
         time = moby_get_anim_value(object);

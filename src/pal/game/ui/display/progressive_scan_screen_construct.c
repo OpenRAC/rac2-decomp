@@ -11,7 +11,7 @@ extern unsigned char g_option_flag_c __attribute__((sda));
 extern void prompt_bar_set_texts_pal(void *, char *, char *, char *);
 extern void prompt_bar_update_pal(void *);
 extern void prompt_bar_set_position(void *, float, float);
-extern unsigned char g_option_toggle_b __attribute__((sda));
+extern unsigned char g_vibration_option __attribute__((sda));
 extern void prompt_bar_draw_pal(void *);
 extern void gfx_reapply_display_layout(void);
 extern short g_screen_adjust_offsets[];
@@ -278,7 +278,7 @@ int vibration_screen_update_pal(UiToggleScreen *object, int flags)
     if ((flags & 0x40) && object->selected == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (flags >> 6) & 1;
@@ -309,7 +309,7 @@ int single_toggle_d_update_pal(UiToggleScreen *object, int flags)
     if ((flags & 0x40) && object->selected == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (flags >> 6) & 1;
@@ -340,7 +340,7 @@ int single_toggle_e_update_pal(UiToggleScreen *object, int flags)
     if ((flags & 0x40) && object->selected == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (flags >> 6) & 1;

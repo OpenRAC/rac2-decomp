@@ -27,35 +27,35 @@ extern float g_follow_speed_alt __attribute__((sda));
 extern float g_follow_ground_height __attribute__((sda));
 /* Updates the moby of class 280: waits for the player to use it, follows the player while
  * active, and bounces to rest when released (PAL). */
-void follow_player_update_pal(u8 *object)
+void follow_player_update_pal(Moby *object)
 {
     struct { float position[4],direction[4],forward[4]; } vectors;
 #define position vectors.position
 #define direction vectors.direction
 #define forward vectors.forward
-    SpinningObjectVars *state=((Moby *)object)->pvars;
+    SpinningObjectVars *state=object->pvars;
     Moby *target;
     float value,velocity,zero,ground;
     u8 mode;
-    switch (object[0x20]) {
+    switch (((u8 *)object)[0x20]) {
     case 0:
         if (!g_spherical_world_l16) return;
-        ((Moby *)object)->scale=((Moby *)object)->pclass->scale;
+        object->scale=object->pclass->scale;
         gravity_get_up_direction((char *)object+0x10,position,0);
-        ((Moby *)object)->flags|=0x100;
-        vec_negate_and_forward(object+0xC0,position,0);
-        vec_negate_and_forward(object+0xC0,position,0);
-        qcopy(state->last_position,object+0x10);
-        mat_get_euler_angles((float *)(object+0xC0),(float *)state->rotation);
+        object->flags|=0x100;
+        vec_negate_and_forward(((u8 *)object)+0xC0,position,0);
+        vec_negate_and_forward(((u8 *)object)+0xC0,position,0);
+        qcopy(state->last_position,((u8 *)object)+0x10);
+        mat_get_euler_angles((float *)(((u8 *)object)+0xC0),(float *)state->rotation);
         target=&g_moby_pool_start_l16[state->linked_moby];
         state->line_kind=0;
         if (!target || target->state==254 || target->state==253) { state->roll=1.0f; moby_set_state(object,4,-1); }
         else { state->roll=0.0f; goto mode1; }
         return;
     case 1:
-        vec_scale_to_length(position,object+0xE0,g_follow_speed);
-        FastVecAdd(object+0x10,position,state->last_position);
-        if (fast_dec_word_timer((int *)&state->hop_delay) && fast_vec_dist(object+0x10,g_hero.motion.pos)<1.75f) {
+        vec_scale_to_length(position,((u8 *)object)+0xE0,g_follow_speed);
+        FastVecAdd(((u8 *)object)+0x10,position,state->last_position);
+        if (fast_dec_word_timer((int *)&state->hop_delay) && fast_vec_dist(((u8 *)object)+0x10,g_hero.motion.pos)<1.75f) {
             if (!g_hero.items[0].thrown && !g_hero.vehicle_mode) {
                 if (g_subtitle_history[30].count<65535 && *(int *)(g_subtitle_state_l16)==0 && *(int *)((u8 *)g_subtitle_state_l16 + 0x24)==-1) {
                     subtitle_request_voice_line(0x9C7,30);
@@ -66,7 +66,7 @@ void follow_player_update_pal(u8 *object)
                         if (PadPressedWithin(PAD_SQUARE,6,0) && g_hero.ground_distance<0.2f && moby_is_spot_free_of_blockers(object)) {
                             if (state->roll<1.0f) {
                                 vec_transform_by_object_or_given(object,forward,(&g_hero),0);
-                                FastVecSub(direction,g_hero.motion.pos,object+0x10);
+                                FastVecSub(direction,g_hero.motion.pos,((u8 *)object)+0x10);
                                 vec_transform_by_object_or_given(object,direction,direction,0);
                                 zero=0.0f;
                                 forward[2]=zero;
@@ -111,15 +111,15 @@ mode1:
         }
         return;
 active:
-            vec_scale_to_length(position,object+0xE0,g_follow_speed_alt);
-            FastVecAdd(object+0x10,position,state->last_position);
+            vec_scale_to_length(position,((u8 *)object)+0xE0,g_follow_speed_alt);
+            FastVecAdd(((u8 *)object)+0x10,position,state->last_position);
             hero_switch_push_anim_state(object);
             spinning_object_move_along_ground(object);
             moby_tilt_to_ground_slope(object);
             BlendCameraPose(object);
         return;
     case 4:
-        if (flag_set_first_pending(object)) state->ground=g_follow_speed;
+        if (moby_enters_state(object)) state->ground=g_follow_speed;
         velocity=state->bounce_speed-PAL_ACCEL(PER_SEC_SQ(10));
         value=state->ground+velocity;
         ground=g_follow_ground_height;
@@ -128,10 +128,10 @@ active:
         if (value<=ground) {
             state->ground=ground;
             if (math_fabs(state->bounce_speed)>0.002f) state->bounce_speed*=-0.333f;
-            else ((Moby *)object)->flags|=2;
+            else object->flags|=2;
         }
-        vec_scale_to_length(position,object+0xE0,state->ground);
-        FastVecAdd(object+0x10,position,state->last_position);
+        vec_scale_to_length(position,((u8 *)object)+0xE0,state->ground);
+        FastVecAdd(((u8 *)object)+0x10,position,state->last_position);
         return;
     default:
         return;

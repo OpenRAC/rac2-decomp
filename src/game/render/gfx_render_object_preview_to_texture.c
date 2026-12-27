@@ -44,9 +44,9 @@ void gfx_render_object_preview_to_texture(void)
         mem_fill_scratch_area();
         mem_save_scratch_area();
         scene = (void *)g_object_preview_scene[1];
-        moby->flags |= 1;
+        moby->flags |= MOBY_HIDDEN;
         tex_upload_object_textures(scene, -1);
-        moby->flags &= ~1;
+        moby->flags &= ~MOBY_HIDDEN;
         view_matrix = g_camera.matrix[0];
         FastMemCopy(saved_matrix, view_matrix, 0x40);
         view_position = view_matrix - 0x230;

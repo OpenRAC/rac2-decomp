@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/text_id.h"
 /* menu_draw_message_panel_pal (3,472 bytes): the PAL copy of menu_draw_message_panel (src/game/ui/display/menu_draw_message_panel.c), the
  * HUD panel with eleven cases, with the release's text ids and its 50 Hz fade and countdown. Its first
  * accept test also passes while g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF) and menu_get_pending_value_pal() hold, as in the
@@ -128,7 +129,7 @@ void menu_draw_message_panel_pal(void)
 
         box = g_message_box_primary;
         spr = SPR;
-        strncpy(spr, GetLocalizedString(0x9B4), 0x400);
+        strncpy(spr, GetLocalizedString(TEXT_AUTOSAVE_HELP), 0x400);
         p = spr;
         while (*p >= 2)
             p++;
@@ -144,7 +145,7 @@ void menu_draw_message_panel_pal(void)
         for (i = 4; i >= 0; i--)
             spr[len + i] = 1;
         spr[len + 5] = 0;
-        level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(0x1137), 0, 0);
+        level_forward_draw_args(&box, 0x80F0F0F0, spr, 1, 1, -1, 1, GetLocalizedString(TEXT_CONTINUE), 0, 0);
         x = box.unk_000 + h;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);
         y = x + 8;
@@ -346,17 +347,17 @@ void menu_draw_message_panel_pal(void)
         switch (g_modal_state.phase) {
         case 0:
         case 1:
-            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(0x113B), -1);
-            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(0x1138), -1);
+            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(TEXT_YES), -1);
+            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(TEXT_NO), -1);
             id = 0xE4D;
             break;
         case 2:
-            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(0x113B), -1);
-            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(0x1138), -1);
+            text_draw_centered_small(0xCA, 0x118, promptColor, GetLocalizedString(TEXT_YES), -1);
+            text_draw_centered_small(0x135, 0x118, promptColor, GetLocalizedString(TEXT_NO), -1);
             id = 0xE4E;
             break;
         case 3:
-            text_draw_centered_small(0x100, 0x118, promptColor, GetLocalizedString(0x1137), -1);
+            text_draw_centered_small(0x100, 0x118, promptColor, GetLocalizedString(TEXT_CONTINUE), -1);
             id = 0xE4F;
             break;
         default:
@@ -374,10 +375,10 @@ void menu_draw_message_panel_pal(void)
                       (int)(g_hud_scale * 100.0f + 0.5f), 0x10, 3);
         icon1 = g_message_panel_icon_a;
         if (!icon1)
-            icon1 = GetLocalizedString(0x113B);
+            icon1 = GetLocalizedString(TEXT_YES);
         icon2 = g_message_panel_icon_b;
         if (!icon2)
-            icon2 = GetLocalizedString(0x1138);
+            icon2 = GetLocalizedString(TEXT_NO);
         message = g_message_panel_text;
         if (!message)
             message = GetLocalizedString(0xBDE);
@@ -391,7 +392,7 @@ void menu_draw_message_panel_pal(void)
                       (int)(g_hud_scale * 100.0f + 0.5f), 0x10, 3);
         icon1 = g_message_panel_icon_a;
         if (!icon1)
-            icon1 = GetLocalizedString(0x113B);
+            icon1 = GetLocalizedString(TEXT_YES);
         message = g_message_panel_text;
         if (!message)
             message = GetLocalizedString(0xBDE);
@@ -417,7 +418,7 @@ void menu_draw_message_panel_pal(void)
         case 1: {
             char *icon2;
 
-            icon1 = GetLocalizedString(0x1137);
+            icon1 = GetLocalizedString(TEXT_CONTINUE);
             icon2 = GetLocalizedString(0x1BCA);
             sprintf(buf2, GetLocalizedString(0x13D4), 15);
             level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1, icon2, 0);
@@ -429,9 +430,9 @@ void menu_draw_message_panel_pal(void)
             g_modal_state.input_delay = g_modal_state.elapsed / 50 + 1;
             sprintf(buf2, g_str_message_format_two, GetLocalizedString(0x10FF), GetLocalizedString(0x1100),
                           g_modal_state.input_delay, GetLocalizedString(0x1101));
-            icon1 = GetLocalizedString(0x113B);
+            icon1 = GetLocalizedString(TEXT_YES);
             level_forward_draw_args(&box, 0x80F0F0F0, buf2, enabled, enabled, -1, 0, icon1,
-                          GetLocalizedString(0x1138), 0);
+                          GetLocalizedString(TEXT_NO), 0);
             break;
         }
         break;

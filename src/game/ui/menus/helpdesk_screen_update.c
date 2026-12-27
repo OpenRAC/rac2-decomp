@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -27,14 +28,14 @@ extern volatile unsigned char g_subtitles_option __attribute__((sda));
 
 
 
-extern volatile unsigned char g_option_toggle_b __attribute__((sda));
+extern volatile unsigned char g_vibration_option __attribute__((sda));
 
-extern volatile unsigned char g_weapon_wheel_enabled __attribute__((sda));
-
-
+extern volatile unsigned char g_quick_select_pauses __attribute__((sda));
 
 
-extern volatile unsigned char g_option_toggle_b __attribute__((sda));
+
+
+extern volatile unsigned char g_vibration_option __attribute__((sda));
 
 void* list_page_construct(void* param_1);
 
@@ -93,18 +94,18 @@ void sound_screen_draw(UiSoundScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_sound_screen_text_pair;
     format = g_str_sound_screen_format;
-    first = GetLocalizedString(0x2F0F);
+    first = GetLocalizedString(TEXT_SOUND_EFFECTS_VOLUME);
     sprintf(buffer, format, first);
     text_draw_right_aligned_medium(0x100, 0x91, color, buffer, -1);
     bar_draw(&object->first_bar);
     color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
-    middle = GetLocalizedString(0x2F10);
+    middle = GetLocalizedString(TEXT_MUSIC_VOLUME);
     sprintf(buffer, format, middle);
     text_draw_right_aligned_medium(0x100, 0xBE, color, buffer, -1);
     bar_draw(&object->second_bar);
     color = object->selected == 2 ? (int)0x80D0D0D0 : 0x70808080;
     format2 = g_str_menu_option_format_l00;
-    last = GetLocalizedString(0x2F11);
+    last = GetLocalizedString(TEXT_TOGGLE_STEREO_MONO);
     second = GetLocalizedString(pair.ids[*(int *)0x001A7B98 != 0]);
     sprintf(buffer, format2, last, second);
     text_draw_centered_medium(0x100, 0xE1, color, buffer, -1);
@@ -156,7 +157,7 @@ void subtitles_screen_draw(UiToggleScreen *object)
     color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0x2D99);
+    first = GetLocalizedString(TEXT_SUBTITLES);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x001A7B96 != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0xAA, color, buffer, -1);
@@ -191,10 +192,10 @@ int controls_screen_update(UiToggleScreen *object, int flags)
         snd_play_from_global_bank(4, 0, 0);
         switch (object->selected) {
         case 0:
-            g_option_toggle_b = g_option_toggle_b == 0;
+            g_vibration_option = g_vibration_option == 0;
             break;
         case 1:
-            g_weapon_wheel_enabled = g_weapon_wheel_enabled == 0;
+            g_quick_select_pauses = g_quick_select_pauses == 0;
             break;
         }
     }
@@ -220,7 +221,7 @@ int vibration_screen_update(UiToggleScreen *object, int flags)
     if ((flags & 0x40) && object->selected == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (flags >> 6) & 1;
@@ -237,7 +238,7 @@ void vibration_screen_draw(UiToggleScreen *object)
     prompt_bar_draw(&object->prompts);
     pair = g_on_off_text_ids_l00;
     format = g_str_menu_option_format_l00;
-    first = GetLocalizedString(0x2D9A);
+    first = GetLocalizedString(TEXT_VIBRATION);
     second = GetLocalizedString(pair.ids[*(unsigned char *)0x001A7BB2 != 0]);
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0xAA, 0x80F0F0F0UL, buffer, -1);
@@ -262,7 +263,7 @@ int single_toggle_d_update(UiToggleScreen *object, int flags)
     if ((flags & 0x40) && object->selected == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (flags >> 6) & 1;
@@ -287,7 +288,7 @@ int single_toggle_e_update(UiToggleScreen *object, int flags)
     if ((flags & 0x40) && object->selected == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (flags >> 6) & 1;

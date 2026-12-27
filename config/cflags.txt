@@ -3989,10 +3989,10 @@ src/levels/30_insomniac_museum/part_spawn_museum_dust_burst.c	-O2 -G8 -ffunction
 src/levels/shared/hero/movement/restore_saved_hero_state.c	-O2 -G8 -ffunction-sections -frac2-keep-block-order
 src/levels/shared/audio/snd_fade_looping_by_distance.c	-O2 -G0 -ffunction-sections -g
 src/levels/shared/particles/spawn/part_emit_disk_particles.c	-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -fno-gcse -g
-src/game/ui/display/hud_draw_timer_a.c	-O2 -G8 -ffunction-sections -fno-gcse
-src/game/ui/display/hud_draw_timer_b.c	-O2 -G8 -ffunction-sections -fno-gcse
-src/levels/shared/ui/display/hud_draw_timer.c	-O2 -G8 -ffunction-sections -fno-gcse
-src/levels/shared/enemies/spider_bot_draw_timer.c	-O2 -G8 -ffunction-sections -fno-gcse
+src/game/ui/display/hud_draw_timer_a.c	-O2 -G8 -ffunction-sections
+src/game/ui/display/hud_draw_timer_b.c	-O2 -G8 -ffunction-sections
+src/levels/shared/ui/display/hud_draw_timer.c	-O2 -G8 -ffunction-sections
+src/levels/shared/enemies/spider_bot_draw_timer.c	-O2 -G8 -ffunction-sections
 src/game/render/paintings_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/us2/game/render/paintings_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/game/render/gfx_render_object_preview_to_texture.c	-O2 -G16 -Wa,-G16 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier

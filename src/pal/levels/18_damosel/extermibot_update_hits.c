@@ -79,7 +79,7 @@ void extermibot_update_hits_pal(Moby *object)
             if (newPart != 0) {
                 newPart->update_dist = object->update_dist;
                 state->child_7C4->draw_dist = (u16)object->draw_dist;
-                *(long *)(((u8 *)state->child_7C4) + 0x38) = object->light;
+                ((Moby *)state->child_7C4)->light = object->light;
                 refresh_moby_spatial_bounds(state->child_7C4);
                 state->child_7C4->collision = 0;
                 if ((((u8 *)state->child_7C4))[0x43] != 0x14)
@@ -87,7 +87,7 @@ void extermibot_update_hits_pal(Moby *object)
                 state->child_7C4->flags |= 6;
                 state->child_7C4->flags |= object->flags & MOBY_MIRRORED;
                 state->child_7C4->scale =
-                    *(float *)(*(u8 **)(((u8 *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
+                    ((Moby *)state->child_7C4)->pclass->scale * state->barrel_scale;
             } else {
                 extermibot_destroy_piece_and_parts_pal(object);
             }
@@ -138,12 +138,12 @@ void extermibot_update_hits_pal(Moby *object)
         object->scale = object->pclass->scale * state->barrel_scale;
         if ((void *)state->target_7C0 != 0)
             state->target_7C0->scale =
-                *(float *)(*(u8 **)(((u8 *)state->target_7C0) + 0x24) + 0x24) * state->barrel_scale;
+                ((Moby *)state->target_7C0)->pclass->scale * state->barrel_scale;
         if ((void *)state->child_7C4 != 0)
             state->child_7C4->scale =
-                *(float *)(*(u8 **)(((u8 *)state->child_7C4) + 0x24) + 0x24) * state->barrel_scale;
+                ((Moby *)state->child_7C4)->pclass->scale * state->barrel_scale;
         if ((void *)state->child_7C8 != 0)
             state->child_7C8->scale =
-                *(float *)(*(u8 **)(((u8 *)state->child_7C8) + 0x24) + 0x24) * state->barrel_scale;
+                ((Moby *)state->child_7C8)->pclass->scale * state->barrel_scale;
     }
 }

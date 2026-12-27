@@ -29,7 +29,7 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
 
     obj->flags = (obj->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     obj->collision = obj->pclass->collision;
-    obj->flags &= 0xFF7F;
+    obj->flags &= ~MOBY_HIDDEN_BY_SCENE;
     if (state->main_part) {
         state->main_part->flags &= 0xFFBE;
         state->main_part->flags |= 0x1000;
@@ -39,7 +39,7 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
     if (state->child) {
         state->child->flags &= 0xFFBE;
         state->child->flags |= 0x1000;
-        state->child->collision = *(s32 *)(*(u8 **)(((u8 *)state->child) + 0x24) + 0x10);
+        state->child->collision = ((Moby *)state->child)->pclass->collision;
         state->child->flags &= 0xFF7F;
     }
     if (target) {
@@ -48,10 +48,10 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
         else if (tier < 0) tier_index = 0;
         qcopy(state->move_goal, g_boss_move_tier_table + tier_index * 16);
         state->target = target;
-        moby_set_state(obj, 3, 0);
+        moby_set_state(obj, SIBERIUS_BOSS_COMES_IN, 0);
     } else {
         state->target = 0;
-        moby_set_state(obj, 3, 1);
+        moby_set_state(obj, SIBERIUS_BOSS_COMES_IN, 1);
     }
     if (!g_boss_move_object_slots[0]) {
         g_boss_move_object_slots[0] = obj;

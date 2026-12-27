@@ -81,7 +81,7 @@ Moby *sheep_spawn_from_object_pal(Moby *self) {
         vars->f60 = -1;
         link = moby_get_target_info(self);
         link->hit_kind = 0x10;
-        if (self->flags & 0x1000) {
+        if (self->flags & MOBY_IS_TARGET) {
             SetDeathBits_pal(self, 0, 3);
         }
         if (((SheepObjectLink *)link != 0 && link->morph == 1) || link->morph == 2) {

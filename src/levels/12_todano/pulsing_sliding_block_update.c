@@ -44,15 +44,15 @@ void pulsing_sliding_block_update(Moby *actor) {
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 0, 0.0f, 15, 0, -1);
             part_spawn_object_following_effect(&offset_vec, actor, 0x20000012, 315000.0f, -1, 1, 0.0f, 15, 0, -1);
         }
-        ((Moby *)actor)->glow_color = brightness | 0x800C0C00;
-        if (flag_is_third_pending_set(actor)) {
+        actor->glow_color = brightness | 0x800C0C00;
+        if (moby_is_switched_on(actor)) {
             PlayMobySound(0, 0, actor);
             moby_set_state(actor, 2, -1);
         }
         break;
     case 2: {
         float pull, spring_pull;
-        ((Moby *)actor)->glow_color = 0xFF0CFF0C;
+        actor->glow_color = 0xFF0CFF0C;
         pull = g_block_pull_strength * PER_SEC_SQ(1);
         spring_pull = vars->position * PER_SEC_SQ(1) * g_block_spring_strength;
         pull += spring_pull;

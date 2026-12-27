@@ -25,7 +25,7 @@ void l13_pulse_trigger_update_us2(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             word = *(int *)rig;
             if (word != -1) {
                 cam_lock_entry(word);

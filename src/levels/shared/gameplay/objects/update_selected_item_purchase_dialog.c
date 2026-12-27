@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/text.h"
@@ -38,14 +39,14 @@ void UpdateSelectedItemPurchaseDialog(int *answer, int *unused) {
                 g_shop_bolts_level_alt_l00 = model->rows.armor[index].armor;
                 PlayMobySound(7, 17, g_vendor_menu_state_l00.moby);
                 g_player_bolts -= price;
-                shop_set_message_text((void *)GetLocalizedString(0x2DCB));
+                shop_set_message_text((void *)GetLocalizedString(TEXT_THANK_YOU));
                 PlayMobySound(7, 17, g_vendor_menu_state_l00.moby);
                 shop_close_sub_menu();
             } else if (g_shop_saved_bolts_level_l00 == 4) {
-                shop_set_message_text((void *)GetLocalizedString(0x2DCC));
+                shop_set_message_text((void *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_THAT));
                 PlayMobySound(0, 17, g_vendor_menu_state_l00.moby);
             } else {
-                shop_set_message_text((void *)GetLocalizedString(0x2DCC));
+                shop_set_message_text((void *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_THAT));
                 PlayMobySound(0, 17, g_vendor_menu_state_l00.moby);
             }
         } else PlayMobySound(0, 17, g_vendor_menu_state_l00.moby);

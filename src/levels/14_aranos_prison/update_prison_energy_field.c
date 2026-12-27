@@ -89,7 +89,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         }
         break;
     case 4:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->flags |= 0x100;
             field->requested = 0;
             field->flags = 0;
@@ -114,7 +114,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         gfx_add_draw_callback_third(DrawFadingField, self);
         break;
     case 1:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->active = 0;
             self->animation = 0;
             self->flags |= 1;
@@ -124,7 +124,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         }
         break;
     case 2:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->active = 1;
             self->flags = (self->flags | 0x100) & 0xFFFE;
             self->animation = *(int *)(self->model + 0x10);
@@ -147,7 +147,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         gfx_add_draw_callback_third(DrawFadingField, self);
         break;
     case 3:
-        if (flag_set_first_pending(self)) {
+        if (moby_enters_state(self)) {
             self->flags &= 0xFEFF;
             if (field->contact) {
                 field->flags |= 0x20;

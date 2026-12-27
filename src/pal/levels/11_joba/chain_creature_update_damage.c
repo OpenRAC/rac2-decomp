@@ -88,7 +88,7 @@ void chain_creature_update_damage_pal(Moby *obj)
                 if (scale>1.0f) scale=1.0f;
                 else if (scale<0.0f) scale=0.0f;
                 vec_scale_to_length(direction,hit->push,scale*0.8f);
-                FastVecAdd(((Moby *)obj)->position,((Moby *)obj)->position,direction);
+                FastVecAdd(obj->position,obj->position,direction);
             }
             if (vars->links_hit>=4) vars->damage_taken+=damage;
             else vars->info.health-=damage;

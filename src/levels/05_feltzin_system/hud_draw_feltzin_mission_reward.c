@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/text_id.h"
+#include "hud_scale.h"
 #include "structs/ui.h"
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
@@ -9,18 +11,14 @@
 #include "game/math.h"
 #include "game/moby.h"
 
-/* hud_draw_feltzin_mission_reward: draws a Feltzin System HUD panel: two sprites, the counter line, a wrapped text
-   box, the count line (its own text when the count is zero) and two option labels. The same code as
+/* hud_draw_feltzin_mission_reward: draws a Feltzin System HUD panel: two sprites, the counter line, a wrapped
+   text box, the count line (its own text when the count is zero) and two option labels. The same code as
    menu_draw_reward_panel and gorn_reward_panel_draw, with this level's data.
 
-   Every sprite and box label y goes through label_y, the HUD label idiom (see its comment). Its
-   tests have no effect on the result and leave no instruction, but retail shows them: after each y
-   conversion retail ends a block, and the display-mode compare holds the 1 that the next real
-   screen_coord mode test reads. The box text goes to text_print_wrapped_default, which returns the height
-   used. */
+   The box text goes to text_print_wrapped_default, which returns the height used. */
 
 extern s32 g_screen_width MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
+extern u8 g_challenge_mode_count MACRO_ADDR;
 extern UiState *g_ui_l05 MACRO_ADDR;
 extern f32 g_hud_scale_l05;
 extern s32 g_label_mode MACRO_ADDR;
@@ -41,26 +39,7 @@ static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
     return (s32)scaled;
 }
 
-/* label_y, the HUD label idiom for text and sprite label y coordinates (accepted 7 November 2026; one
-   shared definition, `active` the literal 1 at every call). Its tests do not change the result: flow
-   deletes their stores and jump2 their jumps, but only after allocation and both scheduling passes,
-   which see the block they end. */
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_label_mode;
-    float scaled = value * scale + half;
-    int result = scaled;
-    void *copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y(g_hud_scale_l05, g_label_mode)
 
 /* Draws the Feltzin System mission reward panel on the HUD: the two panel sprites, the title
    with the selected entry's number, a wrapped text box, the reward amount (or a different line
@@ -75,45 +54,44 @@ s32 hud_draw_feltzin_mission_reward(void) {
 
     if ((unsigned char *)g_ui_l05 != 0) {
         sprite = image_table_find(g_ui_l05->images, 0x45);
-        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(sprite, center_x, (f32)hud_scale_y(200.0f), 0x60442D00, 1.0f, 0.0f);
         sprite = image_table_find(g_ui_l05->images, 0x44);
-        gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
-        sprintf(line, GetLocalizedString(0x2F72), g_feltzin_selected_entry + 1);
-        text = GetLocalizedString(0x2F93);
+        gfx_draw_scaled_object(sprite, center_x, (f32)hud_scale_y(200.0f), 0x55F0C070, 1.0f, 0.0f);
+        sprintf(line, GetLocalizedString(TEXT_CHALLENGE), g_feltzin_selected_entry + 1);
+        text = GetLocalizedString(TEXT_CONGRATULATIONS_2F93);
         x = FloatToInt(center_x);
         y = screen_coord(g_label_mode, 46.0f, -2.0f);
         text_draw_centered_medium(x, y, 0x80F0F0F0, text, strlen(text));
         text = GetLocalizedString(0x31CB);
         {
-            s32 ty = label_y(text, 131.0f, g_hud_scale_l05, 0.5f, 1);
+            s32 ty = hud_scale_y(131.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         tier = g_feltzin_challenge_data[g_feltzin_mission] - 1;
         if (tier >= 3)
             tier = 2;
         reward = g_feltzin_reward_table[g_feltzin_mission][tier];
-        if (g_extras_unlocked_flag != 0)
+        if (g_challenge_mode_count != 0)
             reward *= 10;
         text = line;
         if (reward == 0)
-            sprintf(line, GetLocalizedString(0x11F5));
+            sprintf(line, GetLocalizedString(TEXT_COORDINATES_FOR_NOTAK));
         else
-            sprintf(line, GetLocalizedString(0x2FC6), reward);
+            sprintf(line, GetLocalizedString(TEXT_YOU_WON_BOLTS), reward);
         {
-            s32 ty = label_y(text, 210.0f, g_hud_scale_l05, 0.5f, 1);
+            s32 ty = hud_scale_y(210.0f);
             text_print_wrapped_default(117, ty, 280, 400, 0x80F0F0F0, text, strlen(text));
         }
         y = screen_coord(g_label_mode, 294.0f, 3.0f);
-        text_draw_medium(117, y, 0x80F0F0F0, GetLocalizedString(0x31CC), -1);
+        text_draw_medium(117, y, 0x80F0F0F0, GetLocalizedString(TEXT_NEW_CHALLENGE), -1);
         y = screen_coord(g_label_mode, 294.0f, 3.0f);
-        text_draw_medium(274, y, 0x80F0F0F0, GetLocalizedString(0x31CD), -1);
+        text_draw_medium(274, y, 0x80F0F0F0, GetLocalizedString(TEXT_GALACTIC_MAP_31CD), -1);
     }
     return 1;
 }
 
 /* Built with -G8: the level's reset flag is reached through $gp in retail (level 5's $gp
    base is 0x1AEFF0, so `sw $zero,0x23F4($gp)` is 0x001B13E4). */
-
 
 extern void feltzin_challenge_reset(u8 *a0);
 
@@ -127,9 +105,9 @@ void feltzin_mission_handle_failure(Moby *actor, s32 mission)
 
     if (fast_dec_word_timer(&vars->first) == 0) {
         if (mission == 1)
-            thrown_object_update(GetLocalizedString(0x31C9), -1);
+            thrown_object_update(GetLocalizedString(TEXT_YOU_RAN_OUT_OF_TIME_MISSION_FAILED), -1);
         else if (mission == 3)
-            thrown_object_update(GetLocalizedString(0x31DE), -1);
+            thrown_object_update(GetLocalizedString(TEXT_YOU_LOST_THE_RACE), -1);
     } else {
         /* The two stores are written against the retail order: 0x48 first. */
         vars->first = 0x96;

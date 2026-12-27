@@ -77,7 +77,7 @@ void ribbon_effect_update(Moby *obj) {
         obj->rot[2] = sphere_radius;
         data->effect = -1;
         data->timer = FloatToInt(g_ribbon_duration * 60.0f);
-        obj->flags |= 0x41;
+        obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
     }
     case 1: {
@@ -158,7 +158,7 @@ void ribbon_effect_update_variant(Moby *obj) {
         obj->rot[2] = sphere_radius;
         data->effect = -1;
         data->timer = FloatToInt(g_ripple_fade_duration * 60.0f);
-        obj->flags |= 0x41;
+        obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         break;
     }
     case 1: {

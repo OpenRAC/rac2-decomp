@@ -410,9 +410,8 @@ void gfx_restore_draw_position(void) {
     FadeToBlack(30);
 }
 
-/* Store ten integer arguments in the indexed record when the unsigned index is below 32; otherwise leave the table unchanged. */
-/* Saves ten numbers into one slot of a table of 32 slots. Does nothing if the slot number is too large. */
-void table_set_slot_values(int value0, int value1, int value2, int value3, int value4, int value5,
+/* Sets how one of the 32 fading texts is drawn. */
+void text_set_fading_layout(int value0, int value1, int value2, int value3, int value4, int value5,
                                       int value6, int value7, int value8, int value9, unsigned slot)
 {
     if (slot >= 32)

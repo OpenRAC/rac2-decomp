@@ -19,8 +19,8 @@
 #include "game/render.h"
 #include "game/particles.h"
 
-extern int flag_is_third_pending_set(struct Moby *moby);
-extern int flag_set_first_pending(struct Moby *moby);
+extern int moby_is_switched_on(struct Moby *moby);
+extern int moby_enters_state(struct Moby *moby);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosGfxDraw2Vars {
@@ -132,7 +132,7 @@ void searchlight_update(PrisonLight *object)
             break;
         if (object->update)
             part_spawn_spark_side(object);
-        if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
+        if (moby_get_hit(object, 0x10000, 0) || moby_is_switched_on(object)) {
             ui_show_help_short_l00(g_searchlight_handler_data_a, 240);
             moby_set_state(object, 2, -1);
         }
@@ -256,13 +256,13 @@ void pulsing_tint_update(Moby *self)
         if (hero_is_current_selected_id(self) != 0) {
             moby_index = vars->moby_index;
             if (moby_index != -1) {
-                moby_set_flag_bit(&g_moby_pool_start_l14[moby_index], 1);
+                moby_switch(&g_moby_pool_start_l14[moby_index], 1);
             }
             moby_set_state(self, 1, -1);
         }
         break;
     case 1:
-        if (flag_set_first_pending(self) != 0) {
+        if (moby_enters_state(self) != 0) {
             PlayMobySound(0, 0, self);
         }
         color_a = 0x80468CDC;
@@ -301,7 +301,7 @@ void moby_activate_group_entities(Moby *self)
             entity = &D_L14_001B259C_base[0][*id_entry & 0x7FFF];
             if (entity == 0)
                 break;
-            moby_set_flag_bit(entity, 1);
+            moby_switch(entity, 1);
         }
     }
 }

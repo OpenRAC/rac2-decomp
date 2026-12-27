@@ -267,7 +267,7 @@ void guard_alt_update(Moby *guard)
         break;
     case GUARD_ALT_FIGHTS: {
         s32 r;
-        if (flag_set_second_pending(guard) != 0) {
+        if (moby_enters_behavior(guard) != 0) {
             moby_set_controller_speed_limits(guard, 0.0033333334f, PER_SEC(6), DEG(0.4f), PER_SEC(DEG(2880)));
         }
         if (pvars->target_near != 1 && pvars->target_far != 1 && guard->state != GUARD_ALT_RUNS_TO_ATTACK_POINT) {
@@ -537,7 +537,7 @@ void guard_alt_update(Moby *guard)
     case GUARD_ALT_RUNS_TO_ATTACK_POINT: {
         s32 i;
         s32 j;
-        if (flag_set_first_pending(guard) != 0 && pvars->on_vehicle != 0) {
+        if (moby_enters_state(guard) != 0 && pvars->on_vehicle != 0) {
             i = pvars->called_mobys[0];
             if (i != -1) {
                 j = pvars->called_mobys[1];
@@ -662,7 +662,7 @@ void guard_alt_update(Moby *guard)
             } else {
                 hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                                 || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == 0xC86
+                                 || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == MOBY_CLASS_EXPLODING_ENEMY
                                  || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE
                                  || ((Moby *)hit_moby)->oclass == MOBY_CLASS_AMMO_CRATE)) {
                     if (guard->next_seq != 5) {
@@ -703,7 +703,7 @@ void guard_alt_update(Moby *guard)
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(guard);
         }
-        if (math_is_value_within_step(guard, 1.0f) != 0) {
+        if (moby_anim_passes(guard, 1.0f) != 0) {
             if (FastDiffRots(guard->rot[2],
                               fast_arc_tan(pvars->aim.position[0] - guard->position[0],
                                             pvars->aim.position[1] - guard->position[1])) < DEG(45)) {
@@ -716,7 +716,7 @@ void guard_alt_update(Moby *guard)
                 } else {
                     hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
                     if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                                     || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == 0xC86
+                                     || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == MOBY_CLASS_EXPLODING_ENEMY
                                      || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE
                                      || ((Moby *)hit_moby)->oclass == MOBY_CLASS_AMMO_CRATE)) {
                         blast_projectile_spawn(guard, shot_dir, scratch_mtx, 0, pvars->info.damage);
@@ -755,7 +755,7 @@ void guard_alt_update(Moby *guard)
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(guard);
         }
-        if (math_is_value_within_step(guard, 1.0f) != 0) {
+        if (moby_anim_passes(guard, 1.0f) != 0) {
             if (FastDiffRots(guard->rot[2],
                               fast_arc_tan(pvars->aim.position[0] - guard->position[0],
                                             pvars->aim.position[1] - guard->position[1])) < DEG(45)) {
@@ -789,7 +789,7 @@ void guard_alt_update(Moby *guard)
         if (pvars->on_curved_ground != 0) {
             moby_turn_toward_hero(guard);
         }
-        if (math_is_value_within_step(guard, 1.0f) != 0) {
+        if (moby_anim_passes(guard, 1.0f) != 0) {
             moby_transform_joint_to_world(pvars->weapon, 0, scratch_mtx);
             FastVecSub(shot_dir, pvars->aim.position, scratch_mtx);
             vec_scale_to_length(shot_dir, shot_dir, PER_SEC(25));
@@ -799,7 +799,7 @@ void guard_alt_update(Moby *guard)
             } else {
                 hit_moby = *(u8 * *)&g_collision_hit_l13.moby;
                 if (hit_moby != 0 && (hit_moby == g_hero.moby || hit_moby == pvars->aim.moby
-                                 || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == 0xC86
+                                 || ((Moby *)hit_moby)->oclass == MOBY_CLASS_DECAYING_ENEMY || ((Moby *)hit_moby)->oclass == MOBY_CLASS_EXPLODING_ENEMY
                                  || ((Moby *)hit_moby)->oclass == MOBY_CLASS_CRATE || ((Moby *)hit_moby)->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE
                                  || ((Moby *)hit_moby)->oclass == MOBY_CLASS_AMMO_CRATE)) {
                     blast_projectile_spawn(guard, shot_dir, scratch_mtx, 0, pvars->info.damage);

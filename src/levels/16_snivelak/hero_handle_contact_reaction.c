@@ -16,7 +16,7 @@
 extern Impact g_impact_queue_l16[];
 extern s32 g_current_game_mode_l16 __attribute__((sda));
 extern u8 g_bolt_multiplier __attribute__((sda));
-extern u8 g_contact_hit_flag __attribute__((sda));
+extern u8 g_multiplier_kills __attribute__((sda));
 
 /* Handles the player touching a damaging or pushing object: picks the hurt reaction and shoves the player away. */
 s32 hero_handle_contact_reaction(s32 apply_reaction) {
@@ -51,7 +51,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
         return 0;
     }
     if (entry->damage != 0.0f) {
-        g_contact_hit_flag = 0;
+        g_multiplier_kills = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && g_hero.vehicle_mode == HERO_AS_RATCHET) {

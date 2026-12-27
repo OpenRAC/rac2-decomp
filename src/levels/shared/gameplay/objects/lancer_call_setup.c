@@ -51,24 +51,23 @@ void moby_init_with_table_b(char *object)
     object_destroy_with_type(object);
 }
 
-/* The global this one writes sits at a different address from level to level, and it is
- * not the one level_get_saved_value reads in every level, so it takes a name of its own. */
-extern int g_level_saved_value_any __attribute__((sda));
+/* The address differs from level to level, so the store takes a name of its own. */
+extern int g_cam_skip_look_any __attribute__((sda));
 
-/* Turns on a flag that other code checks later. */
-void level_set_flag(void)
+/* Skips the look camera once. */
+void cam_skip_look_once(void)
 {
-    g_level_saved_value_any = 1;
+    g_cam_skip_look_any = 1;
 }
 
 extern int g_hud_mode_l00 __attribute__((sda));
 
-extern int g_level_saved_value_l00 __attribute__((sda));
+extern int g_cam_skip_look_l00 __attribute__((sda));
 
-/* Returns a saved value from this level. */
-int level_get_saved_value(void)
+/* Tells whether L1 (the look camera) is skipped this time. */
+int cam_is_look_skipped(void)
 {
-    return g_level_saved_value_l00;
+    return g_cam_skip_look_l00;
 }
 
 /* Returns another saved value from this level. */

@@ -41,7 +41,7 @@ void guard_update_common(Moby *self)
             coll_get_ground_distance_below(self->position, self, self->position);
             vars->walks_on_ship = 1;
             self->ray_collision = 3;
-            self->flags |= 0x100;
+            self->flags |= MOBY_OWN_MATRIX;
             vars->reaction.min_height = fast_vec_dist(self->position, g_spherical_world_center_l14) - 1.5f;
         } else {
             self->ray_collision = 12;
@@ -93,7 +93,7 @@ void guard_update_common(Moby *self)
             if (self->next_seq != 10)
                 anim_start_blended(self, 10, 0, 0);
         } else {
-            moby_set_state(self, 1, 0);
+            moby_set_state(self, PRISON_GUARD_STANDS, PRISON_GUARD_IS_CALM);
             if (self->next_seq != 0)
                 anim_start_blended(self, 0, 0, 0);
         }

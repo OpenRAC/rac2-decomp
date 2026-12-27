@@ -88,7 +88,7 @@ void hover_init_defaults_pal(Moby *moby) {
     }
     qcopy(vars->spawn_position, moby->position);
     moby->flags &= ~MOBY_IS_TARGET;
-    moby_set_state(moby, 1, -1);
+    moby_set_state(moby, DUNE_MONSTER_WAITS, -1);
     if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 2);
     moby->collision = 0;
     moby->in_view = 0;

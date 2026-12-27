@@ -278,15 +278,15 @@ void muckdweller_init(Moby *obj) {
             else if ((idx = vars->path_b) != -1) vars->aim_target = idx;
             else vars->aim_target = vars->path_c;
             if (vars->unk_3D2) {
-                moby_set_state(obj, 0, 1);
+                moby_set_state(obj, 0, MUCKDWELLER_WAITS);
             } else {
-                moby_set_state(obj, 1, 3);
+                moby_set_state(obj, 1, MUCKDWELLER_IS_ON_LAND);
             }
         } else {
             if (vars->path_b != -1) vars->aim_target = vars->path_b;
             else if ((idx = vars->path_a) != -1) vars->aim_target = idx;
             else vars->aim_target = vars->path_c;
-            moby_set_state(obj, 1, 3);
+            moby_set_state(obj, 1, MUCKDWELLER_IS_ON_LAND);
         }
         if (vars->linked_moby != -1) {
             if (obj->next_seq != 7) anim_start_blended(obj, 7, 0, math_random_int_range(2, 10));
@@ -299,9 +299,9 @@ void muckdweller_init(Moby *obj) {
         else vars->aim_target = vars->path_c;
         obj->collision = 0;
         obj->in_view = 0;
-        obj->flags |= 1;
+        obj->flags |= MOBY_HIDDEN;
         obj->position[2] -= 2.0f;
-        moby_set_state(obj, 0, 1);
+        moby_set_state(obj, 0, MUCKDWELLER_WAITS);
         if (obj->next_seq != 0) anim_start_blended(obj, 0, 0, math_random_int_range(2, 10));
     }
 }

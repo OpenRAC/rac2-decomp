@@ -6,11 +6,11 @@
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "pvars/space_tourist.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "structs/cuboid.h"
+#include "enums/skill_point.h"
 
 typedef struct WaypointPath { s32 points[10]; } WaypointPath;
 extern void todano_creature_update_pal(void *);
@@ -33,7 +33,7 @@ extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 extern s32 g_moby_pool_start_l12 MACRO_ADDR;
 /* Per-entry flag table; other code indexes it too. An element access keeps the
  * store two words long, so it stays out of the call's delay slot, as in retail. */
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern s32 g_scene_trigger_flag_l12;
 #define ANIM(o,n,t) { if ((o)[0x43]!=(n)) anim_start_blended_pal(o,n,0,t); }
 /* Waypoint-following state machine for a level 12 object: walks a path of 0x80-byte
@@ -124,8 +124,8 @@ void space_tourist_update_l12_pal(Moby *creature) {
     case TOURIST_LOOKS_AT_SIGHT: {
         if (vars->path_point!=vars->last_point && fast_dec_word_timer(&vars->stay_frames)) {
             if (vars->last_point>=6) {
-                if (!g_tourist_wait_counter && !g_item_enabled_flags[ITEM_WRENCH]) {
-                    g_item_enabled_flags[ITEM_WRENCH]=1;
+                if (!g_tourist_wait_counter && !g_skill_points[SKILL_POINT_YOURE_MY_HERO]) {
+                    g_skill_points[SKILL_POINT_YOURE_MY_HERO]=1;
                     snd_play_from_global_bank(1,0,0);
                     value_set_entry_by_index_pal(0x1233,-1);
                     g_scene_trigger_flag_l12=1;

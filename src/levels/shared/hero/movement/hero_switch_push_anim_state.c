@@ -11,7 +11,7 @@
 void hero_switch_push_anim_state(Moby *object)
 {
     SpinningObjectVars *state = object->pvars;
-    if ((g_hero.anim_flags & 2) && g_hero.moby->next_seq == HERO_ANIM_CRANK)
+    if ((g_hero.anim_flags & MOBY_ANIM_ENDED) && g_hero.moby->next_seq == HERO_ANIM_CRANK)
         set_hero_animation(HERO_ANIM_CRANK_WAIT, 0, 7.0f);
     else if (g_hero.moby->next_seq == HERO_ANIM_CRANK_WAIT && state->roll_speed != 0.0f)
         set_hero_animation(HERO_ANIM_CRANK_PUSH, 0, 10.0f);

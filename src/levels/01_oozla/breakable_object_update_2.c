@@ -33,7 +33,7 @@ typedef struct { int blocked, timer; } DestructionState;
 
 /* Counts itself in g_oozla_intro_timer until a hit (moby_get_hit, mask 0x4010000)
    arrives while not blocked; then spawns its debris and sparks, plays its sound 0,
-   and once flag_set_first_pending reports done hides itself, counts in g_breakable_count
+   and once moby_enters_state reports done hides itself, counts in g_breakable_count
    for 120 frames and deletes itself. */
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. */
 void breakable_object_update_2_l01(Moby *object)
@@ -72,10 +72,10 @@ void breakable_object_update_2_l01(Moby *object)
         moby_set_state(object, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             object->in_view = 0;
             object->collision = 0;
-            object->flags |= 1;
+            object->flags |= MOBY_HIDDEN;
             state->timer = 120;
             g_breakable_count++;
         }

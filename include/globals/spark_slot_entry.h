@@ -1,5 +1,7 @@
 #ifndef GLOBALS_SPARK_SLOT_ENTRY_H
 #define GLOBALS_SPARK_SLOT_ENTRY_H
+
+struct Moby;
 #include "common.h"
 #include "structs/vector.h"
 
@@ -17,7 +19,7 @@ typedef struct SparkSlotEntry {
     /* 0x07C */ f32 amp1[3];
     /* 0x088 */ s32 life;
     /* 0x08C */ char *owner;
-    /* 0x090 */ char *target;
+    /* 0x090 */ struct Moby *target;
     /* 0x094 */ s32 time;
     /* 0x098 */ s32 duration;
     /* 0x09C */ s32 hit;

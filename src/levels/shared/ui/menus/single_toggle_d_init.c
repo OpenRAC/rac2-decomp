@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -26,9 +27,9 @@ void single_toggle_d_init_l00(char *object, UiPool *argument)
     (*(float **)(object + 0x2AC))[1] = 195.0f;
     child = object + 8;
     prompt_bar_init(child, argument, g_prompt_bar_params_b);
-    text = GetLocalizedString(0x2D61);
-    second = GetLocalizedString(0x2D4E);
-    prompt_bar_set_texts(child, text, second, GetLocalizedString(0x2D4F));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(child, 0.4f);
     *(int *)(object + 0x2A8) = 0;
@@ -55,9 +56,9 @@ void single_toggle_e_init_l00(char *object, UiPool *argument)
     (*(float **)(object + 0x2AC))[1] = 195.0f;
     child = object + 8;
     prompt_bar_init(child, argument, g_prompt_bar_params_c);
-    text = GetLocalizedString(0x2D61);
-    second = GetLocalizedString(0x2D4E);
-    prompt_bar_set_texts(child, text, second, GetLocalizedString(0x2D4F));
+    text = GetLocalizedString(TEXT_CONTROLS);
+    second = GetLocalizedString(TEXT_TOGGLE);
+    prompt_bar_set_texts(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing(child, 0.4f);
     *(int *)(object + 0x2A8) = 0;

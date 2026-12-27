@@ -94,7 +94,7 @@ void update_hero_item_mobys_pal(int value)
                         mat_get_euler_angles((u8 *)(joint * 64 + (int)joint_mtx), (char *)&g_hero + 0x1210 + i * 80);
                         func_PAL_002A0F68(moby);
                         refresh_moby_spatial_bounds(moby);
-                        moby->flags &= 0xFFFB;
+                        moby->flags &= ~MOBY_NO_BOUNDS;
                     } else {
                         qcopy(moby->position, (char *)&g_hero + 0xC80 + joint * 64);
                         if (!g_hero_item_attach_enabled || !*(int *)(def + 0x1C)) {
@@ -117,7 +117,7 @@ void update_hero_item_mobys_pal(int value)
                                 -fast_arc_tan(vec_length_xy(scratch.direction), scratch.direction[2]);
                             moby->rot[2] = fast_arc_tan(scratch.direction[0], scratch.direction[1]);
                             refresh_moby_spatial_bounds_from_basis(moby);
-                            moby->flags |= 6;
+                            moby->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
                             if (first) {
                                 PackPose(g_hero_item_pose_buffer, g_hero_pose_buffer_a, moby->pclass, 0, value);
                                 moby->anim_time = 0;
@@ -195,7 +195,7 @@ void update_hero_item_mobys_pal(int value)
                             }
                             refresh_moby_spatial_bounds(moby);
                             refresh_moby_spatial_bounds_from_basis(moby);
-                            moby->flags |= 6;
+                            moby->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
                         }
                     }
                 }
@@ -243,7 +243,7 @@ void update_hero_item_mobys_pal(int value)
                         red = color_red + 215;
                         if (red > 255)
                             red = 255;
-                        effect->flags |= 16;
+                        effect->flags |= MOBY_GLOWS;
                         effect->glow_color = blue | ((green + 50) << 8) | red;
                     }
                 }

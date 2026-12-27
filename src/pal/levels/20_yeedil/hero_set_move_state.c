@@ -818,7 +818,7 @@ s32 hero_set_move_state_l20_pal(s32 action, s32 animate) {
                 throw_blend = g_hero.state.prev == HERO_STATE_HIGH_JUMP && g_hero.state.prev_timer < 35 ? 14 : 9;
                 set_hero_animation_pal(HERO_ANIM_WRENCH_SLAM, 4, (f32)throw_blend);
                 throw_weapon_moby = hero_get_slot_object(0);
-                if (moby_is_class_71(throw_weapon_moby)) anim_start_blended_pal((u8 *)throw_weapon_moby, 10, 4, throw_blend + 2);
+                if (moby_is_wrench(throw_weapon_moby)) anim_start_blended_pal((u8 *)throw_weapon_moby, 10, 4, throw_blend + 2);
             }
             break;
         case HERO_STATE_WRENCH_THROW:
@@ -881,7 +881,7 @@ s32 hero_set_move_state_l20_pal(s32 action, s32 animate) {
             combo_start_frame /= 2;
             set_hero_animation_pal(combo_step + HERO_ANIM_WRENCH_COMBO, combo_start_frame, (f32)combo_blend);
             combo_weapon_moby = hero_get_slot_object(0);
-            if (moby_is_class_71(combo_weapon_moby)) anim_start_blended_pal((u8 *)combo_weapon_moby, combo_step + 3, combo_start_frame, combo_blend);
+            if (moby_is_wrench(combo_weapon_moby)) anim_start_blended_pal((u8 *)combo_weapon_moby, combo_step + 3, combo_start_frame, combo_blend);
         }
         break;
         case HERO_STATE_CLANK_ATTACK: {
@@ -921,7 +921,7 @@ s32 hero_set_move_state_l20_pal(s32 action, s32 animate) {
             start_frame_6d = combo_step_6d == 0;
             set_hero_animation_pal(combo_step_6d + HERO_ANIM_WRENCH_COMBO, start_frame_6d, 4.0f);
             weapon_moby = hero_get_slot_object(0);
-            if (moby_is_class_71(weapon_moby)) anim_start_blended_pal((u8 *)weapon_moby, combo_step_6d + 0xC, start_frame_6d, 4);
+            if (moby_is_wrench(weapon_moby)) anim_start_blended_pal((u8 *)weapon_moby, combo_step_6d + 0xC, start_frame_6d, 4);
         }
         break;
     case HERO_STATE_GRIND_ATTACK:
@@ -931,7 +931,7 @@ s32 hero_set_move_state_l20_pal(s32 action, s32 animate) {
         set_hero_animation_pal(g_hero.attack_record + HERO_ANIM_GRIND_ATTACK, 0, 3.0f);
         {
             u32 weapon_moby = hero_get_slot_object(0);
-            if (moby_is_class_71(weapon_moby)) anim_start_blended_pal((u8 *)weapon_moby, g_hero.attack_record + 0xC, 0, 3);
+            if (moby_is_wrench(weapon_moby)) anim_start_blended_pal((u8 *)weapon_moby, g_hero.attack_record + 0xC, 0, 3);
         }
         break;
     case HERO_STATE_WALL_BONK:
@@ -1148,7 +1148,7 @@ s32 hero_set_move_state_l20_pal(s32 action, s32 animate) {
         set_hero_animation_pal(HERO_ANIM_CRANK, 2, 7.0f);
         {
             Moby *held = g_hero.items[0].moby;
-            if (moby_is_class_71(held)) anim_start_blended_pal(held, 11, 2, 11);
+            if (moby_is_wrench(held)) anim_start_blended_pal(held, 11, 2, 11);
         }
         break;
     case 0x60: case HERO_STATE_CUTSCENE:

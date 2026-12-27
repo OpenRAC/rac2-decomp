@@ -1,4 +1,6 @@
 #include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "units.h"
 #include "structs/hero.h"
@@ -28,9 +30,9 @@ typedef union {
 
 /* 0x400 bytes per level: three-bit press counts, two to a byte (low bits for an even uid),
    at uid / 2. Indexed by hand: a [][0x400] view adds the two offsets in the other order. */
-extern u8 g_moby_nibble_table[];
+extern u8 g_moby_kill_counts[];
 /* 16 missions per level: bit 0x80 is set once the mission is complete. */
-extern u8 g_moby_group_flags[][16];
+extern u8 g_saved_mission_flags[];
 extern CheckpointState g_level_checkpoint_l00;
 extern int g_current_map_index __attribute__((sda));       /* the current level */
 extern LevelPath *g_paths_l00[];                /* the level's paths */
@@ -79,12 +81,12 @@ void FloorButtonUpdate(Moby *moby)
         id = (u16)moby->uid;
         moby->position[2] -= 0.35f;
         if (!g_level_checkpoint_l00.mobys.gone[id]) {
-            count = g_moby_nibble_table[(id >> 1) + g_current_map_index * 0x400];
+            count = KILL_COUNT_BYTE(id);
             if ((u16)moby->uid & 1)
                 count = (count >> 4) & 7;
             else
                 count &= 7;
-            if (!count && !(vars->byMission && (g_moby_group_flags[g_current_map_index][moby->mission] & 0x80)))
+            if (!count && !(vars->byMission && MISSION_IS_DONE(moby->mission)))
                 goto waiting;
         }
         moby->command = 2;
@@ -113,19 +115,19 @@ waiting:
         if (g_hero.ground_moby != moby || g_hero.air_frames) {
             if (!vars->byMission)
                 return;
-            if (!(g_moby_group_flags[g_current_map_index][moby->mission] & 0x80))
+            if (!MISSION_IS_DONE(moby->mission))
                 return;
         }
 
         /* Count the press (up to 7), then unblock the path. */
         uid = (u16)moby->uid;
         if (uid & 1) {
-            counter = &g_moby_nibble_table[((short)uid >> 1) + g_current_map_index * 0x400];
+            counter = &KILL_COUNT_BYTE(uid);
             value = *counter;
             if (((value >> 4) & 7) != 7)
                 *counter = value + 0x10;
         } else {
-            counter = &g_moby_nibble_table[((short)uid >> 1) + g_current_map_index * 0x400];
+            counter = &KILL_COUNT_BYTE(uid);
             value = *counter;
             if ((value & 7) != 7)
                 *counter = value + 1;

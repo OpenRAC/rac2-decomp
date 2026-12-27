@@ -7,6 +7,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "globals/hero_item_ease_entry.h"
+#include "enums/cheat.h"
 
 #define ITEM_DEF(id) (&D_L00_00262570[g_item_slot_to_record[id]])
 #define HERO_ITEMS (&D_00189E20_items)
@@ -46,7 +47,7 @@ void SpawnHeroItemMobies_pal(void)
         int saved, i;
 
         if (!id) {
-            if (g_player_stats.unk_000[8] || (saved = g_menu_choice_table[0]) == 0)
+            if (g_player_stats.holds_wrench || (saved = g_menu_choice_table[0]) == 0)
                 id = 10;
             else
                 id = saved;
@@ -84,7 +85,7 @@ void SpawnHeroItemMobies_pal(void)
         if (!id) {
             id = g_menu_choice_table[3];
             if (!id || id == 8 || id == 4) {
-                id = g_player_stats.unk_000[9] ? 3 : 2;
+                id = g_player_stats.has_thruster_pack ? 3 : 2;
                 if (id)
                     g_menu_choice_table[3] = id;
             }
@@ -100,7 +101,7 @@ void SpawnHeroItemMobies_pal(void)
             g_hero.items[3].state = HERO_ITEM_READY;
             g_hero.items[3].moby = moby;
             if (g_hero.pack_disabled)
-                moby->flags |= 0x41;
+                moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             if (!g_hero.pack_disabled && (g_hero.items[3].item_id == ITEM_THRUSTER_PACK || g_hero.items[3].item_id == ITEM_LEVITATOR)) {
                 tether_create_holder(0);
                 tether_create_holder(1);
@@ -118,13 +119,13 @@ void SpawnHeroItemMobies_pal(void)
             g_hero.items[3].state = HERO_ITEM_READY;
             g_hero.items[3].moby2 = moby;
             if (g_hero.pack_disabled)
-                moby->flags |= 0x41;
+                moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
     }
 
     disabled = 0;
-    if (*(short *)((u8 *)&g_player_stats + 0x18) == 4 || *(unsigned char *)((u8 *)&g_player_stats + 0x49)
-        || *(unsigned char *)((u8 *)&g_player_stats + 0x42) || *(unsigned char *)((u8 *)&g_player_stats + 0x4B) || *(unsigned char *)((u8 *)&g_player_stats + 0x4A))
+    if (g_player_stats.armor == 4 || *(u8 *)&g_player_stats.cheats[9]
+        || *(u8 *)&g_player_stats.cheats[CHEAT_2] || *(u8 *)&g_player_stats.cheats[11] || *(u8 *)&g_player_stats.cheats[10])
         disabled = 1;
     if (g_hero.items[2].moby && disabled) {
         DeleteMoby(g_hero.items[2].moby);
@@ -142,7 +143,7 @@ void SpawnHeroItemMobies_pal(void)
             slotMoby->draw_dist = 32;
             slotMoby->in_view = 1;
             slotMoby->light = (long long)(((Moby *)g_hero.moby))->light;
-            slotMoby->flags |= 2;
+            slotMoby->flags |= MOBY_NO_UPDATE;
             slotMoby->update = 0;
             if (((HeroItemMobyClass *)slotMoby->pclass)->flag)
                 slotMoby->metal_dist = 16;
@@ -153,8 +154,8 @@ void SpawnHeroItemMobies_pal(void)
     }
 
     disabled = 0;
-    if (*(short *)((u8 *)&g_player_stats + 0x18) == 4 || *(unsigned char *)((u8 *)&g_player_stats + 0x49)
-        || *(unsigned char *)((u8 *)&g_player_stats + 0x42) || *(unsigned char *)((u8 *)&g_player_stats + 0x4B) || *(unsigned char *)((u8 *)&g_player_stats + 0x4A))
+    if (g_player_stats.armor == 4 || *(u8 *)&g_player_stats.cheats[9]
+        || *(u8 *)&g_player_stats.cheats[CHEAT_2] || *(u8 *)&g_player_stats.cheats[11] || *(u8 *)&g_player_stats.cheats[10])
         disabled = 1;
     if (disabled) {
         if (g_hero.items[1].moby) {
@@ -168,7 +169,7 @@ void SpawnHeroItemMobies_pal(void)
     }
     if (!g_hero.items[1].moby && !disabled) {
         if (g_level_frame_count_l00[0] < 3)
-            g_hero.items[1].item_id = g_menu_choice_table[1] = (*(short *)((u8 *)&g_player_stats + 0x24));
+            g_hero.items[1].item_id = g_menu_choice_table[1] = g_player_stats.second_item;
         else
             g_hero.items[1].item_id = g_menu_choice_table[1];
         if (!g_hero.items[1].item_id)
@@ -196,7 +197,7 @@ void SpawnHeroItemMobies_pal(void)
             g_hero.items[1].state = HERO_ITEM_READY;
         }
     }
-    if (!g_hero.items[4].moby && *(unsigned char *)((u8 *)&g_player_stats + 0xFD)) {
+    if (!g_hero.items[4].moby && g_player_stats.items_owned[ITEM_MAPPER]) {
         Moby *slotMoby;
         slotMoby = CreateMoby((&g_weapon_table_l00[g_item_slot_to_record[ITEM_MAPPER]])->object);
         g_hero.items[4].item_id = ITEM_MAPPER;
@@ -210,7 +211,7 @@ void SpawnHeroItemMobies_pal(void)
             g_hero.items[4].state = HERO_ITEM_READY;
         }
     }
-    if (!g_hero.items[4].moby2 && *(unsigned char *)((u8 *)&g_player_stats + 0x12A)) {
+    if (!g_hero.items[4].moby2 && g_player_stats.items_owned[ITEM_BOX_BREAKER]) {
         Moby *slotMoby;
         slotMoby = CreateMoby((&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOX_BREAKER]])->object);
         g_hero.items[4].item_id = ITEM_BOX_BREAKER;
@@ -222,7 +223,7 @@ void SpawnHeroItemMobies_pal(void)
             g_hero.items[4].state = HERO_ITEM_READY;
         }
     }
-    if (!g_hero.items[4].moby3 && *(unsigned char *)((u8 *)&g_player_stats + 0xFF)) {
+    if (!g_hero.items[4].moby3 && g_player_stats.items_owned[ITEM_ARMOR_MAGNETIZER]) {
         Moby *slotMoby;
         slotMoby = CreateMoby((&g_weapon_table_l00[g_item_slot_to_record[ITEM_ARMOR_MAGNETIZER]])->object);
         g_hero.items[4].item_id = ITEM_ARMOR_MAGNETIZER;

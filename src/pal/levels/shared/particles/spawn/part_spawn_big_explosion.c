@@ -66,7 +66,7 @@ static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_wea
 
 
 /* Walk the level's node list from g_moby_list_head_l00: each node's own measure is
- * compared with the limit (2.7, or 10.0 when g_hero_override_flag is set); a node of kind
+ * compared with the limit (2.7, or 10.0 when g_has_box_breaker is set); a node of kind
  * 0x13 is then handed to pickup_start_fly_to_target, any other node to its own handler. A mode
  * of 0xFE or 0xFD, or a null next pointer, ends the walk. */
 

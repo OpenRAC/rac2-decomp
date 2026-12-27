@@ -68,7 +68,7 @@ A level keeps two copies of a [`CheckpointState`](../../include/structs/checkpoi
 - `mobys.entries` keeps up to 64 pieces of other mobys that must survive, such as how far a bolt crank is
   (`save_moby_bytes`).
 
-A moby that is gone is also counted in `g_moby_nibble_table`, four bits for each uid of each level. That table goes to the
+A moby that is gone is also counted in `g_moby_kill_counts`, four bits for each uid of each level. That table goes to the
 [memory card](memory_card.md), so a crate stays broken a while also after the hero has left the level.
 
 ## Hits
@@ -84,3 +84,45 @@ it was, and decides itself. The hero does the same: `hero_apply_contact_push_l03
 The ground of Dobbo, Tabora and Todano has up to three parts ([`LevelChunks`](../../include/structs/level_chunks.h),
 `g_level_chunks_lNN`), and only one of them is loaded. Planes from the level file cut the level into these parts. Enemies
 and herds that are not in the part of now do nothing.
+
+## Skill points
+
+The player gets a skill point for something that the game only hints at. `g_skill_points` holds a byte for each one, in
+the order of the page Special, Skill Points ([`SkillPoint`](../../include/enums/skill_point.h)). The code that gives one
+sets the byte, plays a sound and shows text 0x1233. `count_skill_points` counts them. The save file keeps them, and a new
+game after the end keeps them too ([`level_restart_keep_progress`](../../src/game/gameplay/level_restart_keep_progress.c)).
+
+Some files read a byte through a name of its own, such as `g_skill_point_vandalize`: it is the same array.
+
+| Id | Name | Hint in the game | Given in |
+|---|---|---|---|
+| 0 | That's impossible! | Win the impossible challenge | [`arena_start_challenge_result_scene`](../../src/levels/11_joba/arena_start_challenge_result_scene.c) |
+| 1 | Wrench Ninja: Blade to Blade | Defeat Chainblade with only the wrench | [`chainblade_update`](../../src/levels/02_maktar_nebula/chainblade_update.c) |
+| 2 | Speed demon | Beat 2:10 in Hoverbike Race | [`race_update_player_progress`](../../src/levels/shared/vehicles/race_update_player_progress.c) |
+| 3 | How fast was that? | Beat 2:27 in Hoverbike Race | [`race_update_player_progress`](../../src/levels/shared/vehicles/race_update_player_progress.c) |
+| 4 | No shocking developments | Ride the grind rail without a scratch | [`trigger_hint_update`](../../src/levels/13_boldan/trigger_hint_update.c) |
+| 5 | Heal your chi | Find all Crystals | [`orb_update`](../../src/levels/08_tabora/orb_update.c) |
+| 6 | Be a Moon Child | Mine all moonstones | [`moby_update_timers_attachment`](../../src/levels/19_grelbin/moby_update_timers_attachment.c) |
+| 7 | Midtown Insanity | Go grinding and don't get hurt | [`part_create_orbiting_effect`](../../src/levels/18_damosel/part_create_orbiting_effect.c) |
+| 8 | Dukes Up | Defeat Mech with Melee Only | [`space_ship_update`](../../src/levels/shared/vehicles/space_ship_update.c) |
+| 9 | Nothing to see here | Destroy all Megacorp rockets along the tour | [`flying_boss_update`](../../src/levels/12_todano/flying_boss_update.c) |
+| 10 | You're my Hero | Save all the tourists | [`space_tourist_update`](../../src/levels/12_todano/space_tourist_update.c) |
+| 11 | Moving Violation | Shoot down 14 ships | [`one_shot_trigger_update`](../../src/levels/shared/weapons/shots/one_shot_trigger_update.c) |
+| 12 | Old Skool | Defeat all the enemies with RC1 weapons | [`track_find_farthest_entry`](../../src/levels/09_dobbo/track_find_farthest_entry.c) |
+| 13 | Prehistoric Rampage | Shoot 4 Pterodactyls | [`level_get_water_height`](../../src/levels/01_oozla/level_get_water_height.c) |
+| 14 | Vandalize | Bust up the Maktar Resort | [`enemy_count_trigger_update`](../../src/levels/shared/enemies/enemy_count_trigger_update.c) |
+| 15 | Smash and Grab | Smash up the Megacorp store | [`oozla_intro_sequence_trigger`](../../src/levels/01_oozla/oozla_intro_sequence_trigger.c) |
+| 16 | You can break a Snow Dan | Destroy the Snow Dan | [`siberius_trigger_update`](../../src/levels/07_siberius/siberius_trigger_update.c) |
+| 17 | Planet Buster | Destroy the big floating globe | [`destructible_machine_update`](../../src/levels/06_notak/destructible_machine_update.c) |
+| 18 | Wrench Ninja II: Massacre | Take out all the enemies with only the wrench | [`level_update_progress_flags`](../../src/levels/11_joba/level_update_progress_flags.c) |
+| 19 | 2B or not 2B hit | Defeat B2 Brawler without a scratch | [`brawler_legs_update`](../../src/levels/02_maktar_nebula/brawler_legs_update.c) |
+| 20 | Bye bye birdies | Take out 12 birds | [`level_update_progress_flags`](../../src/levels/11_joba/level_update_progress_flags.c) |
+| 21 | Destroy all breakables | Smash up the Circular City | [`enemy_count_trigger_update`](../../src/levels/shared/enemies/enemy_count_trigger_update.c) |
+| 22 | Try to Sleep | Turn 16 squirrels into sheep | [`morphoray_update`](../../src/levels/shared/gameplay/objects/morphoray_update.c), [`sheepinator_update`](../../src/levels/shared/gameplay/objects/sheepinator_update.c) |
+| 23 | Nano to the max! | Max out Ratchet's nanotech! | [`hero_update_stat_trackers`](../../src/levels/shared/hero/hero_update_stat_trackers.c) |
+| 24 | Robo Rampage | Turn Lunar City into a parking lot | [`moby_wait_no_active_trigger_event`](../../src/levels/22_dobbo_orbit/moby_wait_no_active_trigger_event.c) |
+| 25 | Clank needs a new pair of shoes | Win 300 bolts from a slot machine | [`brawler_switch_off_actor`](../../src/levels/02_maktar_nebula/brawler_switch_off_actor.c) |
+| 26 | Weapon Envy | Got all weapons. Got all upgrades | [`update_hero_held_object`](../../src/levels/shared/hero/update_hero_held_object.c) |
+| 27 | Safety Deposit | Save all the tourists in the bank | [`update_damosel_group_trigger_controller`](../../src/levels/18_damosel/update_damosel_group_trigger_controller.c), [`update_group_encounter_controller`](../../src/levels/shared/moby/groups/update_group_encounter_controller.c) |
+| 28 | Operate Heavy Machinery | Smash 10 robots using the crane | [`laser_bot_init_check_hit`](../../src/levels/03_endako/laser_bot_init_check_hit.c), [`sweeper_bot_update_core`](../../src/levels/03_endako/sweeper_bot_update_core.c), [`update_endako_respawning_enemy`](../../src/levels/03_endako/update_endako_respawning_enemy.c) |
+| 29 | Nice Ride | Upgrade all parts of Ratchet's Ship | [`hero_update_stat_trackers`](../../src/levels/shared/hero/hero_update_stat_trackers.c) |

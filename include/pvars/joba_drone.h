@@ -5,6 +5,26 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum JobaDroneBehavior {
+    JOBA_DRONE_FIGHTS = 3,
+    JOBA_DRONE_WAS_HIT = 4
+};
+
+/* Moby.state */
+enum JobaDroneState {
+    JOBA_DRONE_IS_OFF = 1,
+    JOBA_DRONE_ENTERS = 3,
+    JOBA_DRONE_PAUSES = 4,
+    JOBA_DRONE_FOLLOWS_PATH = 7,
+    JOBA_DRONE_FLIES_AT_HERO = 8,
+    JOBA_DRONE_STARTS_BLADES = 9,
+    JOBA_DRONE_PREPARES = 10,
+    JOBA_DRONE_ATTACKS = 11,
+    JOBA_DRONE_ENDS_ATTACK = 12,
+    JOBA_DRONE_IS_HIT = 13
+};
+
 /*
  * Class 3575.
  * Its update: drone_update.

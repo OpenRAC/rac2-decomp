@@ -107,7 +107,7 @@ void flock_second_member_update_pal(Moby *object)
         object->rot[0] = math_wrap_angle_to_pi(state->velocity.f[0]);
         object->rot[1] = math_wrap_angle_to_pi(state->velocity.f[1]);
         object->collision = object->pclass->collision;
-        *(int *)(state->owner + 0x98) = *(int *)(*(char **)(state->owner + 0x24) + 0x10);
+        ((Moby *)state->owner)->collision = ((Moby *)state->owner)->pclass->collision;
         state->velocity.f[2] -= 0.00392f;
         object->rot[0] += PAL_SPEED(0.01f);
         object->rot[1] += PAL_SPEED(0.02f);

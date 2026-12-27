@@ -5,6 +5,18 @@
 
 #include "common.h"
 
+/* Moby.state */
+enum ItemTraderNpcState {
+    MYSTIC_WAITS_TO_MEET = 1,
+    MYSTIC_FIRST_SCENE = 2,
+    MYSTIC_WANTS_MORE_CRYSTALS = 3,
+    MYSTIC_OFFERS_TRADE = 4,
+    MYSTIC_TRADE_SCENE = 5,
+    MYSTIC_WANTS_CRYSTALS = 6, /* to buy more of them */
+    MYSTIC_BUYS_CRYSTALS = 7,
+    MYSTIC_HAS_PAID = 8
+};
+
 /*
  * Class 3646 (MOBY_CLASS_THE_MYSTIC).
  * Its update: UpdateItemTraderNpc.

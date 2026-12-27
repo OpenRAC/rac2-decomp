@@ -1,8 +1,8 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "pvars/space_tourist.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/text.h"
@@ -11,6 +11,7 @@
 #include "game/audio.h"
 #include "structs/cuboid.h"
 #include "game/math.h"
+#include "enums/skill_point.h"
 typedef struct WaypointPath { s32 points[10]; } WaypointPath;
 extern void todano_creature_update(void *);
 extern void joint_pair_advance_counter(void *);
@@ -22,7 +23,7 @@ extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 extern s32 g_moby_pool_start_l12 MACRO_ADDR;
 /* Per-entry flag table; other code indexes it too. An element access keeps the
  * store two words long, so it stays out of the call's delay slot, as in retail. */
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern s32 g_scene_trigger_flag_l12;
 #define ANIM(o,n,t) { if ((o)[0x43]!=(n)) anim_start_blended(o,n,0,t); }
 /* Space Tourist (moby class 3000) update. Waypoint-following state machine for a level 12 object: walks a path of 0x80-byte
@@ -113,10 +114,10 @@ void space_tourist_update_l12(Moby *creature) {
     case TOURIST_LOOKS_AT_SIGHT: {
         if (vars->path_point!=vars->last_point && fast_dec_word_timer(&vars->stay_frames)) {
             if (vars->last_point>=6) {
-                if (!g_tourist_wait_counter && !g_item_enabled_flags[ITEM_WRENCH]) {
-                    g_item_enabled_flags[ITEM_WRENCH]=1;
+                if (!g_tourist_wait_counter && !g_skill_points[SKILL_POINT_YOURE_MY_HERO]) {
+                    g_skill_points[SKILL_POINT_YOURE_MY_HERO]=1;
                     snd_play_from_global_bank(1,0,0);
-                    msg_box_show_short_text_id(0x1233,-1);
+                    msg_box_show_short_text_id(TEXT_YOU_GOT_A_SKILL_POINT,-1);
                     g_scene_trigger_flag_l12=1;
                 }
                 gate_compute_sight_points((Moby *)(g_moby_pool_start_l12+(vars->route_target<<8)),vars->goal,vars->route_position);

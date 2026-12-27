@@ -22,7 +22,7 @@ typedef union { int i; float f; } Word;
 
 /* A rotation component written through its int/float union: such a store may alias any later load. */
 extern int g_current_map_index;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 
 extern Cuboid *g_cuboids_l18 MACRO_ADDR;
 extern Moby *g_moby_pool_start_l18;
@@ -54,7 +54,7 @@ void triggered_mover_update_l18_pal(Moby *obj)
         vec_copy(state->start_position, obj->position);
         vec_copy(state->start_rotation, obj->rot);
         if (g_level_checkpoint_l18.mobys.gone[state->linked_moby] ||
-            ((*(&obj->mission))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) ||
+            ((*(&obj->mission)) != MISSION_NONE && (*((u8 *)(state)+0x92)) && (g_saved_mission_flags[(*(&obj->mission))+g_current_map_index*16]&128)) ||
             (state->region!=-1 && coll_point_inside_region(g_hero.motion.pos,state->region))) {
             qcopy_nc(obj->position,g_cuboids_l18[state->target_cuboid].position);
             qcopy_nc(obj->rot,g_cuboids_l18[state->target_cuboid].rotation);
@@ -64,13 +64,13 @@ void triggered_mover_update_l18_pal(Moby *obj)
         } else moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (!(*(&obj->command)) && !flag_is_third_pending_set(obj) && state->linked_moby!=-1 &&
+        if (!(*(&obj->command)) && !moby_is_switched_on(obj) && state->linked_moby!=-1 &&
             (*&g_moby_pool_start_l18[state->linked_moby].state)!=254 &&
             (*&g_moby_pool_start_l18[state->linked_moby].state)!=253 &&
-            !((*(&obj->mission))!=255 && (*((u8 *)(state)+0x92)) && (g_moby_group_flags[(*(&obj->mission))+g_current_map_index*16]&128)) &&
+            !((*(&obj->mission)) != MISSION_NONE && (*((u8 *)(state)+0x92)) && (g_saved_mission_flags[(*(&obj->mission))+g_current_map_index*16]&128)) &&
             (state->region==-1 || !coll_point_inside_region(g_hero.motion.pos,state->region))) goto effects;
         if (state->linked_moby_2!=-1) (*&g_moby_pool_start_l18[state->linked_moby_2].command)=1;
-        if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
+        if ((*((u8 *)(state)+0x93))) mission_set_done((*(&obj->mission)));
         moby_set_state(obj,2,-1);
     effects:
         if (!(*((u8 *)(state)+0x91)) && moby_get_hit(obj,0x40000,0)) {
@@ -84,13 +84,13 @@ void triggered_mover_update_l18_pal(Moby *obj)
             (*(&obj->in_view))=0;
             obj->collision=0;
             if (obj->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,obj);
-            if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
+            if ((*((u8 *)(state)+0x93))) mission_set_done((*(&obj->mission)));
             moby_set_state(obj,2,-1);
         }
         (*(&obj->hit_slot))=255;
         break;
     case 2:
-        if (flag_set_first_pending(obj) && (obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,obj);
+        if (moby_enters_state(obj) && (obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,obj);
         state->progress+=1.0f/(((state->move_frames * 5.0f + 2.0f) * 0.16666667f) * 1.0f);
         if (state->progress>1) state->progress=1;
         ease=1.0f-FastCos(state->progress*PI);

@@ -45,8 +45,8 @@ void megacorp_vendor_update(Moby *moby) {
     }
     switch(moby->state) {
 case 0:
-        if(vars->hide_when_done && !flag_is_byte_set()) {DeleteMoby(moby);return;}
-        moby->state=1;vars->is_talking=0;vars->has_greeted=0;
+        if(vars->hide_when_done && !is_challenge_mode()) {DeleteMoby(moby);return;}
+        moby->state=VENDOR_IS_FAR;vars->is_talking=0;vars->has_greeted=0;
         vars->child=CreateMoby(MOBY_CLASS_MEGACORP_VENDOR_LOGO);
         vars->child->flags|=2;
         vars->child->draw_dist=0x40;
@@ -58,13 +58,13 @@ case 0:
         for(i=0;i<2;i++) AttachManipulator((unsigned char *)vars->child,i,(unsigned char *)vars+0x10+i*0x40);
         refresh_moby_spatial_bounds((unsigned char *)vars->child);
         break;
-case 1:
+case VENDOR_IS_FAR:
         if(vars->glow>0) vars->glow-=0.1f;
         if(vars->glow<=0) vars->child->flags|=1;
         if(!(g_level_frame_count_alt2&7)) {
             hero=&g_hero.motion;
             if(vec_distance_xy(moby->position,hero)<=16.0f && math_fabs(moby->position[2]-hero->pos[2])<=8.0f) {
-                moby->state=2;vars->child->flags&=0xFFFE;
+                moby->state=VENDOR_IS_NEAR;vars->child->flags&=0xFFFE;
                 if(vars->bit==2) save_mark_matching_level_slots();
                 level_set_bit_in_flag_table(g_current_map_index,vars->bit);
             }
@@ -81,12 +81,12 @@ case 1:
         child->scale=amplitude;
         refresh_moby_spatial_bounds((unsigned char *)vars->child);
         break;
-case 2:
+case VENDOR_IS_NEAR:
         if(vars->glow<1) vars->glow+=0.1f;
         nearHero=&g_hero.motion;
         distance=vec_distance_xy(moby->position,nearHero);
         height=math_fabs(moby->position[2]-nearHero->pos[2]);
-        if(!(g_level_frame_count_alt2&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
+        if(!(g_level_frame_count_alt2&7) && (distance>18.0f || height>10.0f)) {moby->state=VENDOR_IS_FAR;return;}
         if(vars->bit!=3) {
             gfx_register_overlay_draw_callback(DrawVendorEffects,moby);
             build_axis_rotation_quaternion(vars->parts[0].quat.f,2,g_vendor_rotation_a);
@@ -112,14 +112,14 @@ case 2:
             else if(vars->bit==4) text=0x27FF;
             accepted=TryClaimNotice(1,text,1)!=0;
         }
-        if((g_pad_state.pressed&PAD_TRIANGLE) && canUse && accepted) moby->state=4;
+        if((g_pad_state.pressed&PAD_TRIANGLE) && canUse && accepted) moby->state=VENDOR_OPENS;
         break;
-case 3:
+case VENDOR_IS_OPEN:
         break;
-case 4:
+case VENDOR_OPENS:
         if(vars->glow>0) vars->glow-=0.1f;
         if(vars->glow<=0) {
-            vars->child->flags|=1;game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);moby->state=3;break;
+            vars->child->flags|=1;game_mode_begin(GAME_MODE_VENDOR, GAME_MODE_COMES_BACK,moby,0,0);moby->state=VENDOR_IS_OPEN;break;
         }
         if(vars->bit==3) break;
         gfx_register_overlay_draw_callback(DrawVendorEffects,moby);

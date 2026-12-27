@@ -160,7 +160,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
                 part_spawn_smoke_and_sparks(g_collision_hit_l00.point.i, 0xA, 1);
             snd_play_from_class_bank(0x15, 0, self, 0);
             self->state = 1;
-            self->flags |= 0x41;
+            self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             vars->timer = g_clank_zapper_timer;
         } else {
             if (CollLine(g_hero.glow_pos[3], vars->end, 0, g_hero.moby, &hit) == 0)
@@ -173,7 +173,7 @@ void UpdateBeamDamageAndParticles(Moby *self)
                 part_spawn_smoke_and_sparks(g_collision_hit_l00.point.i, 0xA, 0);
             snd_play_from_class_bank(0x15, 0, self, 0);
             self->state = 1;
-            self->flags |= 0x41;
+            self->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             vars->timer = g_clank_zapper_timer;
         }
         FastVecSub(point_a, vars->end, g_hero.glow_pos[3]);

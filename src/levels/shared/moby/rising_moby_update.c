@@ -19,12 +19,12 @@ void rising_moby_update(Moby *object)
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (flag_is_third_pending_set(object) != 0)
+        if (moby_is_switched_on(object) != 0)
             moby_set_state(object, 2, -1);
         break;
     case 2:
         object->position[2] = vars->height + vars->home[2];
-        if (flag_is_third_pending_set(object) == 0) {
+        if (moby_is_switched_on(object) == 0) {
             object->position[2] = vars->height + vars->home[2];
             moby_set_state(object, 3, -1);
         }

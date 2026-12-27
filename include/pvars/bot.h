@@ -10,6 +10,7 @@ enum BotState {
     BOT_FOLLOWS = 3,
     BOT_WAITS = 4,
     BOT_WALKS_BACK = 5,
+    BOT_FACES_HERO = 6, /* when it has done its work, or can't do what is asked */
     BOT_WALKS_TO_GOAL = 7,
     BOT_IS_HIT = 8,
     BOT_CHASES_ENEMY = 9,
@@ -19,7 +20,26 @@ enum BotState {
     BOT_STARTS_WORK = 13,
     BOT_WALKS_TO_BRIDGE_PLACE = 14,
     BOT_BECOMES_BRIDGE = 15,
-    BOT_IS_BRIDGE = 16
+    BOT_IS_BRIDGE = 16,
+    BOT_STOPS_BEING_BRIDGE = 17,
+    BOT_WALKS_TO_HAMMER_PLACE = 18,
+    BOT_HAMMERS = 19,
+    BOT_WALKS_TO_LIFT_PLACE = 20,
+    BOT_LIFTS = 21,
+    BOT_FALLS = 22 /* thrown out of a container */
+};
+
+/* Moby.behavior */
+enum BotBehavior {
+    BOT_STAYS = 0,
+    BOT_FOLLOWS_HERO = 1,
+    BOT_ATTACKS = 2,
+    BOT_WORKS = 3,
+    BOT_MAKES_BRIDGE = 4,
+    BOT_USES_HAMMER = 5,
+    BOT_USES_LIFT = 6,
+    BOT_FLIES = 7, /* takes no commands */
+    BOT_DIES = 8
 };
 
 /* The walking bots of Endako and Aranos (MOBY_CLASS_BRIDGEBOT and its relatives): bot_update, bot_update_timers_and_path. */

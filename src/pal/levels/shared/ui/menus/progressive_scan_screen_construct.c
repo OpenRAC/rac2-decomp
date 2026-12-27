@@ -93,7 +93,7 @@ char *vibration_screen_construct_l00_pal(char *object)
 extern void prompt_bar_set_texts_pal(void *, int, int, int);
 extern void prompt_bar_update_pal(void *);
 extern void prompt_bar_set_position_l00(void *, float, float);
-extern unsigned char g_option_toggle_b __attribute__((sda));
+extern unsigned char g_vibration_option __attribute__((sda));
 
 /* vibration_screen_update_l00_pal, the PAL copy of vibration_screen_update_l00: the same C, with the child's three
    text_a ids set up first and the two object fields 0x30 further on. */
@@ -113,7 +113,7 @@ int vibration_screen_update_l00_pal(char *object, int buttons)
     if ((buttons & 0x40) && *(int *)(object + 0x2D8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (buttons >> 6) & 1;
@@ -144,7 +144,7 @@ int single_toggle_d_update_l00_pal(char *object, int buttons)
     if ((buttons & 0x40) && *(int *)(object + 0x2D8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (buttons >> 6) & 1;
@@ -174,7 +174,7 @@ int single_toggle_e_update_l00_pal(char *object, int buttons)
     if ((buttons & 0x40) && *(int *)(object + 0x2D8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
-        g_option_toggle_b = (g_option_toggle_b < 1);
+        g_vibration_option = (g_vibration_option < 1);
     }
 
     return (buttons >> 6) & 1;

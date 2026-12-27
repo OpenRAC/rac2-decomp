@@ -47,14 +47,14 @@ void entity_ride_platform_snap_height(Moby *moby)
         }
     } else {
         vec_copy(vars->home, moby->position);
-        if (moby->state == 7 || moby->state == 11)
+        if (moby->state == SIBERIUS_SHOOTER_WAITS_FOR_GROUP || moby->state == 11)
             coll_apply_push_to_object(moby, platform, vars->platform_position, vars->platform_rotation, moby->position, moby->rot);
         else
             moby_transform_point_and_rotation_by_parent(moby, platform, moby->position, moby->rot, moby->position, moby->rot);
         euler_rotation_basis(moby->rot_rows, moby->rot);
         mat_align_to_dir(moby->rot_rows, (vars->platform) + 0xE0, 0);
         mat_get_euler_angles(moby->rot_rows, moby->rot);
-        if (moby->behavior == 3) {
+        if (moby->behavior == SIBERIUS_SHOOTER_WAS_HIT) {
             FastVecSub(probe_start, moby->position, (vars->platform) + 0x10);
             vec_transform_by_object_or_given(vars->platform, probe_start, probe_start, 0);
             probe_start[2] = vars->floor_height;

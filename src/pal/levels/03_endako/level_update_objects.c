@@ -34,7 +34,7 @@ void level_update_objects_pal(void)
         object = *(u8 **)(base + i * 4 + 0x18C);
         if (object != 0 && object->oclass == 0xE29)
             object->flags |= 0x800;
-        if (object->oclass == 0xD54)
+        if (object->oclass == MOBY_CLASS_PLAYER_SHIP)
             update_equipment_pieces_pal(object);
         if (object != 0 && object->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
             u8 *vars = object->pvars;

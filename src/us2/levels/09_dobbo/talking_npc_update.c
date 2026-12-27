@@ -31,10 +31,10 @@ typedef struct {
     u8 status;
 } DobboInput;
 
-extern u8 g_npc_talk_flag MACRO_ADDR, g_cheats MACRO_ADDR;
+extern u8 g_visited_joba MACRO_ADDR, g_cheats MACRO_ADDR;
 extern ScenePlayedBits g_scene_played_bits NOT_SDA;
 extern u8 g_game_flag_table[] NOT_SDA;
-extern char g_moby_group_flags[] NOT_SDA;
+extern char g_saved_mission_flags[] NOT_SDA;
 extern RequestQueue g_request_queue_l09 NOT_SDA;
 extern int g_current_game_mode_l09 MACRO_ADDR, g_level_frame_count_l09 MACRO_ADDR;
 extern int g_weapon_wheel_slot_six_l09[] MACRO_ADDR;
@@ -64,35 +64,35 @@ void talking_npc_update_us2(Moby *obj) {
     moby_reset_matching_effects(obj);
     switch (obj->state) {
     case 0:
-        if (g_npc_talk_flag) {
+        if (g_visited_joba) {
             obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
             obj->collision = 0;
         }
         status = ((DobboInput *)&g_scene_played_bits)->status;
         if (status >> 7) {
-            moby_set_state(obj, 6, -1);
+            moby_set_state(obj, TALKING_NPC_WAITS_AGAIN, -1);
         } else if (g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] || (g_scene_played_bits.flags_060 & 8)) {
-            moby_set_state(obj, 3, -1);
+            moby_set_state(obj, TALKING_NPC_WAITS, -1);
         } else {
-            moby_set_state(obj, 1, -1);
+            moby_set_state(obj, TALKING_NPC_WAITS_TO_MEET, -1);
         }
-        if (obj->state == 3) {
+        if (obj->state == TALKING_NPC_WAITS) {
             if (!IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) || !g_game_flag_table[PROGRESS_THUG_LEADER_SEEN]) {
                 g_talking_npc_greeted = 1;
             }
         }
         moby_reset_vars_defaults(obj);
         break;
-    case 1:
+    case TALKING_NPC_WAITS_TO_MEET:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
             if (req_push_queue(&g_request_queue_l09, 99)) {
                 level_apply_index_for_key(obj);
                 req_launch_queued(&g_request_queue_l09);
-                moby_set_state(obj, 2, -1);
+                moby_set_state(obj, TALKING_NPC_FIRST_SCENE, -1);
             }
         }
         break;
-    case 2:
+    case TALKING_NPC_FIRST_SCENE:
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
@@ -102,13 +102,13 @@ void talking_npc_update_us2(Moby *obj) {
             g_weapon_wheel_slot_six_l09[2] = 0;
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
-            moby_set_state(obj, 3, -1);
+            moby_set_state(obj, TALKING_NPC_WAITS, -1);
             g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] = 1;
             g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] = 1;
-            data_set_small_value_and_refresh(22, 1);
+            level_leave_for(22, 1);
         }
         break;
-    case 3:
+    case TALKING_NPC_WAITS:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
             if (g_game_flag_table[PROGRESS_THUG_LEADER_DEFEATED]) {
                 if (req_push_queue(&g_request_queue_l09, 103)) {
@@ -117,19 +117,19 @@ void talking_npc_update_us2(Moby *obj) {
                     req_launch_queued(&g_request_queue_l09);
                     game_set_slowdown_factor();
                     g_talking_npc_greeted = 1;
-                    moby_set_state(obj, 5, -1);
+                    moby_set_state(obj, TALKING_NPC_LAST_SCENE, -1);
                 }
             } else if (g_level_frame_count_l09 < 10 && g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] && !g_talking_npc_greeted) {
                 if (req_push_queue(&g_request_queue_l09, 102)) {
                     req_launch_queued(&g_request_queue_l09);
                     game_set_slowdown_factor();
                     g_talking_npc_greeted = 1;
-                    moby_set_state(obj, 4, -1);
+                    moby_set_state(obj, TALKING_NPC_TALKS_AFTER_LOSS, -1);
                 }
             }
         }
         break;
-    case 4:
+    case TALKING_NPC_TALKS_AFTER_LOSS:
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
@@ -141,10 +141,10 @@ void talking_npc_update_us2(Moby *obj) {
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
             MemcardSave(0, -1);
-            moby_set_state(obj, 3, -1);
+            moby_set_state(obj, TALKING_NPC_WAITS, -1);
         }
         break;
-    case 5:
+    case TALKING_NPC_LAST_SCENE:
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
@@ -154,8 +154,8 @@ void talking_npc_update_us2(Moby *obj) {
             g_weapon_wheel_slot_six_l09[2] = 0;
             moby_mark_flag_and_append_to_list(11);
             snd_play_indexed_us2(11);
-            if (obj->mission != MISSION_NONE && !(*(u8 *)(g_moby_group_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
-                moby_mark_table_entry_flagged(obj->mission);
+            if (obj->mission != MISSION_NONE && !(*(u8 *)(g_saved_mission_flags + (obj->mission + (g_current_map_index << 4))) & 0x80)) {
+                mission_set_done(obj->mission);
             }
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);
@@ -165,18 +165,18 @@ void talking_npc_update_us2(Moby *obj) {
             return;
         }
         break;
-    case 6:
+    case TALKING_NPC_WAITS_AGAIN:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) && g_level_frame_count_l09 < 10 && g_game_flag_table[PROGRESS_THUG_LEADER_SEEN]
             && !g_talking_npc_greeted) {
             if (req_push_queue(&g_request_queue_l09, 102)) {
                 req_launch_queued(&g_request_queue_l09);
                 game_set_slowdown_factor();
                 g_talking_npc_greeted = 1;
-                moby_set_state(obj, 7, -1);
+                moby_set_state(obj, TALKING_NPC_TALKS_AGAIN, -1);
             }
         }
         break;
-    case 7:
+    case TALKING_NPC_TALKS_AGAIN:
         g_weapon_wheel_slot_six_l09[2] = 1;
         if (g_current_game_mode_l09 == GAME_MODE_CUTSCENE) {
             obj->in_view = 0;
@@ -186,7 +186,7 @@ void talking_npc_update_us2(Moby *obj) {
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
             g_weapon_wheel_slot_six_l09[2] = 0;
-            moby_set_state(obj, 8, -1);
+            moby_set_state(obj, TALKING_NPC_IS_GONE, -1);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
             MemcardSave(0, -1);
             DeleteMoby(obj);

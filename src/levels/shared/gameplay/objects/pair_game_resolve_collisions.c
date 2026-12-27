@@ -33,12 +33,12 @@ void pair_game_resolve_collisions(Moby *object)
     }
     for(i=0;i<2;++i) {
         pair_game_wrap_coordinates(&context->positions[i].f[1],&context->positions[i].f[2]);
-        if(*(unsigned short *)(context->actors[i]+0x34)&1) continue;
+        if(((Moby *)context->actors[i])->flags&1) continue;
         if(context->positions[i].f[1]*context->positions[i].f[1]+
             context->positions[i].f[2]*context->positions[i].f[2]<g_pair_game_collision_radius ||
             moby_get_hit(context->actors[i],0x10000,0)) {
             context->phase=i+1;
-            *(unsigned short *)(context->actors[i]+0x34)|=1;
+            ((Moby *)context->actors[i])->flags|=1;
             context->actors[i][0x31]=0;
             if(*(unsigned short *)(context->actors[(i+1)&1]+0x34)&1) --context->scores[i];
             else ++context->scores[(i+1)&1];

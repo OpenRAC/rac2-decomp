@@ -73,10 +73,10 @@ int enemy_update_common(Moby *o)
         o->position[2] += 0.5f;
         coll_get_ground_distance_below(o->position, o, o->position);
         if (((ClimbingEnemyVars *)p)->wake_region != -1) {
-            moby_set_state(o, 7, 3);
+            moby_set_state(o, CLIMBER_SLEEPS, 3);
             if (o->next_seq) anim_start_blended(o, 0, 0, 0);
         } else {
-            moby_set_state(o, 1, 0);
+            moby_set_state(o, CLIMBER_STANDS, 0);
             if (o->next_seq != 2) anim_start_blended(o, 2, 0, 0);
         }
         if (((ClimbingEnemyVars *)p)->linked_moby != -1)

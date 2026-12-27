@@ -52,7 +52,7 @@ void group_launcher_update_pal(Moby *moby)
         }
         break;
     case 2:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             object->rot[0] = 0;
             object->rot[1] = 0;
             zero = object->rot[0];
@@ -83,7 +83,7 @@ void group_launcher_update_pal(Moby *moby)
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             object->rot[0] = 0;
             object->rot[1] = 0;
             object->position[2] = vars->restHeight;
@@ -122,7 +122,7 @@ void group_launcher_update_pal(Moby *moby)
         }
         break;
     case 4:
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vec_clear_128(vars);
             vec_clear_128(moby->rot);
             object->position[2] = vars->restHeight;

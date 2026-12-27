@@ -1,4 +1,5 @@
 #include "common.h"
+#include "kill_counts.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "moby_classes.h"
@@ -22,7 +23,7 @@ extern CheckpointState g_level_checkpoint_l08;
 #include "pvars/desert_dune_monster.h"
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_moby_nibble_table[];
+extern unsigned char g_moby_kill_counts[];
 extern CameraSystem g_camera_l08;
 extern void hover_init_defaults_pal(char *);
 extern void creature_update_hit_reaction_pal(char *);
@@ -59,7 +60,7 @@ void dune_monster_update_pal(Moby *actor) {
     vars = actor->pvars;
     if (actor->state == DUNE_MONSTER_STARTS) {
         u16 id = ((u16)actor->uid);
-        int bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
+        int bits = KILL_COUNT_BYTE(id);
         if ((id & 1) ? (((bits >> 4) & 7) != 0) : ((bits & 7) != 0)) {
             DeleteMoby(actor);
             return;
@@ -107,7 +108,7 @@ ready_nonzero:
             qzero(vars->movement);
             if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 10);
             actor->in_view = 1;
-            actor->flags &= 0xFFFE;
+            actor->flags &= ~MOBY_HIDDEN;
             moby_set_state(actor, DUNE_MONSTER_COMES_UP, -1);
             g_camera_l08.shake[0].amplitude = 0.25f;
             g_camera_l08.shake[0].frames = 32;
@@ -121,7 +122,7 @@ ready_nonzero:
     }
     case DUNE_MONSTER_COMES_UP: {
         float height;
-        if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
+        if (moby_enters_state(actor)) PlayMobySound(0, 0, actor);
         math_step_value_toward_target(&actor->position[2], vars->target_z, &vars->movement[2],
             0.012f, 0.006f, PAL_SPEED(PER_SEC(32)));
         height = vars->height;
@@ -130,9 +131,9 @@ ready_nonzero:
             local[2] = height;
             part_spawn_dust_burst_motion_pal(actor, local, 8, 10.0f, 4.0f, 4.0f, 0.0f, 0.25f, 3.5f);
         }
-        if (actor->anim_flags & 2) {
+        if (actor->anim_flags & MOBY_ANIM_ENDED) {
             ((int)actor->collision) = actor->pclass->collision;
-            actor->flags |= 0x1000;
+            actor->flags |= MOBY_IS_TARGET;
             creature_pick_random_target(actor);
             if (actor->next_seq != (rand() & 1) + 4)
                 anim_start_blended(actor, (rand() & 1) | 4, 0, 10);
@@ -157,7 +158,7 @@ ready_nonzero:
         if (actor->position[2] < vars->height - 1.4f && !actor->seq) {
             part_spawn_dust_burst_motion_pal(actor, actor->position, 8, 10.0f, 4.0f, 2.0f, 0.0f, 0.25f, 3.5f);
             ((int)actor->collision) = 0;
-            actor->flags &= 0xEFFF;
+            actor->flags &= ~MOBY_IS_TARGET;
             actor->position[2] = vars->height;
             if (actor->next_seq) anim_start_blended(actor, 0, 0, 2);
             moby_set_state(actor, DUNE_MONSTER_WAITS, -1);
@@ -239,7 +240,7 @@ ready_nonzero:
                     fast_arc_tan(vars->search_center[0] - actor->position[0],
                                  vars->search_center[1] - actor->position[1]), 0.0f, 0.0f);
             }
-            if (actor->anim_flags & 2) {
+            if (actor->anim_flags & MOBY_ANIM_ENDED) {
                 if (FastVecLength(vars->movement) < PAL_SPEED(PER_SEC(1))) {
                     if (actor->next_seq != (rand() & 1) + 4)
                         anim_start_blended(actor, (rand() & 1) | 4, 0, 10);
@@ -412,7 +413,7 @@ patrol_heading:
         g_level_state_l08.mobys.gone[actor->uid] = 0;
         g_level_checkpoint_l08.mobys.gone[actor->uid] = 0;
         id = ((u16)actor->uid);
-        bits = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
+        bits = &KILL_COUNT_BYTE(id);
         {
             u8 value = *bits;
             u8 low = value & 0xF8;

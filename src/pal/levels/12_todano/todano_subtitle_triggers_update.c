@@ -62,7 +62,7 @@ void todano_subtitle_triggers_update_pal(Moby *moby) {
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
             Moby *guide_moby = &g_moby_pool_start_l12[vars->unk_0C];
 
-            if (guide_moby && guide_moby->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && guide_moby->state != 254 && guide_moby->state != 253) {
+            if (guide_moby && guide_moby->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && guide_moby->state != MOBY_FREE && guide_moby->state != MOBY_DELETED) {
                 if (vars->timer < 0)
                     vars->timer = 0x2328;
                 else if (!vars->timer) {

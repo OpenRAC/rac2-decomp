@@ -11,7 +11,7 @@
 /* laser_bot_init_check_hit_us2, the USA v2.00 copy of laser_bot_init_check_hit: the same C, where rename msg_box_show_short_text_id becomes value_set_entry_by_index_us2; rename SetDeathBits becomes SetDeathBits_us2. */
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 
 /* laser_bot_init_check_hit_us2 reaches several level words through $gp, so it needs -G8.
  * Its state record is written through struct members: their MEMs are
@@ -29,7 +29,7 @@ extern float g_laser_bot_beam_point[4] SDATA(D_L03_001B1C30) __attribute__((sda)
 extern int g_bot_hit_count[] NOT_SDA __attribute__((sda));
 extern int g_bot_hit_count_gp SDATA(D_L03_001A9044) __attribute__((sda));
 extern int g_scene_trigger_flag_l03[] __attribute__((sda));
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern CameraSystem g_camera_l03 NOT_SDA;
 /* Sets up the laser bot on its first frame and handles its death. */
 void laser_bot_init_check_hit_us2(Moby *entity) {
@@ -45,7 +45,7 @@ void laser_bot_init_check_hit_us2(Moby *entity) {
         }
         entity->pclass->type=5;
         if(st->is_awake) {
-            moby_set_state(entity,4,1);
+            moby_set_state(entity,LASER_BOT_WAITS_FOR_CLANK,1);
             anim_start_immediate(entity,0,0);
             st->info.health=3;
             st->info.max_health=3;
@@ -64,13 +64,13 @@ void laser_bot_init_check_hit_us2(Moby *entity) {
             st->move.flags|=0x210;
             st->path_point=1;
             if(st->unk_28C) {
-                moby_set_state(entity,9,4);
+                moby_set_state(entity,LASER_BOT_IS_OFF,4);
                 anim_start_immediate(entity,0,0);
                 st->speed=0;
                 entity->collision=0;
                 entity->flags=(entity->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
             } else {
-                moby_set_state(entity,3,0);
+                moby_set_state(entity,LASER_BOT_FOLLOWS_PATH,LASER_BOT_IS_CALM);
                 anim_start_immediate(entity,0,0);
                 st->speed=6;
             }
@@ -78,7 +78,7 @@ void laser_bot_init_check_hit_us2(Moby *entity) {
         st->info.look_range=FloatToInt(20);
         st->info.look_height=FloatToInt(17.6f);
         st->reaction.state=8;
-        st->reaction.behavior=3;
+        st->reaction.behavior=LASER_BOT_WAS_HIT;
         st->reaction.radius=0.5f;
         st->reaction.height=0.5f;
         st->reaction.bounce=0.4f;
@@ -113,8 +113,8 @@ void laser_bot_init_check_hit_us2(Moby *entity) {
         part_spawn_masked_debris(entity,31,velocity,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count_gp=g_bot_hit_count[0]+1;
-            if(g_bot_hit_count_gp>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
-                g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
+            if(g_bot_hit_count_gp>=10 && !g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]) {
+                g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_us2(0x1233,-1);
                 g_scene_trigger_flag_l03[0]=1;

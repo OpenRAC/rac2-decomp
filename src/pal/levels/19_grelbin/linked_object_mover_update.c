@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "units.h"
@@ -13,9 +14,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
-extern u8 g_mover_trigger_flag[1] __attribute__((sda));
+extern u8 g_has_hypnomatic[1] __attribute__((sda));
 extern unsigned int g_frame_counter[1] __attribute__((sda));
 extern unsigned int g_linked_mover_start_time[1];
 extern Cuboid *g_cuboids_l19 __attribute__((sda));
@@ -40,14 +41,14 @@ void linked_object_mover_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        vars->is_flag_changed = (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] >> 7) ^ 1;
+        vars->is_flag_changed = (g_saved_mission_flags[vars->group_flag + g_current_map_index * 16] >> 7) ^ 1;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (!g_mover_trigger_flag[0] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) &&
+        if (!g_has_hypnomatic[0] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_10) &&
             PAL_FRAMES(g_frame_counter[0]) - g_linked_mover_start_time[0] > 3000)
             subtitle_request_voice_line_pal(0xA12,0x69);
-        if (g_moby_group_flags[vars->group_flag + g_current_map_index * 16] & 0x80) {
+        if (MISSION_IS_DONE(vars->group_flag)) {
             if (vars->is_flag_changed) moby_set_state(moby,2,-1);
         }
         break;
@@ -55,7 +56,7 @@ void linked_object_mover_update_pal(Moby *moby)
         other = &g_moby_pool_start_l19[vars->linked_moby];
         linked_vars = 0;
         if (other) linked_vars = other->pvars;
-        if (flag_set_first_pending(moby)) {
+        if (moby_enters_state(moby)) {
             vars->is_flag_changed = 0;
             if (vars->start_moby < 0 || vars->end_moby < 0 || vars->linked_moby < 0) {
                 moby_set_state(moby,1,-1);

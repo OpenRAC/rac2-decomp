@@ -91,13 +91,13 @@ void moby_trigger_linked_groups(Moby *moby)
     MutantFireflyVars *vars = moby->pvars;
 
     if (moby->group != 0xFF) {
-        moby_set_byte_on_group(moby->group, 1);
+        moby_set_group_command(moby->group, 1);
     }
     if (vars->unk_280 != -1) {
-        moby_set_byte_on_group(vars->unk_280, 1);
+        moby_set_group_command(vars->unk_280, 1);
     }
     if (vars->unk_284 != -1) {
-        moby_set_byte_on_group(vars->unk_280, 1);
+        moby_set_group_command(vars->unk_280, 1);
     }
     moby->command = 1;
 }

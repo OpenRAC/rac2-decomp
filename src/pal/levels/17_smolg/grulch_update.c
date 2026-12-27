@@ -37,7 +37,7 @@ extern int grulch_update_pulled_in_pal(char *);
 extern void anim_start_blended_pal(char *,int,int,int);
 extern void SetDeathBits_pal(char *,int,int);
 extern void moby_wander_around_home_point_pal(char *,void *,float,float);
-extern int math_is_value_within_step_pal(char *,float);
+extern int moby_anim_passes_pal(char *,float);
 extern int coll_sweep_from_object(char *,float,void *,int,float,float,int,int,int);
 extern int moby_move_to_target_temp_limits_pal(char *,void *,int,float,float,float);
 extern float MobySpringTurn(char *,float,float *,float,float,float);
@@ -132,7 +132,7 @@ restore_collision:
         }
         break;
     case GRULCH_WAS_HIT:
-        if(flag_set_second_pending(object) && object->anim_speed<0.0f) object->anim_speed=1.0f;
+        if(moby_enters_behavior(object) && object->anim_speed<0.0f) object->anim_speed=1.0f;
         if(object->state!=GRULCH_RIDES) {
             flags=moby_dispatch_action_by_kind(object,&vars->reaction.fade.timer);
             if(flags&1) {
@@ -214,7 +214,7 @@ restore_collision:
         StepAngleTowardTarget(&object->rot[2],0,fast_arc_tan(g_hero.motion.pos[0]-object->position[0],g_hero.motion.pos[1]-object->position[1]),PAL_SPEED(PER_SEC(DEG(360))));
         break;
     case GRULCH_WATCHES:
-        if(flag_set_first_pending(object)) vars->timer_418=math_random_int_range(PAL_FRAMES(80),PAL_FRAMES(100));
+        if(moby_enters_state(object)) vars->timer_418=math_random_int_range(PAL_FRAMES(80),PAL_FRAMES(100));
         object->anim_speed=1.0f;
         if(vec_distance_xy(object->position,vars->target_408->position)<=g_grulch_near_distance) {
             moby_set_state(object,GRULCH_RUSHES,GRULCH_FIGHTS);
@@ -237,12 +237,12 @@ restore_collision:
         break;
     case GRULCH_RUSHES:
         if(object->seq==6) {
-            if(math_is_value_within_step_pal(object,8.0f)) PlayMobySound(3,0,object);
+            if(moby_anim_passes_pal(object,8.0f)) PlayMobySound(3,0,object);
             if(object->seq==6) {
-                if(math_is_value_within_step_pal(object,10.0f)) {
+                if(moby_anim_passes_pal(object,10.0f)) {
                     if(coll_sweep_from_object(object,1.0f,object->position,0x4000001,vars->damage,1.0f,0,1,0)>0) vars->has_hit=1;
                     else vars->has_hit=0;
-                } else if(object->seq==6 && ((object->anim_flags&MOBY_ANIM_ENDED) || math_is_value_within_step_pal(object,11.0f))) {
+                } else if(object->seq==6 && ((object->anim_flags&MOBY_ANIM_ENDED) || moby_anim_passes_pal(object,11.0f))) {
                     if(vec_distance_xy(object->position,vars->target_408->position)>g_grulch_near_distance) {
                         if((vec_distance_xy(object->position,vars->target_408->position)==0.0f ? 1.0f : 0.0f)>g_grulch_near_distance) {
                             if(math_random_int_range(0,7)>0) {
@@ -266,7 +266,7 @@ restore_collision:
         break;
     case GRULCH_BACKS_AWAY:
         moby_set_controller_speed_limits(object,PAL_ACCEL(0.005f),0.120000005f,PAL_ACCEL(DEG(1)),PAL_SPEED(DEG(60)));
-        if(flag_set_first_pending(object)) {
+        if(moby_enters_state(object)) {
             FastVecSub(vars->target_3E0,object->position,vars->target_408->position);
             vars->target_3E0[2]=0;
             vec_scale_to_length(vars->target_3E0,vars->target_3E0,10.0f);

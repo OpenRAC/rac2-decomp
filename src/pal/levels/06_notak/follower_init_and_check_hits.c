@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/path.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -12,7 +13,7 @@
 
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int g_current_map_index;
-extern unsigned char g_moby_group_flags[];
+extern unsigned char g_saved_mission_flags[];
 extern LevelPath *g_paths_l06[];
 extern int actor_choose_path_goal(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
@@ -24,7 +25,7 @@ int follower_init_and_check_hits_pal(Moby *moby)
     NotakPathGunnerVars *vars = moby->pvars;
     int hit_result, old_mode;
     if (moby->state == 0) {
-        if ((g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80) && vars->unk_33C) return 1;
+        if (MISSION_IS_DONE(moby->mission) && vars->unk_33C) return 1;
         vars->shot_count = 0;
         moby->flags |= 0x800;
         vars->sound = -1;
@@ -59,7 +60,7 @@ int follower_init_and_check_hits_pal(Moby *moby)
         trigger_linked_object(moby);
         if (hit_result < 4) PlayMobySound(2, 0, moby);
         if (old_mode == 1) vars->attack_delay = PAL_FRAMES(math_random_int_range(300, 360));
-        if ((unsigned int)(hit_result - 4) < 2) moby_set_state(moby, 8, -1);
+        if ((unsigned int)(hit_result - 4) < 2) moby_set_state(moby, PATH_GUNNER_EXPLODES, -1);
     }
     if (vars->reaction.flags & 3) moby->collision = 0;
     moby_bob(moby, (char *)vars + 0x280, (char *)vars + 0x284, .3f, 0.027925273f, -1);

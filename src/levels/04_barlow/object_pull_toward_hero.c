@@ -20,7 +20,7 @@ int object_pull_toward_hero(Moby *object) {
     float delta[4];
     GadgetronHoundVars *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
-    u8 *target;
+    Moby *target;
     int result;
     if (object->next_seq != g_pull_anim_index)
         anim_start_blended(object, g_pull_anim_index, 0, 10);

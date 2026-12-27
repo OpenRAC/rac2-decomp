@@ -71,7 +71,7 @@ void homing_shot_update_l23(Moby *obj) {
     s32 hit_boss;
     u16 other_class;
 
-    obj->flags &= 0xFFBE;
+    obj->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     vars = obj->pvars;
     gravity_get_up_direction(obj->position, up, 0);
     ApproachValue(&vars->speed, PER_SEC(140), PER_SEC_SQ(200));

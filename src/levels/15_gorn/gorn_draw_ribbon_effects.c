@@ -96,7 +96,7 @@ void gorn_ship_update(Moby *moby) {
             moby->state = 4;
             vars->timer_274 = 600;
             moby->alpha = 128;
-            moby->flags &= 0xFFF7;
+            moby->flags &= ~MOBY_SEE_THROUGH;
         }
         break;
     case 4:
@@ -105,7 +105,7 @@ void gorn_ship_update(Moby *moby) {
             moby->collision = 0;
             moby->state = 5;
             vars->timer_274 = 180;
-            moby->flags |= 8;
+            moby->flags |= MOBY_SEE_THROUGH;
         }
         break;
     case 5:
@@ -261,7 +261,7 @@ void gorn_ship_init(Moby *moby)
     moby->update_dist = 255;
     moby->draw_dist = 0x1FF;
     moby->scale = 0.675f;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     moby->parts_left = 63;
     state->sound = -1;
     state->unk_268 = 1;
@@ -433,7 +433,7 @@ void gorn_ship_start_falling(Moby *moby) {
     vars->timer_274 = 0x1E0;
     moby->alpha = 0x20;
     moby->state = 2;
-    moby->flags |= 8;
+    moby->flags |= MOBY_SEE_THROUGH;
     vars->info.health = 450.0f;
     moby->collision = 0;
 }
@@ -543,7 +543,7 @@ void gorn_path_mover_init(char *moby) {
     mover->state = 1;
     mover->update_dist = 0xFF;
     mover->draw_dist = 0x1FF;
-    mover->flags |= 0x100;
+    mover->flags |= MOBY_OWN_MATRIX;
     mover->scale = 0.2f;
     vars->target_distance = 10.0f;
     vars->point_index = 0;
@@ -723,7 +723,7 @@ void gorn_group_aim_update(Moby *moby)
                 level_set_record_payload_by_key(vars->record, 1, (short)*q, (unsigned char *)vars + 0x6A0);
         }
         vars->unk_08D = 1;
-        moby->flags |= 0x104;
+        moby->flags |= MOBY_NO_BOUNDS | MOBY_OWN_MATRIX;
         euler_rotation_basis(moby->rot_rows, moby->rot);
         vars->spin_speed = math_random_signed_float_range(27.0f, 52.0f) * DEG_PER_SEC(1);
         turn_b = math_random_signed_float_range(25.0f, 37.0f) * DEG_PER_SEC(1);

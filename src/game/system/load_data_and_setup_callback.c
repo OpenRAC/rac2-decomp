@@ -32,7 +32,7 @@ void load_data_and_setup_callback(void)
     g_loader_state_word = 1;
     req_push_queue(buffer, 21);
     req_launch_queued(buffer);
-    game_set_stored_value_pair(menu_flag_current_entry, 0);
+    cutscene_set_end_callback(menu_flag_current_entry, 0);
     g_load_slot_flags[0] = 1;
     g_memcard_state.save_requests = 0;
 }
@@ -114,9 +114,9 @@ void cutscene_start(int cutscene_id)
         stub_empty_3();
     }
     if (g_dialogue_talk_state.moby)
-        ((Moby *)g_dialogue_talk_state.moby)->flags |= 1;
+        ((Moby *)g_dialogue_talk_state.moby)->flags |= MOBY_HIDDEN;
     if (g_menu_system.scene_moby)
-        ((Moby *)g_menu_system.scene_moby)->flags |= 1;
+        ((Moby *)g_menu_system.scene_moby)->flags |= MOBY_HIDDEN;
     g_cutscene_active_flag = 1;
     g_cutscene_letterbox_progress = 52;
     if (g_music_state.read_state) {
@@ -130,7 +130,7 @@ void cutscene_start(int cutscene_id)
     gfx_empty_stub();
     for (moby = g_moby_pool_end; (unsigned char)moby[0x20] != 255; moby += 0x100) {
         if (!((unsigned char)moby[0x20] & 0x80) && ((Moby *)moby)->oclass == MOBY_CLASS_DECOY)
-            ((Moby *)moby)->flags |= 0x80;
+            ((Moby *)moby)->flags |= MOBY_HIDDEN_BY_SCENE;
     }
     g_music_state.queued_secondary_track = g_scene_playback_state.selected;
     g_music_state.queued_volume = 0;
@@ -180,7 +180,7 @@ void cutscene_end(void)
     }
     for (moby = g_moby_pool_end; (unsigned char)moby[0x20] != 255; moby += 0x100) {
         if (!((unsigned char)moby[0x20] & 0x80) && ((Moby *)moby)->oclass == MOBY_CLASS_DECOY)
-            ((Moby *)moby)->flags &= 0xFF7F;
+            ((Moby *)moby)->flags &= ~MOBY_HIDDEN_BY_SCENE;
     }
     if ((int)g_hero.moby) {
         stub_empty_9(1);
@@ -199,9 +199,9 @@ void cutscene_end(void)
         }
     }
     if (g_dialogue_talk_state.moby)
-        ((Moby *)g_dialogue_talk_state.moby)->flags &= 0xFFFE;
+        ((Moby *)g_dialogue_talk_state.moby)->flags &= ~MOBY_HIDDEN;
     if (g_menu_system.scene_moby) {
-        ((Moby *)g_menu_system.scene_moby)->flags &= 0xFFFE;
+        ((Moby *)g_menu_system.scene_moby)->flags &= ~MOBY_HIDDEN;
         g_menu_system.scene_moby = 0;
     }
     if (g_dialogue_talk_state.moby) {

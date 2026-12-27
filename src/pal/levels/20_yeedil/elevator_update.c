@@ -36,7 +36,7 @@ void elevator_update_l20_pal(Moby *moby) {
         moby_set_state(moby,YEEDIL_BOSS_STANDS,-1);
         break;
     case YEEDIL_BOSS_STANDS:
-        if (flag_is_third_pending_set(moby)) {
+        if (moby_is_switched_on(moby)) {
             if (hero_is_current_selected_id(moby) || (moby->position[1]-state->middle_y)*(g_hero.motion.pos[1]-state->middle_y) < 0.0f) {
                 if (state->is_moving==0) moby_set_state(moby,YEEDIL_BOSS_HOLDS_ORB,-1);
                 else moby_set_state(moby,YEEDIL_BOSS_JUMPS,-1);
@@ -45,7 +45,7 @@ void elevator_update_l20_pal(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_HOLDS_ORB:
-        if (flag_set_first_pending(moby)) state->speed=0;
+        if (moby_enters_state(moby)) state->speed=0;
         if (math_fabs(state->upper_y-moby->position[1]) < 0.03f) {
             int i=state->slot_index;
             if (i != -1) {
@@ -61,7 +61,7 @@ void elevator_update_l20_pal(Moby *moby) {
         } else math_step_value_toward_target(&moby->position[1],&state->speed,state->upper_y,state->acceleration,state->acceleration,0.24000001f);
         break;
     case YEEDIL_BOSS_JUMPS:
-        if (flag_set_first_pending(moby)) state->speed=0;
+        if (moby_enters_state(moby)) state->speed=0;
         if (math_fabs(moby->position[1]-state->lower_y) < 0.03f) {
             int i=state->slot_index;
             if (i != -1) {
@@ -101,11 +101,11 @@ void cycling_platform_update_pal(Moby *moby) {
         state->start_delay = PAL_FRAMES(state->start_delay);
         state->lower_delay = PAL_FRAMES(state->lower_delay);
         state->upper_delay = PAL_FRAMES(state->upper_delay);
-        moby_set_flag_bit(moby, 1);
+        moby_switch(moby, 1);
         moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
         break;
     case YEEDIL_BOSS_STANDS:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->velocity = 0;
             state->timer = state->duration;
         }
@@ -122,7 +122,7 @@ void cycling_platform_update_pal(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_HOLDS_ORB:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->timer = state->start_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
@@ -130,7 +130,7 @@ void cycling_platform_update_pal(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_JUMPS:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->velocity = 0;
             state->timer = state->lower_delay;
         }
@@ -147,7 +147,7 @@ void cycling_platform_update_pal(Moby *moby) {
         }
         break;
     case YEEDIL_BOSS_CHASES:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             state->timer = state->upper_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
@@ -155,7 +155,7 @@ void cycling_platform_update_pal(Moby *moby) {
         }
         break;
     }
-    if (flag_is_third_pending_set(moby) == 0) {
+    if (moby_is_switched_on(moby) == 0) {
         if (0.0f < state->target_z) {
             yeedil_destroy_group_protopets_pal(moby);
             state->target_z = -1000.0f;

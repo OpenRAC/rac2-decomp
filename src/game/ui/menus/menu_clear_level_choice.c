@@ -521,7 +521,7 @@ extern unsigned char g_item_owned_flags[];
 extern unsigned char g_help_unlocked_flags[];
 extern unsigned char g_game_flag_table[];
 extern unsigned int g_scene_played_bits[];
-extern unsigned char g_level_progress_flags[];
+extern unsigned char g_platinum_bolts[];
 extern int g_selected_map_index[];
 
 extern MapMarkerEntry g_map_marker_table[];
@@ -557,7 +557,7 @@ int progress_condition_met(short kind, int arg)
             return (g_scene_played_bits[(unsigned)arg >> 2] & mask) != 0;
         }
     case 8:
-            return g_level_progress_flags[(arg & 0xFFFF) + (arg >> 16) * 4] != 0;
+            return g_platinum_bolts[(arg & 0xFFFF) + (arg >> 16) * 4] != 0;
     case 10:
             return save_test_flag_bit_2(g_selected_map_index[0], arg);
     case 11:

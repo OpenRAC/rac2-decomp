@@ -1,4 +1,5 @@
 #include "common.h"
+#include "missions.h"
 #include "structs/cuboid.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -16,7 +17,7 @@
 extern Moby *g_moby_pool_start_l04 __attribute__((sda));
 extern Cuboid *g_cuboids_l04[] __attribute__((sda));
 extern CameraSystem g_camera_l04;
-extern u8 g_moby_group_flags[];
+extern u8 g_saved_mission_flags[];
 extern int g_current_map_index __attribute__((sda));
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 
@@ -48,7 +49,7 @@ void linked_sequence_controller_update_pal(Moby *moby)
                 part_a->state = 2;
                 part_b->state = 2;
                 if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
-                    !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
+                    !MISSION_IS_DONE(moby->mission)) {
                     cam_lock_entry(vars->camera);
                     moby->state = 2;
                     part_a->state = 3;
@@ -58,7 +59,7 @@ void linked_sequence_controller_update_pal(Moby *moby)
                 Moby *part_a;
                 Moby *part_b;
 
-                if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
+                if (!MISSION_IS_DONE(moby->mission)) {
                     cam_lock_entry(vars->camera);
                     moby->state = 4;
                     part_a = &g_moby_pool_start_l04[vars->first_actor];
@@ -66,15 +67,15 @@ void linked_sequence_controller_update_pal(Moby *moby)
                     snd_play_from_class_bank(0, 0, part_a, 0xCE6);
                     part_a->state = 2;
                     part_b->state = 2;
-                    if (!(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
-                        moby_mark_table_entry_flagged(moby->mission);
+                    if (!MISSION_IS_DONE(moby->mission)) {
+                        mission_set_done(moby->mission);
                         level_capture_checkpoint_state(moby->position, moby->rot);
                     }
                 }
             }
         } else if (vars->kind == 0 &&
                    IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) &&
-                   !(g_moby_group_flags[moby->mission + g_current_map_index * 16] & 128)) {
+                   !MISSION_IS_DONE(moby->mission)) {
             cam_lock_entry(vars->camera);
             moby->state = 2;
         }
@@ -109,7 +110,7 @@ void linked_sequence_controller_update_pal(Moby *moby)
 
                 qcopy(g_hero.motion.pos, part_a->position);
                 qcopy(g_hero.motion.rot, part_a->rotation);
-                moby_set_flag_bit(moby, 1);
+                moby_switch(moby, 1);
                 moby->state_time = 0;
                 moby->state = 5;
             }
@@ -156,7 +157,7 @@ void linked_sequence_controller_update_pal(Moby *moby)
             part_a = &g_cuboids_l04[0][vars->cuboid];
             hero_reset_position_and_direction_pal(part_a->position, part_a->rotation, 111, 1);
             moby->state = 5;
-            moby_set_flag_bit(moby, 1);
+            moby_switch(moby, 1);
         }
         break;
     }

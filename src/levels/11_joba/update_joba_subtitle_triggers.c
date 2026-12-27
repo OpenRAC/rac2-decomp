@@ -11,7 +11,7 @@ extern u16 g_level_flag_word NOT_SDA;
 extern u16 g_arena_flag_word NOT_SDA;
 extern s32 g_level_frame_count_l11 __attribute__((sda));
 /* g_inventoryOwned: 0x38 item ownership flags (public USA v2 symbol map). */
-extern u8 g_inventory_have_flags[0x38] __attribute__((sda));
+extern u8 g_has_levitator[0x38] __attribute__((sda));
 extern s32 g_arena_active_l11[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
@@ -27,7 +27,7 @@ void UpdateJobaSubtitleTriggers(Moby *object) {
     if (object->state != 1) {
         return;
     }
-    if (g_inventory_have_flags[0]) {
+    if (g_has_levitator[0]) {
         TriggerSubtitleInCuboid(0x9FF, 0x56, 3, state->area_04, -1);
     }
     if (g_arena_active_l11[0] != 0 && g_level_frame_count_l11 >= 3) {
@@ -41,10 +41,10 @@ void UpdateJobaSubtitleTriggers(Moby *object) {
             }
         }
     }
-    if (g_inventory_have_flags[0x2E]) {
+    if (g_has_levitator[0x2E]) {
         TriggerSubtitleInCuboid(0xA03, 0x5A, 0, state->area_0C, -1);
     }
-    if (g_inventory_have_flags[0xB]) {
+    if (g_has_levitator[0xB]) {
         if (g_arena_flag_word == 0) {
             if (fast_dec_word_timer(&state->timer_10) != 0) {
                 subtitle_request_voice_line(0xA3D, 0x94);

@@ -112,7 +112,7 @@ void boss_enter_second_phase(Moby *moby)
     vec_copy(offset_copy, offset);
     state = moby->pvars;
     hero_reset_position_and_direction(&g_hero_reset_position_l07, offset_copy, 0, 1);
-    moby->flags |= 2;
+    moby->flags |= MOBY_NO_UPDATE;
     moby->collision = 0;
     for (id_list = g_instance_groups_l07[state->mode];
          id_list != 0 && ((s16)id_list[-1] >= 0 || id_list == g_instance_groups_l07[state->mode]) &&

@@ -1,0 +1,10 @@
+#ifndef PVARS_RARITANIUM_PICKUP_H
+#define PVARS_RARITANIUM_PICKUP_H
+
+/* Moby.state */
+enum RaritaniumState {
+    RARITANIUM_WAITS = 1,
+    RARITANIUM_IS_DRAINED = 2
+};
+
+#endif /* PVARS_RARITANIUM_PICKUP_H */

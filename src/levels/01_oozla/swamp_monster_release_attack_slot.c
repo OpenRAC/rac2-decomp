@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/usage_stat.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"
@@ -40,7 +41,7 @@ extern u8 *g_moby_pool_start_l01 __attribute__((sda));
 
 /* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
-extern u8 g_swamp_cutscene_flag __attribute__((sda));
+extern u8 g_has_dynamo __attribute__((sda));
 extern UsageStat g_subtitle_history[];
 extern RequestQueue g_request_queue_l01;
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
@@ -106,7 +107,7 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
     s32 shared_value;
 
     vars = moby->pvars;
-    if (moby->behavior == 6)
+    if (moby->behavior == SWAMP_ARM_HITS)
         return 0;
     part_ids = &vars->first_arm;
     for (i = 0; i < 2; i++) {
@@ -114,7 +115,7 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
             continue;
         part = D_L01_001B255C_sda[0] + (part_ids[i] << 8);
         part_vars = part->pvars;
-        if (moby->behavior == 4 && part_vars->aim.found == 1)
+        if (moby->behavior == SWAMP_ARM_IS_UNDER_WATER && part_vars->aim.found == 1)
             script_queue_keyed_request(vars->request_key_D0, vars->request_D8);
         if (part->behavior == 8)
             continue;
@@ -131,7 +132,7 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
             if (part->next_seq != 4 && part->seq != 4)
                 anim_start_blended(part, 4, 0, 10);
             part->behavior = 8;
-            moby_set_state(moby, 0, 6);
+            moby_set_state(moby, 0, SWAMP_ARM_HITS);
         }
         qcopy(vars->target_position, &part_vars->aim);
         path_table = g_paths_l01[vars->area_path];
@@ -163,23 +164,23 @@ void swamp_monster_init_linked_body_part(Moby *moby)
     if (vars->linked_index != -1) {
         Moby *linked_part = (u8 *)MOBY_AT(D_L01_001B255C_sda[0], vars->linked_index);
 
-        if (linked_part->state != 0xFE) {
-            if (linked_part->state != 0xFD)
+        if (linked_part->state != MOBY_FREE) {
+            if (linked_part->state != MOBY_DELETED)
                 linked_part->position[2] = moby->position[2];
         }
     }
     if (vars->area_path != -1)
         path_compute_segment_lengths_l01(g_paths_l01[vars->area_path]);
     if (vars->glow_effect != 0) {
-        moby->flags &= 0xEFFF;
+        moby->flags &= ~MOBY_IS_TARGET;
         anim_start_immediate(moby, 0, 0);
         moby->anim_speed = 0;
-        moby_set_state(moby, 0, 4);
+        moby_set_state(moby, 0, SWAMP_EYE_IS_UNDER_WATER);
         return;
     }
-    moby->flags |= 0x1000;
+    moby->flags |= MOBY_IS_TARGET;
     anim_start_immediate(moby, 1, 0);
-    moby_set_state(moby, 0, 1);
+    moby_set_state(moby, 0, SWAMP_EYE_WAITS);
 }
 
 /* Releases the three sub-objects at 0xBC, 0xB4 and 0x26, first bumping the counter at 0x96. */
@@ -225,7 +226,7 @@ void swamp_monster_apply_damage(Moby *moby)
     s32 hit_duration;
     u16 class_id;
 
-    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < state->info.health) {
+    if (moby->behavior >= SWAMP_EYE_WATCHES && moby->behavior <= SWAMP_EYE_IS_HIT && 0.0f < state->info.health) {
         attacker = moby_get_hit(moby, 0x10000, 0);
         hit_source = attacker;
         if (state->info.hit_timer >= 1)
@@ -264,15 +265,15 @@ void swamp_monster_apply_damage(Moby *moby)
             if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 10);
             state->info.health = 0.0f;
-            moby_set_state(moby, 0, 6);
-            moby->flags = moby->flags & 0xEFFF;
+            moby_set_state(moby, 0, SWAMP_EYE_IS_HIT);
+            moby->flags = moby->flags & ~MOBY_IS_TARGET;
         } else {
             if (1.0f <= damage) {
                 state->has_goal = 0xF0;
                 if (moby->next_seq != 4)
                     anim_start_blended(moby, 4, 0, 3);
-                moby->flags = moby->flags & 0xEFFF;
-                moby_set_state(moby, 0, 6);
+                moby->flags = moby->flags & ~MOBY_IS_TARGET;
+                moby_set_state(moby, 0, SWAMP_EYE_IS_HIT);
             }
             if (0.1f < damage) {
                 FastVecSub(state->push, moby->position, g_hero.motion.pos);
@@ -287,12 +288,12 @@ void swamp_monster_apply_damage(Moby *moby)
         moby->hit_slot = 0xFF;
     }
     swamp_monster_sync_linked_parts_health(moby);
-    if (moby->behavior >= 5 && moby->behavior <= 6)
+    if (moby->behavior >= SWAMP_EYE_WATCHES && moby->behavior <= SWAMP_EYE_IS_HIT)
         hud_start_overlay(1, 0, state->info.health / IntToFloat(state->info.max_health));
 }
 
 /* Three states on the byte at +0x20: 0 raises the moby by 0.75 and sets its scale to 1.5 times
-   the class value (or frees it while g_swamp_cutscene_flag is set); 1 turns it (+0xF8) and, once the point
+   the class value (or frees it while g_has_dynamo is set); 1 turns it (+0xF8) and, once the point
    g_hero_position lies in the cuboid its vars name at +4, queues movie 0x26 (QueueMovie) and enters
    state 2; 2 bumps the counter at +0x96, waits for game_is_either_mode_two, then runs the level calls for
    the entry its vars name at +8, flags the object named at +0xC once, steps the subtitle history
@@ -307,7 +308,7 @@ void cutscene_trigger_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (g_swamp_cutscene_flag) {
+        if (g_has_dynamo) {
             DeleteMoby(moby);
             break;
         }
@@ -332,7 +333,7 @@ void cutscene_trigger_update(Moby *moby)
         moby->state_time++;
         if (screen_mode == 2) {
             moby->in_view = 0;
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
         }
         if (game_is_either_mode_two())
             break;
@@ -340,9 +341,9 @@ void cutscene_trigger_update(Moby *moby)
         g_cutscene_flag = 0;
         g_black_fade_l01 = 0;
         hero_reset_position_and_direction(anchor->position, anchor->rotation, 0x6F, 1);
-        help_unlock_entry(0x24);
+        give_item(0x24);
         moby_handle_request_slot_state(0x24);
-        msg_box_show_short_text_id(0x1225, -1);
+        msg_box_show_short_text_id(TEXT_YOU_GOT_THE_DYNAMO, -1);
         MemcardSave(0, -1);
         if (*(int *)(vars + 0xC) != -1) {
             vars = *(u8 **)(g_moby_pool_start_l01 + (*(int *)(vars + 0xC) << 8) + 0x68);

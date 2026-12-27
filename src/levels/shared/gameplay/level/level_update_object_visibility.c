@@ -26,11 +26,11 @@ void level_update_object_visibility(int selected)
             entry[0x16] &= 0xFE;
     }
     for (entry = g_moby_pool_start_l00; entry != g_moby_pool_end_l00; entry += 0x100) {
-        if (((Moby *)entry)->oclass != 0) {
+        if (((Moby *)entry)->oclass != MOBY_CLASS_RATCHET) {
             if (level_find_first_accepted_entry(entry + 0x10) != selected)
-                ((Moby *)entry)->flags |= 0x80;
+                ((Moby *)entry)->flags |= MOBY_HIDDEN_BY_SCENE;
             else
-                ((Moby *)entry)->flags &= 0xFF7F;
+                ((Moby *)entry)->flags &= ~MOBY_HIDDEN_BY_SCENE;
         }
     }
 }

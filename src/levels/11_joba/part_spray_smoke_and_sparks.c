@@ -276,7 +276,7 @@ void drone_launcher_update_state(Moby *moby)
     }
     if (vars->mode == 0 && moby->state != 0xE &&
         g_hollow_world_l11 == 0) {
-        moby->flags |= 0x400;
+        moby->flags |= MOBY_HAS_SHADOW;
         if (moby->in_view != 0) {
             if (fast_vec_dist(moby->position, g_camera_l11.pos) < 24.0f) {
                 moby_update_ground_check(moby);
@@ -284,7 +284,7 @@ void drone_launcher_update_state(Moby *moby)
             }
         }
     } else {
-        moby->flags &= 0xFBFF;
+        moby->flags &= ~MOBY_HAS_SHADOW;
     }
     if (moby->behavior >= 2) {
         if (snd_is_voice_playing_for_owner(moby, vars->slot) == 0)
@@ -318,7 +318,7 @@ void drone_launcher_update_state(Moby *moby)
     moby->hit_slot = 0xFF;
     vars->info.health -= damage;
     if (damage != 0.0f) {
-        if (moby->state != 3 && moby->state != 0xE) {
+        if (moby->state != JOBA_DRONE_ENTERS && moby->state != 0xE) {
             vec_scale_to_length(vec0, hit->push, PER_SEC(50));
             vec_random_direction(vec1, -PER_SEC_SQ(500), PER_SEC_SQ(500));
             FastVecAdd(vec0, vec0, vec1);
@@ -344,7 +344,7 @@ void drone_launcher_update_state(Moby *moby)
             vars->spin[1] = FastAddRotations(vars->spin[1], vec1[1]);
             vars->spin[2] = FastAddRotations(vars->spin[2], vec1[2]);
             gfx_start_color_fade(moby, &vars->flash);
-            moby_set_state(moby, 0xD, 4);
+            moby_set_state(moby, JOBA_DRONE_IS_HIT, JOBA_DRONE_WAS_HIT);
         }
     }
     if (vars->mode != 0) {
@@ -352,7 +352,7 @@ void drone_launcher_update_state(Moby *moby)
         gravity_get_up_direction(moby->position, vars->up, 0);
         if (arena_is_point_in_inner_zone(moby->parent, moby->position) == 0) {
             vars->info.health = 0;
-            moby_set_state(moby, 0xE, 4);
+            moby_set_state(moby, 0xE, JOBA_DRONE_WAS_HIT);
         }
         if (moby->state != 0xE) {
             len = moby->position[2];
@@ -383,9 +383,9 @@ void joba_shot_init(Moby *moby, int owner, int controller, int goal_object, floa
 
     int flags_word;
 
-    moby->flags = (moby->flags & 0xFFBE) | 0x1000;
+    moby->flags = (moby->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     flags_word = moby->pclass->collision;
-    moby->flags &= 0xEFFF;
+    moby->flags &= ~MOBY_IS_TARGET;
     moby->collision = flags_word;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0xFF;

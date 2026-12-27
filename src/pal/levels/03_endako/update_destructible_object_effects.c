@@ -56,7 +56,7 @@ void UpdateDestructibleObjectEffects_pal(Moby *moby) {
         velocity_max_start.f[0]=5; velocity_max_start.f[1]=5; velocity_max_start.f[2]=-7;
         velocity_min_end.f[0]=-15; velocity_min_end.f[1]=-5; velocity_min_end.f[2]=-10;
         velocity_max_end.f[0]=-7; velocity_max_end.f[1]=5;
-        if(flag_set_first_pending(moby)) part_spawn_particle_burst_l03_pal(moby,&offset_min_start,&offset_max_start,&velocity_min_start,&velocity_max_start,40,1);
+        if(moby_enters_state(moby)) part_spawn_particle_burst_l03_pal(moby,&offset_min_start,&offset_max_start,&velocity_min_start,&velocity_max_start,40,1);
         lerp_vector(&velocity_min,&velocity_min_start,&velocity_min_end,1.0f-(float)vars->timer*0.04f);
         lerp_vector(&velocity_max,&velocity_max_start,&velocity_max_end,1.0f-(float)vars->timer*0.04f);
         lerp_vector(&offset_min,&offset_min_start,&offset_min_end,1.0f-(float)vars->timer*0.04f);

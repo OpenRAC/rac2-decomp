@@ -10,7 +10,7 @@
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/hero.h"
-/* spawner_update_l08_pal, the PAL copy of spawner_update_l08: the same C at 50 Hz, with the frame test made by math_is_value_within_step_pal. */
+/* spawner_update_l08_pal, the PAL copy of spawner_update_l08: the same C at 50 Hz, with the frame test made by moby_anim_passes_pal. */
 #include "pvars/spawner3098.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -25,7 +25,7 @@ extern LevelPath *g_paths_l08[];
 extern Cuboid *g_cuboids_l08 __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
-extern int math_is_value_within_step_pal(void *,float);
+extern int moby_anim_passes_pal(void *,float);
 extern u8 *pool_alloc_owned_object(void *,void *,void *);
 typedef struct { u8 pad[0x120]; float speed; int path,object; s16 delay, timer; u8 limit,count,nearest,pad2; int children[2]; int pad3; int targets[4]; } FVars;
 /* Updates a Spawner (moby class 3098): it fires off child objects (each aimed at a target or random spot) while it has some left, and removes itself when destroyed (PAL: 50 Hz timings). */
@@ -50,11 +50,11 @@ void spawner_update_l08_pal(Moby *moby)
             for(i=0;i<2;i++) {
                 while(!GetFirstMobyInGroup(&found_child,((FVars *)vars)->children[i],0,0)) DeleteMoby(found_child);
             }
-            moby->state=1;
+            moby->state=SPAWNER_WAITS;
         }
         vars->info.unk_09=1;
         break;
-    case 1:
+    case SPAWNER_WAITS:
         if(!FastDecTimer(&vars->timer)) break;
         if(!math_random_int_below(7)) {
             path_arg=0;path_flag=0;target_pos=0;target_id=0;
@@ -69,19 +69,19 @@ void spawner_update_l08_pal(Moby *moby)
         if(vars->target_kind==2) break;
         index=list_count_entries(moby,vars);
         if(vars->max_alive>vars->alive_count && index!=-1) {
-            moby->state=2;
+            moby->state=SPAWNER_THROWS;
             if(moby->next_seq!=1) anim_start_blended(moby,1,0,PAL_FRAMES(10));
         }
         break;
-    case 2: {
+    case SPAWNER_THROWS: {
         Cuboid *chosen_target;
         float speed;
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby->state=1;
+            moby->state=SPAWNER_WAITS;
             if(moby->next_seq) anim_start_blended(moby,0,0,PAL_FRAMES(10));
             break;
         }
-        if(!math_is_value_within_step_pal(moby,12.0f)) break;
+        if(!moby_anim_passes_pal(moby,12.0f)) break;
         chosen_target=0;
         if(vars->opens_first) {
             int i;
@@ -138,14 +138,14 @@ void spawner_update_l08_pal(Moby *moby)
         vars->alive_count++;
         break;
     }
-    case 3:
+    case SPAWNER_IS_HIT:
         knockback_step(moby,&vars->knock);
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby->state=1;
+            moby->state=SPAWNER_WAITS;
             if(moby->next_seq) anim_start_blended(moby,0,0,PAL_FRAMES(20));
         }
         break;
-    case 4:
+    case SPAWNER_IS_KNOCKED_AWAY:
         if(knockback_step(moby,&vars->knock)&0x40) {
             vec_scale_to_length(&frame.target,g_normalize_length_vec,PAL_SPEED(PER_SEC(10)));
             SpawnExplosionEffects(moby,&frame.target,0,0.0f,0.0f,30,8,20,8.0f,4.0f,18.0f,1.0f,1,15.0f,1,1,-1,0,0x810001);

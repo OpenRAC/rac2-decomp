@@ -24,7 +24,7 @@ extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 void yeedil_small_enemy_init_damage_us2(Moby *moby) {
     YeedilSmallEnemyVars *st = moby->pvars;
 
-    if (((Moby *)moby)->state == 0) {
+    if (moby->state == 0) {
         st->reaction.radius = 0.5f;
         st->reaction.state = 5;
         st->reaction.behavior = 2;
@@ -57,26 +57,26 @@ void yeedil_small_enemy_init_damage_us2(Moby *moby) {
             st->info.max_health = 3;
             st->info.health = 3.0f;
         }
-        ((Moby *)moby)->collision = 0;
-        ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
-        if (((Moby *)moby)->next_seq != 0) {
+        if (moby->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0);
         }
     }
 
     st->reaction.min_height = g_death_height_l20;
-    if (((Moby *)moby)->state == 6) {
+    if (moby->state == 6) {
         return;
     }
     if (st->info.morph == 2) {
-        ((Moby *)moby)->collision = 0;
-        ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
     }
     st->info.morph = 1;
 
-    if (((Moby *)moby)->state == 7 && st->info.health > 0.0f) {
+    if (moby->state == 7 && st->info.health > 0.0f) {
         Impact *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 

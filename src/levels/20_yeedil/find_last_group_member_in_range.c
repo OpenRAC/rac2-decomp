@@ -57,7 +57,7 @@ char *FindLastGroupMemberInRange(Moby *moby, Moby *owner) {
             if (member == 0) {
                 break;
             }
-            if (!(member->flags & 1)) {
+            if (!(member->flags & MOBY_HIDDEN)) {
                 if (vec_distance_xy(member->position, moby->position) < range) {
                     best = member;
                 }

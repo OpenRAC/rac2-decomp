@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/text_id.h"
 #include "structs/draw.h"
 #include "structs/ui.h"
 #include "game/text.h"
@@ -21,7 +22,7 @@ int weapons_page_draw(void)
     position = 367.0f;
     y = (int)(g_hud_scale[0] * position + 0.5f);
     do {
-        text_draw_centered_small(0x1B5, y, 0x80F0F0F0ULL, (char *)GetLocalizedString(0x2D4F), -1);
+        text_draw_centered_small(0x1B5, y, 0x80F0F0F0ULL, (char *)GetLocalizedString(TEXT_EXIT), -1);
     } while (0);
     DoGifPaging();
     if (g_ui[0] != 0) {

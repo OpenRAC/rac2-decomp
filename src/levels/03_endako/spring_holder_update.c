@@ -145,7 +145,7 @@ void spring_holder_update(Moby *moby)
                         landed = 0;
                     } else {
                         vars->length += height - hook.f[2];
-                        moby_set_flag_bit(contact, 1);
+                        moby_switch(contact, 1);
                         vars->contact = contact;
                     }
                     break;

@@ -409,5 +409,5 @@ void hud_init_us2(char *hud, UiState *font, UiPool *context)
     self->ring_timer = 0;
     self->ring_hidden = -1;
     hud_set_counts_other_items(self, 0);
-    self->other_item_count = save_count_items_above_baseline();
+    self->other_item_count = count_free_platinum_bolts();
 }

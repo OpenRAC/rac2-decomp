@@ -48,8 +48,8 @@ void breakable_object_update_l01(Moby *moby)
         moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (flag_set_first_pending(moby)) {
-            moby->flags |= 1;
+        if (moby_enters_state(moby)) {
+            moby->flags |= MOBY_HIDDEN;
             moby->in_view = 0;
             moby->collision = 0;
             vars->timer = 120;

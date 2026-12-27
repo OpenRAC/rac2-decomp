@@ -77,7 +77,7 @@ void combat_actor_update_pal(Moby *object) {
     distance = vec_distance_xy(object->position, target);
     switch (object->behavior) {
     case COMBAT_ACTOR_WANDERS:
-        if (flag_set_second_pending(object)) {
+        if (moby_enters_behavior(object)) {
             if (object->next_seq != 11) anim_start_blended_pal(object, 11, 0, 8);
             object->command = 0;
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)),
@@ -121,7 +121,7 @@ void combat_actor_update_pal(Moby *object) {
     }
     switch (object->state) {
     case COMBAT_ACTOR_STANDS:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             object->command = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 0);
             state->move.area_path = -1;
@@ -142,7 +142,7 @@ void combat_actor_update_pal(Moby *object) {
         if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, COMBAT_ACTOR_CHASES, -1);
         break;
     case COMBAT_ACTOR_IS_THROWN:
-        if (flag_set_first_pending(object)) {
+        if (moby_enters_state(object)) {
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 8);
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                          PAL_ACCEL(DEG(0.4f)), PAL_SPEED(PER_SEC(DEG(2880))));
@@ -152,7 +152,7 @@ void combat_actor_update_pal(Moby *object) {
             moby_set_state(object, state->next_state, state->sub_state);
         break;
     case COMBAT_ACTOR_CHASES:
-        if (flag_set_first_pending(object) && object->next_seq != 11)
+        if (moby_enters_state(object) && object->next_seq != 11)
             anim_start_blended_pal(object, 11, 0, 12);
         if (object->seq == 8 && distance > 15.0f) {
             if (object->next_seq != 11) anim_start_blended_pal(object, 11, 0, 3);

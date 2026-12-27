@@ -69,7 +69,7 @@ void cutscene_update_frame_pal(void) {
     ended = g_scene_playback_state_l00.frame >= g_scene_playback_state_l00.end;
     abort = 0;
     if (g_scene_playback_state_l00.frame > 14 && g_black_fade_l00 == 0.0f) {
-        if (!(((*(int *)&g_player_stats.unk_000[8] & 0xFFFF0000) == 0) && g_loader_state_word == 0 && g_current_map_index > 0) && (g_pad_state.pressed & PAD_START)) abort = 1;
+        if (!(((*(int *)&g_player_stats.holds_wrench & 0xFFFF0000) == 0) && g_loader_state_word == 0 && g_current_map_index > 0) && (g_pad_state.pressed & PAD_START)) abort = 1;
         else { unsigned long long v = (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) ^ 0x8000000000FULL; abort = 1; if (v) abort = 0; }
     }
     if (abort) {
@@ -104,7 +104,7 @@ void cutscene_update_frame_pal(void) {
                 FastVecAdd(object->position, first, second);
                 object->bounds_frame = 0xFF;
                 refresh_moby_spatial_bounds(object);
-                if (object->oclass == 0xD54) gfx_register_overlay_draw_callback(render_environment_mapped_object_pal, object);
+                if (object->oclass == MOBY_CLASS_PLAYER_SHIP) gfx_register_overlay_draw_callback(render_environment_mapped_object_pal, object);
                 if (object->shadow_range) moby_update_ground_check(object);
                 id = object->oclass;
                 if (id == MOBY_CLASS_RATCHET || id == 0xF6B) level_setup_glow_effects_pal(object, 0);

@@ -80,13 +80,13 @@ int robot_init_check_health_pal(Moby *object)
         if(CollLine(data->glow_position,data->drop_position,0,object,0)) qcopy(data->drop_position,g_collision_hit.point.f);
         if(!data->starts_high && data->drop_point==-1) {
             object->position[2]=coll_probe_ground_height_below(object->position,0,0.5f);
-            moby_set_state(object,1,0);
+            moby_set_state(object,ROBOT_STANDS,ROBOT_IS_CALM);
             if(object->next_seq) anim_start_blended_pal(object,0,0,0);
         } else {
-            moby_set_state(object,3,2);
+            moby_set_state(object,ROBOT_HANGS,ROBOT_WAITS_TO_DROP);
             if(object->next_seq!=11) anim_start_blended_pal(object,11,0,0);
             object->collision=0;data->info.aim_height=2.5f;
-            child=CreateMoby(0xab7 /* moby class 2743 */);
+            child=CreateMoby(MOBY_CLASS_HIT_BOX);
             data->hit_box=child;
             if(!child) return 1;
             child->update_dist=object->update_dist;
@@ -98,7 +98,7 @@ int robot_init_check_health_pal(Moby *object)
             refresh_moby_spatial_bounds(data->hit_box);
         }
         if(data->drop_point!=-1) {
-            moby_set_state(object,2,0);
+            moby_set_state(object,ROBOT_STROLLS,ROBOT_IS_CALM);
             qcopy(data->drop_position,g_cuboids+(data->drop_point<<7)+0x30);
             object->update_dist=0x80;
         }

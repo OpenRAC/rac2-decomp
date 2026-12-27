@@ -17,7 +17,7 @@
 extern ItemGridEntry g_item_grid_entries[];
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern u8 g_item_slot_to_record[];
-extern int g_help_entry_state[],g_item_ammo_counts[];
+extern int g_weapon_experience[],g_item_ammo_counts[];
 extern WeaponRow ref_US2_00348628_04[];
 extern int stub_empty_19(void *);
 extern void *ref_US2_00348628_05[];
@@ -61,7 +61,7 @@ void weapon_screen_draw_us2(UiWeaponScreen *menu)
       Vec2i base=ref_US2_00348628_08[0],stride=ref_US2_00348628_09[0];
       int barColorA,barColorB,color;
       bar_set_max(&menu->experience,weapons[slots[*idPtr]].xp_next);
-      bar_set_value(&menu->experience,g_help_entry_state[*idPtr]>>5);
+      bar_set_value(&menu->experience,g_weapon_experience[*idPtr]>>5);
 
       widget_set_position(&menu->experience,(float)(stride.x*col+base.x)+menu->position[0],(float)(stride.y*row+base.y)+menu->position[1],0.0f,0.0f);
       widget_set_visible(&menu->experience,1);

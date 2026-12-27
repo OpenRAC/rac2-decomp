@@ -1,8 +1,8 @@
 #include "names.h"
 /*
  * tabora_cutscene_update_effects_us2, the USA v2.00 copy of tabora_cutscene_update_effects: the same C, where the
- * 0xFA0 actors' effect is also skipped when g_current_map_index is 0x33, and UpdateEquipmentPieces is
- * this release's UpdateEquipmentPieces_us2.
+ * 0xFA0 actors' effect is also skipped when g_current_map_index is 0x33, and ship_update_parts is
+ * this release's ship_update_parts_us2.
  * Scripted level effects, one phase per g_scene_playback_state_l08.phase.
  * Built with -G64 and gcse left on: the per-phase lui of the scene is reload
  * rematerializing PRE's spilled reaching register for %hi(g_scene_playback_state_l08).
@@ -41,7 +41,7 @@ extern int g_level_frame_count_l08 MACRO_ADDR;
 extern float g_tabora_rotation_angles[4] MACRO_ADDR;
 extern float g_cutscene_rotation_speed_x __attribute__((sda));
 extern float g_cutscene_rotation_speed_y, g_cutscene_rotation_speed_z, g_cutscene_rotation_speed_w;
-extern void UpdateEquipmentPieces_us2(void *);
+extern void ship_update_parts_us2(void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, int, float, int);
 extern void SpawnTintedEffects(int, void *, int, int, void *, int, int, float, float, float, float);
@@ -67,7 +67,7 @@ void tabora_cutscene_update_effects_us2(void) {
         for (; j < g_scene_playback_state_l08.count; ++j) {
             moby = (Moby *)g_scene_playback_state_l08.objects[j];
             if (moby && moby->oclass==0xE29) moby->flags |= 0x800;
-            if (moby->oclass==0xD54) UpdateEquipmentPieces_us2(moby);
+            if (moby->oclass==0xD54) ship_update_parts_us2(moby);
             if (moby) {
                 int kind = 0xFA0;
                 if (moby->oclass==kind && g_current_map_index != 0x33 && moby->pvars)

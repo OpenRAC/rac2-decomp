@@ -1,4 +1,5 @@
 #include "common.h"
+#include "hud_scale.h"
 #include "moby_classes.h"
 #include "globals/view_params.h"
 #include "structs/gs_packet.h"
@@ -82,7 +83,7 @@ extern int pal_language_at_least_two(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
 
-#define LBL0(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = image_table_find(D_L02_001A904C[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y(ls, (f32)(yv), D_L02_001B3E04, H, A), a1, a2, a3); }
+#define LBL0(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = image_table_find(D_L02_001A904C[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)hud_label_y_with(ls, (f32)(yv), D_L02_001B3E04, H, A), a1, a2, a3); }
 #define LBL4(id, c, xv, yv, a1, a2, a3, H, A) { char *ls = image_table_find(D_L02_001A904C[0] + ofs, id); gfx_draw_scaled_object_two_axes(ls, xv, c, (f32)label_y4(ls, (f32)(yv), D_L02_001B3E04, H, A), a1, a2, a3); }
 #define TITLE(B, A) \
         LBL0(0x4C, g_hud_label_color_b, g_hud_label_d_float0, g_hud_label_d_float1, -1.0f, g_hud_label_unit_float, 0.0f, half, B); \
@@ -105,24 +106,11 @@ extern s32 sprintf(char *, char *, ...);
 #define sprintf_n sprintf
 
 extern int g_hud_mode_l02;
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l02;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    void *copy;
+HUD_SCALE_Y(g_hud_scale_l02, g_hud_mode_l02)
+HUD_LABEL_Y(g_hud_scale_l02, g_hud_mode_l02)
+HUD_LABEL_Y_WITH(g_hud_mode_l02)
 
-    if (mode == active)
-        scaled = scale;
-    if (handle != 0)
-        scaled = scale;
-    copy = handle;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
-
-/* label_y4: label_y with the mode test before the rounding and dead stores to value. */
+/* label_y4: hud_label_y_with with the mode test before the rounding and dead stores to value. */
 static __inline__ int label_y4(void *handle, float value, float scale, float half, int active)
 {
     int mode = g_hud_mode_l02;
@@ -137,22 +125,7 @@ static __inline__ int label_y4(void *handle, float value, float scale, float hal
     return result;
 }
 
-static __inline__ int hud_coord(float value, float scale, float half, int active)
-{
-    int mode = g_hud_mode_l02;
-    float scaled = value * scale + half;
-    int result = (int)scaled;
-    int copy;
-
-    if (mode == active)
-        scaled = scale;
-    if (result != 0)
-        scaled = scale;
-    copy = result;
-    if (copy != 0)
-        scaled = half;
-    return result;
-}
+HUD_SCALE_Y_WITH(g_hud_mode_l02)
 
 /* Draws the Maktar Nebula challenge HUD: the timer, round and title boxes, the score and the boss
    health bar, depending on the challenge state (PAL: countdowns use 50 frames per second). */
@@ -181,7 +154,6 @@ void arena_draw_hud_pal(Moby *moby)
     char *str;
     s32 three;
     s32 three2;
-    s32 three3;
 
     if (g_ui_l02[0] == 0) {
         return;
@@ -189,38 +161,37 @@ void arena_draw_hud_pal(Moby *moby)
     gfx_append_draw_list_packet_c();
     half = 0.5f;
     data = moby->pvars;
-    x = hud_coord((f32)g_hud_panel_d_pos_x, g_hud_scale_l02, half, 1);
-    y = hud_coord((f32)g_hud_panel_d_pos_y[0], g_hud_scale_l02, half, 1);
-    h = hud_coord((f32)g_hud_panel_d_height, g_hud_scale_l02, half, 1);
+    x = hud_scale_y((f32)g_hud_panel_d_pos_x);
+    y = hud_scale_y((f32)g_hud_panel_d_pos_y[0]);
+    h = hud_scale_y((f32)g_hud_panel_d_height);
     three = 3;
     FontSetWindow(&r50, x, y, g_hud_panel_d_window_left[0], g_hud_panel_d_window_right[0], g_hud_panel_d_window_height, h, 0, three);
     {
     s32 x, y;
     x = (f32)g_hud_panel_c_pos_x[pal_language_at_least_two()][0] * g_hud_scale_l02 + half;
-    y = label_y(moby, (f32)g_hud_panel_c_pos_y[pal_language_at_least_two()][0], g_hud_scale_l02, half, 1);
-    FontSetWindow(&r70, x, y, g_hud_panel_c_window_left[pal_language_at_least_two()][0], g_hud_panel_c_window_right[pal_language_at_least_two()][0], g_hud_panel_c_window_height, hud_coord((f32)g_hud_panel_c_height, g_hud_scale_l02, half, 1), 0, three);
+    y = hud_label_y(moby, (f32)g_hud_panel_c_pos_y[pal_language_at_least_two()][0]);
+    FontSetWindow(&r70, x, y, g_hud_panel_c_window_left[pal_language_at_least_two()][0], g_hud_panel_c_window_right[pal_language_at_least_two()][0], g_hud_panel_c_window_height, hud_scale_y((f32)g_hud_panel_c_height), 0, three);
     three2 = 3;
     }
     k2 = 1;
-    x = hud_coord((f32)g_hud_window_b_x, g_hud_scale_l02, half, k2);
+    x = hud_scale_y((f32)g_hud_window_b_x);
     do { t = (f32)g_hud_window_b_y[0] * g_hud_scale_l02 + half; y = t; } while (0);
-    h = hud_coord((f32)g_hud_window_b_box_height, g_hud_scale_l02, half, k2);
+    h = hud_scale_y_with((f32)g_hud_window_b_box_height, g_hud_scale_l02, half, k2);
     FontSetWindow(&r90, x, y, g_hud_window_b_left[0], g_hud_window_b_top[0], g_hud_window_b_height, h, 0, three);
     {
     s32 x, y;
-    x = label_y(&rB0, (f32)g_hud_window_a_x[pal_language_at_least_two()][0], g_hud_scale_l02, half, 1);
+    x = hud_label_y_with(&rB0, (f32)g_hud_window_a_x[pal_language_at_least_two()][0], g_hud_scale_l02, half, 1);
     do { k3 = 1; } while (0);
     y = (f32)g_hud_window_a_y[pal_language_at_least_two()][0] * g_hud_scale_l02 + half;
-    FontSetWindow(&rB0, x, y, g_hud_window_a_left[pal_language_at_least_two()][0], g_hud_window_a_top[pal_language_at_least_two()][0], g_hud_window_a_height, hud_coord((f32)g_hud_window_a_box_height, g_hud_scale_l02, half, k3), 0, three);
+    FontSetWindow(&rB0, x, y, g_hud_window_a_left[pal_language_at_least_two()][0], g_hud_window_a_top[pal_language_at_least_two()][0], g_hud_window_a_height, hud_scale_y_with((f32)g_hud_window_a_box_height, g_hud_scale_l02, half, k3), 0, three);
     }
     one = 1;
-    x = hud_coord((f32)g_hud_panel_b_pos_x, g_hud_scale_l02, half, k2);
+    x = hud_scale_y_with((f32)g_hud_panel_b_pos_x, g_hud_scale_l02, half, k2);
     do { t = (f32)g_hud_panel_b_pos_y[0] * g_hud_scale_l02 + half; y = t; } while (0);
-    three3 = 3;
-    FontSetWindow(&rF0, x, y, g_hud_panel_b_window_left[0], g_hud_panel_b_window_right[0], g_hud_panel_b_window_height, hud_coord((f32)g_hud_panel_b_text_y, g_hud_scale_l02, half, one), 0, three3);
-    x = hud_coord((f32)g_hud_window_c_x, g_hud_scale_l02, half, one);
+    FontSetWindow(&rF0, x, y, g_hud_panel_b_window_left[0], g_hud_panel_b_window_right[0], g_hud_panel_b_window_height, hud_scale_y_with((f32)g_hud_panel_b_text_y, g_hud_scale_l02, half, one), 0, 3);
+    x = hud_scale_y_with((f32)g_hud_window_c_x, g_hud_scale_l02, half, one);
     do { t = (f32)g_hud_window_c_y[0] * g_hud_scale_l02 + half; y = t; } while (0);
-    FontSetWindow(&rD0, x, y, g_hud_panel_a_window_left[0], g_hud_panel_a_window_right[0], g_hud_window_c_height, hud_coord((f32)g_hud_window_c_box_height, g_hud_scale_l02, half, 1), 0, three2);
+    FontSetWindow(&rD0, x, y, g_hud_panel_a_window_left[0], g_hud_panel_a_window_right[0], g_hud_window_c_height, hud_scale_y_with((f32)g_hud_window_c_box_height, g_hud_scale_l02, half, 1), 0, three2);
     saved_text_scale = g_view_params_l02.fov;
     g_view_params_l02.fov = 0.62f;
     UpdateViewContext();

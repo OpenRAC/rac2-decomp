@@ -50,7 +50,7 @@ void breakable_object_update_burst(Moby *moby_arg)
         moby_set_state(moby, 3, -1);
         return;
     case 3:
-        if (flag_set_first_pending(moby) != 0) {
+        if (moby_enters_state(moby) != 0) {
             unsigned int flags = moby->flags;
             int count;
             moby->in_view = 0;

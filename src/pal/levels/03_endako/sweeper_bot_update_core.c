@@ -14,7 +14,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "enums/item_id.h"
+#include "enums/skill_point.h"
 extern float g_sweeper_bot_speed_fast __attribute__((sda));
 extern float g_sweeper_bot_speed_slow __attribute__((sda));
 extern float g_sweeper_bot_rate_a __attribute__((sda));
@@ -25,7 +25,7 @@ extern float g_sweeper_bot_local_offset[4] SDATA(D_L03_001B1BB0) __attribute__((
 extern CameraSystem g_camera_l03;
 extern Vec4 g_zero_vector_l03 MACRO_ADDR;
 extern int g_bot_hit_count, g_bot_unused_word, g_scene_trigger_flag_l03;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern void anim_start_blended_pal(void *,int,int,int);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
@@ -68,11 +68,11 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         vars->move.area_path=vars->path;
         qcopy(vars->home,moby->position); }
         if(*(u64 *)&vars->home_cuboid!=0xffffffffULL) {
-            moby_set_state(moby,8,4);
+            moby_set_state(moby,ENDAKO_BOT_LANDS,ENDAKO_BOT_IS_BROKEN);
             moby->collision=0;
             moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
         } else {
-            moby_set_state(moby,1,0);
+            moby_set_state(moby,ENDAKO_BOT_WALKS,ENDAKO_BOT_IS_CALM);
             if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
         }
         {
@@ -101,8 +101,8 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         part_spawn_masked_debris_pal(moby,31,&g_zero_vector_l03,3,6,3,6,255);
         if(g_hero.state.current==HERO_STATE_RIDE) {
             g_bot_hit_count++;
-            if(g_bot_hit_count>=10 && !g_item_enabled_flags[ITEM_PLASMA_COIL]) {
-                g_item_enabled_flags[ITEM_PLASMA_COIL]=1;
+            if(g_bot_hit_count>=10 && !g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]) {
+                g_skill_points[SKILL_POINT_OPERATE_HEAVY_MACHINERY]=1;
                 snd_play_from_global_bank(1,0,0);
                 value_set_entry_by_index_pal(0x1233,-1);
                 g_scene_trigger_flag_l03=1;
@@ -118,5 +118,5 @@ void sweeper_bot_update_core_pal(Moby *moby) {
         moby_update_ground_check(moby);
         moby->shadow_range=22;
     }
-    if(moby->behavior<3) weapon_select_aim_target(moby,vars->aim_target,0,0,16,0);
+    if(moby->behavior<ENDAKO_BOT_WAS_HIT) weapon_select_aim_target(moby,vars->aim_target,0,0,16,0);
 }

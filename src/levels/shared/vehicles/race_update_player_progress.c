@@ -2,7 +2,6 @@
 #include "structs/moby.h"
 #include "structs/path.h"
 #include "enums/level.h"
-#include "enums/item_id.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/animation.h"
@@ -10,6 +9,7 @@
 #include "game/save.h"
 #include "globals/race_challenge_entry.h"
 #include "globals/route_path_entry.h"
+#include "enums/skill_point.h"
 
 extern int FindNearestRoutePointIndex(struct Moby *moby, void *path, int clamp);
 extern int race_get_course_win_count(int);
@@ -102,8 +102,8 @@ extern int g_race_hud_message_timer __attribute__((sda));
 extern float g_race_checkpoint_duration __attribute__((sda));
 extern int g_player_bolts MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
-extern u8 g_extras_unlocked_flag MACRO_ADDR;
-extern u8 g_item_enabled_flags[] MACRO_ADDR;
+extern u8 g_challenge_mode_count MACRO_ADDR;
+extern u8 g_skill_points[] MACRO_ADDR;
 extern int g_race_best_times_primary[] __attribute__((sda));
 extern RaceChallengeEntry g_race_challenge_table[];
 extern LevelPath *g_paths_l04[];
@@ -192,7 +192,7 @@ int race_update_player_progress(Moby *object,RaceState *state)
                 if (win_total>0) {
                     int scale=10;
                     int reward=g_race_challenge_table[g_current_race_index].rewards[win_total-1];
-                    int multiplier=g_extras_unlocked_flag;
+                    int multiplier=g_challenge_mode_count;
                     int money=g_player_bolts;
                     int total;
                     if (multiplier) total=reward*scale+money;
@@ -216,9 +216,9 @@ int race_update_player_progress(Moby *object,RaceState *state)
                     ticks/=6;
                     if (limit/6>=ticks) {
                     if (level==4) {
-                        if (!g_item_enabled_flags[ITEM_HELI_PACK]) {g_item_enabled_flags[ITEM_HELI_PACK]=1;g_race_hud_message_timer=300;done=1;}
+                        if (!g_skill_points[SKILL_POINT_SPEED_DEMON]) {g_skill_points[SKILL_POINT_SPEED_DEMON]=1;g_race_hud_message_timer=300;done=1;}
                     } else if (level==11) {
-                        if (!g_item_enabled_flags[ITEM_THRUSTER_PACK]) {g_item_enabled_flags[ITEM_THRUSTER_PACK]=1;g_race_hud_message_timer=300;done=1;}
+                        if (!g_skill_points[SKILL_POINT_HOW_FAST_WAS_THAT]) {g_skill_points[SKILL_POINT_HOW_FAST_WAS_THAT]=1;g_race_hud_message_timer=300;done=1;}
                     }
                     }
                 }

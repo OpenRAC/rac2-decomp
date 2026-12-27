@@ -34,7 +34,7 @@ void spinning_effect_update_alt_pal(Moby *moby) {
     SpinningEffect2Vars *ctl = moby->pvars;
     float step;
     unsigned int count;
-    if (flag_set_first_pending(moby) && moby->state == 16)
+    if (moby_enters_state(moby) && moby->state == 16)
         snd_start_in_slot(18, 0, 0);
     if (moby->in_view) {
         float d = fast_vec_dist(g_hero.motion.pos, moby->position);
@@ -57,7 +57,7 @@ void spinning_effect_update_alt_pal(Moby *moby) {
         rot[2] = ((37.0f - (float)moby->state_time) * 22.0f + 155.0f)
                  * 0.0003490659f;
         euler_rotation_basis(scratch.early.matrix, rot);
-        if (flag_set_first_pending(moby)) moby->alpha = 127;
+        if (moby_enters_state(moby)) moby->alpha = 127;
         if (moby->alpha >= 3) --moby->alpha;
         if (moby->alpha >= 11 && moby->state == 16) {
             switch (moby->state_time & 3) {
