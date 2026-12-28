@@ -1,0 +1,113 @@
+#include "common.h"
+#include "structs/moby_blocks.h"
+#include "structs/camera.h"
+#include "structs/pad.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/moby.h"
+extern int g_spherical_world __attribute__((sda)), g_hollow_world;
+extern CameraSystem g_camera;
+
+/* Works out the launch velocity to throw something from a start point to a target (or where the player aims). */
+void CalculateAimedLaunchVelocity_jp(Vec4 *output, Vec4 *origin, Moby *targetObject,
+                   float minimum, float maximum,
+                   float speed, float acceleration, Moby *sourceObject)
+{
+    Vec4 projected, temporary, normal, target;
+    Vec4 displacement, correction, originProjection, targetProjection;
+    Vec4 gravity, working, sourcePosition;
+    float sourceBasis[12];
+    Vec4 quaternion, axis, forward;
+    float orientedBasis[12], rotation[12];
+    Vec4 testVector;
+    float duration, reciprocal, angle, projection, planeOffset, factor, reach;
+    TargetInfo *targetData;
+    if(sourceObject) {
+        qcopy(&sourcePosition,sourceObject->position);
+        qcopy(sourceBasis+0,sourceObject->rot_rows);
+        qcopy(sourceBasis+4,sourceObject->rot_rows[1]);
+        qcopy(sourceBasis+8,sourceObject->rot_rows[2]);
+    } else {
+        Moby *heroObject=g_hero.moby;
+        qcopy(&sourcePosition,heroObject->position);
+        qcopy(sourceBasis+0,g_hero.basis);
+        qcopy(sourceBasis+4,g_hero.basis[1]);
+        qcopy(sourceBasis+8,g_hero.basis[2]);
+    }
+    output->f[0]=1.0f; output->f[1]=0.0f; output->f[2]=0.0f; output->f[3]=0.0f;
+    if(g_hero.magnet_mode!=0 && g_hollow_world==0)
+        FastVecScale(&normal,g_hero.moby->rot_rows[2],-1.0f);
+    else gravity_get_up_direction((char *)&sourcePosition,&normal,0);
+    reach=maximum;
+    if(!targetObject) {
+        if(g_hero.state.current==HERO_STATE_LOOK) stub_empty_8(29,1);
+        if((g_pad_state.held&PAD_L1)!=0 && g_hero.item_use_locked==0) {
+            vec_scale_to_length(&forward,(g_camera.matrix[0]),1.0f);
+            projection=FastVecDot(&forward,&normal);
+            FastVecScale(&temporary,&normal,projection);
+            FastVecSub(&projected,&forward,&temporary);
+            vec_scale_to_length(&projected,&projected,1.0f);
+            FastVecCross(&axis,&forward,&projected);
+            angle=FastVecDot(&forward,&projected)*0.5f;
+            FastVecScale(&quaternion,&axis,FastSin(angle));
+            quaternion.f[3]=FastCos(angle);
+            quaternion_to_rotation_basis(&quaternion,rotation);
+            multiply_matrix3x3(orientedBasis,rotation,(g_camera.matrix[0]));
+            planeOffset=-FastVecDot(&sourcePosition,&normal);
+            vec_scale_to_length(&testVector,(g_camera.matrix[0]),1.0f);
+            projection=FastVecDot(&normal,&testVector);
+            if(projection>0.0f) {
+                factor=(FastVecDot(&normal,g_camera.pos)+planeOffset)/projection;
+                FastVecScale(&testVector,&testVector,factor);
+                FastVecSub(&testVector,g_camera.pos,&testVector);
+                FastVecSub(&testVector,&testVector,g_camera.pos);
+                FastVecScale(&temporary,&normal,FastVecDot(&testVector,&normal));
+                FastVecSub(&projected,&testVector,&temporary);
+                reach=FastVecLength(&projected);
+                if(maximum<reach) reach=maximum;
+                else if(reach<minimum) reach=minimum;
+            }
+            reach=maximum*math_ease_out_quad(reach/maximum);
+            matrix_mul_vec3(output,output,orientedBasis);
+        } else {
+            matrix_mul_vec3(output,output,sourceBasis);
+        }
+        vec_scale_to_length(output,output,reach);
+        FastVecAdd(&target,output,&sourcePosition);
+    } else {
+        if((unsigned)(*(unsigned short *)(((char *)targetObject)+0xaa)-0xa8d /* Swamp Monster I Arm or Eye */)<=1 &&
+            (targetData=(float *)moby_get_target_info(targetObject))!=0 && targetData->health>0.0f) {
+            if(g_spherical_world!=0 || g_hero.magnet_mode!=0) {
+                FastVecScale(&quaternion,targetObject->rot_rows[2],targetData->aim_height);
+                FastVecAdd(&target,targetObject->position,&quaternion);
+            } else {
+                qcopy(&target,targetObject->position);
+                target.f[2]+=targetData->aim_height;
+            }
+        } else {
+            qcopy(&target,targetObject->position);
+        }
+    }
+    FastVecSub(&displacement,&target,origin);
+    FastVecScale(&temporary,&normal,FastVecDot(&displacement,&normal));
+    FastVecSub(&projected,&displacement,&temporary);
+    vec_scale_to_length(output,&projected,speed);
+    duration=FastVecLength(&projected);
+    duration=duration/speed;
+    reciprocal=1.0f/duration;
+    projection=FastVecDot(origin,&normal);
+    FastVecScale(&originProjection,&normal,projection);
+    projection=FastVecDot(&target,&normal);
+    FastVecScale(&targetProjection,&normal,projection);
+    FastVecScale(&gravity,&normal,acceleration*(duration*duration)*0.5f);
+    FastVecSub(&working,&originProjection,&targetProjection);
+    FastVecAdd(&working,&working,&gravity);
+    FastVecScale(&working,&working,-1.0f);
+    FastVecScale(&correction,&working,reciprocal);
+    FastVecAdd(output,output,&correction);
+}

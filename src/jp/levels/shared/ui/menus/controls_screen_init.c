@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -75,7 +75,7 @@ void menu_init_page_record_h_l00_jp(UiToggleScreen *object, UiPool *argument)
 
 extern int single_toggle_e_update_l00_jp(void *, int);
 
-extern int ref_JP_L00_00437D00_00[2] __attribute__((sda));
+extern int g_prompt_bar_params_c_l00_jp[2] __attribute__((sda));
 
 /* Builds the third on/off menu page, the same as the first with its own parameters. */
 void menu_init_page_record_i_l00_jp(UiToggleScreen *object, UiPool *argument)
@@ -95,7 +95,7 @@ void menu_init_page_record_i_l00_jp(UiToggleScreen *object, UiPool *argument)
     *object->position = 255.0f;
     (object->position)[1] = 195.0f;
     child = &object->prompts.position;
-    prompt_bar_init_jp(child, argument, ref_JP_L00_00437D00_00);
+    prompt_bar_init_jp(child, argument, g_prompt_bar_params_c_l00_jp);
     text = GetLocalizedString(TEXT_CONTROLS);
     second = GetLocalizedString(TEXT_TOGGLE);
     prompt_bar_set_texts_jp(child, text, second, GetLocalizedString(TEXT_EXIT));

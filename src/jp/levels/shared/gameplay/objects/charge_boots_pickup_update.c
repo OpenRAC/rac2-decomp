@@ -1,6 +1,6 @@
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "enums/item_id.h"
-#include "enums/text_id_kr.h"
 #include "structs/camera.h"
 #include "structs/collision.h"
 #include "units.h"

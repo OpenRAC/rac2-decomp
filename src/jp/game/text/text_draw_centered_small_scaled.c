@@ -24,9 +24,9 @@ float text_fit_scale_to_width_jp(u8 *text, int length, int limit, float minimum)
     return scale;
 }
 
-extern void FontPrintWindow_jp(float);
+extern void text_draw_window_with_texture_jp(float);
 
 /* Calls the scaled window text print with a scale of 1.0. */
 void text_print_window_unit_scale_jp(void) {
-    FontPrintWindow_jp(1.0f);
+    text_draw_window_with_texture_jp(1.0f);
 }

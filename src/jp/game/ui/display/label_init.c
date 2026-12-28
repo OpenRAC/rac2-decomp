@@ -2,13 +2,13 @@
 #include "structs/ui_kr.h"
 
 extern void widget_init(void *);
-extern unsigned char ref_JP_0033AC48_00[];
+extern unsigned char g_font_glyphs_label_jp[];
 
 /* Sets a text widget's fields to their defaults. */
 void label_init_jp(UiLabel *obj)
 {
     widget_init(&obj->base);
-    obj->font = (char *)ref_JP_0033AC48_00;
+    obj->font = (char *)g_font_glyphs_label_jp;
     obj->style = 1;
     obj->text = 0;
     *obj->base.scale = 1.0f;

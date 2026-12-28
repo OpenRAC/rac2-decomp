@@ -11,7 +11,7 @@
  * tag's qword count is patched in at the end. The casted cursor stores are what make each one
  * reload the cursor, and the packet stores stay ordered ahead of its final read. */
 extern int g_loaded_vu1_program;
-extern unsigned short g_font_vu_state_size __attribute__((section(".data")));
+extern unsigned short g_font_vu_program_size __attribute__((section(".data")));
 extern char g_font_vu_program[], g_camera_eye[], g_view_params[];
 extern union PacketCursor g_dma_packet_cursor;
 extern float g_font_vu_offset __attribute__((sda));
@@ -37,7 +37,7 @@ void font_queue_vu_state(void) {
     FastVecScale(&matrix[12], camera_eye, -1024.0f);
     matrix[15] = 1.0f;
     if (g_loaded_vu1_program != VU_PROGRAM_TEXT) {
-        VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
+        VU1_addDataRef(g_font_vu_program, g_font_vu_program_size);
         g_loaded_vu1_program = VU_PROGRAM_TEXT;
     }
     g_dma_packet_cursor.tag->tag = DMA_CNT(0);

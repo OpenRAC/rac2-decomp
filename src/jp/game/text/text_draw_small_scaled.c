@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u64 GetEffectTextureDescriptor_jp(int);
-extern void func_JP_00283828(float, float, u64, u8 *, int, float, u64, u8 *);
+extern void FontPrintScaled_jp(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_glyphs_small[];
 
 /* Draws a string in the small font at a float position and scale. text_draw_small_scaled_jp has no USA v1.01 twin: a wrapper like text_draw_right_aligned_small that draws at a float
@@ -10,5 +10,5 @@ void text_draw_small_scaled_jp(float x, float y, u64 color, u8 *text, int length
     u64 texture;
 
     texture = GetEffectTextureDescriptor_jp(1);
-    func_JP_00283828(x, y, color, text, length, scale, texture, g_font_glyphs_small);
+    FontPrintScaled_jp(x, y, color, text, length, scale, texture, g_font_glyphs_small);
 }

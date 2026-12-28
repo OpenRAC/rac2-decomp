@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "structs/map_overlay.h"
 #include "pal_frames.h"
 #include "structs/vector.h"

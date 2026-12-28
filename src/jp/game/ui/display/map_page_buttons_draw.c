@@ -1,11 +1,11 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 
-extern void ref_JP_002DD9C0_00(int a, int b, long c, void *d, int e);
+extern void text_draw_small_jp(int a, int b, long c, void *d, int e);
 extern void gfx_enable_screen_flag(void);
 extern void DoGifPaging(void);
 
-/* Draws five text labels in a column, sized to the widest one. */
+/* Draws five text labels in a column, sized to the widest one (a sixth when the extra flag is set). */
 int map_page_buttons_draw_jp(int *object)
 {
     int maxWidth;
@@ -17,39 +17,39 @@ int map_page_buttons_draw_jp(int *object)
     VU1_addGSregister(66, 68);
     VU1_addGSregister(71, 11);
     SetupGifPaging(0);
-    maxWidth = ref_JP_002DD9C0_01(GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
-    width = ref_JP_002DD9C0_01(GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
+    maxWidth = text_measure_width_large_2_jp(GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
+    width = text_measure_width_large_2_jp(GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    if (*(int *)0x1A7A78 != 0) {
-        width = ref_JP_002DD9C0_01(GetLocalizedString(TEXT_PLAY_INFOBOT), -1);
+    if (*(int *)0x1A79F8 != 0) {
+        width = text_measure_width_large_2_jp(GetLocalizedString(TEXT_PLAY_INFOBOT), -1);
         if (width >= maxWidth)
             maxWidth = width;
     }
-    width = ref_JP_002DD9C0_01(GetLocalizedString(TEXT_NEXT_MAP), -1);
+    width = text_measure_width_large_2_jp(GetLocalizedString(TEXT_NEXT_MAP), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = ref_JP_002DD9C0_01(GetLocalizedString(TEXT_TRACK_ZOOM), -1);
+    width = text_measure_width_large_2_jp(GetLocalizedString(TEXT_TRACK_ZOOM), -1);
     if (width >= maxWidth)
         maxWidth = width;
-    width = ref_JP_002DD9C0_01(GetLocalizedString(TEXT_EXIT), -1);
+    width = text_measure_width_large_2_jp(GetLocalizedString(TEXT_EXIT), -1);
     if (width >= maxWidth)
         maxWidth = width;
     xPos = (object[8] - maxWidth) >> 1;
     if (xPos <= 1)
         xPos = 2;
-    rowStep = object[9] / (*(int *)0x1A7A78 != 0 ? 7 : 6);
+    rowStep = object[9] / (*(int *)0x1A79F8 != 0 ? 7 : 6);
     gfx_disable_screen_flag();
     yPos = rowStep - 6;
-    ref_JP_002DD9C0_00(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
+    text_draw_small_jp(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_VIEW_MISSIONS), -1);
     yPos += rowStep;
-    ref_JP_002DD9C0_00(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
+    text_draw_small_jp(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_PREVIOUS_MAP), -1);
     yPos += rowStep;
-    ref_JP_002DD9C0_00(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_NEXT_MAP), -1);
+    text_draw_small_jp(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_NEXT_MAP), -1);
     yPos += rowStep;
-    ref_JP_002DD9C0_00(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_TRACK_ZOOM), -1);
+    text_draw_small_jp(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_TRACK_ZOOM), -1);
     yPos += rowStep;
-    ref_JP_002DD9C0_00(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_EXIT), -1);
+    text_draw_small_jp(xPos, yPos, 0x80FFA888L, GetLocalizedString(TEXT_EXIT), -1);
     gfx_enable_screen_flag();
     DoGifPaging();
     return 2;

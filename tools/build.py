@@ -841,6 +841,42 @@ def scalar_string_width(lines: list[str], index: int, address: int) -> int | Non
     return None
 
 
+def words_for_strings(lines: list[str], spans: list[tuple[int, int]]) -> list[str]:
+    """Spell string records inside branch tables as the words they are.
+
+    A plain number can look like the address of a place inside a table. Splat then
+    makes a label there, and prints the words behind it as strings when their bytes
+    are text. The bytes come from the comment behind each record; other lines stay.
+    A string at the start of a table is left alone: such a span is not a table.
+    """
+    out, index = [], 0
+    while index < len(lines):
+        line = lines[index]
+        record = re.match(r"(\s*/\*\s+[0-9A-Fa-f]+\s+([0-9A-Fa-f]{8}))\s*\*/\s*\.asciz\s", line)
+        address = int(record[2], 16) if record else 0
+        width = (scalar_string_width(lines, index, address)
+                 if record and any(a < address < end for a, end in spans) else None)
+        if width is None or address % 4 or width % 4:
+            out.append(line)
+            index += 1
+            continue
+        encoded = bytes.fromhex(re.sub(r"[^0-9A-Fa-f]", "", lines[index + 1]))
+        # The word is aligned already, so an alignment before it or its label adds nothing.
+        back = len(out) - 1
+        while back >= 0 and not re.search(r"/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s", out[back]):
+            if re.fullmatch(r"\s*\.align\s+[12]\s*", out[back]):
+                del out[back]
+            back -= 1
+        for i in range(0, width, 4):
+            word = encoded[i:i + 4]
+            out.append(f"{record[1].rsplit(None, 1)[0]} {address + i:08X} {word.hex().upper()} */"
+                       f" .word 0x{int.from_bytes(word, 'little'):08X}\n")
+        index += 2
+        while index < len(lines) and re.fullmatch(r"\s*\.align\s+[12]\s*", lines[index]):
+            index += 1
+    return out
+
+
 def split_table_data(text: str, tables: dict[int, tuple[int, str]], *, scalar: bool = False
                      ) -> tuple[list[tuple[str, str]], dict[str, str]]:
     """Replace measured whole-word data spans with compiler section inputs.
@@ -860,6 +896,8 @@ def split_table_data(text: str, tables: dict[int, tuple[int, str]], *, scalar: b
         sys.exit("invalid compiler jump table span")
     if any(end > following for (_, end), (following, _) in zip(spans, spans[1:])):
         sys.exit("overlapping compiler jump tables")
+    if not scalar:
+        lines = words_for_strings(lines, spans)
     for line_index, line in enumerate(lines):
         if line_index in string_annotations:
             continue

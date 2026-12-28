@@ -1,0 +1,57 @@
+#include "common.h"
+#include "enums/text_id_jp.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+
+#include "structs/ui_kr.h"
+
+extern void SetupGifPaging(s32);
+extern UiState *g_ui;
+extern s32 g_screen_width;
+extern f32 g_menu_alpha_scale;
+extern f32 g_hud_scale;
+extern s32 g_painting_page_y_jp __attribute__((sda));
+extern s32 g_painting_page_index_jp __attribute__((sda));
+extern struct { s16 text; s16 reserved; } g_page_viewer_text_table[] MACRO_ADDR;
+
+/* The display mode word beside the HUD scale. */
+extern s32 g_hud_mode;
+
+/* A HUD coordinate scaled for the display and rounded to a whole pixel. The display-mode
+   test has no effect on the result, but it is real: its load and compare go at flow2,
+   after allocation, which leaves the saved but unused $s1 (as hud_draw_timer_a). */
+static __inline__ s32 hud_coord(f32 value, f32 scale, f32 half, s32 active)
+{
+    f32 scaled = scale * value + half;
+    s32 result = (s32)scaled;
+
+    if (result != 0 && g_hud_mode == active)
+        scaled = 1.0f;
+    return result;
+}
+
+s32 paintings_page_draw_jp(void) {
+    f32 z, scale_y, half;
+    s32 sprite;
+    s32 center, one;
+
+    SetupGifPaging(0);
+    z = 0.0f;
+    one = 1;
+    sprite = image_table_find(g_ui->images, 0xDE);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)g_painting_page_y_jp, 1.0f, g_menu_alpha_scale, z);
+    sprite = image_table_find(g_ui->images, 0xDF);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (f32)(g_screen_width / 2), (f32)g_painting_page_y_jp, 1.0f, g_menu_alpha_scale, z);
+    sprite = image_table_find(g_ui->images, 0xE0);
+    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)g_painting_page_y_jp, 1.0f, g_menu_alpha_scale, z);
+    DrawMenuNavigationFramesAndLabels(g_painting_page_index_jp != 0, g_painting_page_index_jp != 5);
+    scale_y = g_hud_scale;
+    half = 0.5f;
+    AppendScreenRectPacket(66, hud_coord(330.0f, scale_y, half, one), 463, hud_coord(332.0f, scale_y, half, one), 0x55F0C070, 0);
+    center = g_screen_width / 2;
+    text_draw_centered_small(center, 311, (u64)0x80F0F0F0, GetLocalizedString(g_page_viewer_text_table[g_painting_page_index_jp].text), -1);
+    text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(TEXT_EXIT), -1);
+    DoGifPaging();
+    return 0;
+}

@@ -41,21 +41,21 @@ Grouping by `program_id` gives **50 chunks in 13 programs**. `vu_offset = chunk 
 on every chunk of every program **except** the VU0 patch `28259`, whose two chunks carry
 `0xc80` and `0x0000` — consistent with VU0's smaller micro memory.
 
-| program_id | chunks | role (community lead, RAC1 — see §4) |
-| ---: | ---: | --- |
-| 55907 | 8 | VU1 tfrag main (`TfragProc`) |
-| 903379 | 4 | VU1 tfrag second / fallback strip list |
-| 13507 | 5 | VU1 tie (`TieProc`) |
-| 224979 | 8 | VU1 tie, second program |
-| 56467 | 2 | VU1 shrub (`ShrubProc`, first list) |
-| 912339 | 3 | VU1 shrub, second list |
-| 13859 | 6 | VU1 moby renderer (resident id 6) |
-| 57843 | 3 | VU1 textured sprite / billboard (resident id 7) |
-| 221571 | 1 | VU1 particles (`PartProc`) |
-| 104691 | 2 | VU0 program, moby-side helper |
-| 436083 | 1 | VU0 program, end of frame / transitions |
-| 28259 | 2 | VU0 patch, loaded once |
-| **56883** | 5 | **no RAC1 counterpart** (measured in §3) |
+| program_id | chunks | starts at | loaded by (measured, USA v1.01) | what it draws |
+| ---: | ---: | --- | --- | --- |
+| 104691 | 2 | 0x100080 | `DrawMobysSetup` | VU0, helps with the mobys |
+| 436083 | 1 | 0x100AE0 | `RenderFrame`, `LoadLevelData` | VU0, for the whole frame |
+| 221571 | 1 | 0x101140 | `PartProc` | particles |
+| 56467 | 2 | 0x101850 | `gfx_init_render_setup_state` | shrubs, first list |
+| 912339 | 3 | 0x1023D0 | `gfx_init_render_setup_state` | shrubs, second list |
+| 55907 | 8 | 0x103660 | `TfragProc` | the ground (tfrags), main |
+| 903379 | 4 | 0x107110 | `TfragProc` | tfrags, second list |
+| 13507 | 5 | 0x108F10 | `TieProc` | ties |
+| 224979 | 8 | 0x10AFF0 | `emit_tie_lod_morph_packets` | ties that change between two levels of detail |
+| 28259 | 2 | 0x10E9E0 | `InitOnce` | VU0 patch |
+| 57843 | 3 | 0x10ED20 | `font_queue_vu_state` | sprites, text |
+| 13859 | 6 | 0x10FFB0 | `DrawMobysSetup`, `RenderFrame`, the water of Oozla | mobys |
+| **56883** | 5 | 0x1129B0 | **nothing** | not used; its chunks have the shape of 13859's |
 
 ## 2. Frozen from the first prototype to the shipped game
 
@@ -95,18 +95,15 @@ Measured here: the section layout, the `ovlytab` record semantics, the name fiel
 (including the line-field evidence of §3), the 13 programs and their chunk counts, the
 frozen hashes of §2, and the chunk-level RAC1 comparison of §3.
 
-Lead, not measured: every role attribution in §1 is RAC1-derived community knowledge
-(re-rac/rerac). Nothing in this repository reads that page; treat the roles as the
-hypothesis to test the day one of these programs is traced from our own code.
+Measured in December 2026: who loads each program (the table in §1). All 27 levels and the executable were searched
+for code that builds the address of a program, or of its size 16 bytes before some of them. Twelve programs are found in
+every level or in the executable, and their users agree with the roles that the community gives them for RAC1.
 
-Open threads:
+**Nothing builds an address inside program 56883**, in no level and not in the executable. A running game (Aranos) had no
+pointer to it in its memory either. So it is a program that was left in and is not used. It stands behind the program of
+the mobys, and its chunks start at nearly the same source lines, so it may be another version of that one (assumed).
 
-- **No resolved cross-references** to the `.vutext` addresses appear in the boot's
-  disassembly; the code that uploads these chunks is not yet located. Addresses are
-  probably built at run time (or set up through DMA), the same pattern as the IOP
-  library strings.
-- Program **56883** (5 chunks) has no RAC1 counterpart; its role is unknown.
-- The roles must be verified per program against our own code before any rename.
+Open: the roles come from RAC1 and from the names of the loading functions. No microcode was read.
 
 ## 5. References for a future renderer study
 

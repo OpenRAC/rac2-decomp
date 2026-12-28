@@ -16,7 +16,7 @@ extern GlowEntry g_glow_records_l00[];
 /* Sets the two option-dependent scales, attaches manipulator 24 to the object (scaled 0.92, or
    0.97 of the first scale and the first scale itself) unless object kind 0xF6B, then either
    runs the one-shot spawn or attaches manipulators 22 and 23 at scale 0.01 and runs
-   level_update_glow_objects. */
+   scene_update_hero_items. */
 /* Sets up the glow effects on a level object, either spawning the glow object or attaching the glow records and running the level update. */
 void level_setup_glow_effects(Moby *object, int spawn)
 {
@@ -46,7 +46,7 @@ void level_setup_glow_effects(Moby *object, int spawn)
     if (object->oclass == 0xF6B /* moby class 3947 */)
         return;
     if (spawn) {
-        level_spawn_glow_object(object);
+        scene_spawn_hero_helmet(object);
         return;
     }
     if ((int)g_hero.items[1].moby) {
@@ -60,5 +60,5 @@ void level_setup_glow_effects(Moby *object, int spawn)
             }
         }
     }
-    level_update_glow_objects(object);
+    scene_update_hero_items(object);
 }

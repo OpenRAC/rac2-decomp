@@ -6,9 +6,9 @@ extern int g_moby_tex_dma_cursor[] __attribute__((sda));
 extern int g_moby_tex_reserved_tag[] __attribute__((sda));
 extern int g_moby_tex_vram_cursor[1] __attribute__((sda));
 extern void upload_used_moby_textures(int);
-extern char g_water_vu_program[];
-extern unsigned short g_water_vu_data_size[];
-extern char g_str_dma_boot_data[];
+extern char g_moby_vu_program[];
+extern unsigned short g_moby_vu_program_size[];
+extern char g_moby_vu0_program[];
 extern int g_moby_setup_pass_mode[] __attribute__((sda));
 extern int g_moby_setup_dma_cursor[] __attribute__((sda));
 extern int g_moby_setup_packet_area_end[] __attribute__((sda));
@@ -55,9 +55,9 @@ void DrawMobysSetup(void)
     int frame;
     int anim;
 
-    VU1_addDataRef((unsigned int)g_water_vu_program, g_water_vu_data_size[0]);
+    VU1_addDataRef((unsigned int)g_moby_vu_program, g_moby_vu_program_size[0]);
     g_moby_setup_pass_mode[0] = 6;
-    VU0_loadMicroProgram(g_str_dma_boot_data);
+    VU0_loadMicroProgram(g_moby_vu0_program);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     p = g_moby_setup_dma_cursor[0];
     limit = g_moby_setup_packet_area_end[0] + 0xFFFF0000;

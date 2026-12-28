@@ -4,7 +4,7 @@
 
 extern void SpawnHeroItemMobies_pal(void);
 extern void update_hero_item_mobys_pal(char *);
-extern void level_fade_glow_colors_pal(void);
+extern void hero_glow_body_items_pal(void);
 extern void hero_update_item_glow_pal(void);
 extern void UpdateHeroSlotCallbacks_pal(void);
 
@@ -24,7 +24,7 @@ void hero_update_items_and_flags_pal(void)
         g_hero.hide_wrench = 0;
     SpawnHeroItemMobies_pal();
     update_hero_item_mobys_pal(g_hero.moby);
-    level_fade_glow_colors_pal();
+    hero_glow_body_items_pal();
     hero_update_item_glow_pal();
     UpdateHeroSlotCallbacks_pal();
 }

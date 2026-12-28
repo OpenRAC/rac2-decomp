@@ -2222,9 +2222,9 @@
 #define hero_start_target_state                    func_L00_002D40A0
 #define hero_get_target_state_kind                 func_L00_002D40F0
 #define hero_check_timed_condition                 func_L00_002D49F0
-#define level_fade_glow_colors                     func_L00_002D4A38
-#define level_update_glow_objects                  func_L00_002D4C28
-#define level_spawn_glow_object                    func_L00_002D4D98
+#define hero_glow_body_items                       func_L00_002D4A38
+#define scene_update_hero_items                    func_L00_002D4C28
+#define scene_spawn_hero_helmet                    func_L00_002D4D98
 #define level_setup_glow_effects                   func_L00_002D4E58
 #define cutscene_put_moby_on_head                  func_L00_002D5000
 #define hero_try_start_probe_move                  func_L00_002D5098
@@ -3938,7 +3938,6 @@
 #define g_movie_buffer_pool                        ref_L00_0034EF58_01
 #define g_movie_read_buffer                        ref_L00_0034F408_00
 #define g_str_movie_open_failed                    ref_L00_0034F408_01
-#define g_global_pointer                           ref_L00_0034F408_02
 #define g_movie_player_thread_id                   ref_L00_0034F690_00
 #define mpeg_dec_get_free_regions_any              ref_L00_00351960_00
 #define mpeg_dec_add_pending_bytes_any             ref_L00_00351960_01
@@ -4066,7 +4065,6 @@
 #define g_moby_point_offset_x                      ref_L00_0040B2C0_00
 #define g_moby_glow_beam_color                     ref_L00_0040B330_03
 #define g_moby_glow_beam_paths                     ref_L00_0040B330_04
-#define g_charge_shot_effect_end                   ref_L00_00410430_04
 #define g_target_spark_slots                       ref_L00_00410D20_01
 #define g_target_spark_hit_mobys                   ref_L00_00410D20_02
 #define g_tracked_target_records                   ref_L00_004117B8_00

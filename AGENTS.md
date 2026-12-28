@@ -228,7 +228,9 @@ each have their own worktree for that reason (docs/agents/agent-workflow.md).
   27 December 2026 two Korean functions, `func_KR_00292420` and `func_KR_00351DB0`, may carry the
   same marked fakematches as the v2.00 functions they are copies of. By owner ruling of 28 December
   2026 `func_KR_L04_0041CB48` and `func_KR_002D18B0` may too, with the instruction-order hints of
-  their v2.00 twins. No other Korean function may.
+  their v2.00 twins. No other Korean function may. By the same ruling their four Japanese copies,
+  `func_JP_00291710`, `func_JP_003511B8`, `func_JP_L04_0041BE20` and `func_JP_002D0BF0`, may too, and
+  no other Japanese function may.
   Each site carries `/* FAKEMATCH: <reason> */` and a row in
   `config/fakematch.tsv` (`python3 tools/fakematch.py --write`); the repository check
   rejects a site anywhere else, except in a helper defined in the same unit for that

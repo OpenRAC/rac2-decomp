@@ -582,7 +582,7 @@ typedef struct Hero {
     /* 0x11A8 */ f32 idle_look_damping;
     /* 0x11AC */ u8 pad_11AC[0x44];
     /* 0x11F0 */ s32 idle_joint_timers[4]; /* frames to the next turn of each (RAC1's meaning) */
-    /* 0x1200 */ HeroItemSlot items[7]; /* what the hero holds and wears; [0] is in the hand */
+    /* 0x1200 */ HeroItemSlot items[7]; /* 0 hand, 1 feet, 2 head, 3 back, 4 body; 5 and 6 stay empty */
     /* 0x1430 */ f32 dust_size; /* dust at the hero's feet */
     /* 0x1434 */ f32 dust_size_range;
     /* 0x1438 */ s32 dust_frames;
@@ -778,7 +778,7 @@ typedef struct Hero {
     /* 0x2504 */ s16 glow_pulse_level;
     /* 0x2506 */ u8 pad_2506[0x2];
     /* 0x2508 */ s32 glow_color;
-    /* 0x250C */ f32 item_glow_angles[3]; /* phase of the glow of items[4]'s three mobys */
+    /* 0x250C */ f32 item_glow_angles[3]; /* phase of the glow of items[4]: Mapper, Box Breaker, Armor Magnetizer */
     /* 0x2518 */ u8 pad_2518[0x8];
     /* 0x2520 */ s16 antenna_flash_timer;
     /* 0x2522 */ s16 antenna_flash_kind;

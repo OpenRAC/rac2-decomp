@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "enums/level.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"

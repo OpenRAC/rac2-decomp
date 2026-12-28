@@ -11,8 +11,8 @@
 #include "game/collision.h"
 #include "game/moby.h"
 #include "game/hero.h"
-extern void follow_camera_set_up_spring_jp(float, float y);
-extern void func_JP_L16_004344F8(float first, float second);
+extern void moby_push_axis_to_linked_node_jp(float, float y);
+extern void follow_camera_set_up_spring_jp(float first, float second);
 
 /* cam_update_zone_control_l23_jp is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
    whose line labels make the assembler pad its two divisions with two nops each, as retail
@@ -107,7 +107,7 @@ void cam_update_zone_control_l23_jp(Camera *camera)
             break;
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboids[i]) != 0) {
-            func_JP_L16_004344F8(0.04f, 0.2f);
+            follow_camera_set_up_spring_jp(0.04f, 0.2f);
             follow_camera_set_distance(0, vars->near_distance, 0.003f);
             follow_camera_set_height(vars->near_height, 0.003f);
             return;
@@ -142,8 +142,8 @@ void cam_update_zone_control_l23_jp(Camera *camera)
         }
         if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP && (g_hero.past_jump_apex == 0 || frames >= 20)) {
             follow_camera_set_lateral_spring(0.5f, 1.0f);
-            func_JP_L16_004344F8(0.05f, 0.2f);
-            follow_camera_set_up_spring_jp(0.04f, 0.0f);
+            follow_camera_set_up_spring_jp(0.05f, 0.2f);
+            moby_push_axis_to_linked_node_jp(0.04f, 0.0f);
             follow_camera_set_look_height(0, g_cam_zone_aim_offset_b_l23, 0.005f);
             follow_camera_set_distance(1, g_cam_zone_follow_distance_l23, 0.01f);
             follow_camera_set_height(g_cam_zone_follow_height_l23, 0.01f);
@@ -157,9 +157,9 @@ void cam_update_zone_control_l23_jp(Camera *camera)
 
             follow_camera_set_look_height(0, g_cam_zone_aim_offset_a_l23, 0.03f);
             if (g_hero.state.control_mode == HERO_MODE_FALL) {
-                func_JP_L16_004344F8(0.04f, 0.2f);
+                follow_camera_set_up_spring_jp(0.04f, 0.2f);
             } else {
-                func_JP_L16_004344F8(0.015f, 0.2f);
+                follow_camera_set_up_spring_jp(0.015f, 0.2f);
             }
             travel = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - vars->start_distance;
             if (g_control_zone_blend_dist < travel) {
@@ -179,8 +179,8 @@ void cam_update_zone_control_l23_jp(Camera *camera)
             g_control_zone_mode = 0;
         }
     } else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
-        func_JP_L16_004344F8(0.05f, 0.2f);
-        follow_camera_set_up_spring_jp(0.04f, 0.0f);
+        follow_camera_set_up_spring_jp(0.05f, 0.2f);
+        moby_push_axis_to_linked_node_jp(0.04f, 0.0f);
         if (g_current_map_index == LEVEL_SNIVELAK) {
             follow_camera_set_look_height(0, 0.5f, 0.04f);
             follow_camera_set_distance(0, 4.0f, 0.002f);
@@ -192,9 +192,9 @@ void cam_update_zone_control_l23_jp(Camera *camera)
         }
     } else {
         if (g_hero.state.control_mode == HERO_MODE_FALL) {
-            func_JP_L16_004344F8(0.04f, 0.2f);
+            follow_camera_set_up_spring_jp(0.04f, 0.2f);
         } else {
-            func_JP_L16_004344F8(0.015f, 0.2f);
+            follow_camera_set_up_spring_jp(0.015f, 0.2f);
         }
         if (g_hero.state.control_mode == HERO_MODE_GLIDE) {
             follow_camera_set_distance(0, 4.0f, 0.003f);

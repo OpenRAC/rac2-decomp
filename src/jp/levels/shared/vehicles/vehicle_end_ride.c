@@ -16,7 +16,7 @@ extern CameraSystem g_camera_l08;
 extern CollisionHit g_collision_hit_l08;
 
 extern int ui_set_hook_jp(int, int, unsigned int);
-extern s32 ref_JP_L08_00423538_00(s32, s32);
+extern s32 D_JP_L08_002D7000(s32, s32);
 
 /* Ends a vehicle ride: resets the hero state and puts the hero back at a safe spot beside the vehicle. */
 void vehicle_end_ride_jp(Moby *vehicle)
@@ -28,7 +28,7 @@ void vehicle_end_ride_jp(Moby *vehicle)
     script_queue_keyed_request(vars->request_key, vars->request);
     ui_set_hook_jp(0, 0, 1);
     g_hero.hide_hero = 0;
-    ref_JP_L08_00423538_00(0, 1);
+    D_JP_L08_002D7000(0, 1);
     g_hero.move_lock_timer = 10;
     g_hero.ship_moby = 0;
     pad_clear_port_state();

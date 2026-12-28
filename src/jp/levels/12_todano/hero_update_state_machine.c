@@ -97,8 +97,8 @@ extern void UpdateHeroAimTarget(f32, f32, f32);
 extern s32 hero_get_idle_anim(s32);
 extern void DeflectHeroOffSteepSurface(s32);
 extern s32 g_level_frame_count_l12 MACRO_ADDR;
-extern s32 ref_JP_L12_002C3F18_00;
-extern char ref_JP_L12_002C3F18_01[] MACRO_ADDR;
+extern s32 D_JP_L12_001CA280;
+extern char D_JP_L12_001A8F20[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
@@ -1891,7 +1891,7 @@ block_224:
         break;
     case HERO_STATE_SLIDE:
         map_index = g_current_map_index;
-        if (map_index == LEVEL_ARANOS_TUTORIAL || (map_index == LEVEL_OOZLA && ref_JP_L12_002C3F18_00 == 0)) {
+        if (map_index == LEVEL_ARANOS_TUTORIAL || (map_index == LEVEL_OOZLA && D_JP_L12_001CA280 == 0)) {
             snd_update_slot_object(2, g_hero.moby, 0x13);
         }
         map_index_now = g_current_map_index;
@@ -2422,7 +2422,7 @@ block_224:
                 if (m != 0) {
                     switch (((Moby *)m)->oclass) {
                     case MOBY_CLASS_DECOY:
-                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, ref_JP_L12_002C3F18_01, 100.0f);
+                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, D_JP_L12_001A8F20, 100.0f);
                         break;
                     case MOBY_CLASS_MINITURRET:
                         moby_raise_state_to_eight();

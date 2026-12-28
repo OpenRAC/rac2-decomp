@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "units.h"

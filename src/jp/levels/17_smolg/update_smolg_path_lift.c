@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "pvars/smolg_path_lift.h"
 #include "structs/cam_override.h"
 #include "structs/path.h"

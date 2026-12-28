@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "game/save.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -21,7 +21,7 @@ extern void label_draw_jp(char *);
 extern float *widget_get_position(char *);
 extern void widget_set_position(char *, float, float, float, float);
 
-/* formats three message strings (0x2DBB to 0x2DBD) and a count each into buffers at +0x600/+0x618/+0x630,
+/* formats three message strings (found, used and remaining) and a count each into buffers at +0x600/+0x618/+0x630,
    places the text objects at +0x410/+0x458/+0x4A0 from the position pointer at +0x2A8, then draws one box;
    AppendScreenRectPacket takes its colour as unsigned long (as in draw_menu_check_box.c): with an int the argument setup
    is scheduled differently from retail */

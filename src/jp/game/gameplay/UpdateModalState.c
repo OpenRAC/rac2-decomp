@@ -65,7 +65,7 @@ extern int pending_request_take_jp(void);
 extern void menu_exit_overlay_jp(void);
 extern void weapon_wheel_init(unsigned char *);
 extern void UpdateRadialMenuSelection();
-extern int func_JP_0029170C();
+extern int DrawRadialSelectorPanel_jp();
 extern void hud_meter_show_jp(int);
 
 /* Run the active modal dialog, camera return, or display-confirmation phase. */
@@ -496,7 +496,7 @@ acceptReload:
         }
         break;
     case MESSAGE_WEAPON_SELECT:
-        /* The weapon quick select's paused mode. level_hook_hero_button_hold_timers_jp is the level's
+        /* The weapon quick select's paused mode. level_hook_hero_button_hold_timers is the level's
          * hero_update_button_hold_timers, so each of its phases
          * runs the hero's double-tap timers, which the hero's own update does not while it is up. */
         switch (g_modal_state.phase) {
@@ -504,7 +504,7 @@ acceptReload:
             g_modal_state.camera_active = 1;
             g_modal_state.phase = 1;
             if (g_hero.vehicle_mode != HERO_AS_CLANK)
-                level_hook_hero_button_hold_timers_jp();
+                level_hook_hero_button_hold_timers();
             g_modal_clear_flag = 0;
             g_modal_counter = g_weapon_wheel_min_frames;
             hud_request_letterbox_bars();
@@ -512,10 +512,10 @@ acceptReload:
             break;
         case 1:
             if (g_hero.vehicle_mode != HERO_AS_CLANK) {
-                level_hook_hero_button_hold_timers_jp();
+                level_hook_hero_button_hold_timers();
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw_jp, 0, 0);
             } else {
-                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, func_JP_0029170C, 0, 0);
+                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel_jp, 0, 0);
             }
             menu_start_notice_if_unpaused();
             hud_meter_show_jp(360);
@@ -537,10 +537,10 @@ acceptReload:
             break;
         case 2:
             if (g_hero.vehicle_mode != HERO_AS_CLANK) {
-                level_hook_hero_button_hold_timers_jp();
+                level_hook_hero_button_hold_timers();
                 hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw_jp, 0, 0);
             } else {
-                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, func_JP_0029170C, 0, 0);
+                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel_jp, 0, 0);
             }
             menu_start_notice_if_unpaused();
             hud_meter_show_jp(360);
@@ -561,7 +561,7 @@ acceptReload:
             break;
         case 3:
             if (g_hero.vehicle_mode != HERO_AS_CLANK)
-                level_hook_hero_button_hold_timers_jp();
+                level_hook_hero_button_hold_timers();
             hud_clear_flag_b();
             hud_clear_flag_a();
             { game_mode_end(0, 0); break; }

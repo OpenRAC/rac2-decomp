@@ -19,7 +19,7 @@ void hero_update_items_and_flags(void)
         g_hero.hide_wrench = 0;
     SpawnHeroItemMobies();
     update_hero_item_mobys(g_hero.moby);
-    level_fade_glow_colors();
+    hero_glow_body_items();
     hero_update_item_glow();
     UpdateHeroSlotCallbacks();
 }

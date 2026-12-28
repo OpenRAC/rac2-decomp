@@ -1,4 +1,3 @@
-#include "enums/text_id_kr.h"
 #include "names.h"
 
 /* RideableMobyUpdate_jp: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
@@ -17,6 +16,7 @@
  *   sched1's order, which decides local-alloc's FP registers in this long block (calls do not end it).
  */
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "units.h"

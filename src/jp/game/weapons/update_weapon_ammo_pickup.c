@@ -103,7 +103,7 @@ void UpdateWeaponAmmoPickup_jp(Moby *object)
         if (allow) {
             item = data->weapon;
             previous = g_item_ammo_counts[item];
-            stub_empty_7_jp(item, data->amount);
+            stub_empty_7(item, data->amount);
             if (g_item_ammo_counts[item] > previous) {
                 count = g_item_ammo_counts[item] - previous;
                 msg_box_show_localized_jp(count == 1 ?

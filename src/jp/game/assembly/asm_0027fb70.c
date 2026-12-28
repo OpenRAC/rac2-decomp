@@ -15,7 +15,7 @@ extern void clear_large_picture(int);
 extern int g_draw_enable_mask __attribute__((sda));
 extern void RenderFrame_jp(void);
 extern void menu_draw_pause_panels_jp(int);
-extern void func_JP_00289E68(void);
+extern void menu_draw_message_panel_jp(void);
 
 void gfx_render_frame_extra_layers_jp(void)
 {
@@ -26,7 +26,7 @@ void gfx_render_frame_extra_layers_jp(void)
     } else if (!menu_get_second_value()) {
         menu_draw_pause_panels_jp(1);
     }
-    func_JP_00289E68();
+    menu_draw_message_panel_jp();
 }
 
 void func_JP_00280320(void)

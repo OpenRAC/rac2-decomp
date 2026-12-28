@@ -90,7 +90,7 @@ extern void moby_trail_add_copy(void *, s32, s32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
 extern s32 hero_get_weapon_animation_id(s32);
 extern void ClipHeroVelocityAgainstWall(s32);
-extern char ref_JP_L08_002CF6F8_00[] MACRO_ADDR;
+extern char g_zero_vector_l08[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
@@ -2243,7 +2243,7 @@ block_224:
                 if (m != 0) {
                     switch (((Moby *)m)->oclass) {
                     case MOBY_CLASS_DECOY:
-                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, ref_JP_L08_002CF6F8_00, 100.0f);
+                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, g_zero_vector_l08, 100.0f);
                         break;
                     case MOBY_CLASS_MINITURRET:
                         moby_raise_state_to_eight();

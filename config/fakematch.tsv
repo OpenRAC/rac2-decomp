@@ -9,6 +9,35 @@ src/game/render/menu_label_draw.c	func_002CC6B0	shift stand-in, then the 0x20000
 src/game/render/menu_label_draw.c	func_002CC6B0	unshift after the s[0] copy, so the s[5] store comes last
 src/game/render/menu_label_draw.c	func_002CC6B0	y holds gap*3 and then the s[0] copy, so the lhu waits for the add that
 src/game/render/menu_label_draw.c	func_002CC6B0	y/x/m only serve the second scroll block below
+src/jp/game/render/DrawRadialSelectorPanel.c	func_JP_00291710	do { } while (0) group; its loop notes make the read after the last draw a
+src/jp/game/render/menu_label_draw.c	-	the #pragma rac2_sched1_order list below fixes the pre-reload order of the clip
+src/jp/game/render/menu_label_draw.c	-	the #pragma rac2_sched2_order lists below fix the post-reload order of the clip
+src/jp/game/render/menu_label_draw.c	func_JP_002D0BF0	dead shift/unshift on stand-in globals (RAC1 win_shift/win_unshift without the
+src/jp/game/render/menu_label_draw.c	func_JP_002D0BF0	mask kept in the reused stand-in
+src/jp/game/render/menu_label_draw.c	func_JP_002D0BF0	tests with no effect: the Japanese release has one font. The second set of glyphs keeps it on the stack,
+src/jp/game/render/menu_label_draw.c	func_JP_002D0BF0	unshift after the s[0] copy
+src/jp/game/render/menu_label_draw.c	func_JP_002D0BF0	volatile store keeps the sum's store, which the constant gap no longer
+src/jp/game/render/menu_label_draw.c	func_JP_002D0BF0	y holds s[5] + 57 and then the s[0] copy, so the lhu waits for the add
+src/jp/game/render/menu_label_draw.c	func_JP_002D0BF0	y/x only serve the second scroll block below
+src/jp/game/ui/display/UpdateItemStatusHud.c	func_JP_003511B8	do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	-	order hint (owner ruling, 28 December 2026): the marker heading and the -1.0 constant
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	-	the same hint after reload: the x and the text of the rank row, and the first and third operand of the
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	before i = 0 so one3 is born before the &vec_f0 copy dies
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	dead store, overwritten next: its &tmp, the first, gives tmp its frame slot (0xF0) ahead of sy and sy2
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	fz
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	index precomputed outside the group
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	named &m[2], declared last: its alter_reg slot 0x11C follows arr's 0x118
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	named &sy and &sy2 declared after hp and before pa: their alter_reg slots 0x108/0x10C follow hp's 0x104 and precede pa's 0x110
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	per-iteration ruler half, hoisted by loop.c; reload_cse makes it retail's mov.s f23,f20 (gcse would otherwise copy-propagate the 0.5 register into the ruler)
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	set-once &m[2], see decl
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	set-once &sy, see decl
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	set-once &sy2, see decl
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	set-once -1 after j = 0 puts j's daddu fp before the hoisted -1 (0x1070/0x1090)
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	set-once copy: sy is read after the top row
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	set-once copy: the heading is read before tmp is stored
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	set-once zero, hoisted first (retail preheader order)
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	func_JP_L04_0041BE20	the rank row's text, x and y are set in one group; label_y4 with n20 active keeps n20 above s
+src/jp/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	hud_label_y_with plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
 src/kr/game/render/DrawRadialSelectorPanel.c	func_KR_00292420	do { } while (0) group; its loop notes make the read after the last draw a
 src/kr/game/render/menu_label_draw.c	-	the #pragma rac2_sched1_order list below fixes the pre-reload order of the clip
 src/kr/game/render/menu_label_draw.c	-	the #pragma rac2_sched2_order lists below fix the post-reload order of the clip
@@ -59,7 +88,6 @@ src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	per-iterati
 src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	set-once &m[2], see decl
 src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	set-once -1 after j = 0 puts j's daddu fp before the hoisted -1 (0x1070/0x1090)
 src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	set-once zero, hoisted first (retail preheader order)
-src/levels/shared/ui/display/hud_draw_race_ruler.c	func_L04_00417308	was HCN; drops one n20 ref so n20 lands at 23/250
 src/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	hud_label_y_with plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
 src/pal/game/gameplay/update_item_status_hud.c	func_PAL_0034F068	do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail
 src/pal/game/render/draw_radial_selector_panel.c	func_PAL_0028DC40	do { } while (0) group; its loop notes make the read after the last draw a
@@ -76,7 +104,6 @@ src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	shift stand-in, then the
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	unshift after the s[0] copy
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	y holds gap*3 and then the s[0] copy
 src/pal/game/render/menu_label_draw.c	func_PAL_002CD520	y/x/m only serve the second scroll block below
-src/pal/levels/11_joba/joba_shot_update.c	func_PAL_L11_0045DCE0	set-once copies so loop pass 1 hoists both
 src/pal/levels/17_smolg/snapper_init_state_check_hits.c	func_PAL_L17_003ED568	`register` keeps look_range live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for info.aim_height (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail
 src/pal/levels/17_smolg/snapper_init_state_check_hits.c	func_PAL_L17_003ED568	chain copy
 src/pal/levels/17_smolg/snapper_init_state_check_hits.c	func_PAL_L17_003ED568	chain copy

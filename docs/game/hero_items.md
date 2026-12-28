@@ -5,7 +5,7 @@ What the hero holds and wears, how an item is chosen, and what the button does w
 [hero.md](hero.md) says how a state of the hero works.
 
 Everything here is read from the C. **(assumed)** marks a guess that fits, **(rac1)** a meaning that comes from
-rac1-decomp. Nothing was tested in a running game. The functions are in
+rac1-decomp. Only slot 4 was watched in a running game. The functions are in
 [`src/levels/shared/hero/`](../../src/levels/shared/hero/), and each level has a copy.
 
 ## The slots
@@ -18,8 +18,12 @@ rac1-decomp. Nothing was tested in a running game. The functions are in
 | 1 | on the feet | |
 | 2 | on the head | `ITEM_MEGACORP_HELMET` |
 | 3 | on the back | the Thruster-Pack when the hero owns it, else the Heli-Pack |
+| 4 | on the body: the Mapper (`moby`), the Box Breaker (`moby2`) and the Armor Magnetizer (`moby3`), all at once | |
 
-What the slots 4 to 6 are for is not known. Slot 4 can have three mobys.
+`hero_update_items_frame` makes each of the three as soon as the hero owns it, and `hero_glow_body_items` lets them
+glow: the Box Breaker is green and blinks red. This was watched in the running game (USA v1.01, Aranos): with the three
+items owned, slot 4 got the mobys 4661, 4664 and 4399. No row of the item table uses the slots 5 and 6, and they stay
+empty.
 
 A slot has the item's number (`item_id`), its mobys (`moby`, and `moby2` for the other foot), the button that uses it
 (`button_mask`: Square for the Wrench, Circle for everything else) and its state. `ready_frames` counts the frames in
@@ -120,5 +124,4 @@ of target (`enum SwingshotState` in `include/pvars/swingshot.h`):
 
 ## Unknown
 
-- What the slots 4 to 6 are for.
 - What item 15 is. It is thrown like the Bomb Glove.

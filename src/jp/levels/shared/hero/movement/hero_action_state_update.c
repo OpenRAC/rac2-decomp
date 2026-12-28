@@ -58,7 +58,7 @@ void weapon_wheel_update_select(s8 *);
 s32 weapon_wheel_draw_jp(s8 *);
 void weapon_wheel_init(void *a0);
 void UpdateRadialMenuSelection(u8 *object);
-int func_JP_0029170C();
+int DrawRadialSelectorPanel_jp();
 void anim_start_blended(u8 *object, s32 animation, s32 frame, s32 rate);
 s32 math_random_int_range(s32 a0, s32 a1);
 f32 math_random_float_range(f32 a0, f32 a1);
@@ -122,7 +122,7 @@ s32 Spline_AdvanceByDistance(void *path, void *out, s32 *index, f32 *offset, s32
 s32 find_nearest_path_point(void *, void *, void *, s32 *, f32 *, s32, f32, f32, f32);
 void part_spawn_spark_pairs_l00(void *position,s32 count);
 s32 cam_is_look_skipped(void);
-s32 ref_JP_L22_002D4DD8_00(s32);
+s32 D_JP_L22_002BB4E8(s32);
 s32 nearest_rail_point(s8 *, void **, VecQuad *, void *, void *, s32 *, void *, s32, s32);
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
 s32 player_slot_has_object(Moby *a0);
@@ -160,7 +160,7 @@ void hero_action_state_update_jp(void) {
     saved_state_229c = g_hero.state.control_mode;
     saved_state_2298 = g_hero.state.step;
     saved_anim = hero_moby->next_seq;
-    if (ref_JP_L22_002D4DD8_00(1) != 0) {
+    if (D_JP_L22_002BB4E8(1) != 0) {
         goto end;
     }
     UpdateHeroHeldTarget();
@@ -192,7 +192,7 @@ void hero_action_state_update_jp(void) {
                 hud_show_bolts_for_l00(0xB4);
                 break;
             case HERO_AS_CLANK:
-                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, func_JP_0029170C, 0, 0);
+                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel_jp, 0, 0);
                 break;
             }
         }

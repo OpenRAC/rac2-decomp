@@ -168,13 +168,13 @@
 #define voBufDecCount                                 func_00351FA0
 
 /* descriptive */
-#define g_str_dma_boot_data                           D_00100080
-#define g_gfx_dma_chain_buffer                        D_00100AE0
-#define g_iop_send_dma_block                          D_0010E9E0
-#define g_font_vu_state_size                          D_0010ED20
+#define g_moby_vu0_program                            D_00100080
+#define g_frame_vu0_program                           D_00100AE0
+#define g_vu0_patch_program                           D_0010E9E0
+#define g_font_vu_program_size                        D_0010ED20
 #define g_font_vu_program                             D_0010ED30
-#define g_water_vu_data_size                          D_0010FFB0
-#define g_water_vu_program                            D_0010FFC0
+#define g_moby_vu_program_size                        D_0010FFB0
+#define g_moby_vu_program                             D_0010FFC0
 #define g_assert_fail                                 D_00115E38
 #define g_gfx_draw_list_init                          D_00126108
 #define g_gfx_gs_image_packet_build                   D_00126288

@@ -22,8 +22,8 @@ extern char *g_sky_shell_pointer[] MACRO_ADDR;
 extern int g_world_draw_callback_count[] MACRO_ADDR, g_overlay_draw_callback_count[] MACRO_ADDR, g_early_draw_callback_count[] MACRO_ADDR;
 extern int g_late_draw_callback_count[] MACRO_ADDR, g_final_draw_callback_count[] MACRO_ADDR;
 extern int g_screen_tint_params[] SDATA(D_001A8770);
-extern char g_water_vu_program[];
-extern unsigned short g_water_vu_data_size NOT_SDA;
+extern char g_moby_vu_program[];
+extern unsigned short g_moby_vu_program_size NOT_SDA;
 extern int g_debug_position_overlay_enabled NOT_SDA;
 extern unsigned long g_debug_overlay_pad_buttons NOT_SDA;
 extern float g_camera[];
@@ -33,7 +33,7 @@ extern int g_underwater_tint_enabled NOT_SDA;
 extern unsigned char g_clear_color_r[] MACRO_ADDR, g_clear_color_g[] MACRO_ADDR;
 extern unsigned char g_clear_color_b[] MACRO_ADDR, g_clear_color_a[] MACRO_ADDR;
 extern int g_underwater __attribute__((sda)), g_underwater_tint __attribute__((sda));
-extern char g_gfx_dma_chain_buffer[];
+extern char g_frame_vu0_program[];
 extern int g_is_pal_video[] MACRO_ADDR;
 extern float g_draw_frame_time_ratio[] MACRO_ADDR;
 extern char g_tfrag_patch_input[], g_shrub_render_data[];
@@ -96,7 +96,7 @@ void RenderFrame(void)
     append_dma_tag(CHAIN_PART_DONE(CHAIN_MOBYS));
     SetupGifPaging(0);
     if ((g_draw_enable_mask[0] & DRAW_EFFECTS) && g_loaded_vu1_program[0] != VU_PROGRAM_MOBYS) {
-        VU1_addDataRef(g_water_vu_program, g_water_vu_data_size);
+        VU1_addDataRef(g_moby_vu_program, g_moby_vu_program_size);
         g_loaded_vu1_program[0] = VU_PROGRAM_MOBYS;
     }
     if (g_draw_enable_mask[0] & DRAW_EFFECTS) {
@@ -167,7 +167,7 @@ void RenderFrame(void)
         if (g_underwater && g_underwater_tint)
             gfx_draw_screen_stripe_effect();
     }
-    VU0_loadMicroProgram(g_gfx_dma_chain_buffer);
+    VU0_loadMicroProgram(g_frame_vu0_program);
     FlushCache(0);
     ticks = IntToFloat(((int)T1_COUNT));
     g_draw_frame_time_ratio[0] = ticks * (g_is_pal_video[0] ? (1.0f / 11520.0f) : (1.0f / 9600.0f));

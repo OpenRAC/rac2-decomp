@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "structs/ui_pal.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -41,7 +41,7 @@ void widescreen_screen_init_jp(UiToggleScreen *menu, UiPool *owner)
 
 extern int camera_screen_update_jp(void *, int);
 
-extern int ref_JP_00340690_00[2] __attribute__((sda));
+extern int g_camera_screen_prompt_ids_jp[2] __attribute__((sda));
 
 /* Sets up an option page with its own on/off prompt: its button prompt bar, three labels, spacing and position. */
 void camera_screen_init_jp(UiToggleScreen *self, UiPool *owner)
@@ -61,7 +61,7 @@ void camera_screen_init_jp(UiToggleScreen *self, UiPool *owner)
     *self->position = 255.0f;
     self->position[1] = 195.0f;
     prompt = &self->prompts;
-    prompt_bar_init_jp(prompt, owner, ref_JP_00340690_00);
+    prompt_bar_init_jp(prompt, owner, g_camera_screen_prompt_ids_jp);
     first_text = GetLocalizedString(TEXT_CAMERA);
     second_text = GetLocalizedString(TEXT_TOGGLE);
     prompt_bar_set_texts_jp(prompt, first_text, second_text, GetLocalizedString(TEXT_EXIT));
@@ -73,7 +73,7 @@ void camera_screen_init_jp(UiToggleScreen *self, UiPool *owner)
 
 extern int helpdesk_screen_update_jp(void *, int);
 
-extern int ref_JP_00340690_01[2] __attribute__((sda));
+extern int g_helpdesk_screen_prompt_ids_jp[2] __attribute__((sda));
 
 /* Sets up a two-toggle option page: its button prompt bar, three labels, spacing and position. */
 void helpdesk_screen_init_jp(UiToggleScreen *self, UiPool *owner)
@@ -93,7 +93,7 @@ void helpdesk_screen_init_jp(UiToggleScreen *self, UiPool *owner)
     *self->position = 255.0f;
     self->position[1] = 195.0f;
     prompt = &self->prompts;
-    prompt_bar_init_jp(prompt, owner, ref_JP_00340690_01);
+    prompt_bar_init_jp(prompt, owner, g_helpdesk_screen_prompt_ids_jp);
     first_text = GetLocalizedString(TEXT_HELPDESK);
     second_text = GetLocalizedString(TEXT_TOGGLE);
     prompt_bar_set_texts_jp(prompt, first_text, second_text, GetLocalizedString(TEXT_EXIT));
@@ -103,9 +103,9 @@ void helpdesk_screen_init_jp(UiToggleScreen *self, UiPool *owner)
     helpdesk_screen_update_jp(self, 0);
 }
 
-extern int ref_JP_00340690_02(void *, int);
+extern int subtitles_screen_update_jp(void *, int);
 
-extern int ref_JP_00340690_03[2] __attribute__((sda));
+extern int g_subtitles_screen_prompt_ids_jp[2] __attribute__((sda));
 
 /* Sets up a single-toggle option page: its button prompt bar, three labels, spacing and position. */
 void subtitles_screen_init_jp(UiToggleScreen *object, UiPool *argument)
@@ -125,19 +125,19 @@ void subtitles_screen_init_jp(UiToggleScreen *object, UiPool *argument)
     *object->position = 255.0f;
     object->position[1] = 195.0f;
     child = &object->prompts;
-    prompt_bar_init_jp(child, argument, ref_JP_00340690_03);
+    prompt_bar_init_jp(child, argument, g_subtitles_screen_prompt_ids_jp);
     text = GetLocalizedString(TEXT_SUBTITLES);
     second = GetLocalizedString(TEXT_TOGGLE);
     prompt_bar_set_texts_jp(child, text, second, GetLocalizedString(TEXT_EXIT));
     prompt_bar_set_text_offsets_jp(child, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 140.0f);
     prompt_bar_set_spacing_jp(child, 0.3f);
     object->selected = 0;
-    ref_JP_00340690_02(object, 0);
+    subtitles_screen_update_jp(object, 0);
 }
 
 extern int vibration_screen_update_jp(void *, int);
 
-extern int ref_JP_00340690_04[2] __attribute__((sda));
+extern int g_vibration_screen_prompt_ids_jp[2] __attribute__((sda));
 
 /* Sets up a single-toggle option page: its button prompt bar, three labels, spacing and position. */
 void vibration_screen_init_jp(UiToggleScreen *object, UiPool *argument)
@@ -157,7 +157,7 @@ void vibration_screen_init_jp(UiToggleScreen *object, UiPool *argument)
     *object->position = 255.0f;
     object->position[1] = 195.0f;
     child = &object->prompts;
-    prompt_bar_init_jp(child, argument, ref_JP_00340690_04);
+    prompt_bar_init_jp(child, argument, g_vibration_screen_prompt_ids_jp);
     text = GetLocalizedString(TEXT_CONTROLS);
     second = GetLocalizedString(TEXT_TOGGLE);
     prompt_bar_set_texts_jp(child, text, second, GetLocalizedString(TEXT_EXIT));

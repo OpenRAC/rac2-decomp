@@ -1,5 +1,4 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
 #include "structs/ui_kr.h"
 #include "game/hero.h"
 #include "game/particles.h"

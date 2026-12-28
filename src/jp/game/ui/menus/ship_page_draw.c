@@ -1,13 +1,15 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
-#include "structs/menu.h"
-#include "structs/ui_pal.h"
+#include "enums/text_id_jp.h"
+#include "structs/ui_kr.h"
 #include "game/text.h"
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "structs/menu.h"
 #include "globals/preview_choices.h"
+
+extern int text_draw_centered_small_jp(int, int y, u64 style, void *text, int length);
 
 typedef struct { unsigned char bytes[16]; } MenuCorners;
 
@@ -54,12 +56,12 @@ int ship_page_draw_jp(void)
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, 228, 192, -96, &corners);
     hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, 228, -192, -96, &corners);
     hud_draw_sprite(GetIconFrame(0xEAA8, 1), 402, 50, 89, 115, 64);
-    ref_JP_002D8428_00(445, 116, 0x80F0F0F0ULL, GetLocalizedString(TEXT_ROTATE), -1);
-    ref_JP_002D8428_00(445, 134, 0x80F0F0F0ULL, GetLocalizedString(TEXT_SHIP), -1);
+    text_draw_centered_small_jp(445, 116, 0x80F0F0F0ULL, GetLocalizedString(TEXT_ROTATE), -1);
+    text_draw_centered_small_jp(445, 134, 0x80F0F0F0ULL, GetLocalizedString(TEXT_SHIP), -1);
     fmt = g_str_scaled_object_format;
     sprintf(text, fmt, GetLocalizedString(TEXT_SHIP));
     text_draw_centered_small(159, 18, 0x80F0F0F0ULL, text, -1);
-    ref_JP_002D8428_00(445, 187, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
+    text_draw_centered_small(445, 187, 0x80F0F0F0ULL, GetLocalizedString(TEXT_EXIT), -1);
     x = 235;
     for (i = 0; i < 12; i++) {
         index = g_preview_selection - i;
@@ -97,11 +99,11 @@ int ship_page_draw_jp(void)
     DrawMobysSetup();
     mem_fill_scratch_area();
     mem_save_scratch_area();
-    tex_upload_object_textures((unsigned char *)g_menu_system.preview_parts, g_menu_system.preview_part_count);
+    tex_upload_object_textures(g_menu_system.preview_parts, g_menu_system.preview_part_count);
     mem_restore_scratch_area();
     tex_run_upload_and_setup();
     SetupGifPaging(0);
-    render_environment_mapped_object((unsigned char *)g_menu_system.preview_parts);
+    render_environment_mapped_object(g_menu_system.preview_parts);
     DoGifPaging();
     VU1_setScissor(0, g_screen_width[0] - 1, 0, g_screen_height[0] - 1);
     return 0;

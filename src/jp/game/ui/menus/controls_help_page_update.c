@@ -4,12 +4,12 @@
 
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));
-extern int ref_JP_002D91A8_00[2] __attribute__((sda));
+extern int g_screen_mode_values_jp[2] __attribute__((sda));
 /* Checks the buttons for a menu entry: returns 0 unless the selection matches, then reports accept, or cancel with state update. */
 int controls_help_page_update_jp(int selection)
 {
     MenuSystem *state = &g_menu_system;
-    g_menu_selection_input_state = ref_JP_002D91A8_00[g_language];
+    g_menu_selection_input_state = g_screen_mode_values_jp[g_language];
     if (*(int *)((char *)state->current + 0xE8) != selection)
         return 0;
     if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) && state->close_locked == 0)

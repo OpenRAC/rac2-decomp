@@ -35,7 +35,7 @@ void shop_reset_menu_camera_jp(void)
     g_vendor_menu_state.ammo_hud = -1;
     hud_tick_countdown();
     g_current_game_mode = GAME_MODE_PLAY;
-    stub_empty_8_jp(0, 1);
+    stub_empty_8(0, 1);
     g_hero.hide_hero = 0;
     stub_empty_4();
     if (g_vendor_menu_state.is_portable == 0) {
@@ -46,7 +46,7 @@ void shop_reset_menu_camera_jp(void)
         angles[0] = 0;
         angles[1] = 0;
         angles[2] = FastAddRotations(g_vendor_menu_state.moby->rot[2], PI);
-        ref_JP_002FCA08_00(&world_position, angles, 0, flag);
+        stub_empty_14(&world_position, angles, 0, flag);
         cam_set_mode_state(2);
     }
     ((char *)g_vendor_menu_state.moby)[0x20] = 1;

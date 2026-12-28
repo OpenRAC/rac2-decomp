@@ -35,7 +35,7 @@ extern void item_screen_move_main_grid_jp(char *, unsigned int);
 extern void item_screen_move_small_group_jp(char *, unsigned int);
 extern void widget_set_position(char *, float, float, float, float);
 extern int *widget_get_colors(char *);
-extern void ref_JP_003489C0_00(char *);
+extern void item_screen_place_widgets_jp(char *);
 
 /* menu update: clears the index at +0x444, dispatches on the mode at +0x448 (0 to 3), stores the id of the
    selected entry in g_selected_item_material, then repositions ten widgets from the position pointer at +0x430; returns 0 */
@@ -87,6 +87,6 @@ int item_screen_update_jp(UiItemScreen *menu, unsigned int buttons)
     if (g_pad_state.pressed_unmasked & PAD_DIRECTIONS)
         color_ping_pong(0, 0, 1, 0, 1);
     *widget_get_colors(&menu->cursor_frame) = color_ping_pong(0x60442D00, 0x70FFFEED, 20, 0, 0);
-    ref_JP_003489C0_00(menu);
+    item_screen_place_widgets_jp(menu);
     return 0;
 }

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_jp.h"
 #include "enums/save_screen.h"
 #include "enums/message_mode.h"
 #include "globals/scene_playback_state.h"

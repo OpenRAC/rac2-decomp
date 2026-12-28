@@ -1,7 +1,7 @@
-#include "enums/text_id_kr.h"
 #include "names.h"
 
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "structs/pad.h"
 #include "pvars/endako_camera_console.h"
 #include "structs/moby.h"

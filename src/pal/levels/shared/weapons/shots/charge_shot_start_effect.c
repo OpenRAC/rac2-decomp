@@ -25,12 +25,13 @@
  */
 #include "pvars/megarocket_cannon.h"
 #include "structs/moby.h"
+#include "structs/vector.h"
 #include "game/hero.h"
 #include "game/audio.h"
 #include "game/weapons.h"
 
 extern void sequenced_child_spawn_pal(void *, s32);
-extern u8 g_charge_shot_effect_end[];
+extern Vec4 g_zero_vector_l00;
 extern s32 g_sequenced_child_flag;
 
 /* Starts an effect on the object. Mode 0 creates a new one; other modes set up counters and start it differently. */
@@ -40,7 +41,7 @@ void charge_shot_start_effect_pal(Moby *moby, s32 param, s32 mode) {
     s32 index;
     if (mode == 0) {
         PlayMobySound(5, 0, moby);
-        spawned = projectile_spawn_targeted(moby, param, state->slot, g_charge_shot_effect_end - 0x70E0, state->turn_rate, 2.0f, 5.0f, 0.6f);
+        spawned = projectile_spawn_targeted(moby, param, state->slot, (char *)&g_zero_vector_l00, state->turn_rate, 2.0f, 5.0f, 0.6f);
         if (spawned != 0) {
             weapon_spend_ammo(-1, 1);
             g_sequenced_child_flag = 1;

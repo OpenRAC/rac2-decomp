@@ -1,5 +1,4 @@
 #include "common.h"
-#include "enums/text_id.h"
 #include "globals/scene_playback_state.h"
 #include "units.h"
 #include "structs/draw.h"
@@ -11,9 +10,9 @@
 extern void FontSetWindow(void *window, int y_min, int y_max, int x_min, int x_max, int x_anchor, int y_start,
     int line_height, int flags);
 extern void *GetLocalizedString(int string_id);
-extern int text_draw_centered_small_l00_jp(int, int y, u64 style, void *text, int length);
-extern void ref_JP_002813E0_00(int, int y, u64 style, void *text, int length);
-extern void ref_JP_002813E0_01(void *layout, u64 style, void *text, int length);
+extern int text_draw_centered_small_jp(int, int y, u64 style, void *text, int length);
+extern void text_draw_small_jp(int, int y, u64 style, void *text, int length);
+extern void text_draw_window_small_jp(void *layout, u64 style, void *text, int length);
 
 /* Rotated sprite construction follows RAC1 draw.c (GPL-3.0). */
 typedef struct { unsigned int tag, addr, vif0, vif1; } QuadDmaTag;
@@ -148,9 +147,9 @@ void DrawSubtitles_jp(void)
                 alpha = (int)(g_scene_playback_state.frame - (long)(p->start - 1)) << 27;
             str = (unsigned char *)g_scene_playback_state.buffer + p->text[idx];
             if (str[1] != '*')
-                text_draw_centered_small_l00_jp(0x100, 0xD0, alpha | 0xE0E0E0, str, -1);
+                text_draw_centered_small_jp(0x100, 0xD0, alpha | 0xE0E0E0, str, -1);
             else
-                ref_JP_002813E0_00(0x20, y, alpha | 0xE0E0E0, str, -1);
+                text_draw_small_jp(0x20, y, alpha | 0xE0E0E0, str, -1);
         } else {
             unsigned short win[16];
             short w, h;
@@ -158,7 +157,7 @@ void DrawSubtitles_jp(void)
             int extent = g_screen_width.height;
             FontSetWindow(win, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
                           g_display_mode_flag ? extent - 0x36 : extent - 0x64, 0x12, 7);
-            ref_JP_002813E0_01(win, 0x80B0B0B0UL, &((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]], -1);
+            text_draw_window_small_jp(win, 0x80B0B0B0UL, &((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]], -1);
             win[5] -= 4;
             w = win[6];
             h = win[7];
@@ -169,9 +168,9 @@ void DrawSubtitles_jp(void)
             gfx_draw_rounded_box((short)win[5] - hh, (short)win[5] + hh, 0x100 - hw, 0x100 + hw, 0x60, 0x40404);
             win[9] &= ~4;
             if (strlen(&((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]]) < 0x96)
-                ref_JP_002813E0_01(win, 0x80B0B0B0UL, &((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]], -1);
+                text_draw_window_small_jp(win, 0x80B0B0B0UL, &((unsigned char *)g_scene_playback_state.buffer)[p->text[idx]], -1);
             else
-                ref_JP_002813E0_01(win, 0x80B0B0B0UL, g_str_pulsing_window_text, -1);
+                text_draw_window_small_jp(win, 0x80B0B0B0UL, g_str_pulsing_window_text, -1);
             return;
         }
     }

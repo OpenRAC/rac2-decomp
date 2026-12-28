@@ -6,7 +6,7 @@
 #include "game/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
-extern void ref_JP_L00_002DB3F8_00(float first, float second);
+extern void follow_camera_set_up_spring_jp(float first, float second);
 extern int cam_update_overrides_jp(void);
 
 /* Camera override selector: expires timed records, picks the highest
@@ -64,13 +64,13 @@ int cam_update_overrides_jp(void)
         follow_camera_no_pull_back();
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();
-        ref_JP_L00_002DB3F8_00(0.01f, 0.2f);
+        follow_camera_set_up_spring_jp(0.01f, 0.2f);
         follow_camera_set_lateral_spring(0.03f, 0.2f);
     }
     if (SLOT(selected)->slide != 0) {
         follow_camera_start_slide();
         follow_camera_set_lateral_spring(0.03f, 0.2f);
-        ref_JP_L00_002DB3F8_00(0.0075f, 0.2f);
+        follow_camera_set_up_spring_jp(0.0075f, 0.2f);
     }
     if (SLOT(selected)->fov >= 0.0f)
         cam_set_fov(0, CAM_FOV_SPRING, SLOT(selected)->fov, 0.005f, 0.2f, 0.0f);

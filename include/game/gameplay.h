@@ -436,7 +436,7 @@ extern void level_spawn_on_second_mode(int mode);
 extern void level_store_value_in_table_slot(struct Moby *value, int slot_index);
 extern int level_tick_timer_get_value(void);
 extern void level_update_countdown_state_machine(void);
-extern void level_update_glow_objects(char *object);
+extern void func_L00_002D4C28(char *object);
 extern s32 level_validate_item_list(void);
 extern void lightning_object_update_state(void *self);
 extern s32 list_count_entries(struct Moby *unused, struct Spawner3098Vars *obj);

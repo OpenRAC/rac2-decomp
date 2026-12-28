@@ -22,8 +22,6 @@
 #include "game/ui.h"
 #include "game/weapons.h"
 extern void shop_run_menu_input_jp(void);
-extern void stub_empty_3_jp(void);
-extern unsigned int stub_empty_8_jp(int, int);
 
 extern void cam_update_state_jp(void);
 
@@ -167,10 +165,10 @@ void OpenVendorMenu_jp(Moby *moby)
     g_current_game_mode = GAME_MODE_VENDOR;
     g_black_fade = 0.0f;
     g_white_fade = 0;
-    stub_empty_8_jp(97, 1);
+    stub_empty_8(97, 1);
     g_hero.item_use_locked = 1;
     g_hero.hide_hero = 1;
-    stub_empty_3_jp();
+    stub_empty_3();
     if (!g_vendor_menu_state.is_portable) {
         if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_b, g_vendor_menu_state.moby->rot_rows[0]);
         else matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_a, g_vendor_menu_state.moby->rot_rows[0]);

@@ -78,15 +78,16 @@ void joba_shot_update_pal(Moby *p) {
   FastDecTimer(&q->lifetime);
   if(q->lifetime) {
    Vec4 *axis=&g_zero_vector_l11;
-   for(i=0;i<3;i++) {float third=0.3333f,scale=45000; /* FAKEMATCH: set-once copies so loop pass 1 hoists both */
-    {VecQuad *c=(VecQuad *)scratch.v.c;*c=*(VecQuad *)p->position;LerpVector4(scratch.v.b,c,scratch.v.a,(float)i*third);}
+   for(i=0;i<3;i++) {
+    vec_copy(scratch.v.c,p->position);
+    LerpVector4(scratch.v.b,scratch.v.c,scratch.v.a,(float)i*0.3333f);
     n=math_random_int_below(6);if(math_random_int_below(2))n=-n;
     f=IntToFloat(PAL_FRAMES(g_joba_shot_lifetime));
     {
-    float t=(float)q->lifetime/f*scale+5000;
-    Particle *particle;
-    particle=SpawnSpinningSparkParticle(scratch.v.b,n,0.025f,1,1,axis,0x80808080,0,t);
-    if(particle) {ParticleAttributes *attributes;particle->timer=100;attributes=(ParticleAttributes *)particle->data;attributes->mode=2;attributes->alpha=127;attributes->duration=(u8)particle->timer;}
+     float scale=45000;
+     float t=(float)q->lifetime/f*scale+5000;
+     Particle *particle=SpawnSpinningSparkParticle(scratch.v.b,n,0.025f,1,1,axis,0x80808080,0,t);
+     if(particle) {ParticleAttributes *attributes;particle->timer=100;attributes=(ParticleAttributes *)particle->data;attributes->mode=2;attributes->alpha=127;attributes->duration=(u8)particle->timer;}
     }
    }
   }

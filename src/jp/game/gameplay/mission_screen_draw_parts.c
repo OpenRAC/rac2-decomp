@@ -1,5 +1,4 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
 #include "structs/map_overlay.h"
 #include "structs/vector.h"
 #include "structs/ui_kr.h"
@@ -53,25 +52,23 @@ void popup_draw_jp(UiPopup *obj)
     sprite_draw(&obj->highlight);
 }
 
-extern char *func_L00_0042BAD0_1(char *object);
-extern char *func_L00_0042C290_1(char *object);
 
 /* calls two one-argument functions on a sequence of sub-objects of the argument (four at 8..236 stride 76, nine at 312..888 stride 72) and returns the argument */
 char *list_screen_construct_jp(UiListScreen *object)
 {
-    func_L00_0042BAD0_1(object->sprites);
-    func_L00_0042BAD0_1(&object->sprites[1]);
-    func_L00_0042BAD0_1(&object->sprites[2]);
-    func_L00_0042BAD0_1(&object->sprites[3]);
-    func_L00_0042C290_1(object->labels);
-    func_L00_0042C290_1(&object->labels[1]);
-    func_L00_0042C290_1(&object->labels[2]);
-    func_L00_0042C290_1(&object->labels[3]);
-    func_L00_0042C290_1(&object->labels[4]);
-    func_L00_0042C290_1(&object->labels[5]);
-    func_L00_0042C290_1(&object->labels[6]);
-    func_L00_0042C290_1(&object->labels[7]);
-    func_L00_0042C290_1(&object->labels[8]);
+    sprite_construct(object->sprites);
+    sprite_construct(&object->sprites[1]);
+    sprite_construct(&object->sprites[2]);
+    sprite_construct(&object->sprites[3]);
+    label_construct(object->labels);
+    label_construct(&object->labels[1]);
+    label_construct(&object->labels[2]);
+    label_construct(&object->labels[3]);
+    label_construct(&object->labels[4]);
+    label_construct(&object->labels[5]);
+    label_construct(&object->labels[6]);
+    label_construct(&object->labels[7]);
+    label_construct(&object->labels[8]);
     return object;
 }
 

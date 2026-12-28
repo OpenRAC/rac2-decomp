@@ -10,7 +10,7 @@
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
-extern int D_JP_001A7908;
+extern int g_saved_map_index_jp;
 extern int g_current_map_index;
 
 extern EightEntryFlagTargets *g_eight_entry_flag_targets[];
@@ -50,7 +50,7 @@ case 3:            g_arena_state_flag = 2; level_leave_for(LEVEL_JOBA, 1); break
 case 4:            g_arena_state_flag = 1; level_leave_for(LEVEL_JAMMING_ARRAY, 1); break;
 case 5:            g_arena_state_flag = 1; level_leave_for(LEVEL_DOBBO_ORBIT, 1); break;
 case 6:            g_arena_state_flag = 1; level_leave_for(LEVEL_DAMOSEL_ORBIT, 1); break;
-case 7:            g_arena_state_flag = 1; if (g_current_map_index != 21) D_JP_001A7908 = g_current_map_index; level_leave_for(21, 1); break;
+case 7:            g_arena_state_flag = 1; if (g_current_map_index != 21) g_saved_map_index_jp = g_current_map_index; level_leave_for(21, 1); break;
     }
 } else {
                 snd_play_from_global_bank(5, 0, 0);

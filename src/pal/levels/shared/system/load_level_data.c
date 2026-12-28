@@ -132,7 +132,7 @@ extern float g_tfrag_draw_distance MACRO_ADDR;
 extern float g_shrub_draw_distance MACRO_ADDR;
 extern int g_moby_draw_distance_l00 MACRO_ADDR;
 extern int g_tie_draw_distance_l00 MACRO_ADDR;
-extern char g_gfx_dma_chain_buffer[];
+extern char g_frame_vu0_program[];
 extern PointLight g_point_lights_l00[];
 extern char g_point_light_states_l00[];
 extern char g_directional_lights_l00[];
@@ -312,7 +312,7 @@ char *LoadLevelData_pal(int reload)
     g_moby_draw_distance_l00 = 0x3C0;
     g_particle_draw_distance_l00 = 0x1F4000;
     SetBackgroundColor(g_view_params_l00.background_r, g_view_params_l00.background_g, g_view_params_l00.background_b);
-    VU0_loadMicroProgram(g_gfx_dma_chain_buffer);
+    VU0_loadMicroProgram(g_frame_vu0_program);
     FastMemZero16(g_point_lights_l00, 0x100);
     FastMemZero16(g_point_light_states_l00, 0x180);
     FastMemZero16(g_directional_lights_l00, 0x400);

@@ -1,0 +1,298 @@
+#include "names.h"
+#include "structs/disc_table.h"
+#include "common.h"
+#include "globals/request_queue.h"
+#include "structs/draw.h"
+#include "enums/game_mode.h"
+#include "structs/music.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/save.h"
+#include "game/render.h"
+#include "globals/hero_moby_default.h"
+#include "structs/level_memory.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "globals/subtitle_state.h"
+#include "globals/subtitle_entry.h"
+#include "globals/loader_archives.h"
+#include "structs/system/run_boot_title_loop.h"
+
+extern LevelMemory g_level_memory;
+extern DiscTable g_disc_table;
+extern SubtitleState g_subtitle_state;
+extern RequestQueue g_request_queue;
+extern HeroMobyDefault g_hero_moby_default;
+extern char g_loader_buffer[], g_splash_screen_buffer_a[], g_splash_screen_buffer_b[];
+extern char *g_effect_texture_data __attribute__((sda));
+extern SubtitleEntry *g_subtitle_entries __attribute__((sda));
+extern LoaderArchives g_loader_archives __attribute__((sda));
+extern unsigned long long g_timer_base_count __attribute__((sda));
+extern int g_menu_panel_active[] __attribute__((sda));
+extern int g_loader_constant_flag[] __attribute__((sda)), g_level_sounds[] __attribute__((sda));
+extern int g_current_game_mode[] __attribute__((sda)), g_previous_game_mode[] __attribute__((sda));
+extern int g_requested_game_mode[] __attribute__((sda)), g_global_sound_count[] __attribute__((sda));
+extern int g_level_is_over[] __attribute__((sda)), g_level_loop_count[] __attribute__((sda)), g_play_frame_count[] __attribute__((sda));
+extern unsigned char g_language_settings[] __attribute__((sda));
+extern short g_missed_experience[] __attribute__((sda));
+extern int g_loaded_armor[] __attribute__((sda)), g_current_weapon_channel[] __attribute__((sda));
+extern int g_ship_parts_shown[] __attribute__((sda)), g_is_pal_video[] __attribute__((sda)), g_vram_cursor[] __attribute__((sda));
+extern unsigned short g_hero_texture_bits[] __attribute__((sda));
+extern int g_loader_state_word MACRO_ADDR;
+extern float g_frame_time_scale MACRO_ADDR;
+
+extern int sceGsSyncV(int);
+extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_jp(void), func_JP_00280320(void);
+extern void UpdateModalState_jp(void);
+extern void level_init_systems(void), InitOnce(void);
+extern void gfx_load_texture_upload_params_jp(int *, int);
+extern void tex_load_pack_to_vram_jp(int);
+extern void hud_load_banks_jp(void);
+extern void map_setup_screen_jp(void);
+extern void mc_update_state_jp(void);
+extern void level_init_callbacks_jp(void);
+extern int fast_decompress_jp(int, int);
+extern void game_mode_apply_request_jp(void);
+extern void menu_update_pause_jp(void);
+extern int UpdatePlaybackScene_jp(void);
+extern void transition_draw_background_jp(void);
+extern void RunLevelTransition_jp(void);
+extern void mpeg_play_movie_jp(void);
+
+static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }
+static inline int CardType(MemoryCardState *mc) { return mc->card[0].type; }
+static inline int CardFormat(MemoryCardState *mc) { return mc->card[0].format; }
+static inline int CardStatus(MemoryCardState *mc) { return mc->card[0].save_index; }
+static inline int CardFree(MemoryCardState *mc) { return mc->card[0].free; }
+
+/* Runs the boot title loop: waits for the memory card check, shows the splash screens, unpacks the archive's resource tables and loads the first sound and HUD banks. */
+void RunBootTitleLoop_jp(void)
+{
+    SubtitleEntry *subtitle_tables[8];
+    int subtitle_counts[8];
+    short sequence[32];
+    int frames = 0, loaded = 0, state;
+    int idle_frames;
+    LoaderArchive *archive;
+    char *background_image, *second_splash;
+    float ticks;
+
+    g_menu_panel_active[0] = 1;
+    InitOnce();
+    load_start_disc_read((int)g_level_memory.assets + 0x400000, g_disc_table.boot.sector + g_disc_table.misc_base, g_disc_table.boot.size);
+    while (((MemoryCardState *)&g_memcard_state)->state == CARD_IDLE && ((MemoryCardState *)&g_memcard_state)->job < 0) {
+        mc_update_state_jp();
+        map_update_state_machine();
+        sceGsSyncV(0);
+    }
+    while (((MemoryCardState *)&g_memcard_state)->state != CARD_IDLE || ((MemoryCardState *)&g_memcard_state)->job >= 0) {
+        mc_update_state_jp();
+        map_update_state_machine();
+        sceGsSyncV(0);
+    }
+    for (;;) {
+        if (!(CardType(Memcard()) != 2
+              || (CardFormat(Memcard()) != 0 && CardStatus(Memcard()) < -1 && CardFree(Memcard()) < 476)))
+            break;
+        loaded = 1;
+        if (((MemoryCardState *)&g_memcard_state)->state < CARD_FORMAT && ((MemoryCardState *)&g_memcard_state)->job < 0) {
+            if (((MemoryCardState *)&g_memcard_state)->card[0].type != CARD_TYPE_PS2)
+                gfx_draw_splash_screen_frame(g_splash_screen_buffer_a);
+            else if (((MemoryCardState *)&g_memcard_state)->card[0].save_index != CARD_ERROR)
+                gfx_draw_splash_screen_frame(g_splash_screen_buffer_b);
+            if (((MemoryCardState *)&g_memcard_state)->job < 0) {
+                ((MemoryCardState *)&g_memcard_state)->job = CARD_LOOK_FOR_SAVES;
+                ((MemoryCardState *)&g_memcard_state)->job_card = 0;
+            }
+        }
+        pad_poll_ports();
+        mc_update_state_jp();
+        map_update_state_machine();
+        if (frames <= 119)
+            frames++;
+        sceGsSyncV(0);
+        if (frames >= 61) {
+            if (g_pad_state.pressed & 0xFFFF0FFF)
+                break;
+        }
+    }
+    level_init_systems();
+    if (loaded) {
+        int i;
+        FadeToBlack(5);
+        for (i = 29; i >= 0; i--)
+            sceGsSyncV(0);
+    }
+    snd_pump_music_and_disc_read(1);
+    FlushCache(0);
+    fast_decompress_jp((int)g_level_memory.assets + 0x400000, (int)g_level_memory.assets);
+    FlushCache(0);
+    gfx_reset_buffer_slot_table();
+    archive = g_level_memory.assets;
+    ShowSplashImage(archive->offsets[0x50 / 4] + (int)archive);
+    g_loader_archives.archive0 = g_level_memory.assets;
+    hud_load_banks_jp();
+    snd_start_bank_load(archive->offsets[8 / 4] + (int)archive, 0);
+    {
+        LoaderBank *bank = (LoaderBank *)(archive->offsets[0] + (int)archive);
+        g_effect_texture_data = (char *)bank + bank->code + bank->size;
+        gfx_load_texture_upload_params_jp((int *)((char *)bank + bank->data), bank->count);
+    }
+    {
+        int i, j;
+        for (i = 0; i < 1; i++) {
+            int *table, *part;
+            int count;
+            if (i == 1)
+                continue;
+            table = (int *)(archive->offsets[0x48 / 4] + (int)archive);
+            part = (int *)((int)table + table[i]);
+            count = part[0];
+            part += 2;
+            subtitle_tables[i] = (SubtitleEntry *)part;
+            subtitle_counts[i] = count;
+            for (j = 0; j < subtitle_counts[i]; j++)
+                subtitle_tables[i][j].text += (int)subtitle_tables[i] - 8;
+        }
+    }
+    g_subtitle_state.count = subtitle_counts[g_language_settings[4]];
+    g_subtitle_entries = subtitle_tables[g_language_settings[4]];
+    background_image = (char *)(archive->offsets[0x10 / 4] + (int)archive);
+    second_splash = (char *)(archive->offsets[0x60 / 4] + (int)archive);
+    {
+        int i;
+        for (i = 59; i >= 0; i--)
+            sceGsSyncV(0);
+    }
+    FadeToBlack(30);
+    {
+        int i;
+        for (i = 29; i >= 0; i--)
+            sceGsSyncV(0);
+    }
+    ShowSplashImage(archive->offsets[0x58 / 4] + (int)archive);
+    {
+        MusicStreamState *sound;
+        g_hero.health.hp = 1;
+        sound = &g_music_state;
+        g_global_sound_count[0] = 20;
+        g_loader_constant_flag[0] = 20;
+        g_level_sounds[0] = (int)g_loader_buffer;
+        sound->updates_suspended = 0;
+        g_requested_game_mode[0] = GAME_MODE_NONE;
+        g_current_game_mode[0] = GAME_MODE_PLAY;
+        g_previous_game_mode[0] = GAME_MODE_PLAY;
+        g_level_loop_count[0] = 0;
+    }
+    map_setup_screen_jp();
+    InitializeHudSlotsAndBuffers();
+    level_init_callbacks_jp();
+    menu_reset_slots();
+    {
+        int i;
+        for (i = 49; i >= 0; i--)
+            sceGsSyncV(0);
+    }
+    FadeToBlack(30);
+    idle_frames = 1800;
+    g_play_frame_count[0] = 0;
+    sceGsSyncV(0);
+    gfx_query_display_buffer();
+    snd_hold_command_batches();
+    g_loader_state_word = 3;
+    req_push_queue(&g_request_queue, 0xB2);
+    req_launch_queued((LoaderMovie *)&g_request_queue);
+    game_mode_apply_request_jp();
+    while (!g_level_is_over[0]) {
+        g_subtitle_entries = subtitle_tables[g_language_settings[4]];
+        g_subtitle_state.count = subtitle_counts[g_language_settings[4]];
+        /* T1_COUNT, the timer-1 counter register. */
+        g_timer_base_count += T1_COUNT;
+        T1_COUNT = 0;
+        gfx_process_screen_copy_regions();
+        VU1_sendChain();
+        VU1_swapChain();
+        PutDrawBufferSmall();
+        gfx_queue_second_strip_packet();
+        gfx_append_draw_list_header();
+        snd_Pump();
+        state = g_current_game_mode[0];
+        switch (state) {
+        case GAME_MODE_DEBUG_MENU:
+        case GAME_MODE_PLAY:
+            if (g_previous_game_mode[0] == GAME_MODE_MENU || idle_frames >= 1800) {
+                idle_frames = 0;
+                menu_fill_shuffled_tile_table((unsigned short *)sequence);
+                *(int *)((u8 *)&g_request_queue) = 1;
+                g_loader_state_word = 2;
+                *(short **)((u8 *)&g_request_queue + 0x4) = sequence;
+                req_push_queue(&g_request_queue, sequence[1]);
+                req_launch_queued((LoaderMovie *)&g_request_queue);
+            } else {
+                tex_upload_blocks_return_setup((background_image + 0x10), g_vram_cursor[3], 512, 416);
+                game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 6, 0, 0);
+            }
+            break;
+        case GAME_MODE_MOVIE:
+            mpeg_play_movie_jp();
+            if (second_splash) {
+                int i;
+                ShowSplashImage((int)second_splash);
+                for (i = 119; i >= 0; i--)
+                    sceGsSyncV(0);
+                FadeToBlack(30);
+                second_splash = 0;
+            }
+            break;
+        case GAME_MODE_MENU:
+            idle_frames = 0;
+            pad_poll_ports();
+            menu_update_pause_jp();
+            func_JP_00280320();
+            break;
+        case GAME_MODE_MESSAGE:
+            pad_poll_ports();
+            UpdateModalState_jp();
+            gfx_render_frame_extra_layers_jp();
+            break;
+        case GAME_MODE_SPACE:
+            pad_poll_ports();
+            UpdatePlaybackScene_jp();
+            transition_draw_background_jp();
+            break;
+        default:
+            raise_kernel_trap();
+            break;
+        }
+        if (g_current_game_mode[0] != state)
+            g_level_loop_count[0] = 0;
+        else
+            g_level_loop_count[0]++;
+        mc_update_state_jp();
+        map_update_state_machine();
+        VU1_syncChain(CHAIN_END);
+        ticks = IntToFloat(T1_COUNT);
+        g_frame_time_scale = ticks * (g_is_pal_video[0] ? 0.00008680556f : 0.00010416667f);
+        ResetGsRegistersPr();
+        game_mode_apply_request_jp();
+        g_play_frame_count[0]++;
+        sceGsSyncV(0);
+    }
+    if (g_loaded_armor[0] != g_missed_experience[4])
+        tex_load_pack_to_vram_jp(g_missed_experience[4]);
+    if (g_current_weapon_channel[0] != g_weapon_table[g_item_slot_to_record[ITEM_WRENCH]].level)
+        LoadPackSingleTexture(g_weapon_table[g_item_slot_to_record[ITEM_WRENCH]].level);
+    if (g_hero_moby_default.audio != (g_hero_texture_bits[0] & 31))
+        LoadDiscTableTexture(g_hero_texture_bits[0] & 31);
+    if (g_hero_moby_default.format != (g_ship_parts_shown[0] & 3))
+        load_disc_table_entry_for_draw(g_ship_parts_shown[0] & 3);
+    RunLevelTransition_jp();
+}

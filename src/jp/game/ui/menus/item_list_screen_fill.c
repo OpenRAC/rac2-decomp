@@ -1,0 +1,10 @@
+#include "common.h"
+#include "structs/ui_kr.h"
+
+extern int item_list_fill(u8 *owner, const u8 *table);
+
+/* Fills the menu's item list from a table of entries. */
+void item_list_screen_fill_jp(UiItemListScreen *menu, const u8 *table)
+{
+    item_list_fill(&menu->list, table);
+}

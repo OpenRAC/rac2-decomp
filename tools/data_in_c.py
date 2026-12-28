@@ -46,6 +46,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import elf  # noqa: E402
+import levels  # noqa: E402
 
 SOURCES = ROOT / "src/data"
 DEFINITION = re.compile(
@@ -312,7 +313,9 @@ def place(placement, image: dict, compiler: Path, cache: Path, program_cache: Pa
     data = spans(image)
     whole = [(s["address"], s["address"] + s["memsz"]) for s in image["segments"] if s["type"] == elf.PT_LOAD]
     taken = sorted((a, a + n) for a, n in placement.tables.values())
-    named = sorted(set(placement.values.values()))
+    # The global pointer's value is no object: it can lie inside one.
+    defined = {label for unit in sources for label in unit.labels}
+    named = sorted({a for symbol, a in placement.values.items() if a != levels.GP or symbol in defined})
     starts = sorted({*named, *(edge for span in taken + data for edge in span)})
     names = {a: symbol for symbol, a in placement.values.items() if not symbol.startswith("ref_")}
     names.update({a: symbol for symbol, (a, _, _, _) in placement.placed.items()})

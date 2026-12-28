@@ -33,7 +33,7 @@
 extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
 extern s8 g_page_options[];
-extern s32 ref_JP_002CFE88_00[];
+extern s32 D_JP_001F6934[];
 
 /* Handles one of five menu commands by number. Some call an optional callback, others open a sub screen. */
 s32 menu_handle_command_jp(s32 command) {
@@ -69,7 +69,7 @@ s32 menu_handle_command_jp(s32 command) {
     case 4:
         if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_OPENS_MENU, 4, 0) == 0) {
             game_mode_set_delay(3);
-            ref_JP_002CFE88_00[0] = 1;
+            D_JP_001F6934[0] = 1;
             result = 1;
         }
         break;

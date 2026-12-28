@@ -23,7 +23,7 @@ extern LevelPath *g_paths_l08[];
 extern Cuboid *g_cuboids_l08 __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
-extern int ref_JP_L08_003FAFA0_00(void *,float);
+extern int D_JP_L08_00335D60(void *,float);
 extern u8 *pool_alloc_owned_object(void *,void *,void *);
 typedef struct { u8 pad[0x120]; float speed; int path,object; u16 delay, timer; u8 limit,count,nearest,pad2; int children[2]; int pad3; int targets[4]; } FVars;
 /* Spawner that shoots projectiles at the hero or its targets, and falls and explodes when destroyed. */
@@ -79,7 +79,7 @@ void spawner_update_l08_jp(Moby *moby)
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
             break;
         }
-        if(!ref_JP_L08_003FAFA0_00(moby,12.0f)) break;
+        if(!D_JP_L08_00335D60(moby,12.0f)) break;
         chosen_target=0;
         if(vars->opens_first) {
             int i;

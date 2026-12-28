@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "moby_classes.h"
 #include "pvars/oozla_item_vendor.h"
 #include "enums/item_id.h"

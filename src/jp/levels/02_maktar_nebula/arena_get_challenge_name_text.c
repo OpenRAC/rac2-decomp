@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "structs/arena.h"
 
 /* Maps a value below 14 to an id (0xe6d to 0xe76, 0xe93 and 0x1409 to 0x140b, in no regular

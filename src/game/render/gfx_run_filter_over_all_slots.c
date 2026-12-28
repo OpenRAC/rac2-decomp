@@ -140,7 +140,7 @@ typedef struct IopModules {
 extern char g_str_iop_reboot_image[];   /* path of the IOP reboot image */
 extern char g_str_rebooted_iop[];   /* "Rebooted IOP" */
 extern char g_str_loaded_irx_modules[];   /* "loaded irx modules" */
-extern char g_iop_send_dma_block[];
+extern char g_vu0_patch_program[];
 extern char g_gs_transfer_buffer[];
 extern RequestQueue g_request_queue;
 extern int g_widescreen_flag[] __attribute__((sda));
@@ -200,7 +200,7 @@ void InitOnce(void)
     FlushCache(0);
     g_is_pal_video = 0;
     save_build_file_names(buffer);
-    VU0_loadMicroProgram(g_iop_send_dma_block);
+    VU0_loadMicroProgram(g_vu0_patch_program);
     load_disc_table(g_ram_end - 0xFE8C);
     image = (IopModules *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
     scratch = g_ram_end - 0x8000 - (g_disc_table.iop_modules.size << 11);

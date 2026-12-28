@@ -1,5 +1,4 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/pad.h"

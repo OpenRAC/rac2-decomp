@@ -1,0 +1,168 @@
+/* item_reward_trigger_update_jp, in a unit of its own because it needs -G8 and owns its switch's jump table. */
+#include "common.h"
+#include "missions.h"
+#include "structs/cuboid.h"
+#include "globals/request_queue.h"
+#include "enums/level.h"
+#include "enums/game_mode.h"
+#include "pvars/item_trigger.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/save.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/render.h"
+
+extern void snd_play_indexed_jp(int index);
+
+extern void STUB_printf(const char *, ...);
+
+extern unsigned int g_scene_played_bits[];
+extern unsigned char g_saved_mission_flags[];
+extern int g_current_map_index;
+extern unsigned char g_map_visited_flags[] MACRO_ADDR;
+extern int g_current_game_mode;
+extern char g_str_item_reward_trigger_debug[];
+extern int g_level_frame_count;
+extern Cuboid *g_cuboids;
+extern RequestQueue g_request_queue;
+extern short **g_item_reward_tables[];
+extern char g_str_reward_trigger_debug[];
+
+/* Runs a trigger that waits for the player, checks for needed items and then gives rewards or messages. It removes itself when done. */
+void item_reward_trigger_update_jp(Moby *moby)
+{
+    ItemTriggerVars *vars = moby->pvars;
+    int notify, i, missing, fail;
+    int played;
+
+    switch (moby->state) {
+    case 0:
+        if ((vars->item != -1 && g_map_visited_flags[vars->item] != 0)
+            || (moby->mission != MISSION_NONE && MISSION_IS_DONE(moby->mission))) {
+            DeleteMoby(moby);
+            break;
+        }
+        moby_set_state(moby, 1, -1);
+    case 1:
+        if (vars->is_on == 0 && moby_is_switched_on(moby) == 0 && moby->command == 0)
+            break;
+        vars->is_on = 1;
+        moby_set_state(moby, 2, -1);
+    case 2:
+        if (vars->is_on == 0) {
+            moby_set_state(moby, 1, -1);
+            break;
+        }
+        if (g_hero.state.current == HERO_STATE_VISIBOMB)
+            break;
+        if (g_hero.health.hp <= 0)
+            break;
+        if (g_current_game_mode != GAME_MODE_PLAY)
+            break;
+        if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
+            break;
+        fail = 1;
+        missing = 1;
+        if (g_item_reward_tables[g_current_map_index] != 0 && g_item_reward_tables[g_current_map_index][vars->request_list] != 0) {
+            for (i = 0; g_item_reward_tables[g_current_map_index][vars->request_list][i] != -1; i++) {
+                int request_id = g_item_reward_tables[g_current_map_index][vars->request_list][i];
+
+                missing = 0;
+                if (vars->tail.b.repeats == 0) {
+                    int bit = 1 << (request_id & 0x1F);
+                    if (g_scene_played_bits[(unsigned int)request_id >> 2] & bit)
+                        continue;
+                }
+                if (req_push_queue(&g_request_queue, request_id) == 0 && i == 0) {
+                    STUB_printf(g_str_reward_trigger_debug, moby->oclass, moby->uid, g_current_map_index, vars->request_list, request_id);
+                    return;
+                }
+                fail = 0;
+            }
+            /* Retail allocates missing ahead of fail, which takes a fourth reference to it.
+               This test supplies one and leaves no word: played is dead on this path, so
+               flow deletes the arm and jump2 deletes the emptied test. It is not `!= 0`
+               because thread_jumps would then send it past the test below and keep it. */
+            if (missing > 0)
+                played = vars->item + 1;
+        }
+        if (missing != 0)
+            STUB_printf(g_str_item_reward_trigger_debug, g_current_map_index, vars->request_list);
+        if (fail != 0) {
+            vars->tail.b.has_request = 0;
+            moby_set_state(moby, 4, -1);
+            break;
+        }
+        vars->tail.b.has_request = 1;
+        req_launch_queued(&g_request_queue);
+        if (g_level_frame_count < 5 || (g_current_map_index == LEVEL_NOTAK && vars->request_list == 0))
+            game_set_slowdown_factor();
+        moby_set_state(moby, 3, -1);
+        break;
+    case 3:
+        if (game_is_either_mode_two() == 0) {
+            if (vars->link != -1) {
+                Cuboid *record = &g_cuboids[vars->link];
+                stub_empty_14(record->position, record->rotation, 0, 1);
+            }
+            moby_set_state(moby, 4, -1);
+        }
+        if (g_current_map_index != LEVEL_ARANOS_TUTORIAL)
+            break;
+        if (vars->item == -1)
+            break;
+        if (game_is_either_mode_two() != 0)
+            break;
+        notify = 0;
+        if (vars->item != -1) {
+            level_set_visited(vars->item);
+            if (vars->item != 0x18)
+                snd_play_indexed_jp(vars->item);
+            notify = 1;
+        }
+        if (moby->mission != MISSION_NONE && !MISSION_IS_DONE(moby->mission)) {
+            mission_set_done(moby->mission);
+            notify = 1;
+        }
+        if (vars->count != 0 && (vars->tail.word & 0xFFFF0000)) {
+            if (vars->link != -1) {
+                Cuboid *record = &g_cuboids[vars->link];
+                level_capture_checkpoint_state(record->position, record->rotation);
+            } else
+                level_capture_checkpoint_state((moby->position), (moby->rot));
+        }
+        if (vars->tail.low != -1)
+            level_leave_for(vars->tail.low, 1);
+        else if (notify != 0 || vars->tail.b.has_request != 0)
+            MemcardSave(0, -1);
+        break;
+    case 4:
+        played = 0;
+        if (vars->item != -1) {
+            level_set_visited(vars->item);
+            if (vars->item != 0x18)
+                snd_play_indexed_jp(vars->item);
+            played = 1;
+        }
+        if (moby->mission != MISSION_NONE && !MISSION_IS_DONE(moby->mission)) {
+            mission_set_done(moby->mission);
+            played = 1;
+        }
+        if (vars->count > 0 && (vars->tail.word & 0xFFFF0000)) {
+            if (vars->link != -1) {
+                Cuboid *record = &g_cuboids[vars->link];
+                level_capture_checkpoint_state(record->position, record->rotation);
+            } else
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
+        }
+        if (vars->tail.low != -1)
+            level_leave_for(vars->tail.low, 1);
+        else if ((played != 0 || vars->tail.b.has_request != 0) && vars->count != vars->tail.low)
+            MemcardSave(0, -1);
+        DeleteMoby(moby);
+        break;
+    }
+}

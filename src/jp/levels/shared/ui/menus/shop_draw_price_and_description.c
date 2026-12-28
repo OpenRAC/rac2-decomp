@@ -1,10 +1,10 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "structs/vendor.h"
 #include "game/gameplay.h"
-extern void ref_JP_L00_0037BBE8_00(int, int y, u64 style, void *text, int length);
+extern void text_draw_small_l00_jp(int, int y, u64 style, void *text, int length);
 extern void text_draw_right_aligned_small_l00_jp(int, int y, u64 style, void *text, int length);
 extern int text_draw_centered_small_l00_jp(int, int y, u64 style, void *text, int length);
 
@@ -49,7 +49,7 @@ void shop_draw_price_and_description_jp(void) {
         text_format_number_with_separators(text, price);
         color = 0x80F0F0F0ULL;
         if (price > g_player_bolts) color = 0x802020F0ULL;
-        ref_JP_L00_0037BBE8_00(176, (int)(g_pal_aspect_scale_l00 * 290.0f + 0.5f), color, (unsigned char *)text, -1);
+        text_draw_small_l00_jp(176, (int)(g_pal_aspect_scale_l00 * 290.0f + 0.5f), color, (unsigned char *)text, -1);
         y = (int)(g_pal_aspect_scale_l00 * 363.0f + 0.5f) + 7;
         if (!g_is_pal_video) y -= 7;
         text_draw_centered_small_l00_jp(256, y, 0x80F0F0F0ULL,
@@ -85,7 +85,7 @@ void shop_draw_selected_item_info_panel_jp(void) {
     text_draw_right_aligned_small_l00_jp(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL,
                   (unsigned char *)GetLocalizedString(TEXT_COST_RARITANIUM), -1);
     text_format_number_with_separators(text, ((ShopModel *)&g_vendor_menu_state_l00)->items[index].price);
-    ref_JP_L00_0037BBE8_00(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
+    text_draw_small_l00_jp(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, (unsigned char *)text, -1);
     text_draw_centered_small_l00_jp(g_screen_width >> 1, (int)(g_pal_aspect_scale_l00 * 277.0f + 0.5f), 0x80F0F0F0ULL,
                   ((ShopModel *)&g_vendor_menu_state_l00)->items[index].name, -1);
     colors.word[3] = 0x60F0F0B0;

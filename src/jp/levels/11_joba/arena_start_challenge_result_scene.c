@@ -1,7 +1,7 @@
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "structs/arena.h"
 #include "enums/item_id.h"
-#include "enums/text_id_kr.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"

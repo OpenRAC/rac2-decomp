@@ -140,7 +140,7 @@ char *ui_init_jp(UiState *menu_block)
     small_grid_menu = &menu_block->small_grid;
     small_grid_construct_jp(small_grid_menu);
     entry_list = &menu_block->direction_list;
-    direction_list_construct_jp(entry_list);
+    direction_list_construct(entry_list);
     part15 = &menu_block->popup;
     popup_construct_jp(part15);
     two_toggle_menu = &menu_block->controls_screen;

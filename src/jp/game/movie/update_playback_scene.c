@@ -73,7 +73,7 @@ extern int g_current_game_mode __attribute__((sda));
 extern unsigned int g_ship_parts_shown[] __attribute__((sda));
 extern float g_hero_attach_offset[] SDATA(D_001AC1B0);
 extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
-extern void stub_empty_17_jp(void *);
+extern void stub_empty_17(void *);
 extern void gfx_register_world_draw_callback(void *,void *);
 extern void gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
 extern int sceGsSyncV(int);
@@ -130,7 +130,7 @@ int UpdatePlaybackScene_jp(void)
         game_reset_frame_counters();
         moby_update_visible_objects();
         snd_run_callbacks();
-        stub_empty_2_jp();
+        stub_empty_2();
         part_update_all();
         scene->tick++;
         scene->frame++;
@@ -244,7 +244,7 @@ int UpdatePlaybackScene_jp(void)
             transform_vector(g_camera.pos,g_camera.pos,matrix);
             FastVecAdd(g_camera.pos,g_camera.pos,point);
             angle=FastAddRotations(rotation[2],state->object->rot[2]);
-            ref_JP_002ED4E0_00(temp);
+            D_JP_00129178(temp);
             pad_vib_routine_f(temp,temp,key->unk_10);
             pad_vib_routine_g(temp,temp,rotation[1]);
             pad_vib_routine_e(temp,temp,angle);
@@ -282,7 +282,7 @@ int UpdatePlaybackScene_jp(void)
                     else if (scene->frame>=209) object->shadow_range=24;
                 }
                 if (object->shadow_range) moby_run_ground_check(object);
-                if (object->oclass==MOBY_CLASS_CLANK_2) stub_empty_17_jp(object);
+                if (object->oclass==MOBY_CLASS_CLANK_2) stub_empty_17(object);
                 if (object->oclass==MOBY_CLASS_RATCHET) stub_empty_16(object,0);
                 if (object->oclass==MOBY_CLASS_PLAYER_SHIP) {
                     Moby *cast_moby;
@@ -343,7 +343,7 @@ int UpdatePlaybackScene_jp(void)
         game_reset_frame_counters();
         moby_update_visible_objects();
         snd_run_callbacks();
-        stub_empty_2_jp();
+        stub_empty_2();
         part_update_all();
         if (state->frame==0) {
             music_Pause(0);

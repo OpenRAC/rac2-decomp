@@ -1,0 +1,52 @@
+#include "common.h"
+#include "structs/ui_kr.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/text.h"
+
+typedef struct {unsigned int first,second;} MenuColors;
+
+extern void label_draw_jp(void *);
+
+/* Draws the option list rows: each label at its row position, with a highlight box around the selected
+   row when the highlight flag is set. */
+void option_list_draw_rows_jp(UiOptionList *menu)
+{
+    float *pos=widget_get_position(&menu->label);
+    int i=0;
+    MenuColors colors, first, second;
+    pos[0]=menu->position[0];
+    for(i=0;i<menu->count;i++) {
+        int offset=i*20;
+        pos[1]=(float)(menu->first_y+menu->row_height*i)+menu->position[1];
+        widget_set_scale(&menu->label,*(float *)(offset+(unsigned int)menu->rows),0.0f,0.0f,0.0f);
+        if(*(int *)(offset+(unsigned int)menu->rows+4)==0x10FC) pos[1]+=3.0f;
+        if(menu->text_is_pointer) label_set_text(&menu->label,*(int *)(offset+(unsigned int)menu->rows+4));
+        else label_set_text(&menu->label,GetLocalizedString(*(int *)(offset+(unsigned int)menu->rows+4)));
+        { UiOptionList *entry=(char *)menu+i*4;
+            if(entry->enabled[0]) {
+                if(menu->marked_row==i) {
+                    int x,y;
+                    first.second=first.first=((unsigned int)menu->selected_color&0xffffff)|0x20000000;
+                    colors=first;
+                    x=(int)(pos[0]-(float)(label_get_width(&menu->label)>>1)-2.0f-16.0f);
+                    y=(int)(pos[1]+2.0f);
+                    gfx_draw_screen_rectangle(x,y,(int)(pos[0]-(float)(label_get_width(&menu->label)>>1)-2.0f-16.0f+8.0f),(int)(pos[1]-2.0f+16.0f),0,&colors);
+                }
+                if(menu->selected==i) {
+                    *(int *)widget_get_colors(menu)=menu->selected_color;
+                    if(menu->marks_selected) {
+                        int x,y;
+                        second.second=second.first=((unsigned int)menu->selected_color&0xffffff)|0x20000000;
+                        colors=second;
+                        x=(int)(pos[0]-(float)(label_get_width(&menu->label)>>1)-8.0f);
+                        y=(int)(pos[1]-2.0f);
+                        gfx_draw_screen_rectangle(x,y,(int)(pos[0]+(float)(label_get_width(&menu->label)>>1)+9.0f),(int)(pos[1]+2.0f+16.0f),0,&colors);
+                    }
+                } else *(int *)widget_get_colors(menu)=menu->normal_color;
+            } else *(int *)widget_get_colors(menu)=menu->disabled_color;
+        }
+        label_draw_jp(&menu->label);
+    }
+    gfx_enable_screen_flag();
+}

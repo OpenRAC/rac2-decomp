@@ -11,7 +11,7 @@ extern int g_is_pal_video[] __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
 extern void menu_apply_pal_scale_mode(int);
 extern char *ui_init_jp(int *, int);
-extern void menu_no_op_a_jp(void);
+extern void menu_no_op_a(void);
 extern void ui_draw_hud_jp(void);
 extern void ui_update_hud_jp(void);
 typedef struct { char pad[0x79D4]; void *cb1; void *cb2; } SubBf;
@@ -39,7 +39,7 @@ void level_init_callbacks_jp(void)
     obj = ui_init_jp(ui_use_cell(0x3FB20, memory->ui), 0x40000);
     g_ui = obj;
     if (g_current_map_index == 0x1F5) {
-        ((SubBf *)(obj + 0x38000))->cb1 = menu_no_op_a_jp;
+        ((SubBf *)(obj + 0x38000))->cb1 = menu_no_op_a;
         ((SubBf *)(obj + 0x38000))->cb2 = menu_no_op_b;
     } else {
         ((SubBf *)(obj + 0x38000))->cb1 = ui_draw_hud_jp;

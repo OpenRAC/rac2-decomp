@@ -14,7 +14,7 @@ typedef float Vec4[4];
 extern union PacketCursor g_dma_packet_cursor_l04 MACRO_ADDR;
 extern CameraSystem g_camera_l04;
 extern int g_level_mode_word_l04 MACRO_ADDR;
-extern unsigned short g_font_vu_state_size NOT_SDA;
+extern unsigned short g_font_vu_program_size NOT_SDA;
 extern char g_font_vu_program[];
 extern char g_view_params_l04[];
 extern char g_water_camera_tag_data[];
@@ -46,7 +46,7 @@ void BuildWaterRenderSetupPacket(void)
     FastVecScale(scaled_translation_matrix[3], g_camera_l04.pos, -1024.0f);
     scaled_translation_matrix[3][3] = 1.0f;
     if (g_level_mode_word_l04 != 8) {
-        VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
+        VU1_addDataRef(g_font_vu_program, g_font_vu_program_size);
         g_level_mode_word_l04 = 8;
     }
     g_dma_packet_cursor_l04.tag->tag = DMA_CNT(0);

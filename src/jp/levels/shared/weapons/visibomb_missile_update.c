@@ -53,7 +53,7 @@ extern int g_nearby_mobys_l00[];
 extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), visibomb_place_flame(Moby *, TetherState *);
 extern int cam_follow_update_target_jp(Moby *, Moby *);
 extern int coll_process_hit(float, void *, int, Moby *, int);
-extern float ref_JP_L00_00396268_00;
+extern float g_black_fade_l00;
 
 /* Moves the Visibomb missile each frame (US2 copy of visibomb_missile_update): steers it from the stick, sweeps for hits, bursts on impact and drives the attached fins. */
 void visibomb_missile_update_jp(Moby *actor) {
@@ -73,7 +73,7 @@ void visibomb_missile_update_jp(Moby *actor) {
     if (timer < -99 || g_hero.state.current == HERO_STATE_HURT || g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL ||
         g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode > 12 ||
         g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE ||
-        g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || ref_JP_L00_00396268_00 > 0.0f || !g_hero.grounded_frames ||
+        g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || g_black_fade_l00 > 0.0f || !g_hero.grounded_frames ||
         ((mount = g_hero.ground_moby) && (mount->oclass == MOBY_CLASS_TELEPORTER_3 || mount->oclass == MOBY_CLASS_TELEPORTER)) || g_pad_device_idle_flag) {
         tether_release(actor, state); return;
     }

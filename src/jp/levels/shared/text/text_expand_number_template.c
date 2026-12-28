@@ -2,10 +2,10 @@
 #include "game/gameplay.h"
 
 extern void text_format_number_separators(char *dst, int x, int idx);
-extern unsigned char ref_JP_L01_00328CA8_00 MACRO_ADDR;
+extern unsigned char D_JP_L01_001A7BBC MACRO_ADDR;
 
 /* text_expand_number_template_jp, the Japanese copy of text_expand_number_template: the same C, where the
- * separator index 0 becomes the byte ref_JP_L01_00328CA8_00. */
+ * separator index 0 becomes the byte D_JP_L01_001A7BBC. */
 void text_expand_number_template_jp(char *out, char *src, int *nums)
 {
     int numbers[10];
@@ -47,7 +47,7 @@ void text_expand_number_template_jp(char *out, char *src, int *nums)
                 value = read_ptr[1] - '0';
                 read_ptr += 3;
             }
-            text_format_number_separators(digits, numbers[value], ref_JP_L01_00328CA8_00);
+            text_format_number_separators(digits, numbers[value], D_JP_L01_001A7BBC);
             copied = 0;
             if (*digits != 0) {
                 while (digits[copied] != 0 && copied < 32) {

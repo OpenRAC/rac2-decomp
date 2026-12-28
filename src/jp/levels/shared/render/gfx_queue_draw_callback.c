@@ -24,7 +24,7 @@
 
 extern int text_draw_fixed_jp(u8 *, int, float);
 extern u64 GetEffectTextureDescriptor_jp(int);
-extern void func_JP_00283828(float, float, u64, u8 *, int, float, u64, u8 *);
+extern void FontPrintScaled_jp(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_glyphs_small_l08[];
 
 void DrawCenteredScaledText_l18_jp(int x, int y, u64 color, u8 *text, int length, float scale) {
@@ -34,5 +34,5 @@ void DrawCenteredScaledText_l18_jp(int x, int y, u64 color, u8 *text, int length
     fx = x - (text_draw_fixed_jp(text, length, scale) >> 1);
     fy = y;
     texture = GetEffectTextureDescriptor_jp(1);
-    func_JP_00283828(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
+    FontPrintScaled_jp(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
 }

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
@@ -44,9 +44,9 @@ int short_cuts_page_draw_jp(void) {
         else if (i == 1 || i == 3) color = 0x50F0F0F0;
         else {
             color = 0x70F0F0F0;
-            menu_draw_text_highlight_frame(ref_JP_002D5720_00(row_text, strlen(row_text)), 0x70F0F0F0);
+            menu_draw_text_highlight_frame(text_measure_width_large_2_jp(row_text, strlen(row_text)), 0x70F0F0F0);
         }
-        ref_JP_002D5720_01(g_screen_width / 2, y, color, row_text, -1);
+        text_draw_centered_small_jp(g_screen_width / 2, y, color, row_text, -1);
     }
     DoGifPaging();
     return 0;

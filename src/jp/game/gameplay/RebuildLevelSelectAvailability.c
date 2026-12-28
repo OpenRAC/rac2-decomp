@@ -1,6 +1,6 @@
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "enums/level.h"
-#include "enums/text_id_kr.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "globals/pause_cinema_controller.h"

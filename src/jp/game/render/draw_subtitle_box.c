@@ -118,7 +118,7 @@ void DrawSubtitleBox_jp(void)
             text = g_subtitle_entries[0][g_subtitle_state.entry].text;
             FontSetWindow(layout, g_subtitle_state.offset + 240, g_subtitle_state.offset + 480, 44, 468, 256,
                           g_subtitle_state.y + g_subtitle_state.offset, 16, 3);
-            ref_JP_0028DFD0_00(layout, color, text, -1);
+            text_draw_window_small_jp(layout, color, text, -1);
         } else {
             subtitle_empty_b();
         }

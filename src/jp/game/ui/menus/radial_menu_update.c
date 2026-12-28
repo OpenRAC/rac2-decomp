@@ -73,13 +73,13 @@ int radial_menu_update_jp(UiQuickSelectScreen *self, int buttons)
             bar=menu_return_object_unchanged((char *)g_ui+resourceOffset)+i*0x48;
             widget_set_visible(bar,1);
             bar_set_fill_colors(bar,firstColor.value,secondColor.value);
-            bar_set_max_jp(bar,100);
+            bar_set_max(bar,100);
             bar_set_value(bar,100);
             row=(char *)&g_weapon_table[g_item_slot_to_record[(*g_radial_menu_pages)[i].choice]].is_weapon;
             if (*(int *)row) {
                 int active = (unsigned char)row[4] != 0;
                 if (*(int *)(row+0x6C) || active) {
-                    bar_set_max_jp(bar,*(int *)(row+0x6C));
+                    bar_set_max(bar,*(int *)(row+0x6C));
                     {
                         int *secondary = widget_get_colors(child);
                         *secondary = (*secondary & 0xFF000000) | (textColor.value & 0xFFFFFF);

@@ -7,7 +7,7 @@
  * keeps the addiu of sp+32 ahead of the reload, as retail's delay slot has it.
  */
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "structs/space_ship_ammo.h"
 #include "units.h"
 #include "moby_classes.h"

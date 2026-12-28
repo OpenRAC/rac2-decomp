@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "game/moby.h"
 #include "game/audio.h"
 /* Own unit for -mno-split-addresses. Case 2 keeps the three-way dispatch. State 1's two arms

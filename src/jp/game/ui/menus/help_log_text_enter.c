@@ -69,7 +69,7 @@ int help_log_text_leave_jp(HelpLogText *object)
 
 extern unsigned char g_language MACRO_ADDR;
 extern SubtitleState g_subtitle_state;
-extern int ref_JP_002DC350_00 SDATA(ref_JP_002DC350_00);
+extern int g_data_header_offset_jp SDATA(D_JP_001ABAE8);
 
 /* Advances the loader: reads the offset table, then the block for the current language, and unpacks and relocates its entries. */
 int help_log_text_update_jp(char *menu)
@@ -81,7 +81,7 @@ int help_log_text_update_jp(char *menu)
     case 5:
         break;
     case 0:
-        ref_JP_002DC350_00 = 0;
+        g_data_header_offset_jp = 0;
         if (g_music_state.read_state == 0) {
             if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, 1))
                 loader->state = 1;
@@ -98,7 +98,7 @@ int help_log_text_update_jp(char *menu)
             int data = g_menu_system.help_text_buffer;
             int offset = ((int *)data)[g_language];
 
-            ref_JP_002DC350_00 = offset % 0x800;
+            g_data_header_offset_jp = offset % 0x800;
             if (load_start_disc_read(data, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base + offset / 0x800, 100))
                 loader->state = 3;
             else
@@ -108,7 +108,7 @@ int help_log_text_update_jp(char *menu)
     case 3:
         if (g_music_state.read_state == 0) {
             char *data = g_menu_system.help_text_buffer;
-            int *header = (int *)(data + ref_JP_002DC350_00);
+            int *header = (int *)(data + g_data_header_offset_jp);
             int count = *header++;
             int size = *header++;
             char *base;

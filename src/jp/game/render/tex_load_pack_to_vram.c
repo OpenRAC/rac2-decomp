@@ -5,7 +5,7 @@
 #include "game/audio.h"
 #include "structs/disc_table.h"
 #include "structs/texture_record.h"
-extern int ref_JP_00296410_00(void *, s16, s16, s16, s16, s16, s16, s16);
+extern int D_JP_00126288(void *, s16, s16, s16, s16, s16, s16, s16);
 
 typedef struct { long w[12]; } GsLoadImage __attribute__((aligned(16)));
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
@@ -67,7 +67,7 @@ void tex_load_pack_to_vram_jp(int pack)
         record = (TextureRecord *)((char *)buffer + *cursor);
         clut_page = clut_vram >> 8;
         clut = record->clut;
-        ref_JP_00296410_00(&work, clut_page, 1, 0, 0, 0, 16, 16);
+        D_JP_00126288(&work, clut_page, 1, 0, 0, 0, 16, 16);
         FlushCache(0);
         sceGsExecLoadImage(&work, clut);
         gfx_wait_paths_idle(0, 0);
@@ -77,7 +77,7 @@ void tex_load_pack_to_vram_jp(int pack)
         if (tbw < 1)
             tbw = 1;
         image_page = image_vram >> 8;
-        ref_JP_00296410_00(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
+        D_JP_00126288(&work, image_page, tbw, 0x1B, 0, 0, record->width, record->height);
         FlushCache(0);
         sceGsExecLoadImage(&work, record->pixels);
         gfx_wait_paths_idle(0, 0);

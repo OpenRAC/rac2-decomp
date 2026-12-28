@@ -64,17 +64,23 @@ language at fewer places: one language, so the tables indexed by language are go
 - **What is not C yet.** The functions still in assembly are the `INCLUDE_ASM` lines of
   `src/kr/`. Four functions carry marked fake matches (see `config/fakematch.tsv`).
 
-**How the Japanese release got its C.** 836 functions of `src/jp/` were written without the disc.
+**How the Japanese release differs.** Its menus, records and pad (cross and circle both confirm) are those of
+the Korean release.
+- **Text.** Every letter is one byte. The kana have the codes of half-width katakana, and a sound mark is a letter of
+  its own that is drawn on the letter before it (`include/structs/text/japanese_font.h`).
+- **Text ids** are the PAL release's numbers: `include/enums/text_id_jp.h` has the ones its code uses.
+- **What is not C yet.** The functions still in assembly are the `INCLUDE_ASM` lines of `src/jp/`. Four functions carry
+  marked fake matches, the same four as in the Korean release (see `config/fakematch.tsv`).
+
+**How the Japanese release got its C.** The first 836 functions of `src/jp/` were written without the disc.
 The catalogue (`config/jp/`) keeps a fingerprint of each level function's code, with only its
 addresses masked. Where that fingerprint equals the one of a function that is C in another
 release (most often the Korean one), the same C is used, with the Japanese names of what it calls.
-Each file was compiled and compared with the file it comes from: the same code, the same
-relocations. The Japanese disc has not proved them yet, so the Japanese report does not count
-them. A `ref_JP_...` name is a symbol whose Japanese address is not known; the build reads it from
-the disc. The functions still in assembly need the disc (`SCPS_150.56`).
+The other functions were ported later and compared with the disc, which also proved the first ones.
+A `ref_JP_...` name is a symbol that has no better name yet; the build reads its address from the disc.
 
 CI has no Korean or Japanese disc. Their reports change only when someone with the disc runs
-`tools/build.py all --strict --version kr` (or `jp`) and `tools/progress.py --version kr`.
+`tools/build.py all --strict --version kr` (or `jp`) and `tools/progress.py --version kr` (or `jp`).
 
 ## Building every release from assembly
 
@@ -179,7 +185,7 @@ the generated coverage table below uses the current totals.
 | functions of the release's own (markers in `src/<version>/`) | - | 3,575 | 1,101 |
 | v1.01 functions not carried (`not_carried.tsv`) | - | 98 | 58 |
 
-Current matched coverage (the reports from validated builds; the Korean one was built locally):
+Current matched coverage (the reports from validated builds; the Korean and Japanese ones were built locally):
 
 | Version | Release | Functions | Boot code | Level code | Total code | Data |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -187,10 +193,10 @@ Current matched coverage (the reports from validated builds; the Korean one was 
 | `SCES_516.07` | Europe/Australia v1.00 | 8,608 of 8,608 | 1,051,276 of 1,051,276 | 4,645,608 of 4,645,608 | 5,696,884 of 5,696,884 (100.00%) | 10,323,159 of 10,323,159 (100.00%) |
 | `SCUS_972.68_v2` | USA v2.00 (Greatest Hits) | 8,580 of 8,580 | 1,045,220 of 1,045,220 | 4,532,744 of 4,532,744 | 5,577,964 of 5,577,964 (100.00%) | 10,095,804 of 10,095,804 (100.00%) |
 | `SCKA_200.11` | Korea v1.00 | 8,533 of 8,536 | 1,043,412 of 1,045,568 | 4,469,752 of 4,471,236 | 5,513,164 of 5,516,804 (99.93%) | 10,107,516 of 10,107,516 (100.00%) |
+| `SCPS_150.56` | Japan v1.00 | 8,527 of 8,529 | 1,041,292 of 1,042,900 | 4,457,256 of 4,458,740 | 5,498,548 of 5,501,640 (99.94%) | 10,123,956 of 10,123,956 (100.00%) |
 
 Data is every initialised data section of the 28 programs (docs/build/building.md, "Data in C").
-The Japanese release has no row: its coverage can only be counted from a build with its disc.
-`tools/progress.py --version us|pal|us2|kr` maintains the corresponding coverage row.
+`tools/progress.py --version us|pal|us2|kr|jp` maintains the corresponding coverage row.
 In the original layout sample, 1,036 of v1.01's then-matched functions differed in
 PAL, and 508 in v2.00 (50 Hz constants, moved fields and their callers). Those are
 historical sample counts, not the current difference between the totals above.

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "moby_classes.h"
 #include "structs/path.h"
 #include "globals/request_queue.h"

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "game/moby.h"
 #include "game/audio.h"
 /* Set the initial state, then trigger the event when no active class 0xD3D remains. */

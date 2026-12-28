@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "globals/player_stats.h"

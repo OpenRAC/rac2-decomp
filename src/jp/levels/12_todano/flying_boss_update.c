@@ -1,6 +1,6 @@
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "moby_classes.h"
-#include "enums/text_id_kr.h"
 #include "structs/voice.h"
 #include "units.h"
 #include "pvars/flying_boss.h"

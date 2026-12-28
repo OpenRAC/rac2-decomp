@@ -187,6 +187,14 @@ class SplitTableData(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(SystemExit):
                 build.split_table_data(text, {0x1000: (8 if ".align" in text else 4, "input")})
 
+    def test_words_printed_as_strings_inside_a_table(self):
+        # A number equal to 0x1004 made a label there, and the bytes of the next word are text.
+        text = (".section .data\n" + data_word(0x1000) + ".align 2\nD_00001004:\n"
+                '/* 000004 00001004 */ .asciz "\\\\:6"\n/* 5C3A3600 */\n.align 2\n' + data_word(0x1008))
+        pieces, aliases = build.split_table_data(text, {0x1000: (12, "input")})
+        self.assertEqual([piece for piece in pieces if piece[0] == "c"], [("c", "input")])
+        self.assertEqual(aliases, {"D_00001004": "0x1004"})
+
     def test_unmarked_data_before_table_remains_assembly(self):
         before = '.section .data\nprevious: .word 0\n'
         pieces, aliases = build.split_table_data(before + 'table:\n' + data_word(0x1000),

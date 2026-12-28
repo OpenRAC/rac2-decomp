@@ -160,11 +160,11 @@ s32 hud_draw_race_ruler(void)
        the wrong-way message. */
     } else if (math_fabs(vars->marker_angle) > (PI / 2)) {
         gfx_draw_rounded_box(HC(112.0f), HC(142.0f), 0xAF, g_screen_width - 0xAF, 0x60, 0x60442D00);
-        hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HC(142.0f) /* FAKEMATCH: was HCN; drops one n20 ref so n20 lands at 23/250 */, 175.0f,
+        hud_draw_box_frame(0x60, 0x55F0C070, (float)HC(112.0f), (float)HCN(142.0f), 175.0f,
                       (float)(g_screen_width - 0xAF));
         {
             int x, y, len;
-            do { s = GetLocalizedString(TEXT_WRONG_WAY); x = g_screen_width / 2; y = hud_label_y_with((void *)x, 118.0f, g_hud_scale_l04, 0.5f, n20); } while (0); len = strlen(s);
+            do { s = GetLocalizedString(TEXT_WRONG_WAY); x = g_screen_width / 2; y = hud_label_y_with((void *)x, 118.0f, g_hud_scale_l04, 0.5f, 1); } while (0); len = strlen(s);
             text_draw_centered_large(x, y, 0x700000E4, s, len);
         }
         if (vars->is_wrong_way == 0) {

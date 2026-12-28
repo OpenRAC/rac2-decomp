@@ -133,8 +133,8 @@ extern s32 color_pulse(float *angle, s32 first_color, s32 second_color, float st
 extern s32 Spline_AdvanceByDistance(void *path, Vec4A *out, s32 *index, float *fraction, float step, s32 wrap);
 extern void hero_apply_reference_tilt_rotation(const Vec4A *input, Vec4A output_matrix[4], s32 mode,
                             float first, float second, float third);
-extern s32 ref_JP_L23_002C7848_00;
-extern char ref_JP_L23_002C7848_01[] MACRO_ADDR;
+extern s32 D_JP_L23_001CAB40;
+extern char D_JP_L23_001A8F20[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
@@ -1427,7 +1427,7 @@ case HERO_STATE_CHARGE_BOOTS:
 
     case HERO_STATE_SLIDE: {
         f32 prev, d, t;
-        if (g_current_map_index == LEVEL_ARANOS_TUTORIAL || (g_current_map_index == LEVEL_OOZLA && ref_JP_L23_002C7848_00 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
+        if (g_current_map_index == LEVEL_ARANOS_TUTORIAL || (g_current_map_index == LEVEL_OOZLA && D_JP_L23_001CAB40 == 0)) snd_update_slot_object(2, g_hero.moby, 0x13);
         if ((u32)g_current_map_index < 2) {
             EmitHeroRandomizedMotionEffects(4, 2, 1);
         } else {
@@ -2077,7 +2077,7 @@ turn_done:
             if (m) {
                 switch (*(s16 *)(m + 0xAA)) {
                 case 0xCB:
-                    moby_queue_hit(m, g_hero.moby, 0x10000, ((void *)g_hero.motion.body_center), ref_JP_L23_002C7848_01, 100.0f);
+                    moby_queue_hit(m, g_hero.moby, 0x10000, ((void *)g_hero.motion.body_center), D_JP_L23_001A8F20, 100.0f);
                     break;
                 case 0x1366:
                     moby_raise_state_to_eight();

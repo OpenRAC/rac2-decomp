@@ -86,7 +86,7 @@ int menu_draw_two_line_panel_jp(void)
         }
         one = 1;
         {
-            int keys[4] = {11237,11754,12407,12408};
+            int keys[4] = {0xB60, 0xE79, 0x10F9, 0x10FA};
             unsigned char text_buffer[128];
             unsigned char *text;
             text = text_buffer;

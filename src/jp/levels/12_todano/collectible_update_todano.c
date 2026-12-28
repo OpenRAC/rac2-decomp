@@ -1,6 +1,6 @@
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "enums/item_id.h"
-#include "enums/text_id_kr.h"
 #include "kill_counts.h"
 #include "units.h"
 #include "structs/checkpoint.h"

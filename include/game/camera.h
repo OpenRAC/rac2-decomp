@@ -125,8 +125,8 @@ extern void follow_camera_set_view_offset(float distance, float yaw, float pitch
 extern float follow_camera_turn_to_direction(struct Camera *object, char *vector, float threshold);
 extern void follow_camera_turn_to_point(struct Camera *camera, char *target, float threshold);
 extern void gfx_draw_scrolling_stream_layers(struct Moby *actor);
-extern void level_fade_glow_colors(void);
-extern void level_spawn_glow_object(char *object);
+extern void func_L00_002D4A38(void);
+extern void func_L00_002D4D98(char *object);
 extern int func_L00_002D5E30(int *last_sum_out, int *total_out, int *bonus_out);
 
 #endif /* GAME_CAMERA_H */

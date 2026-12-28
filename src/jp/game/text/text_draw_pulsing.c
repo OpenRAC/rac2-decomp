@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "units.h"
 #include "game/text.h"
 
@@ -32,5 +32,5 @@ void text_draw_pulsing_jp(void)
     wave = wave + 1.0f;
     style = FastTweenColor(wave * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
     text = GetLocalizedString(TEXT_PRESS_START);
-    ref_JP_002812D8_00(0x3C, y, style, text, -1);
+    text_draw_small_jp(0x3C, y, style, text, -1);
 }

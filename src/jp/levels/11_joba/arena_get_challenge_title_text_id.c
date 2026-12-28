@@ -1,7 +1,7 @@
 #include "names.h"
 /* arena_get_challenge_title_text_id_jp, the Japanese copy of arena_get_challenge_title_text_id: the same C. */
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "structs/arena.h"
 #include "structs/path.h"
 #include "structs/moby.h"

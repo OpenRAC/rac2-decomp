@@ -30,7 +30,7 @@
 
 extern void race_set_state_flags_a_kr(void);
 extern int race_draw_results_panel_kr(void);
-extern s32 func_KR_L04_0041CB48(void);
+extern s32 hud_draw_race_ruler_kr(void);
 extern s32 DrawRaceStandingsHud_kr(void);
 
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -386,7 +386,7 @@ void UpdateHoverbikeRace_kr(Moby *moby)
             moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
             g_race_banner_timer = 0;
             g_race_warning_stage = 0;
-            level_store_value_pair_kr(0, func_KR_L04_0041CB48);
+            level_store_value_pair_kr(0, hud_draw_race_ruler_kr);
             g_race_can_boost_start = 0;
             g_race_aim_lost_state = 0;
             trail_clear_by_owner(0);

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "structs/menu.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "globals/d001abb80_gp.h"
 #include "structs/ui/save_question_draw.h"
-extern void ref_JP_002DFE10_00(void *layout, u64 style, void *text, int length);
+extern void text_draw_window_small_jp(void *layout, u64 style, void *text, int length);
 
 extern unsigned char g_prompt_box_text[];
 extern int g_prompt_box_initialized SDATA(D_001B1E10) __attribute__((sda));
@@ -46,10 +46,10 @@ int save_question_draw_jp(PromptMenuPrefix *menu)
             g_prompt_box_initialized = 1;
             g_prompt_corner_colors[0] = (PromptCornerColors){{g_menu_panel_fill_color, g_menu_panel_fill_color, g_menu_panel_fill_color, g_menu_panel_fill_color}};
         }
-        ref_JP_002DFE10_00((unsigned short *)&box, 0x80000000UL, text, -1);
+        text_draw_window_small_jp((unsigned short *)&box, 0x80000000UL, text, -1);
         box.s[5] = (menu->height - box.s[7]) >> 1;
         box.s[9] ^= 4;
-        ref_JP_002DFE10_00((unsigned short *)&box, 0x80000000UL, text, -1);
+        text_draw_window_small_jp((unsigned short *)&box, 0x80000000UL, text, -1);
         {
             int top = g_prompt_bounds_table[0].top;
             int bottom = g_prompt_bounds_table[0].bottom;
@@ -62,7 +62,7 @@ int save_question_draw_jp(PromptMenuPrefix *menu)
         box.s[3]--;
         box.s[4]--;
         box.s[5]--;
-        ref_JP_002DFE10_00((unsigned short *)&box, 0x80F0F0F0UL, text, -1);
+        text_draw_window_small_jp((unsigned short *)&box, 0x80F0F0F0UL, text, -1);
     }
     DoGifPaging();
     return 2;

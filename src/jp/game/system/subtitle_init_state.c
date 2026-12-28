@@ -31,7 +31,7 @@ void subtitle_init_state_jp(void)
         snd_play_from_global_bank(0, 1, 0);
     textId = g_subtitle_entries[g_subtitle_state.entry].text;
     FontSetWindow(metrics, 0xF0, 0x1E0, 0x2C, 0x1D4, 0x100, 0x168, 0x10, 7);
-    ref_JP_0028D548_00(metrics, 0x80FFA888LL, textId, -1);
+    text_draw_window_small_jp(metrics, 0x80FFA888LL, textId, -1);
     g_subtitle_state.half_width = ((short)metrics[6] >> 1) + 10;
     g_subtitle_state.half_height = ((short)metrics[7] >> 1) + 5;
     g_subtitle_state.x = 0x100;

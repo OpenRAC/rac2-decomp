@@ -1,12 +1,12 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "game/text.h"
 #include "game/gameplay.h"
 
 extern void SetupGifPaging(int);
 extern void ui_draw_tab_screen_l00_jp(void);
-extern int ref_JP_L00_0034B858_00 __attribute__((sda));
-extern int ref_JP_L00_0034B858_01[] __attribute__((sda));
+extern int g_right_text_extra_x_jp __attribute__((sda));
+extern int g_right_text_extra_y_jp[] __attribute__((sda));
 
 /* menu_draw_centered_prompt_l00_jp, the Japanese copy of help_page_draw: the same shape, where the
  * text position comes from two PAL words in place of 0x1A5 and the scaled 293,
@@ -18,7 +18,7 @@ int menu_draw_centered_prompt_l00_jp(void)
 {
     SetupGifPaging(0);
     ui_draw_tab_screen_l00_jp();
-    text_draw_right_aligned_small(ref_JP_L00_0034B858_00, ref_JP_L00_0034B858_01[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(TEXT_EXIT), -1);
+    text_draw_right_aligned_small(g_right_text_extra_x_jp, g_right_text_extra_y_jp[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;
 }

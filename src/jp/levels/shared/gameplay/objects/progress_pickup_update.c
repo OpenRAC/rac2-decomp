@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "pvars/progress_pickup.h"
 #include "kill_counts.h"
 #include "units.h"

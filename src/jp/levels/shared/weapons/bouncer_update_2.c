@@ -17,7 +17,7 @@
 #include "game/render.h"
 #include "pvars/bouncer.h"
 extern u8 g_bouncer_weapon_index[];
-extern float ref_JP_L06_00449910_00 __attribute__((sda));
+extern float g_bouncer_shot_delay_jp __attribute__((sda));
 extern int g_current_game_mode_l00;
 extern int g_bouncer_timer;
 extern s32 hero_set_move_state_l00_jp(int a0, int a1);
@@ -44,7 +44,7 @@ void bouncer_update_l06_jp(Moby *object) {
         object->state = 1;
         first_entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon;
         rate = 1.0f / first_entry->shots_per_second;
-        if (rate < ref_JP_L06_00449910_00 || ref_JP_L06_00449910_00 < 0.0f) ref_JP_L06_00449910_00 = 0.0f;
+        if (rate < g_bouncer_shot_delay_jp || g_bouncer_shot_delay_jp < 0.0f) g_bouncer_shot_delay_jp = 0.0f;
         state->timer = 0;
         state->handle = -1;
         g_bouncer_timer = 20;
@@ -64,15 +64,15 @@ void bouncer_update_l06_jp(Moby *object) {
     else g_hero.weapon_cooldown = 40;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055556f, aim, origin, target, 0);
     state->will_hit = coll_trace_projectile_to_impact(0.004055556f, origin, aim, state, state->owner, object, 0, 0);
-    was_running = ref_JP_L06_00449910_00 > 0.0f;
-    fast_dec_float_timer(&ref_JP_L06_00449910_00);
-    if (was_running && ref_JP_L06_00449910_00 <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);
+    was_running = g_bouncer_shot_delay_jp > 0.0f;
+    fast_dec_float_timer(&g_bouncer_shot_delay_jp);
+    if (was_running && g_bouncer_shot_delay_jp <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);
     if (state->timer != 0 && fast_dec_word_timer(&state->timer)) cancel_hero_item_animation();
     if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1)) {
         PlayMobySound(1, 0, object);
         g_bouncer_timer = 20;
     }
-    if (g_current_game_mode_l00 == GAME_MODE_PLAY && ref_JP_L06_00449910_00 == 0.0f && g_hero.item_use_locked == 0 &&
+    if (g_current_game_mode_l00 == GAME_MODE_PLAY && g_bouncer_shot_delay_jp == 0.0f && g_hero.item_use_locked == 0 &&
         (u8)object->seq <= 1 && (g_pad_state.held & g_hero.items[0].button_mask) && g_hero.items[0].ready_frames >= 23 && allowed) {
         if (get_ammo(-1)) {
             PlayMobySound(0, 0, object);
@@ -92,7 +92,7 @@ void bouncer_update_l06_jp(Moby *object) {
             }
         }
         current_entry = (WeaponRow *)&g_weapon_table_l00[g_bouncer_weapon_index[0]].is_weapon;
-        ref_JP_L06_00449910_00 = 1.0f / current_entry->shots_per_second;
+        g_bouncer_shot_delay_jp = 1.0f / current_entry->shots_per_second;
     }
     gfx_register_overlay_draw_callback(moby_draw_attached_effect, object);
 }

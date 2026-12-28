@@ -15,15 +15,13 @@ extern void circle_menu_init_entries_jp(void *,void *,void *);
 extern void circle_menu_set_radius_jp(void *,float);
 extern void circle_menu_set_selection_jp(void *,int);
 
-extern int ref_JP_0029FE48_00(void), ref_JP_0029FE48_00(void);
-extern int ref_JP_0029FE48_01(void), ref_JP_0029FE48_01(void);
 
 /* Checks whether mission select should be on; when that changes, resets it and, when turning on, sets up the circle menu and its items. */
 void update_ship_weapon_menu_enable_jp(void) {
  int enabled;
  if (g_ui[0] != 0) {
   enabled=0;
-  if(ref_JP_0029FE48_00()) enabled=ref_JP_0029FE48_01()!=0;
+  if(stub_empty_23()) enabled=stub_empty_24()!=0;
   if(g_ship_weapon_menu_enabled != enabled) {
    menu_clear_level_choice_jp();
    g_ship_weapon_menu_enabled=enabled;
@@ -116,7 +114,7 @@ void ship_weapon_menu_draw_jp(void) {
 
 extern int g_current_map_index[] __attribute__((sda));
 extern void hud_draw_scaled_jp(void);
-extern int ref_JP_0029FE48_02(int);
+extern int level_hook_hero_button_hold_timers_jp(int);
 
 typedef unsigned int (*CbCd)(void);
 typedef struct { void *update; int pad; } SlotCd;
@@ -172,7 +170,7 @@ void resident_menus_draw_jp(void)
 
         if (result != 0) {
             if (g_current_map_index[0] == LEVEL_TABORA || g_current_map_index[0] == LEVEL_GRELBIN) {
-                if (ref_JP_0029FE48_02(2))
+                if (level_hook_hero_button_hold_timers_jp(2))
                     hud_draw_scaled_jp();
             }
         }

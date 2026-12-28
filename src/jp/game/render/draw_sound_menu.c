@@ -1,4 +1,4 @@
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "include_asm.h"
 #include "names.h"
 

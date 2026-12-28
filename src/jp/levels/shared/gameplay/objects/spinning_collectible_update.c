@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "units.h"
 #include "pvars/spinning_collectible.h"
 #include "structs/moby.h"

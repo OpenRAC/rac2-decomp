@@ -50,7 +50,7 @@ void layout_text_box_lines_jp(TextBox *box, int mode, int duration, float x, flo
             length = 0;
             box->lines[box->line_count] = &box->text[i + 1];
             box->line_count++;
-            width = ref_JP_0033C1E0_00(line, -1);
+            width = text_measure_width_large_jp(line, -1);
             box->max_width = (box->max_width < width) ? width : box->max_width;
         } else {
             line[length] = text[i];
@@ -61,9 +61,9 @@ void layout_text_box_lines_jp(TextBox *box, int mode, int duration, float x, flo
         line[length] = 0;
     }
     if (single) {
-        box->max_width = ref_JP_0033C1E0_00(box->text, -1);
+        box->max_width = text_measure_width_large_jp(box->text, -1);
     } else {
-        width = ref_JP_0033C1E0_00(line, -1);
+        width = text_measure_width_large_jp(line, -1);
         box->max_width = (box->max_width < width) ? width : box->max_width;
     }
     box->scale[0] = 1.0f;

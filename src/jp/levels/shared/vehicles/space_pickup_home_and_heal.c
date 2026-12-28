@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/ship_item.h"

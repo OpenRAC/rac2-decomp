@@ -59,7 +59,7 @@ void weapon_wheel_update_select(s8 *);
 s32 weapon_wheel_draw_jp(s8 *);
 void weapon_wheel_init(void *a0);
 void UpdateRadialMenuSelection(u8 *object);
-int func_JP_0029170C();
+int DrawRadialSelectorPanel_jp();
 void anim_start_blended(u8 *object, s32 animation, s32 frame, s32 rate);
 s32 math_random_int_range(s32 a0, s32 a1);
 f32 math_random_float_range(f32 a0, f32 a1);
@@ -190,7 +190,7 @@ void hero_decide_state_transition_l20_jp(void) {
                 hud_show_bolts_for_l00(0xB4);
                 break;
             case HERO_AS_CLANK:
-                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, func_JP_0029170C, 0, 0);
+                hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel_jp, 0, 0);
                 break;
             }
         }

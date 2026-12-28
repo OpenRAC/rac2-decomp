@@ -399,7 +399,7 @@ ref_L00_002D1CB0_06	g_extras_entry4_enabled	resolves to 0x1ABA50 (extras menu fl
 ref_L00_002D1CB0_07	g_extras_entry0_earned	resolves to 0x1AA438 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); tested before setting extras enabled flag 0
 ref_L00_002D1CB0_08	g_extras_entry0_enabled	resolves to 0x1ABA40 (extras menu flags at 0x1ABA40, unlock words at 0x1AA430); set to 1 when the word at 0x1AA438 is nonzero
 ref_L00_002D33C0_00	g_resident_list_page_records	float table passed with the resident list page (g_ui + 0x3EDB8, the object list_page_draw and list_page_update use) to its setup routine
-ref_L00_002D4A38_00	g_glow_fade_mode	level_fade_glow_colors compares it with 2 to pick the slower pulse step of the first glow node
+ref_L00_002D4A38_00	g_glow_fade_mode	hero_glow_body_items compares it with 2 to pick the slower pulse step of the first glow node
 ref_L00_002D5000_00	g_record_pose_template	retail 0x1A7D08; first PackPose argument, same pair as in update_hero_item_mobys
 ref_L00_002D5000_01	g_record_pose_buffer	retail 0x1B3000; PackPose destination, stored as the record pose pointers
 ref_L00_002D5570_00	g_popup_hidden_menu_key	address compared with the key argument; a match runs popup_init_texts_hidden on the resident pop-up
@@ -652,7 +652,6 @@ ref_L00_0034EF58_00	g_movie_play_message	Format string given to STUB_printf when
 ref_L00_0034EF58_01	g_movie_buffer_pool	Receives the pool argument of mpeg_play_movie_2 and is cleared when it ends
 ref_L00_0034F408_00	g_movie_read_buffer	passed to readBufCreate, which sets up a 0x50000-byte ring buffer with its counters at +0x50000
 ref_L00_0034F408_01	g_str_movie_open_failed	the string "Can't Open movie\n" printed when mpeg_set_read_buffer_range fails
-ref_L00_0034F408_02	g_global_pointer	its address is stored in the gp field of the CreateThread parameter block for the decoder thread
 ref_L00_0034F690_00	g_movie_player_thread_id	Passed to TerminateThread and DeleteThread on movie player shutdown
 ref_L00_00360ED0_00	g_scene_start_screen_fade	set to 1.0f when the scene starts, the same step where scene_init_list sets g_screen_fade
 ref_L00_00360ED0_01	g_scene_start_buffer_size	read and lowered by 0x60000 to form the scene memory base, as scene_init_list does with g_packet_buffer_size
@@ -1453,7 +1452,6 @@ ref_L00_0034AA30_01	g_experience_bar_y_offset	y offset of the experience bar
 ref_L00_003ACCF8_03	g_shot_trail_color	colour of the glow quad and the beam of the shot
 ref_L00_003D5320_00	g_effect_four_word_table_end	last word of the table that effect_clear_four_word_table clears from the end
 ref_L00_00401668_00	g_ground_probe_order_2	start values of the local probe order
-ref_L00_00410430_04	g_charge_shot_effect_end	0x70E0 bytes behind the data given to projectile_spawn_targeted
 ref_L01_003FFFE8_02	g_switch_debug_format	debug text printed with the uid of the moby
 ref_L01_004480C8_00	g_switch_object_debug_format	debug text printed with the object
 ref_L03_00408068_00	g_trigger_debris_part_count_a	number of parts that are left after the trigger

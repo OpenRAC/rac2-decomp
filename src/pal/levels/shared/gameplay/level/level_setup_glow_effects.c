@@ -1,6 +1,6 @@
 #include "names.h"
 /* level_setup_glow_effects_pal, the PAL copy of level_setup_glow_effects: the same C with the callees are PAL's
-   level_spawn_glow_object_pal and level_update_glow_objects_pal. */
+   scene_spawn_hero_helmet_pal and scene_update_hero_items_pal. */
 #include "common.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
@@ -13,13 +13,13 @@ extern float g_big_head_scale_l00 __attribute__((sda));
 extern float g_hero_float_param_l00 __attribute__((sda));
 extern GlowEntry g_big_head_manipulator_l00 __attribute__((sda));
 extern GlowEntry g_glow_records_l00[];
-extern void level_spawn_glow_object_pal(char *);
-extern void level_update_glow_objects_pal(char *);
+extern void scene_spawn_hero_helmet_pal(char *);
+extern void scene_update_hero_items_pal(char *);
 
 /* Sets the two option-dependent scales, attaches manipulator 24 to the object (scaled 0.92, or
    0.97 of the first scale and the first scale itself) unless object kind 0xF6B, then either
    runs the one-shot spawn or attaches manipulators 22 and 23 at scale 0.01 and runs
-   level_update_glow_objects_pal. */
+   scene_update_hero_items_pal. */
 void level_setup_glow_effects_pal(Moby *object, int spawn)
 {
     GlowEntry *glow_record;
@@ -48,7 +48,7 @@ void level_setup_glow_effects_pal(Moby *object, int spawn)
     if (object->oclass == 0xF6B)
         return;
     if (spawn) {
-        level_spawn_glow_object_pal(object);
+        scene_spawn_hero_helmet_pal(object);
         return;
     }
     if ((int)g_hero.items[1].moby) {
@@ -62,5 +62,5 @@ void level_setup_glow_effects_pal(Moby *object, int spawn)
             }
         }
     }
-    level_update_glow_objects_pal(object);
+    scene_update_hero_items_pal(object);
 }

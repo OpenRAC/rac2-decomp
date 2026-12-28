@@ -11,7 +11,7 @@ extern void widget_set_visible(void *, int);
 extern void widget_set_scale(void *, float, float, float, float);
 extern void label_set_text(void *, void *);
 extern void bar_set_height(void *, int);
-extern void bar_set_max_jp(void *, int);
+extern void bar_set_max(void *, int);
 extern void bar_set_value(void *, int);
 extern void bar_set_back_color(void *, unsigned int);
 extern void bar_set_unk_38(void *, int);
@@ -62,7 +62,7 @@ void small_grid_init_jp(UiSmallGrid *self, UiPool *parent)
     self->selected=0;
     bar_init(barWidget,32,0,g_menu_bar_desc,parent);
     bar_set_height(barWidget,5);
-    bar_set_max_jp(barWidget,100);
+    bar_set_max(barWidget,100);
     bar_set_value(barWidget,0);
     bar_set_fill_colors(barWidget,0x6049C1FF,0x60001EFF);
     bar_set_other_colors(barWidget,0x50F0C070,0x50F0C070);

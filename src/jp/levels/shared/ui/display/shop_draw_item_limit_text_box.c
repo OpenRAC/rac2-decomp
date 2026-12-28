@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id.h"
+#include "enums/text_id_jp.h"
 #include "structs/font_window.h"
 #include "game/text.h"
 #include "game/render.h"

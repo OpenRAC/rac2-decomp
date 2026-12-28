@@ -37,8 +37,8 @@ static inline short pauseFlagState_r002D95D8(void) {
 /* Switches the menu draw hook to a different handler when flag 0x40 of the game flags is set. */
 int menu_select_draw_hook_jp(void)
 {
-    extern void ref_JP_002DFCA8_00(void);
+    extern void D_JP_00262580(void);
     if (g_pad_state.pressed_unmasked & (PAD_CROSS | PAD_CIRCLE))
-        *(s32 *)&g_menu_system.next = (s32)ref_JP_002DFCA8_00;
+        *(s32 *)&g_menu_system.next = (s32)D_JP_00262580;
     return 0;
 }

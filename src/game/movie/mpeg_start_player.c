@@ -20,7 +20,7 @@ struct AudioDecoderThreadArgs {
 };
 extern int g_movie_thread_id __attribute__((sda));
 extern char g_str_movie_open_failed[];
-extern char g_global_pointer[] __attribute__((sda));
+extern char gp_base[] __attribute__((sda));
 extern void sceMpegInit(void);
 extern int CreateThread(struct AudioDecoderThreadArgs *);
 extern int StartThread(int, void *);
@@ -54,7 +54,7 @@ int mpeg_start_player(int stream_source, int source_mode, int callback_context) 
     decoder_thread.entry = mpeg_dec_start;
     decoder_thread.stack_size = 0x4000;
     decoder_thread.priority = 1;
-    decoder_thread.gp = g_global_pointer;
+    decoder_thread.gp = gp_base;
     decoder_thread.gs_tag = 0;
     thread_id = CreateThread(&decoder_thread);
     g_movie_thread_id = thread_id;

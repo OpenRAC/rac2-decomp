@@ -951,10 +951,6 @@ f32 g_big_explosion_table_a[] DATA_SECTION(D_L00_001AEFE0) = {
 #include "data_inc/D_L00_001AEFE0.inc"
 };
 
-u32 g_global_pointer[] DATA_SECTION(ref_L00_0034F408_02) = {
-#include "data_inc/ref_L00_0034F408_02.inc"
-};
-
 f32 g_big_explosion_table_b[] DATA_SECTION(D_L00_001AEFF8) = {
 #include "data_inc/D_L00_001AEFF8.inc"
 };
@@ -2657,10 +2653,6 @@ f32 g_lightning_spark_fade_rate DATA_SECTION(D_L00_001B0044) = {
 
 u32 g_lightning_beam_colors[] DATA_SECTION(D_L00_001B0048) = {
 #include "data_inc/D_L00_001B0048.inc"
-};
-
-u32 g_charge_shot_effect_end[] DATA_SECTION(ref_L00_00410430_04) = {
-#include "data_inc/ref_L00_00410430_04.inc"
 };
 
 s32 g_ribbon_draw_param_a_l00 DATA_SECTION(D_L00_001B005C) = {

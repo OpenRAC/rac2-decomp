@@ -1,6 +1,6 @@
 #include "common.h"
+#include "enums/text_id_jp.h"
 #include "enums/item_id.h"
-#include "enums/text_id_kr.h"
 #include "structs/usage_stat.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"

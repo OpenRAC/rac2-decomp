@@ -1,3 +1,4 @@
 #include "include_asm.h"
 
-INCLUDE_ASM("asm/jp/game", func_JP_002A1938);
+/* Original assembly: the same instructions as fast_decompress of the other releases. */
+ASM_FUNC("asm/jp/game", func_JP_002A1938);

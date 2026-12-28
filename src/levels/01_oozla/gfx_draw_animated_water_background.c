@@ -37,8 +37,8 @@ extern unsigned char *g_water_bg_packet_ptr __attribute__((sda)), *g_water_bg_pa
 extern VecQuad g_water_bg_header_a __attribute__((sda)), g_water_bg_header_b __attribute__((sda));
 extern unsigned char g_water_bg_packet_data[] SDATA(D_L01_001B0300);
 extern int g_vram_cursor;
-extern unsigned short g_water_vu_data_size[];
-extern unsigned char g_water_vu_program[];
+extern unsigned short g_moby_vu_program_size[];
+extern unsigned char g_moby_vu_program[];
 extern void oozla_run_asm_routine(unsigned char *, unsigned char *, unsigned char *, unsigned char *, unsigned char *, int, float);
 /* Builds the draw commands for the animated background water: it blends between two animation frames and adds the camera matrix. */
 void gfx_draw_animated_water_background(void)
@@ -137,7 +137,7 @@ void gfx_draw_animated_water_background(void)
     FastMemCopy(g_dma_packet_cursor_l01[0], g_water_bg_packet_data, 0x30);
     g_dma_packet_cursor_l01[0] += 0x30;
     if (g_water_draw_mode != 6) {
-        VU1_addDataRef((unsigned int)g_water_vu_program, g_water_vu_data_size[0]);
+        VU1_addDataRef((unsigned int)g_moby_vu_program, g_moby_vu_program_size[0]);
         g_water_draw_mode = 6;
     }
     packet = g_dma_packet_cursor_l01[0];

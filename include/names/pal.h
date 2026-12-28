@@ -1090,9 +1090,9 @@
 #define AdvanceHeroAnimation_pal                      func_PAL_L00_002D29E8
 #define hero_get_movement_mode_pal                    func_PAL_L00_002D3928
 #define UpdateHeroAttachment_pal                      func_PAL_L00_002D4668
-#define level_fade_glow_colors_pal                    func_PAL_L00_002D4F60
-#define level_update_glow_objects_pal                 func_PAL_L00_002D5150
-#define level_spawn_glow_object_pal                   func_PAL_L00_002D52C0
+#define hero_glow_body_items_pal                      func_PAL_L00_002D4F60
+#define scene_update_hero_items_pal                   func_PAL_L00_002D5150
+#define scene_spawn_hero_helmet_pal                   func_PAL_L00_002D52C0
 #define level_setup_glow_effects_pal                  func_PAL_L00_002D5380
 #define UpdateHeroAimAndTransitions_pal               func_PAL_L00_002D5680
 #define UpdateHeroHeldObject_pal                      func_PAL_L00_002D5E90

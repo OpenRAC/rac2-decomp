@@ -1,5 +1,4 @@
 #include "common.h"
-#include "enums/text_id_us2.h"
 #include "structs/map_overlay.h"
 #include "structs/vector.h"
 #include "structs/ui_us2.h"

@@ -25,16 +25,16 @@ void text_draw_small_l00_jp(int x, int y, u64 style, u8 *text, int length)
     text_draw_line_jp(x, y, style, text, length, font, g_font_glyphs_small);
 }
 
-extern void func_JP_00284110(unsigned short *, u64, u8 *, int, u64, u8 *);
+extern void FontPrintWindow_4110_jp(unsigned short *, u64, u8 *, int, u64, u8 *);
 
 void text_draw_window_small_3_jp(unsigned short *layout, u64 style, u8 *text, int length)
 {
     u64 font = GetEffectTextureDescriptor_jp(1);
-    func_JP_00284110(layout, style, text, length, font, g_font_glyphs_small);
+    FontPrintWindow_4110_jp(layout, style, text, length, font, g_font_glyphs_small);
 }
 
 void text_draw_window_small_l00_jp(unsigned short *layout, u64 style, u8 *text, int length)
 {
     u64 font = GetEffectTextureDescriptor_jp(1);
-    func_JP_00284110(layout, style, text, length, font, g_font_glyphs_small);
+    FontPrintWindow_4110_jp(layout, style, text, length, font, g_font_glyphs_small);
 }

@@ -22,7 +22,7 @@ extern int g_notice_owner_l13;
 extern Moby *g_moby_pool_start_l13;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern int g_arena_state_flag;
-extern int D_JP_001A7908 __attribute__((sda));
+extern int g_saved_map_index_jp __attribute__((sda));
 extern int g_level_once_flag_l30 __attribute__((sda));
 extern void warp_ring_show_message_jp(Moby *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
@@ -102,7 +102,7 @@ void warp_ring_update_l30_jp(Moby *object)
             } else {
                 if (state->locked) {
                     if (g_level_once_flag_l30)
-                        level_leave_for(D_JP_001A7908, 1);
+                        level_leave_for(g_saved_map_index_jp, 1);
                     else
                         level_leave_for(LEVEL_BOLDAN, 1);
                 } else {

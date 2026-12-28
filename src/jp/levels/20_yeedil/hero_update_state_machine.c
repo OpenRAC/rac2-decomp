@@ -106,8 +106,8 @@ extern s32 SelectHeroStateAnimation(s32);
 extern void hero_exit_vehicle_mode_jp(s32);
 extern void hero_slide_along_wall(s32);
 extern s32 hero_set_move_state_l20_jp(s32, s32);
-extern s32 ref_JP_L20_002D18C0_00;
-extern char ref_JP_L20_002D18C0_01[] MACRO_ADDR;
+extern s32 g_level_chunks_l20;
+extern char g_zero_vector_l20[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
@@ -1963,7 +1963,7 @@ block_224:
         break;
     case HERO_STATE_SLIDE:
         temp_v1_26 = g_current_map_index;
-        if (temp_v1_26 == LEVEL_ARANOS_TUTORIAL || (temp_v1_26 == LEVEL_OOZLA && ref_JP_L20_002D18C0_00 == 0)) {
+        if (temp_v1_26 == LEVEL_ARANOS_TUTORIAL || (temp_v1_26 == LEVEL_OOZLA && g_level_chunks_l20 == 0)) {
             snd_update_slot_object(2, g_hero.moby, 0x13);
         }
         var_v0_6 = g_current_map_index;
@@ -2754,7 +2754,7 @@ block_807:
                 if (m != 0) {
                     switch (((Moby *)m)->oclass) {
                     case MOBY_CLASS_DECOY:
-                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, ref_JP_L20_002D18C0_01, 100.0f);
+                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, g_zero_vector_l20, 100.0f);
                         break;
                     case MOBY_CLASS_MINITURRET:
                         moby_raise_state_to_eight();

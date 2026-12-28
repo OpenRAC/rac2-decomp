@@ -36,8 +36,8 @@ extern int ui_update_choice_list_jp(int pressed);
 /* The stubs are empty in this build. */
 extern unsigned int stub_empty_25(void);
 extern unsigned int stub_empty_26(void);
-extern unsigned int ref_JP_002D1610_00(void);
-extern unsigned int ref_JP_002D1610_01(void);
+extern unsigned int stub_empty_27(void);
+extern unsigned int stub_empty_28(void);
 extern int menu_handle_command_jp(int choice);
 extern int menu_handle_mode_action_jp(int choice);
 extern int menu_run_action_by_index_jp(int choice);
@@ -58,11 +58,11 @@ int start_page_update_jp(void)
             handled = menu_handle_mode_action_jp(handled);
         } else if (stub_empty_25()) {
             handled = menu_handle_step_with_reset_jp(handled);
-        } else if (ref_JP_002D1610_01() == 49) {
+        } else if (stub_empty_28() == 49) {
             handled = menu_handle_step_simple_jp(handled);
-        } else if (ref_JP_002D1610_00()) {
+        } else if (stub_empty_27()) {
             handled = menu_handle_step_simple_jp(handled);
-        } else if (ref_JP_002D1610_01() == 28) {
+        } else if (stub_empty_28() == 28) {
             handled = menu_handle_step_simple_jp(handled);
         } else {
             handled = menu_run_action_by_index_jp(handled);

@@ -88,8 +88,8 @@ extern void moby_trail_add_copy(void *, s32, s32, f32);
 extern void UpdateHeroAimTarget(f32, f32, f32);
 extern s32 hero_get_weapon_anim_id(s32);
 extern void ClipHeroVelocityAgainstWall(s32);
-extern s32 ref_JP_L07_002BC628_00;
-extern char ref_JP_L07_002BC628_01[] MACRO_ADDR;
+extern s32 D_JP_L07_001C9700;
+extern char D_JP_L07_001A8F20[] MACRO_ADDR;
 extern void moby_raise_state_to_eight();
 extern void moby_raise_state_to_eight_copy();
 
@@ -1263,7 +1263,7 @@ void hero_update_state_machine_l07_jp(void) {
         break;
     case HERO_STATE_SLIDE:
         map_index = g_current_map_index;
-        if (map_index == LEVEL_ARANOS_TUTORIAL || (map_index == LEVEL_OOZLA && ref_JP_L07_002BC628_00 == 0)) {
+        if (map_index == LEVEL_ARANOS_TUTORIAL || (map_index == LEVEL_OOZLA && D_JP_L07_001C9700 == 0)) {
             snd_update_slot_object(2, g_hero.moby, 0x13);
         }
         map_index_now = g_current_map_index;
@@ -1694,7 +1694,7 @@ void hero_update_state_machine_l07_jp(void) {
                 if (m != 0) {
                     switch (((Moby *)m)->oclass) {
                     case MOBY_CLASS_DECOY:
-                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, ref_JP_L07_002BC628_01, 100.0f);
+                        moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, D_JP_L07_001A8F20, 100.0f);
                         break;
                     case MOBY_CLASS_MINITURRET:
                         moby_raise_state_to_eight();

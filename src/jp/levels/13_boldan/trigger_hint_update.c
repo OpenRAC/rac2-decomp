@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_kr.h"
+#include "enums/text_id_jp.h"
 #include "structs/usage_stat.h"
 #include "pvars/trigger_hint.h"
 #include "structs/moby.h"

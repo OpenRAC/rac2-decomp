@@ -13,7 +13,7 @@
 #include "globals/camera_move_state.h"
 #include "structs/camera.h"
 #include "structs/camera/cam_follow_update.h"
-extern void ref_JP_L00_00426F28_00(float first, float second);
+extern void follow_camera_set_up_spring_jp(float first, float second);
 extern int cam_update_overrides_jp(void);
 
 extern int g_current_map_index MACRO_ADDR;
@@ -57,7 +57,7 @@ void cam_follow_update_jp(CameraMoby *camera_moby)
     }
     if (g_hero.state.control_mode==HERO_MODE_LEVITATOR) {
         camera_moby->vars->offsets.distance=0.75f;
-        ref_JP_L00_00426F28_00(0.04f,0.2f);
+        follow_camera_set_up_spring_jp(0.04f,0.2f);
     }
     if (g_current_map_index==LEVEL_OOZLA && g_hero.state.current==HERO_STATE_SLIDE && g_hero.motion.pos[2]>75.0f && g_hero.motion.pos[2]<105.0f) {
         follow_camera_set_auto_pitch(DEG(50));
@@ -180,7 +180,7 @@ void cam_follow_update_jp(CameraMoby *camera_moby)
     if (!g_camera_l00.follow.look_moby && !g_hero.lock_target) g_camera_l00.follow.look_frames=0;
     if (g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
         follow_camera_start_slide();follow_camera_set_lateral_spring(1,1);
-        ref_JP_L00_00426F28_00(0.06f,0.2f);follow_camera_no_pull_back();
+        follow_camera_set_up_spring_jp(0.06f,0.2f);follow_camera_no_pull_back();
     }
     if (g_hero.state.current==HERO_STATE_CHARGE_BOOTS) {
         follow_camera_set_lateral_spring(0.04f,0.2f);

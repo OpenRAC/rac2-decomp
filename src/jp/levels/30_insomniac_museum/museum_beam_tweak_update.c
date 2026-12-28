@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/gs_packet.h"
@@ -11,7 +11,7 @@
 #include "game/math.h"
 #include "game/text.h"
 #include "game/render.h"
-extern void ref_JP_L30_00417168_00(int, int y, unsigned long colour, void *text, int length);
+extern void text_draw_small_2_jp(int, int y, unsigned long colour, void *text, int length);
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MuseumBeamTweakUpdateVars {
@@ -117,34 +117,34 @@ void museum_tweak_menu_draw_jp(Moby *moby) {
     int *vars = moby->pvars;
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     AppendScreenRectPacket(g_museum_menu_box_left, g_museum_menu_box_top, g_museum_menu_box_right, g_museum_menu_box_top + g_museum_menu_line_height * (vars[1] < 17 ? vars[1] : 16), g_museum_menu_box_color, 0);
-    ref_JP_L30_00417168_00(2, 8, g_museum_menu_title_color, GetLocalizedString(TEXT_EXIT), -1);
+    text_draw_small_2_jp(2, 8, g_museum_menu_title_color, GetLocalizedString(TEXT_EXIT), -1);
     for (; i < 32 - vars[2] && count < vars[1] && count < 16; i++) {
         if (!g_tweak_item_ptrs[i + vars[2]]) continue;
         count++;
         if (g_tweak_item_labels[i]) {
             sprintf(text, g_str_museum_menu_label_format, g_tweak_item_labels[i + vars[2]]);
-            ref_JP_L30_00417168_00(g_museum_menu_label_x, g_museum_menu_text_y + i * g_museum_menu_line_height, g_museum_menu_title_color, text, -1);
+            text_draw_small_2_jp(g_museum_menu_label_x, g_museum_menu_text_y + i * g_museum_menu_line_height, g_museum_menu_title_color, text, -1);
         }
         if (vars[0] == i + vars[2]) {
             sprintf(text, g_str_museum_menu_blank);
-            ref_JP_L30_00417168_00(g_museum_menu_label_x - 16, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008000ULL, text, -1);
+            text_draw_small_2_jp(g_museum_menu_label_x - 16, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008000ULL, text, -1);
         }
         switch (g_tweak_item_types[i + vars[2]]) {
         case 0:
             sprintf(text, g_str_museum_menu_int_format, *(int *)g_tweak_item_ptrs[i + vars[2]]);
-            ref_JP_L30_00417168_00(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
+            text_draw_small_2_jp(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
             break;
         case 1:
             sprintf(text, g_str_museum_menu_float_format, (double)*(float *)g_tweak_item_ptrs[i + vars[2]]);
-            ref_JP_L30_00417168_00(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
+            text_draw_small_2_jp(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
             break;
         case 2:
             sprintf(text, g_str_museum_menu_int_format, *(unsigned char *)g_tweak_item_ptrs[i + vars[2]]);
-            ref_JP_L30_00417168_00(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
+            text_draw_small_2_jp(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
             break;
         case 3:
             sprintf(text, g_str_museum_menu_int_format, *(short *)g_tweak_item_ptrs[i + vars[2]]);
-            ref_JP_L30_00417168_00(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
+            text_draw_small_2_jp(g_museum_menu_value_x, g_museum_menu_text_y + i * g_museum_menu_line_height, 0x80008080ULL, text, -1);
             break;
         }
     }

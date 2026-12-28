@@ -551,7 +551,7 @@ void hero_check_timed_condition(void)
 extern int g_glow_fade_mode __attribute__((sda));
 
 /* Fades the colors of the level glow objects back and forth over time. */
-void level_fade_glow_colors(void)
+void hero_glow_body_items(void)
 {
     Moby *node;
 
@@ -600,7 +600,7 @@ extern void update_hero_item_mobys(char *);
    0x50A object, writes its flags, the packed constant at +0x38 and the level's tag, then runs
    the two level entry points on the argument. */
 /* Creates the glow object for the level effect if it does not exist yet, then runs the two level update steps. */
-void level_spawn_glow_object(char *object) {
+void scene_spawn_hero_helmet(char *object) {
     Hero *hero_base = D_00189E20_4D98;
     Moby *glow_object;
 

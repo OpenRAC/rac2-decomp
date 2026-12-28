@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "structs/map_overlay.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -57,7 +57,7 @@ int mission_list_draw_jp(Menu *menu)
         limit = x + 16;
         text_box.x = limit;
         text_box.y = y - menu->scroll;
-        ref_JP_002DDC10_00(&text_box, color, (signed char *)GetLocalizedString(text_ids[i]), -1);
+        text_draw_window_small_jp(&text_box, color, (signed char *)GetLocalizedString(text_ids[i]), -1);
         if (selected) {
             if ((s16)text_box.y < (limit = (s16)text_box.top + 4))
                 menu->scroll -= 4;

@@ -9,7 +9,7 @@ extern char g_records_widget_data_b[];
 
 extern void *image_table_find(int, int);
 extern void bar_set_height(void *, int);
-extern void bar_set_max_jp(void *, int);
+extern void bar_set_max(void *, int);
 extern void bar_set_value(void *, int);
 extern void bar_set_back_color(void *, unsigned int);
 extern void bar_set_unk_38(void *, int);
@@ -31,7 +31,7 @@ void hud_parts_init_jp(UiHudParts *object, UiState *font_data, UiPool *context)
     do {
         bar_init(record, 0x20, 1, g_records_widget_data_a, context);
         bar_set_height(record, 5);
-        bar_set_max_jp(record, 0x64);
+        bar_set_max(record, 0x64);
         bar_set_value(record, 0);
         bar_set_fill_colors(record, 0x8049C1FF, 0x80001EFF);
         bar_set_other_colors(record, 0x50F0C070, 0x50F0C070);

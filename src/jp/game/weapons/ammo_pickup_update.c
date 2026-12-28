@@ -82,7 +82,7 @@ void ammo_pickup_update_jp(Moby *object)
         if (object->position[2]<vars->ground_z-2.0f) eligible=1;
         if (!g_hero.health.hp) eligible=0;
         if (eligible) {
-            stub_empty_7_jp(item,vars->unk_00);
+            stub_empty_7(item,vars->unk_00);
             sound_item=vars->sound_item;
             current=counts[sound_item];
             if (old<current) {

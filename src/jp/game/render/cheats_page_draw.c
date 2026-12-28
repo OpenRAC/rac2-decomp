@@ -1,5 +1,5 @@
 #include "common.h"
-#include "enums/text_id_pal.h"
+#include "enums/text_id_jp.h"
 #include "game/text.h"
 #include "game/render.h"
 #include "game/gameplay.h"
@@ -7,8 +7,8 @@
 
 #include "structs/ui_pal.h"
 #include "enums/skill_point.h"
-extern int ref_JP_002D3CA0_01(int, int y, u64 style, void *text, int length);
-extern void ref_JP_002D3CA0_00(int, int y, u64 style, void *text, int length);
+extern int text_draw_centered_small_jp(int, int y, u64 style, void *text, int length);
+extern void text_draw_small_jp(int, int y, u64 style, void *text, int length);
 extern void SetupGifPaging(long);
 extern UiState *g_ui;
 extern int g_screen_width;
@@ -59,7 +59,7 @@ locked:
         {
             color = 0x80808080;
             if (i == g_unlockable_options_cursor) color = 0x7029A1FF;
-            ref_JP_002D3CA0_00(0x2B, y, color, GetLocalizedString(TEXT_QUESTION_MARKS), -1);
+            text_draw_small_jp(0x2B, y, color, GetLocalizedString(TEXT_QUESTION_MARKS), -1);
             if (limit == 90)
                 sprintf(buf, g_str_localized_text_fmt, GetLocalizedString(TEXT_THATS_IMPOSSIBLE));
             else
@@ -67,7 +67,7 @@ locked:
             style = color;
             gfx_disable_screen_flag();
             r = strlen(buf);
-            ref_JP_002D3CA0_01(0x195, y, style, buf, r);
+            text_draw_centered_small_jp(0x195, y, style, buf, r);
             gfx_enable_screen_flag();
         }
         goto next;
@@ -75,8 +75,8 @@ enabled:
         {
             color = 0x80F0F0F0;
             if (i == g_unlockable_options_cursor) color = 0x7029A1FF;
-            ref_JP_002D3CA0_00(0x2B, y, color, GetLocalizedString(g_unlockable_shop_table[i].text), -1);
-            ref_JP_002D3CA0_01(0x195, y, color, GetLocalizedString(g_cheats[g_unlockable_shop_table[i].index] ? 0xBD7 : 0xBD8), -1);
+            text_draw_small_jp(0x2B, y, color, GetLocalizedString(g_unlockable_shop_table[i].text), -1);
+            text_draw_centered_small_jp(0x195, y, color, GetLocalizedString(g_cheats[g_unlockable_shop_table[i].index] ? 0xBD7 : 0xBD8), -1);
         }
 next:
         y += 19;
