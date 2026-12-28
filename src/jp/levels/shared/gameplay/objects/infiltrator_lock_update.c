@@ -1,0 +1,218 @@
+/* The Japanese copy of infiltrator_lock_update. */
+#include "common.h"
+#include "kill_counts.h"
+#include "structs/camera.h"
+#include "units.h"
+#include "enums/level.h"
+#include "enums/game_mode.h"
+#include "enums/hero_anim.h"
+#include "structs/checkpoint.h"
+#include "structs/music.h"
+#include "structs/weapon_row.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
+#include "pvars/infiltrator_lock.h"
+#include "enums/item_id.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/animation.h"
+#include "game/save.h"
+
+extern void hero_start_loader_state(int use_alternate);
+
+typedef struct MuseumDisplayVars { char pad[0x6C]; unsigned short settings; } MuseumDisplayVars;
+
+extern CheckpointState g_level_checkpoint_l03;
+extern unsigned char g_moby_kill_counts[];
+extern int g_current_map_index MACRO_ADDR;
+extern unsigned char g_has_infiltrator;
+
+extern WeaponRow g_weapon_table_l03[];
+extern int g_infiltrator_lock_timer;
+extern Moby *g_moby_pool_start_l03;
+extern char g_level_data_block_d_gp[] SDATA(D_L03_001B0C70), g_level_data_block_e_gp[] SDATA(D_L03_001B0C80), g_level_data_block_f_gp[] SDATA(D_L03_001B0C90);
+extern CameraSystem g_camera_l03;
+extern float g_infiltrator_lock_angle NOT_SDA, g_white_fade_l03 MACRO_ADDR;
+extern int g_current_game_mode_l03;
+extern int g_path_puzzle_step_count MACRO_ADDR, g_path_puzzle_timer_max MACRO_ADDR, g_path_puzzle_duration MACRO_ADDR, g_path_puzzle_limit MACRO_ADDR;
+extern int g_path_entries[][4];
+extern void infiltrator_ball_spawn_for_moby(char *),moby_update_attached_child(char *),gadget_reset_state(char *);
+extern int hero_set_move_state_l03_jp(int,int);
+extern void SetCamera5Pose(void *,void *,int,int,int);
+static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
+    unsigned int ticks = moby->state_time;
+    unsigned int old = ticks++;
+    moby->state_time = ticks;
+    return old;
+}
+/* Runs the Infiltrator lock: waits for the player to press the button, plays the camera move, starts the puzzle and marks the lock as opened when it is solved. */
+void infiltrator_lock_update_jp(Moby *obj) {
+    InfiltratorLockVars *lock_vars = (InfiltratorLockVars *)obj->pvars;
+    float vec[4] __attribute__((aligned(16)));
+    float pos[4] __attribute__((aligned(16)));
+    float rot[4] __attribute__((aligned(16)));
+    float target[4] __attribute__((aligned(16)));
+    switch (obj->state) {
+    case 0: {
+        int j, state;
+        unsigned short id = (unsigned short)obj->uid;
+        Moby *display_moby;
+        if (g_level_checkpoint_l03.mobys.gone[(short)id]
+            || (state = KILL_COUNT_BYTE(id), (id & 1) ? (state>>4)&7 : state&7)) {
+            moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
+            moby_switch(obj,1);
+            for (j=0;j<2;j++) if (lock_vars->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->child_ids[j]],1);
+        } else {
+            moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
+            infiltrator_ball_spawn_for_moby(obj);
+            display_moby=lock_vars->child;
+            qcopy(display_moby->position,obj->position);
+            display_moby->position[2]+=1.0f;
+            lock_vars->child->flags|=1;
+            lock_vars->child->in_view=0;
+        }
+        break;
+    }
+    case INFILTRATOR_LOCK_WAITS:
+        if (g_hero.ground_moby!=obj || g_infiltrator_lock_timer<16 || !g_has_infiltrator) break;
+        ForceClaimNotice(12,0x1342,1);
+        if (!load_is_class_cached((&g_weapon_table_l03[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0])) {
+            LoadClassIntoFreeCacheSlot((&g_weapon_table_l03[g_item_slot_to_record[ITEM_INFILTRATOR]])->moby_class[0]);
+            break;
+        }
+        if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
+            lock_vars->active_gadget_item=g_hero.items[0].item_id;
+            g_hero.pending_item[0]=ITEM_INFILTRATOR;
+            moby_set_state(obj,INFILTRATOR_LOCK_TAKES_HERO,-1);
+        }
+        break;
+    case INFILTRATOR_LOCK_TAKES_HERO: {
+        unsigned int cameraState;
+        if (moby_enters_state(obj)) {
+            matrix_mul_vec3(vec,g_level_data_block_d_gp,obj->rot_rows);
+            FastVecAdd(vec,vec,obj->position);
+            hero_start_target_state(vec,0,FastAddRotations(obj->rot[2],PI));
+        }
+        cameraState=hero_get_target_state_kind();
+        if (cameraState==2) moby_set_state(obj,INFILTRATOR_LOCK_TURNS_VIEW,-1);
+        else if ((AdvanceMuseumTimer(obj)>=301)) {gadget_reset_state(obj);hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
+        else if (!cameraState) {gadget_reset_state(obj);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
+        break;
+    }
+    case INFILTRATOR_LOCK_TURNS_VIEW:
+        if (moby_enters_state(obj)) {
+            PlayMobySound(0,0,obj);
+            hero_set_move_state_l03_jp(HERO_STATE_STAND_STILL,0);set_hero_animation(HERO_ANIM_INFILTRATOR_START,0,20.0f);
+            FastVecSub(vec,(char *)g_camera_l03.pos,g_hero.motion.pos);
+            matrix_mul_vec3(vec,vec,g_hero.inv_rot_matrix);
+            SetCamera5Pose((char *)g_camera_l03.pos,(char *)g_camera_l03.pos,3,120,0);
+            lock_vars->fade=0;
+        }
+        matrix_mul_vec3(vec,g_level_data_block_d_gp,obj->rot_rows);
+        FastVecAdd(vec,vec,obj->position);
+        FastVecSub(g_hero.motion.platform_delta,vec,g_hero.motion.pos);
+        g_hero.motion.platform_delta[2]=0;
+        vec_clamp_length(g_hero.motion.platform_delta,PER_SEC(0.75f));
+        StepAngleTowardTarget((&g_hero.motion.rot[2]),0,FastAddRotations(obj->rot[2],PI),PER_SEC(DEG(60)));
+        g_hero.gadget_hold_timer=3;
+        if ((g_hero.anim_flags&2) && g_hero.moby->next_seq==HERO_ANIM_INFILTRATOR_START) set_hero_animation(HERO_ANIM_INFILTRATOR_LOOP,0,7.0f);
+        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
+        matrix_mul_vec3(pos,g_level_data_block_e_gp,((Hero *)&g_hero));
+        FastVecAdd(pos,pos,g_hero.motion.pos);
+        qzero_nc(rot);
+        matrix_mul_vec3(target,g_level_data_block_f_gp,((Hero *)&g_hero));
+        FastVecAdd(target,target,g_hero.motion.pos);
+        rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
+        rot[1]=-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]);
+        cam_set_pose_position(pos);cam_set_pose_rotation(rot);
+        if ((AdvanceMuseumTimer(obj)>=61)) {
+            moby_set_state(obj,INFILTRATOR_LOCK_STARTS_PUZZLE,-1);
+            lock_vars->resume=g_music_state.requested_track==-1?g_music_state.primary.track:g_music_state.requested_track;
+            script_queue_keyed_request(lock_vars->music,lock_vars->volume);
+        }
+        break;
+    case INFILTRATOR_LOCK_STARTS_PUZZLE: {
+        unsigned int elapsed;
+        if (moby_enters_state(obj)) {
+            PlayMobySound(0,0,obj);
+            g_camera_l03.fov_goal=DEG(1);
+            cam_set_fov(30,CAM_FOV_LINEAR,DEG(1),0.005f,0.2f,0.0f);
+        }
+        g_hero.gadget_hold_timer=3;
+        if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);break;}
+        if ((AdvanceMuseumTimer(obj)<21)) break;
+        ApproachValue(&lock_vars->fade,1.0f,PER_SEC(7));
+        elapsed=obj->state_time;
+        g_white_fade_l03=lock_vars->fade;
+        if (elapsed<31) break;
+        g_camera_l03.fov_goal=CAM_DEFAULT_FOV;
+        cam_set_fov(1,CAM_FOV_SET,CAM_DEFAULT_FOV,0.005f,0.2f,0.0f);
+        if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,INFILTRATOR_LOCK_WAITS_FOR_PUZZLE,-1);
+        break;
+    }
+    case INFILTRATOR_LOCK_WAITS_FOR_PUZZLE:
+        if (g_current_game_mode_l03==GAME_MODE_PUZZLE) {
+            int i;
+            qzero_nc((char *)g_camera_l03.pos);
+            infiltrator_ball_spawn_for_moby(obj);
+            g_path_puzzle_step_count=0;
+            /* Pointer arithmetic, not trackIds[i]: an array field of a BLKmode struct would form lockVars+0xC in its own
+             * register ahead of the loop's duplicated exit test. The scalar globals leave the loop through load_mems. */
+            for (i=0;i<14&&*(lock_vars->track_ids+i)>=0;i++) {
+                g_path_entries[i][0]=*(lock_vars->track_ids+i);
+                g_path_puzzle_step_count++;
+                g_path_puzzle_duration=lock_vars->duration;
+                g_path_puzzle_timer_max=lock_vars->duration+120;
+                g_path_puzzle_limit=lock_vars->limit;
+                ((MuseumDisplayVars *)lock_vars->child->pvars)->settings=lock_vars->settings;
+            }
+            lock_vars->child->flags&=~1;
+            lock_vars->child->in_view=1;
+            lock_vars->child->flags&=~0x80;
+            set_identity_rotation_rows((char *)g_camera_l03.matrix[0]);
+            vec_clear_128(lock_vars->child->rot);
+            lock_vars->child->rot[1]=-1.5707964f;
+            euler_rotation_basis(lock_vars->child->rot_rows,lock_vars->child->rot);
+            moby_set_state(obj,INFILTRATOR_LOCK_PUZZLE_RUNS,-1);
+        } else if ((AdvanceMuseumTimer(obj)>=6)) {
+            gadget_reset_state(obj);
+            script_queue_keyed_request(lock_vars->resume,lock_vars->volume);
+            moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
+        }
+        break;
+    case INFILTRATOR_LOCK_PUZZLE_RUNS:
+        if (g_current_game_mode_l03==GAME_MODE_PUZZLE) {set_identity_rotation_rows((char *)g_camera_l03.matrix[0]);moby_update_attached_child(obj);break;}
+        gadget_reset_state(obj);
+        script_queue_keyed_request(lock_vars->resume,lock_vars->volume);
+        if (lock_vars->cleanup_id!=-1) cam_reset_entry(lock_vars->cleanup_id);
+        if (lock_vars->completed) {
+            moby_set_state(obj,INFILTRATOR_LOCK_IS_SOLVED,-1);
+            if (obj->mission!=MISSION_NONE) {
+                unsigned short id;
+                unsigned char *saved_byte;
+                id=(unsigned short)obj->uid;
+                if (id&1) {saved_byte=&KILL_COUNT_BYTE(id);if (((*saved_byte>>4)&7)!=7) *saved_byte+=16;}
+                else {saved_byte=&KILL_COUNT_BYTE(id);if ((*saved_byte&7)!=7) ++*saved_byte;}
+            }
+            if (g_current_map_index==LEVEL_GRELBIN) {
+                int j;
+                for (j=0;j<2;j++) if (lock_vars->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->child_ids[j]],1);
+            }
+        } else {hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
+        break;
+    case INFILTRATOR_LOCK_IS_SOLVED: {
+        int j;
+        moby_switch(obj,1);
+        for (j=0;j<2;j++) if (lock_vars->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->child_ids[j]],1);
+        hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
+        break;
+    }
+    }
+}

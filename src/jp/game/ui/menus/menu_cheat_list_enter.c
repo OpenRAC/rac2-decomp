@@ -1,0 +1,34 @@
+#include "common.h"
+#include "globals/cheat_id_table.h"
+#include "globals/cheat_string_table.h"
+#include "globals/cheat_entry.h"
+
+extern CheatIdTable g_cheat_id_table;
+extern CheatStringTable g_cheat_string_table;
+extern char g_cheats[] __attribute__((sda));
+extern unsigned char g_cheat_unlocked_flags[] __attribute__((sda));
+extern CheatEntry g_cheat_list[];
+
+/* Fills the cheat list with the entries whose unlock flag is set and ends it with a zero entry. */
+int menu_cheat_list_enter_jp(void)
+{
+    CheatIdTable ids = g_cheat_id_table;
+    CheatStringTable strings = g_cheat_string_table;
+    int count = 0;
+    int i;
+
+    for (i = 0; i < 12; i++) {
+        if (ids.ids[i] == -1)
+            break;
+        if (g_cheat_unlocked_flags[ids.ids[i]] != 0) {
+            g_cheat_list[count].name_text = strings.texts[i];
+            g_cheat_list[count].value = (int)(g_cheats + ids.ids[i]);
+            g_cheat_list[count].on_text = 0xBD7;
+            g_cheat_list[count].off_text = 0xBD8;
+            g_cheat_list[count].unk_010 = 0;
+            count++;
+        }
+    }
+    g_cheat_list[count].name_text = 0;
+    return 0;
+}

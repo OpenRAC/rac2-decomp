@@ -1,0 +1,115 @@
+#include "common.h"
+#include "missions.h"
+#include "structs/usage_stat.h"
+#include "structs/camera.h"
+#include "moby_classes.h"
+#include "structs/moby.h"
+#include "pvars/receiver_bot.h"
+#include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/gameplay.h"
+#include "game/camera.h"
+#include "game/hero.h"
+#include "game/save.h"
+#include "game/enemies.h"
+#include "game/system.h"
+#include "globals/player_bolts.h"
+#include "structs/enemies/receiver_bot_update_targeting.h"
+
+extern void SetDeathBits_jp(struct Moby *moby, int flags, int);
+extern void level_store_value_pair_jp(int, void *);
+extern int hero_set_move_state_l18_jp(int action, int animate);
+
+extern UsageStat g_statistics_table[];
+/* This flag is save-block byte +0x4F (absolute 0x001A7A47). Keeping its
+ * enclosing block preserves the two-instruction load and empty branch slot. */
+extern PlayerBolts g_player_bolts __attribute__((sda));
+extern unsigned g_frame_counter[] __attribute__((sda));
+extern int g_current_map_index[] __attribute__((sda));
+extern u8 g_saved_mission_flags[];
+extern CameraSystem g_camera_l18;
+extern int g_target_lock_disabled_l18 __attribute__((sda));
+extern int g_current_map_index_gp SDATA(D_001A79F0);
+extern int g_receiver_targeting_frames __attribute__((sda));
+extern float g_receiver_targeting_distance __attribute__((sda));
+extern float g_enemy_smooth_time;
+/* EE argument banks preserve the pointer/index/point/force and range/height
+ * orders while this declaration places the range pair before the optional point. */
+extern int weapon_select_aim_target(void *, int, float, float, void *, int);
+/* Refreshes targeting and combat reactions, including the player capture transition. */
+void receiver_bot_update_targeting_jp(Moby *moby) {
+    ReceiverBotVars *state = moby->pvars;
+    int hit;
+    if (!moby->behavior) {
+        state->sound = -1;
+        if (shooter_init(moby)) {
+            DeleteMoby(moby);
+            return;
+        }
+    }
+    if (moby->in_view && fast_vec_dist(moby->position, g_camera_l18.pos) < 24.0f) {
+        moby_update_ground_check(moby);
+        moby->shadow_range = 22;
+    }
+    if (!(state->spawn_kind & 0x80) || moby->oclass != MOBY_CLASS_RECEIVER_BOT) {
+        state->head_turn.scale = 0.0f;
+        joint_turn_update(moby, &state->head_turn,4,1.0f,1.0f);
+    } else if (((u8 *)&g_player_bolts)[0x4F]) {
+        state->head_turn.scale = 0.5f / g_enemy_smooth_time;
+        joint_turn_update(moby,&state->head_turn,4,1.0f,1.0f);
+    }
+    if (moby->behavior != RECEIVER_BOT_IS_CONTROLLED && moby->command != 1 && moby->behavior != RECEIVER_BOT_IS_TAKEN && !g_target_lock_disabled_l18 && g_hero.state.current != HERO_STATE_STAND_STILL) {
+        hit = moby_apply_damage_to_object(moby,&state->reaction,0);
+        if (hit) {
+            moby_apply_pending_speed_limits(moby);
+            shooter_flag_group(moby,moby->group);
+            if (hit == 4) {
+                SetDeathBits_jp(moby,0,3);
+                spawner_activate_nearest_enemy(moby);
+                moby_set_state(moby,RECEIVER_BOT_EXPLODES,RECEIVER_BOT_ENDS);
+            }
+        }
+        state->target_was_bot = state->target_is_bot;
+        weapon_select_aim_target(moby, state->sight_area_now, 0.0f, 0.0f, 0, 0);
+        {
+            int id = state->aim.moby->oclass;
+            state->target_is_bot = id == MOBY_CLASS_RECEIVER_BOT_2 || id == 0xED4 /* moby class 3796 */ || id == MOBY_CLASS_RECEIVER_BOT;
+        }
+        if (!moby->command && moby->behavior != RECEIVER_BOT_IS_TAKEN && moby_is_switched_on(moby)) {
+            moby->update_dist = 255;
+            level_store_value_pair_jp(0,0);
+            moby_apply_pending_speed_limits(moby);
+            SetCamera5Pose((PositionView *)g_camera_l18.pos,(unsigned char *)g_camera_l18.rot,1,0,0);
+            cam_set_pose_position((PositionView *)g_camera_l18.pos);
+            cam_set_pose_rotation((unsigned char *)g_camera_l18.rot);
+            if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
+                hero_set_move_state_l18_jp(HERO_STATE_IDLE, 1);
+            g_hero.move_lock_timer = 20;
+            state->camera_speed = (vec_distance_xy(moby->position,(PositionView *)g_camera_l18.pos)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
+            if (g_statistics_table[55].count < 65535)
+                ++g_statistics_table[55].count;
+            if (g_frame_counter[0] > g_statistics_table[55].last_time)
+                g_statistics_table[55].last_time = g_frame_counter[0];
+            g_statistics_table[55].level_mask = (g_statistics_table[55].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
+            moby_switch(moby,0);
+            state->take_over_timer = g_receiver_targeting_frames;
+            moby_start_or_forward_anim(moby,16,0,10.0f);
+            g_target_lock_disabled_l18 = 1;
+            TryClaimNotice(6,0,20);
+            moby_set_state(moby,0,RECEIVER_BOT_IS_TAKEN);
+        }
+    }
+    moby->hit_slot = MOBY_NO_HIT;
+    if (!state->move.ground_material)
+        moby_set_state(moby, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
+    if (state->dies_with_mission && MISSION_IS_DONE_ON(g_current_map_index_gp, moby->mission))
+        moby_set_state(moby, RECEIVER_BOT_EXPLODES, RECEIVER_BOT_ENDS);
+    if (state->info.morph == 2) {
+        moby_apply_pending_speed_limits(moby);
+        shooter_flag_group(moby,moby->group);
+        spawner_activate_nearest_enemy(moby);
+        moby_set_state(moby,RECEIVER_BOT_GOES,RECEIVER_BOT_ENDS);
+    }
+}

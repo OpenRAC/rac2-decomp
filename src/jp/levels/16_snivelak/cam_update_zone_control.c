@@ -1,0 +1,225 @@
+#include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/moby.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+
+#include "common.h"
+#include "structs/hero.h"
+#include "structs/camera.h"
+#include "structs/pad.h"
+#include "game/hero.h"
+extern void follow_camera_set_up_spring_jp(float, float y);
+extern void func_JP_L16_004344F8(float first, float second);
+
+/* cam_update_zone_control_l23 is a unit of its own: it reads $gp (hence -g8), and it is built with -g,
+   whose line labels make the assembler pad its two divisions with two nops each, as retail
+   has them (the same effect as flying_enemy_init_and_update). Each division stays on a line of its own.
+   Measured on this body:
+   - the plain (unmarked) externs g_camera_defs_l16, g_spherical_world_l16, g_current_map_index and g_occl_fallback_mode_l16
+     come out absolute (`lui`+op) outside delay slots and $gp-relative inside them, as retail;
+     the floats marked sda are $gp-relative everywhere;
+   - the entry address is an integer sum with the scaled index first, which gives retail's
+     `addu $a2,$v1,$v0` (a pointer sum puts the table first);
+   - the slot scan is a do-while: with a for loop, cc1 rolls the `< 0` break to the bottom and
+     duplicates it before the loop;
+   - each pair of interpolated values is computed before the two calls that take them;
+   - the block that ends in `return` is written inside the loop: cc1 itself moves it behind
+     the last clamp, where retail has it. */
+
+extern CameraDef *g_camera_defs_l16;
+
+extern s32 g_spherical_world_l16;
+
+extern s32 g_current_map_index;
+
+extern CameraSystem g_camera_l16;
+
+extern s32 g_occl_fallback_mode_l16;
+
+extern f32 g_cam_vehicle_turn_divisor_l16 __attribute__((sda));
+
+extern f32 g_zone_cam_blend_distance __attribute__((sda));
+
+extern f32 g_zone_cam_speed __attribute__((sda));
+
+extern f32 g_zone_cam_value_a_near __attribute__((sda));
+
+extern f32 g_zone_cam_value_b_near __attribute__((sda));
+
+extern f32 g_zone_cam_value_a_far __attribute__((sda));
+
+extern f32 g_zone_cam_value_b_far __attribute__((sda));
+
+extern f32 g_zone_cam_distance __attribute__((sda));
+
+extern f32 g_zone_cam_height __attribute__((sda));
+
+extern f32 g_zone_cam_aim_offset_first __attribute__((sda));
+
+extern f32 g_zone_cam_aim_offset_second __attribute__((sda));
+
+extern f32 g_zone_cam_tuning_degrees __attribute__((sda));
+
+extern f32 g_zone_cam_angle_degrees __attribute__((sda));
+
+extern f32 g_zone_cam_gravity_radius __attribute__((sda));
+
+/* Controls the camera while the player is near this spot, choosing distance and angle from what the player is doing. */
+void cam_update_zone_control_l16_jp(Camera *camera)
+{
+    CameraDef *zone = (CameraDef *)(camera->def_index * 32 + (s32)g_camera_defs_l16);
+    PlanetCameraInfo *zone_vars = (PlanetCameraInfo *)zone->info;
+    s32 i;
+
+    /* The first visit only records how far the hero is from this spot; later distances are
+       measured relative to it. */
+    if (zone_vars->started == 0) {
+        if (g_spherical_world_l16 != 0 || (g_current_map_index == LEVEL_SNIVELAK && g_hero.state.current == HERO_STATE_BOUNCE_JUMP)) {
+            f32 zone_position[4];
+
+            zone_position[0] = zone->position[0];
+            zone_position[1] = zone->position[1];
+            zone_position[2] = zone->position[2];
+            zone_position[3] = 0.0f;
+            zone_vars->start_distance = fast_vec_dist(zone_position, g_hero.motion.gravity_point);
+            zone_vars->started = 1;
+        }
+        return;
+    }
+    if (g_camera_l16.current->id != 0
+        || (g_spherical_world_l16 == 0 && (g_current_map_index != LEVEL_SNIVELAK || g_hero.state.current != HERO_STATE_BOUNCE_JUMP))) {
+        if (g_zone_cam_gravity_radius < gravity_get_center_distance(g_camera_l16.pos)) {
+            g_occl_fallback_mode_l16 = 3;
+        } else {
+            g_occl_fallback_mode_l16 = 0;
+        }
+        cam_release_request_slot(camera);
+        return;
+    }
+    if (cam_claim_request_slot(camera) <= 0) {
+        return;
+    }
+    /* Inside any of the listed cuboids, a fixed distance and height override everything else. */
+    i = 0;
+    do {
+        if (zone_vars->cuboids[i] < 0) {
+            break;
+        }
+        if (IsPointInCuboid(g_hero.motion.pos, zone_vars->cuboids[i]) != 0) {
+            func_JP_L16_004344F8(0.04f, 0.2f);
+            follow_camera_set_distance(0, zone_vars->near_distance, 0.003f);
+            follow_camera_set_height(zone_vars->near_height, 0.003f);
+            return;
+        }
+        i++;
+    } while (i < 6);
+    if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
+        if (g_hero.locked_on != 0 || g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP
+            || math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
+            follow_camera_no_pull_back();
+            set_follow_camera_orbit_clamp_mode(0);
+        }
+    } else {
+        follow_camera_no_pull_back();
+        set_follow_camera_orbit_clamp_mode(0);
+    }
+    follow_camera_start_slide();
+    follow_camera_set_lateral_spring(g_zone_cam_speed, 0.2f);
+    if (fast_dec_word_timer(&zone_vars->steer_delay) != 0 && !(g_hero.motion.full_speed > 0.005f)) {
+        follow_camera_turn_to_direction_at(g_hero.moby->rot_rows, DEG_PER_SEC(18), 0.0f);
+    }
+    if (math_fabs(g_pad_state.analog[0]) >= 0.3f || math_fabs(g_pad_state.analog[1]) >= 0.3f) {
+        zone_vars->steer_delay = 300;
+    }
+    if (g_hero.vehicle_mode == HERO_AS_GIANT_CLANK) {
+        s32 frames_to_land;
+
+        ((FollowCameraState *)g_camera_l16.current->state_buf)->control.mode = 2;
+        frames_to_land = 0;
+        if (g_hero.past_jump_apex != 0) {
+            frames_to_land = FloatToInt(hero_solve_fall_collision_time(90.0f, g_hero.jump_gravity, -1.0f));
+        }
+        if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP && (g_hero.past_jump_apex == 0 || frames_to_land >= 20)) {
+            follow_camera_set_lateral_spring(0.5f, 1.0f);
+            func_JP_L16_004344F8(0.05f, 0.2f);
+            follow_camera_set_up_spring_jp(0.04f, 0.0f);
+            follow_camera_set_look_height(0, g_zone_cam_aim_offset_second, 0.005f);
+            follow_camera_set_distance(1, g_zone_cam_distance, 0.01f);
+            follow_camera_set_height(g_zone_cam_height, 0.01f);
+            g_cam_vehicle_turn_divisor_l16 = g_zone_cam_angle_degrees * DEG(1);
+            follow_camera_set_auto_pitch(g_zone_cam_tuning_degrees * DEG(1));
+        } else {
+            f32 distance_moved;
+            f32 blend;
+            f32 camera_distance;
+            f32 camera_height;
+
+            follow_camera_set_look_height(0, g_zone_cam_aim_offset_first, 0.03f);
+            if (g_hero.state.control_mode == HERO_MODE_FALL) {
+                func_JP_L16_004344F8(0.04f, 0.2f);
+            } else {
+                func_JP_L16_004344F8(0.015f, 0.2f);
+            }
+            distance_moved = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - zone_vars->start_distance;
+            if (g_zone_cam_blend_distance < distance_moved) {
+                distance_moved = g_zone_cam_blend_distance;
+            } else if (distance_moved < 0.0f) {
+                distance_moved = 0.0f;
+            }
+            blend = distance_moved / g_zone_cam_blend_distance;
+            camera_distance = (g_zone_cam_value_a_far - g_zone_cam_value_a_near) * blend + g_zone_cam_value_a_near;
+            camera_height = (g_zone_cam_value_b_far - g_zone_cam_value_b_near) * blend + g_zone_cam_value_b_near;
+            follow_camera_set_distance(1, camera_distance, 0.005f);
+            follow_camera_set_height(camera_height, 0.005f);
+        }
+        if (g_zone_cam_gravity_radius < gravity_get_center_distance(g_camera_l16.pos)) {
+            g_occl_fallback_mode_l16 = 3;
+        } else {
+            g_occl_fallback_mode_l16 = 0;
+        }
+    } else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {
+        func_JP_L16_004344F8(0.05f, 0.2f);
+        follow_camera_set_up_spring_jp(0.04f, 0.0f);
+        if (g_current_map_index == LEVEL_SNIVELAK) {
+            follow_camera_set_look_height(0, 0.5f, 0.04f);
+            follow_camera_set_distance(0, 4.0f, 0.002f);
+            follow_camera_set_height(2.0f, 0.04f);
+        } else {
+            follow_camera_set_look_height(0, 1.0f, 0.04f);
+            follow_camera_set_distance(0, 2.0f, 0.002f);
+            follow_camera_set_height(7.0f, 0.04f);
+        }
+    } else {
+        if (g_hero.state.control_mode == HERO_MODE_FALL) {
+            func_JP_L16_004344F8(0.04f, 0.2f);
+        } else {
+            func_JP_L16_004344F8(0.015f, 0.2f);
+        }
+        if (g_hero.state.control_mode == HERO_MODE_GLIDE) {
+            follow_camera_set_distance(0, 4.0f, 0.003f);
+            follow_camera_set_height(6.0f, 0.003f);
+        } else {
+            f32 distance_moved;
+            f32 blend;
+            f32 camera_distance;
+            f32 camera_height;
+
+            distance_moved = fast_vec_dist(g_hero.motion.pos, g_hero.motion.gravity_point) - zone_vars->start_distance;
+            if (g_zone_cam_blend_distance < distance_moved) {
+                distance_moved = g_zone_cam_blend_distance;
+            } else if (distance_moved < 0.0f) {
+                distance_moved = 0.0f;
+            }
+            blend = distance_moved / g_zone_cam_blend_distance;
+            camera_distance = (zone_vars->far_distance - zone_vars->near_distance) * blend + zone_vars->near_distance;
+            camera_height = (zone_vars->far_height - zone_vars->near_height) * blend + zone_vars->near_height;
+            follow_camera_set_distance(0, camera_distance, 0.003f);
+            follow_camera_set_height(camera_height, 0.003f);
+        }
+    }
+}

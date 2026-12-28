@@ -1,0 +1,194 @@
+#include "common.h"
+#include "structs/map_overlay.h"
+#include "structs/menu.h"
+#include "structs/music.h"
+#include "structs/pad.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "structs/disc_table.h"
+#include "game/system.h"
+
+extern int fast_decompress_jp(void *, void *);
+extern int menu_stream_chunk_claim_free_jp(int mode);
+
+typedef struct {
+    char reserved[0xE0];
+    int back;
+} MapPage;
+typedef struct {
+    int mask, chunks, pixels, palette, texture, layer1, layer2;
+} MapHeader;
+extern MapOverlay g_map_overlay_state;
+extern DiscTable g_disc_table;
+extern char g_page_planet_missions[], g_page_map_missions[], g_request_queue[];
+extern int g_scene_played_bits[];
+extern int g_vram_frame_base __attribute__((sda));
+extern int g_loader_state_word;
+extern int D_001A7478_sda __attribute__((sda));
+extern int *g_map_id_list __attribute__((sda));
+extern int g_current_map_index;
+extern unsigned char g_has_mapper, g_map_unlocked_flags[];
+extern char g_map_occlusion_data[];
+extern int map_find_cache_slot_by_id(int), map_is_on_disc(int), map_choose_slot_to_reuse(void);
+extern int release_menu_stream_buffer(int);
+extern void map_decode_occlusion(int, void *, void *), map_build_mask_bitmap(int, void *, void *);
+extern void flush_pending_texture_uploads(void), map_layout_markers(int, int);
+extern int map_select_first_usable_slot(void), PickNextMap(void);
+
+/* Updates the map screen: handles the buttons (close, back, switch map, play the map movie), then loads and draws the chosen map image and streams the next map in. */
+int map_page_update_jp(int unused_arg)
+{
+    int previous_level, table_index, id, slot, reused_slot, mask_buffer, stream_slot, next_map, current_key;
+    MapHeader *hdr;
+    char *pix, *pal, *header_base, *mask_data, *texture_data, *layer1_pixels, *layer2_pixels;
+    int queued_level;
+    char *texture_base;
+
+    map_update_overlay_pan_zoom();
+    if (g_menu_system.current != (MapPage *)g_page_planet_missions) {
+        previous_level = g_map_overlay_state.level;
+        if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_menu_system.close_locked) {
+close_map:
+            return 1;
+        }
+        if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
+            return menu_go_back();
+        }
+        if (g_pad_state.pressed_unmasked & PAD_CROSS)
+            g_menu_system.next = (int)g_page_map_missions;
+        if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && g_map_overlay_state.level >= 0 && !g_menu_system.map_is_read) {
+            if (g_map_overlay_state.level == 0)
+                queued_level = 21;
+            else if (g_map_overlay_state.level == 24)
+                queued_level = 0;
+            else
+                queued_level = g_map_overlay_state.level;
+            if (g_map_overlay_state.level < 0) goto close_map;
+            {
+                unsigned int word = (unsigned)g_map_overlay_state.level >> 2;
+                int bit = 1 << (g_map_overlay_state.level & 0x1F);
+                if (!(g_scene_played_bits[word] & bit)) goto close_map;
+            }
+            g_vram_frame_base = g_menu_system.saved_texture_start;
+            menu_restore_saved_screen_image(0);
+            {
+                int saved_mode = g_loader_state_word;
+                g_menu_system.return_page = g_menu_system.current;
+                g_menu_system.return_kind = g_menu_system.opened_as;
+                g_menu_system.action_value = g_map_overlay_state.level;
+                g_menu_system.saved_decode_mode = saved_mode;
+            }
+            D_001A7478_sda = 2;
+            req_push_queue(g_request_queue, queued_level);
+            req_launch_queued(g_request_queue);
+            goto close_map;
+        }
+        table_index = map_find_table_index(g_map_overlay_state.level);
+        if (table_index >= 0) {
+            if ((g_pad_state.pressed_unmasked & PAD_R1) && table_index < 27) {
+                if (g_map_id_list[table_index + 1] || !g_current_map_index) map_set_current_and_refresh(g_map_id_list[table_index + 1]);
+            }
+            if ((g_pad_state.pressed_unmasked & PAD_L1) && table_index) {
+                if (g_map_id_list[table_index - 1] || !g_current_map_index) map_set_current_and_refresh(g_map_id_list[table_index - 1]);
+            }
+        }
+        if (g_map_overlay_state.level != previous_level) {
+            snd_play_from_global_bank(3, 0, 0);
+            menu_update_entry_states();
+        }
+    }
+    if (g_menu_system.current == (MapPage *)g_page_planet_missions)
+        g_map_overlay_state.has_picture = 1;
+    id = g_map_overlay_state.level;
+    if (g_has_mapper) id += 256;
+    slot = map_find_cache_slot_by_id(id);
+    if (g_map_overlay_state.level != g_map_overlay_state.loaded_level && slot != -1) {
+        reused_slot = map_choose_slot_to_reuse();
+        if (g_map_overlay_state.pictures[0] && reused_slot > 0) {
+            map_move_cache_slot(reused_slot, 0);
+            if (!slot) slot = reused_slot;
+        }
+        fast_decompress_jp(g_map_overlay_state.pictures[slot], g_map_overlay_state.unpacked);
+        hdr = g_map_overlay_state.unpacked;
+        pix = (char *)hdr + hdr->pixels;
+        pal = (char *)hdr + hdr->palette;
+        mask_buffer = menu_stream_chunk_claim_free_jp(0);
+        if (mask_buffer) {
+            header_base = (char *)g_map_overlay_state.unpacked;
+            mask_data = header_base + hdr->mask + 8;
+            if (g_map_overlay_state.level == g_current_map_index)
+                compose_bitmap_from_mask(pal, pix, pal, g_map_overlay_state.mask);
+            else {
+                if (g_map_unlocked_flags[g_map_overlay_state.level])
+                    map_decode_occlusion(mask_buffer, g_map_occlusion_data + (g_map_overlay_state.level << 11), header_base + hdr->chunks);
+                else
+                    map_build_mask_bitmap(mask_buffer, mask_data, mask_data);
+                compose_bitmap_from_mask(pal, pix, pal, (void *)mask_buffer);
+            }
+        }
+        texture_base = (char *)g_map_overlay_state.unpacked;
+        texture_data = texture_base + hdr->texture;
+        layer1_pixels = texture_base + hdr->layer1 + 0x420;
+        layer2_pixels = texture_base + hdr->layer2 + 0x420;
+        g_map_overlay_state.texture[0] = register_8bit_texture(7, 7, texture_data + 32, texture_data + 0x420, g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[0]);
+        g_map_overlay_state.texture[1] = register_8bit_texture(7, 7, texture_data + 32, layer1_pixels, g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[1]);
+        g_map_overlay_state.texture[2] = register_8bit_texture(7, 7, texture_data + 32, layer2_pixels, g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[2]);
+        if (mask_buffer) register_8bit_texture(9, 9, pal, pal, 0x3FF000, g_map_overlay_state.image_vram);
+        flush_pending_texture_uploads();
+        if (mask_buffer) release_menu_stream_buffer(mask_buffer);
+        g_map_overlay_state.pictures[0] = (int)pix;
+        g_map_overlay_state.loaded_level = g_map_overlay_state.level;
+        map_layout_markers(g_map_overlay_state.level, 0);
+    }
+    if (!g_music_state.read_state && g_map_overlay_state.reading != -1) {
+        g_menu_system.map_is_read = 0;
+        g_map_overlay_state.picture_ids[g_map_overlay_state.reading] ^= 0x1000;
+        g_map_overlay_state.reading = -1;
+    }
+    stream_slot = -1;
+    if (g_map_overlay_state.has_picture && !g_music_state.read_state) {
+        stream_slot = map_select_first_usable_slot();
+        if (stream_slot != -1) {
+            next_map = PickNextMap();
+            if (next_map != -1) {
+                current_key = (g_current_map_index + g_map_overlay_state.own_is_full == 0) ? 0 : 256;
+                if (current_key == next_map) {
+                    gfx_upload_records_to_buffer_slot(g_map_overlay_state.pictures[stream_slot], g_map_overlay_state.own_picture, 0, g_map_overlay_state.own_size, 0);
+                    g_map_overlay_state.picture_sizes[stream_slot] = g_map_overlay_state.own_size;
+                } else {
+                    if (next_map & 256) {
+                        int *size;
+                        int sector, origin, read_buffer, sectors;
+                        origin = g_disc_table.menu_base;
+                        sector = g_disc_table.full_maps[next_map ^ 256].sector;
+                        size = &g_disc_table.full_maps[next_map ^ 256].size;
+                        read_buffer = g_map_overlay_state.pictures[stream_slot];
+                        sectors = *size;
+                        load_start_disc_read(read_buffer, sector + origin, sectors);
+                        g_map_overlay_state.picture_sizes[stream_slot] = (*size << 11) >> 4;
+                    } else {
+                        int *size;
+                        int sector, origin, read_buffer, sectors;
+                        origin = g_disc_table.menu_base;
+                        sector = g_disc_table.maps[next_map].sector;
+                        size = &g_disc_table.maps[next_map].size;
+                        read_buffer = g_map_overlay_state.pictures[stream_slot];
+                        sectors = *size;
+                        load_start_disc_read(read_buffer, sector + origin, sectors);
+                        g_map_overlay_state.picture_sizes[stream_slot] = (*size << 11) >> 4;
+                    }
+                    g_menu_system.map_is_read = 1;
+                }
+                g_map_overlay_state.picture_ids[stream_slot] = next_map | 0x1000;
+                g_map_overlay_state.reading = stream_slot;
+            }
+        }
+    }
+    slot = map_find_cache_slot_by_id(id);
+    if (map_is_on_disc(g_map_overlay_state.level) && g_map_overlay_state.level != g_map_overlay_state.loaded_level && !g_music_state.read_state && slot == -1 && stream_slot == slot)
+        map_choose_slot_to_reuse();
+    return 0;
+}

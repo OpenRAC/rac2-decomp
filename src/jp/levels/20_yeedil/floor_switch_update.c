@@ -1,0 +1,65 @@
+#include "common.h"
+#include "units.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "pvars/floor_switch.h"
+
+extern void hero_exit_vehicle_mode_jp(int keep);
+
+extern Moby *g_moby_pool_start_l20;
+extern Moby *yeedilObjectsGp SDATA(D_L20_001B2F9C);
+
+/* Runs the glowing floor switch (moby class 4617). When the hero stands on it, it switches on its linked objects and sets off its event. */
+void floor_switch_update_l20_jp(Moby *object)
+{
+    float point[4] __attribute__((aligned(16)));
+    FloorSwitchVars *state = object->pvars;
+    int color;
+    if (!state) return;
+    state->angle = FastAddRotations(state->angle, PER_SEC(DEG(360)));
+    color = FloatToInt((FastSin(state->angle) * 4.0f - 3.0f) * 128.0f);
+    if (color > 128) color = 128;
+    else if (color < 32) color = 32;
+    if (object->state == 0) {
+        object->flags |= MOBY_GLOWS;
+        moby_set_state(object, 1, -1);
+    } else if (object->state == 1) {
+        float distance;
+        moby_transform_joint_to_world(object, 0, point);
+        distance = vec_distance_xy(g_hero.motion.pos, point);
+        state->activated = 0;
+        if (g_hero.ground_moby == object && g_hero.grounded_frames &&
+            distance < object->scale * 0.5f / object->pclass->scale) {
+            int missing = -1;
+            int enabled;
+            int *entry;
+            int remaining;
+            moby_set_state(object, 2, missing);
+            enabled = 1;
+            entry = state->objects;
+            for (remaining = 3; remaining >= 0; entry++, remaining--) {
+                int index = *entry;
+                if (index != missing) {
+                    if (entry[4]) {
+                        moby_switch((unsigned char *)&yeedilObjectsGp[index], enabled);
+                    } else {
+                        g_moby_pool_start_l20[index].command = enabled;
+                    }
+                }
+            }
+            mission_set_done(state->event);
+            if (state->callback) hero_exit_vehicle_mode_jp(0);
+        }
+        object->glow_color = color | (0x80 << 24);
+    } else if (object->state == 2) {
+        if (!state->activated) state->activated = 1;
+        {
+            unsigned int green = (color << 8) | (0x80 << 24);
+            unsigned int blue = color << 16;
+            object->glow_color = blue | green;
+        }
+    }
+}

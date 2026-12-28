@@ -1,0 +1,139 @@
+#include "names.h"
+
+#include "common.h"
+#include "enums/level.h"
+#include "missions.h"
+#include "structs/moby.h"
+#include "units.h"
+#include "structs/pad.h"
+#include "structs/hero.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "globals/object_table_base.h"
+#include "pvars/warp_ring.h"
+
+typedef struct { float acceleration, deceleration, speed; } MotionSettings_L13;
+extern int g_current_map_index;
+extern unsigned char g_saved_mission_flags[];
+extern int g_notice_owner_l13;
+extern Moby *g_moby_pool_start_l13;
+extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
+extern int g_arena_state_flag;
+extern int D_JP_001A7908 __attribute__((sda));
+extern int g_level_once_flag_l30 __attribute__((sda));
+extern void warp_ring_show_message_jp(Moby *);
+extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
+
+/* Updates a warp ring (moby class 3921): when the player activates it, takes the hero to the linked ring; the locked ring plays a message instead. */
+void warp_ring_update_l30_jp(Moby *object)
+{
+    float position[4] __attribute__((aligned(16)));
+    WarpRingVars *state = object->pvars;
+    Moby *destination;
+    WarpRingVars *target_state;
+    int code;
+
+    if (state->enabled == 0)
+        return;
+    switch (object->state) {
+    case 0:
+        object->state = 1;
+        g_level_once_flag_l30 = 0;
+        if (g_arena_state_flag == 1) {
+            g_level_once_flag_l30 = 1;
+            g_arena_state_flag = 0;
+        }
+        return;
+    case 1:
+        if (state->flag_a >= 0 && !MISSION_IS_DONE(state->flag_a))
+            return;
+        if (state->primary == -1 && state->locked == 0 && state->busy == 0)
+            return;
+        if (g_hero.ground_moby != object || g_hero.air_frames != 0)
+            return;
+        warp_ring_show_message_jp(object);
+        if (!(g_pad_state.pressed & PAD_TRIANGLE))
+            return;
+        if (g_notice_owner_l13 == 11) {
+            PlayMobySound(0, 0, object);
+            object->state = 2;
+            state->unk_28 = 0;
+            state->i2_c = 0;
+            hero_start_target_state(object->position, 0, object->rot[2]);
+            coll_sweep_from_object(object, object->position, 0x10000, 0, 1, 0, 1.5f, 20.0f, 1.0f);
+        }
+        return;
+    case 2:
+        code = hero_get_target_state_kind();
+        if (code == 2) {
+            state->timer = 1.95f;
+            object->state = 3;
+        } else if (code == 0) {
+            object->state = 4;
+        }
+        return;
+    case 3:
+        if (state->timer == 0.0f) {
+            if (state->busy == 0 && state->locked == 0) {
+                destination = &g_moby_pool_start_l13[state->primary];
+                if (state->secondary != -1 && MISSION_IS_DONE(state->flag_b))
+                    destination = &g_moby_pool_start_l13[state->secondary];
+                target_state = destination->pvars;
+                qcopy(position, destination->position);
+                position[2] += 0.2f;
+                hero_reset_position_and_direction(position, destination->rot, 0, 1);
+                g_hero.hide_hero = 1;
+                destination->state = 4;
+                target_state->timer = 0.0f;
+                target_state->unk_28 = 0;
+                target_state->i2_c = 0;
+                target_state->unk_20 = 1.0f;
+                target_state->unk_24 = 1.0f;
+                PlayMobySound(1, 0, destination);
+                object->state = 1;
+                state->timer = 1.95f;
+                state->unk_24 = 0;
+                state->unk_28 = 0;
+                state->i2_c = 0;
+                state->unk_20 = 0;
+            } else {
+                if (state->locked) {
+                    if (g_level_once_flag_l30)
+                        level_leave_for(D_JP_001A7908, 1);
+                    else
+                        level_leave_for(LEVEL_BOLDAN, 1);
+                } else {
+                    level_leave_for(21, 1);
+                }
+            }
+            return;
+        }
+        gfx_add_draw_callback_first(DrawMobyRadiusRing, object);
+        ApproachValue(&state->timer, 0.0f, PER_SEC(4));
+        return;
+    case 4:
+        if (state->timer < 1.95f) {
+            gfx_add_draw_callback_first(DrawMobyRadiusRing, object);
+            ApproachValue(&state->timer, 1.95f, PER_SEC(4));
+            return;
+        }
+        if (state->unk_24 > 0.0f) {
+            math_step_value_toward_target(&state->unk_24, (float *)&state->unk_28, 0.0f,
+                g_warp_ring_motion_settings.acceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.deceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.speed * PER_SEC(1));
+            return;
+        }
+        if (state->unk_20 > 0.0f) {
+            math_step_value_toward_target(&state->unk_20, (float *)&state->i2_c, 0.0f,
+                g_warp_ring_motion_settings.acceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.deceleration * PER_SEC_SQ(1),
+                g_warp_ring_motion_settings.speed * PER_SEC(1));
+            return;
+        }
+        object->state = 1;
+    }
+}

@@ -1,0 +1,32 @@
+#include "common.h"
+#include "structs/moby.h"
+
+#include "structs/hero.h"
+#include "structs/vector.h"
+extern int text_measure_width_small_3_jp(u8 *, int, float);
+
+/* Returns the scale (at most 1.0, at least the minimum) that makes the text fit within the width limit. */
+float text_fit_scale_to_width_jp(u8 *text, int length, int limit, float minimum) {
+    float scale = 1.0f;
+    int width;
+
+    if (text != 0) {
+        width = text_measure_width_small_3_jp(text, length, scale);
+    } else {
+        width = 0;
+    }
+    if (limit < width) {
+        scale = (float)limit / (float)width;
+        if (scale < minimum) {
+            scale = minimum;
+        }
+    }
+    return scale;
+}
+
+extern void FontPrintWindow_jp(float);
+
+/* Calls the scaled window text print with a scale of 1.0. */
+void text_print_window_unit_scale_jp(void) {
+    FontPrintWindow_jp(1.0f);
+}

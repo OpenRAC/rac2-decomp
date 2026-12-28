@@ -1,0 +1,716 @@
+#include "enums/text_id_kr.h"
+#include "names.h"
+
+/* RideableMobyUpdate_jp: the update of a rideable moby (levels 8, 19 and 30): a pvars block at moby+0x68, a seven-entry
+ * state switch on moby+0x20, then a byte state on pvars+0x8A when the level flag is 8.
+ *
+ * What fixes the bytes:
+ * - moby and pvars are real structures: a fixed scalar load cannot alias a varying structure member, so the tuning
+ *   floats issue ahead of the stores between them without being const.
+ * - The six inputs are scalars with their address taken, so they get their slots after the arrays. fire stays a
+ *   pseudo that reload spills to the slot after them.
+ * - The 64-byte inverse and the two vectors have their own blocks, which share one stack slot.
+ * - ground + blend is an expression at each use: PRE makes the copy that retail keeps in $f21.
+ * - The products are separate statements because fold rebalances four or more factors.
+ * - `else t = 0` is a dead store that keeps the arm from if-conversion (retail has no movn); flow deletes it.
+ * - scale holds pvars+0x78 before speed is loaded and frame holds 1/60 before its uses. Each shifts a live length in
+ *   sched1's order, which decides local-alloc's FP registers in this long block (calls do not end it).
+ */
+#include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "enums/level.h"
+#include "structs/impact.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "game/particles.h"
+#include "structs/moby/rideable_moby_update.h"
+
+extern void DeleteMoby(void *object);
+extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
+    int, float, int, int, int, int, int);
+extern Impact *moby_get_hit(struct Moby *moby, u32 flag_mask, int keep_hit);
+extern void moby_store_position_in_pvars(struct Moby *moby, void *source);
+extern void moby_update_ground_check(struct Moby *moby);
+extern void moby_wobble(struct Moby *moby_words, void *tilt_phase, struct Moby *turn_phase, float amplitude,
+    float tilt_step, float turn_step);
+
+/* The initializer writes through +0x20; consumers also transport +0x24.
+ * Its unknown final word remains opaque, with no invented initialization. */
+typedef struct {
+    Vec4 direction;
+    s32 owner, flags;
+    u8 first, second;
+    u16 objectId;
+    f32 distance;
+    s32 enabled;
+    f32 opaque;
+} RideQuery;
+
+typedef struct {
+    f32 x0;
+    f32 x4;
+    f32 x8;
+    u8 padC[0x14];
+    f32 x20;
+    f32 x24;
+    f32 x28;
+    u8 pad2C[0x4];
+    VecQuad x30;
+    u8 pad40[0x8];
+    f32 x48;
+    f32 x4C;
+    u8 pad50[0x8];
+    f32 x58;
+    f32 x5C;
+    f32 x60;
+    s32 x64;
+    f32 x68;
+    struct Moby *x6C;
+    u8 pad70[0x4];
+    u8 *x74;
+    f32 x78;
+    s16 x7C;
+    u16 x7E;
+    u8 pad80[0x8];
+    s16 x88;
+    u8 x8A;
+    u8 x8B;
+    s16 x8C;
+    u8 pad8E[0x9];
+    u8 x97;
+    u8 x98;
+    u8 x99;
+    u8 pad9A[0x6];
+    u8 *xA0;
+    s32 xA4;
+    s32 xA8;
+    s32 xAC;
+} RideVars;
+typedef struct {
+    u8 pad0[0x10];
+    Vec4 pos;
+    u8 x20;
+    u8 pad21[0x3];
+    u8 *x24;
+    u8 pad28[0x4];
+    f32 x2C;
+    u8 pad30[0x1];
+    u8 x31;
+    u8 pad32[0x16];
+    f32 x48;
+    u8 pad4C[0x1C];
+    u8 *x68;
+    u8 pad6C[0x3];
+    u8 x6F;
+    u8 pad70[0x28];
+    s32 x98;
+    u8 pad9C[0xC];
+    u8 xA8;
+    u8 padA9[0x47];
+    Vec4 rot;
+} RideMoby;
+
+extern f32 moby_bounds_distance(void *, void *);
+extern s32 hero_set_move_state_l08_jp(s32, s32);
+extern void moby_mark_nearby_creatures_active(char *);
+extern void make_hit_descriptor(f32, void *, void *, s32, void *);
+extern s32 coll_process_hit(f32, void *, s32, void *, void *);
+extern void *part_spawn_attached_effect(void *, void *);
+
+extern s32 g_current_map_index MACRO_ADDR;
+extern s32 g_current_game_mode_l08 __attribute__((sda));
+extern f32 g_hover_speed_gain __attribute__((sda));
+extern s32 g_hover_timer_limit __attribute__((sda));
+extern s32 g_hover_timer_margin __attribute__((sda));
+extern f32 g_hover_hero_distance_limit __attribute__((sda));
+extern f32 g_hover_sway_scale __attribute__((sda));
+extern f32 g_hover_sway_rate __attribute__((sda));
+extern f32 g_hover_tilt_degrees __attribute__((sda));
+extern f32 g_hover_tilt_rate_x __attribute__((sda));
+extern f32 g_hover_tilt_rate_y __attribute__((sda));
+extern f32 g_hover_slew_rate __attribute__((sda));
+extern f32 g_hover_velocity_damp __attribute__((sda));
+extern f32 g_hover_drag_scale __attribute__((sda));
+extern f32 g_hover_time_scale __attribute__((sda));
+extern f32 g_hover_cruise_speed __attribute__((sda));
+extern f32 g_hover_ground_height_high __attribute__((sda));
+extern f32 g_hover_height_spring __attribute__((sda));
+extern f32 g_hover_probe_depth __attribute__((sda));
+extern s32 g_hover_anim_next __attribute__((sda));
+extern s32 g_hover_anim_current __attribute__((sda));
+extern f32 g_hover_gravity __attribute__((sda));
+extern f32 g_hover_air_damp __attribute__((sda));
+extern f32 g_hover_ground_damp __attribute__((sda));
+extern f32 g_hover_roll_gain __attribute__((sda));
+extern f32 g_hover_roll_target_scale __attribute__((sda));
+extern f32 g_hover_speed_scale __attribute__((sda));
+extern f32 g_hover_steer_gain __attribute__((sda));
+extern f32 g_hover_gain_blend __attribute__((sda));
+extern f32 g_hover_pitch_follow_a __attribute__((sda));
+extern f32 g_hover_pitch_follow_b __attribute__((sda));
+extern f32 g_hover_pitch_damp __attribute__((sda));
+extern f32 g_hover_turn_blend __attribute__((sda));
+extern f32 g_hover_top_speed_scale __attribute__((sda));
+extern f32 g_hover_bank_damp __attribute__((sda));
+extern f32 g_hover_hit_radius __attribute__((sda));
+extern s32 g_gauge_tex_base_h __attribute__((sda));
+extern f32 g_hover_height_scale __attribute__((sda));
+extern f32 g_hover_hit_damage __attribute__((sda));
+extern f32 g_hover_wall_hit_radius __attribute__((sda));
+extern f32 g_hover_probe_lift __attribute__((sda));
+extern f32 g_hover_min_move_speed __attribute__((sda));
+extern f32 g_hover_max_health __attribute__((sda));
+extern s32 g_hover_joint_index __attribute__((sda));
+extern f32 g_hover_hero_z_offset __attribute__((sda));
+extern f32 g_hover_speed_to_tilt __attribute__((sda));
+extern f32 g_hover_blend_step_down __attribute__((sda));
+extern f32 g_hover_blend_step_up __attribute__((sda));
+extern f32 g_hover_ground_height_low __attribute__((sda));
+extern f32 g_hover_blend_offset __attribute__((sda));
+extern f32 g_hover_rise_scale __attribute__((sda));
+extern u16 g_hover_wait_frames __attribute__((sda));
+extern f32 g_hover_climb_scale __attribute__((sda));
+extern u8 *g_color_row_ptr __attribute__((sda));
+extern s32 g_hover_init_done __attribute__((sda));
+extern s32 g_hover_frame_limit __attribute__((sda));
+extern s32 g_hover_step_count __attribute__((sda));
+extern f32 g_hover_emit_a_color_r __attribute__((sda));
+extern f32 g_hover_emit_a_param_x __attribute__((sda));
+extern f32 g_hover_emit_a_param_y __attribute__((sda));
+extern s32 g_hover_emit_a_count __attribute__((sda));
+extern f32 g_hover_emit_a_color_g __attribute__((sda));
+extern f32 g_hover_emit_a_color_b __attribute__((sda));
+extern f32 g_hover_emit_b_color_rg __attribute__((sda));
+extern f32 g_hover_emit_b_param_x __attribute__((sda));
+extern f32 g_hover_emit_b_param_y __attribute__((sda));
+extern s32 g_hover_emit_b_count __attribute__((sda));
+extern f32 g_hover_emit_b_color_b __attribute__((sda));
+extern f32 g_hover_emit_b_color_a __attribute__((sda));
+extern f32 g_hover_emit_c_color_rg __attribute__((sda));
+extern f32 g_hover_emit_c_param_x __attribute__((sda));
+extern f32 g_hover_emit_c_param_y __attribute__((sda));
+extern s32 g_hover_emit_c_count __attribute__((sda));
+extern f32 g_hover_emit_c_color_b __attribute__((sda));
+extern f32 g_hover_emit_c_color_a __attribute__((sda));
+extern u8 g_hover_byte_param __attribute__((sda));
+extern f32 g_hud_bar_threshold_l08 MACRO_ADDR;
+extern u8 *g_effect_texture_data_l08 MACRO_ADDR;
+extern CameraSystem g_camera_l08;
+extern u8 g_row_index_table[];
+extern CollisionHit g_collision_hit_l08;
+extern RideableMobyBlock g_hud_gauge_values;
+extern void hud_draw_health_gauge_jp(void);
+
+typedef struct {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+} RideableMobyVars;
+
+/* Updates a rideable hover moby (levels 8, 19 and 30): hits, steering, thrust and effects, per state. */
+void RideableMobyUpdate_jp(RideMoby *moby)
+{
+    f32 dir[4] __attribute__((aligned(16)));
+    f32 accel[4] __attribute__((aligned(16)));
+    f32 next_position[4] __attribute__((aligned(16)));
+    union {
+        f32 basis[4][4];
+        struct { RideQuery request; Vec4 position; } query;
+    } work;
+    f32 v90[4] __attribute__((aligned(16)));
+    f32 turn;
+    f32 speed;
+    f32 pitch;
+    f32 bank;
+    f32 lift;
+    f32 thrust;
+    s32 mounting;
+    RideVars *vars;
+    Impact *hit;
+    Moby *attacker;
+
+    vars = moby->x68;
+    if (fast_dec_byte_timer(&vars->x8B) != 0) {
+        vars->xA0 = 0;
+    }
+    if (moby->x20 != 0) {
+        moby->pos.f[2] = vars->x58;
+        hit = moby_get_hit(moby, 1, 0);
+        if (hit != 0 && (attacker = hit->source) != 0) {
+            s16 kind = attacker->oclass;
+            if (kind != 0x85C && kind != 0x942 && kind != MOBY_CLASS_MUTANT_SANDFLY) {
+                if (attacker != vars->xA0 || vars->x8B == 0) {
+                    vars->x97 = 0xD2;
+                    vars->x98 = 0xD2;
+                    vars->x99 = 0xD2;
+                    gfx_start_color_fade(moby, (u8 *)vars + 0x90);
+                    vars->x60 -= hit->damage;
+                    g_hero.ship_hp = vars->x60;
+                    if (vars->x60 <= 0.0f) {
+                        moby->x20 = 5;
+                    }
+                    vars->xA0 = hit->source;
+                    vars->x8B = g_hover_byte_param;
+                }
+            }
+        }
+        moby->xA8 = 0xFF;
+    } else {
+        vars->x58 = moby->pos.f[2];
+    }
+    gfx_update_color_fade(moby, (u8 *)vars + 0x90);
+    moby->x2C = *(f32 *)(moby->x24 + 0x24) * g_hover_height_scale;
+    if (g_hero.ship_moby == moby) {
+        g_hero.ship_hp_percent = g_hero.ship_hp / g_hover_max_health * 200.0f;
+    }
+    mounting = 0;
+    switch (moby->x20) {
+    case 0: {
+        u8 *src = g_effect_texture_data_l08 + ((Row16 *)g_row_index_table)[vars->x64 + g_gauge_tex_base_h].index * 16;
+        s32 done = g_hover_init_done;
+        g_color_row_ptr = src;
+        vars->xA8 = 0xFF;
+        vars->xA4 = 0;
+        if (done == 0) {
+            g_hud_gauge_values = *(RideableMobyBlock *)src;
+        }
+        g_hover_init_done = 1;
+        vars->x30 = moby->pos.q;
+        qzero_nc(vars);
+        {
+            f32 health = g_hover_max_health;
+            vars->x60 = health;
+            g_hero.ship_hp = health;
+            g_hero.ship_hp_max = health;
+        }
+        vars->x74 = 0;
+        moby->x20 = 1;
+        vars->x78 = 0.0f;
+        vars->xAC = 0;
+        break;
+    }
+    /* Waiting for a rider; falls through to the riding physics. */
+    case 1:
+        if (g_hero.state.current == HERO_STATE_VISIBOMB || g_hero.state.current == HERO_STATE_HURT
+            || g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL) {
+            break;
+        }
+        if (g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP
+            || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode >= 0xD
+            || g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK
+            || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE) {
+            break;
+        }
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) {
+            break;
+        }
+        if (g_hero.health.hp <= 0) {
+            break;
+        }
+        if (g_current_game_mode_l08 != 0) {
+            break;
+        }
+        if (g_hero.grounded_frames == 0) {
+            break;
+        }
+        if (g_hero.ground_moby != 0) {
+            s16 kind = g_hero.ground_moby->oclass;
+            if (kind == MOBY_CLASS_TELEPORTER_3 || kind == MOBY_CLASS_TELEPORTER) {
+                break;
+            }
+        }
+        if (moby_bounds_distance(moby, g_hero.moby) < g_hover_hero_distance_limit
+            && g_hero.state.current != HERO_STATE_RIDE) {
+            s32 t = TryClaimNotice(7, TEXT_ENTER_SHIP, 1) != 0;
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
+                mounting = t;
+            } else {
+                t = 0;
+            }
+        }
+        if (mounting != 0) {
+            hero_set_move_state_l08_jp(HERO_STATE_RIDE, 0);
+            set_hero_animation(g_hover_anim_next, 0, 15.0f);
+            *(VecQuad *)g_hero.motion.rot = moby->rot.q;
+            *(VecQuad *)&g_hero.motion = moby->pos.q;
+            g_hero.ship_moby = moby;
+            moby->x20 = 3;
+            g_hero.moby->ray_collision = -1;
+        }
+        /* fallthrough */
+    /* Physics, with the player's input only when ridden. */
+    case 3: {
+        f32 sign;
+        f32 hover_height;
+        f32 cruise;
+        f32 ground;
+        s32 over_hazard;
+        s32 can_thrust;
+        f32 forward_accel;
+        f32 power;
+
+        moby->x98 = 0;
+        FastDecTimer(&vars->x7C);
+        fast_dec_word_timer(&vars->xAC);
+        {
+            f32 zero = 0.0f;
+            turn = zero;
+            speed = zero;
+            pitch = zero;
+            bank = zero;
+            lift = zero;
+            thrust = zero;
+        }
+        if (moby->x20 == 3) {
+            if ((g_pad_state.held & PAD_R1) && vars->x7C == 0) {
+                u8 **list = (u8 **)((u8 *)vars + 0x80);
+                u16 wait;
+                list += vars->x7E & 1;
+                *(*list + 0xBC) = 1;
+                wait = g_hover_wait_frames;
+                vars->x7E ^= 1;
+                vars->x7C = wait;
+            }
+            if (g_pad_state.held & PAD_L1) {
+                vars->x78 -= g_hover_blend_step_down;
+                if (math_random_int_below(9) == 0 || (g_pad_state.pressed & PAD_L1)) {
+                    moby_mark_nearby_creatures_active((char *)moby);
+                }
+            } else {
+                vars->x78 += g_hover_blend_step_up;
+            }
+            if (g_hover_anim_current != g_hover_anim_next && g_hover_anim_next != -1) {
+                set_hero_animation(g_hover_anim_next, 0, 15.0f);
+            }
+            hero_read_aim_input_values(&turn, &speed, &pitch, &bank, &lift, &thrust);
+        } else {
+            vars->x78 -= g_hover_blend_step_down;
+        }
+        if (vars->x78 > 1.0f) {
+            vars->x78 = 1.0f;
+        } else if (vars->x78 < 0.0f) {
+            vars->x78 = 0.0f;
+        }
+        power = vars->x78;
+        sign = 1.0f;
+        speed *= power;
+        bank += 1.0f - vars->x78;
+        lift *= vars->x78;
+        thrust *= vars->x78;
+        vars->x5C = speed;
+        hover_height = g_hover_ground_height_high * vars->x78 + g_hover_ground_height_low * (1.0f - vars->x78);
+        pitch = pitch * DEG(1);
+        pitch *= g_hover_pitch_damp;
+        {
+            f32 raw = FastVecLength(vars);
+            f32 frame = PER_SEC(1);
+            f32 current_speed = raw * vars->x78;
+            f32 top = g_hover_top_speed_scale * frame;
+            f32 capped_speed = current_speed < top ? current_speed : top;
+            f32 rate, slew, target, gain, rad;
+
+            rate = turn * (capped_speed / top * g_hover_turn_blend + (1.0f - g_hover_turn_blend)
+                + g_hover_blend_offset * (1.0f - vars->x78));
+            slew = rate * DEG_PER_SEC(1);
+            cruise = g_hover_cruise_speed * frame;
+            vars->x28 = FastAddRotations(vars->x28, g_hover_slew_rate * slew);
+            gain = g_hover_gain_blend * speed + (1.0f - g_hover_gain_blend);
+            rad = turn * DEG(1);
+            target = g_hover_roll_target_scale * rad * vars->x78;
+            vars->x20 += (target * gain - moby->rot.f[0]) * g_hover_roll_gain;
+            dir[0] = FastCos(vars->x28);
+            dir[1] = FastSin(vars->x28);
+            dir[2] = 0.0f;
+            {
+                f32 zero = dir[2];
+                if (speed < zero) {
+                    speed *= g_hover_speed_scale;
+                }
+                if (speed < zero) {
+                    sign = -1.0f;
+                }
+            }
+            over_hazard = 0;
+            {
+                f32 turn_amount = math_fabs(turn), accel_factor = IntegerPower(2, (cruise - current_speed) / cruise);
+                {
+                    f32 t = speed + g_hover_steer_gain * turn_amount * sign;
+                    t *= PER_SEC_SQ(1);
+                    moby->x48 += (speed * g_hover_speed_to_tilt - moby->x48) * 0.02f;
+                    t *= g_hover_time_scale;
+                    forward_accel = t * accel_factor;
+                }
+            }
+        }
+        FastVecAdd(next_position, &moby->pos, vars);
+        ground = coll_probe_ground_height_below(next_position, 0, 0.5f);
+        if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 0xB) {
+            over_hazard = 1;
+        }
+        if (moby->pos.f[2] < ground + hover_height + 0.3f) {
+            if (over_hazard) {
+                moby->x20 = 5;
+            }
+        }
+        if (g_hover_timer_limit - g_hover_timer_margin < vars->xAC) {
+            vars->x8 += g_hover_speed_gain * PER_SEC_SQ(1);
+        } else {
+            vars->x8 -= g_hover_gravity * PER_SEC_SQ(1);
+        }
+        if (ground != 0.0f) {
+            can_thrust = 1;
+            if (ground + hover_height < next_position[2]) {
+                vars->x24 = FastAddRotations(vars->x24,
+                    fast_subtract_rotations(pitch, vars->x24) * g_hover_pitch_follow_b);
+                if (g_current_map_index == LEVEL_TABORA) {
+                    can_thrust = 0;
+                }
+            } else {
+                if (vars->xAC == 0 && thrust > 0.2f) {
+                    vars->xAC = g_hover_timer_limit;
+                }
+                if (next_position[2] + 0.1f < ground || over_hazard) {
+                    next_position[2] = ground;
+                    FastVecScale(vars, vars, g_hover_ground_damp);
+                }
+                vars->x8 += ((ground + hover_height - next_position[2]) * g_hover_height_spring - vars->x8) * g_hover_height_spring;
+                if (bank > 0.0f) {
+                    f32 damp = 1.0f - g_hover_bank_damp * bank;
+                    vars->x0 *= damp;
+                    vars->x4 *= damp;
+                }
+                vec_scale_to_length(work.basis[2], g_collision_hit_l08.normal.i, 1.0f);
+                FastVecCross(work.basis[1], (u8 *)moby + 0xC0, work.basis[2]);
+                FastVecCross(work.basis[0], work.basis[1], work.basis[2]);
+                qzero_nc(work.basis[3]);
+                mat_get_euler_angles(work.basis, v90);
+                {
+                    f32 half = pitch * 0.5f;
+                    f32 rise = g_hover_rise_scale * (vars->x78 + 1.0f);
+                    vars->x24 = FastAddRotations(vars->x24,
+                        fast_subtract_rotations(FastAddRotations(-v90[1], half * rise),
+                            vars->x24) * g_hover_pitch_follow_a);
+                }
+                FastVecScale(vars, vars, g_hover_velocity_damp);
+                {
+                    f32 inverse[4][4] __attribute__((aligned(16)));
+
+                    matrix_from_basis_rows(inverse, (u8 *)moby + 0xC0);
+                    transform_vector(vars, vars, inverse);
+                }
+                vars->x4 *= g_hover_drag_scale;
+                matrix_mul_vec3(vars, vars, (u8 *)moby + 0xC0);
+            }
+            if (can_thrust) {
+                vec_scale_to_length(accel, (u8 *)moby + 0xC0, forward_accel);
+                {
+                    f32 climb = lift * PER_SEC_SQ(1);
+                    vec_scale_to_length(work.basis[0], (u8 *)moby + 0xD0, g_hover_climb_scale * climb * vars->x78);
+                }
+                FastVecAdd(accel, accel, work.basis[0]);
+                FastVecAdd(vars, vars, accel);
+            }
+        }
+        make_hit_descriptor(g_hover_hit_damage, &work.query.request, moby, 0x10000, vars);
+        moby->pos.q = *(VecQuad *)next_position;
+        moby_transform_joint_to_world(moby, 0, work.query.position.f);
+        work.query.position.f[2] += g_hover_probe_depth - g_hover_ground_height_low;
+        FastVecSub(v90, &moby->pos, work.query.position.f);
+        moby->x98 = 0;
+        {
+            s32 found = coll_process_triangles(work.query.position.f, g_hover_probe_depth);
+            if (found == 0) {
+                found = coll_test_point(work.query.position.f, 2, moby, g_hover_probe_depth);
+            }
+            moby->x98 = *(s32 *)(moby->x24 + 0x10);
+            if (found != 0) {
+                CollisionHit *contact;
+                if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 0xB) {
+                    moby->x20 = 5;
+                }
+                contact = &g_collision_hit_l08;
+                if ((u8 *)contact->moby != g_hero.moby) {
+                    f32 vA0[4] __attribute__((aligned(16)));
+                    f32 vB0[4] __attribute__((aligned(16)));
+
+                    contact->pushed.f[0] -= work.query.position.f[0];
+                    contact->pushed.f[1] -= work.query.position.f[1];
+                    contact->pushed.f[0] *= vars->x78;
+                    contact->pushed.f[1] *= vars->x78;
+                    contact->pushed.f[0] += work.query.position.f[0];
+                    contact->pushed.f[1] += work.query.position.f[1];
+                    FastVecAdd(&moby->pos, contact->pushed.i, v90);
+                    FastVecCross(vB0, contact->normal.i, vars);
+                    FastVecCross(vA0, vB0, contact->normal.i);
+                    vec_scale_to_length(vA0, vA0, 1.0f);
+                    vec_scale_to_length(vars, vA0, FastVecDot(vars, vA0) * vars->x78);
+                    FastVecScale(vars, vars, g_hover_air_damp);
+                }
+            }
+        }
+        if (moby->x20 == 3) {
+            if (vars->x78 < 0.98f && (g_pad_state.held & PAD_L1)) {
+                if (vars->x68 < g_hud_bar_threshold_l08) {
+                    part_emit_disk_particles(moby, g_collision_hit_l08.point.i, g_hover_emit_b_count, g_hover_emit_b_param_x, g_hover_emit_b_param_y,
+                        g_hover_emit_b_color_rg, g_hover_emit_b_color_rg, g_hover_emit_b_color_b, g_hover_emit_b_color_a);
+                    if (math_random_int_below(9) == 0) {
+                        f32 amount = (1.0f - vars->x78) * 0.1f;
+                        CameraSystem *shake = &g_camera_l08;
+                        shake->shake[0].frames = 0x14;
+                        shake->shake[0].frames_max = 0;
+                        shake->shake[0].amplitude = amount;
+                    }
+                } else {
+                    part_emit_disk_particles(moby, g_collision_hit_l08.point.i, g_hover_emit_c_count, g_hover_emit_c_param_x, g_hover_emit_c_param_y,
+                        g_hover_emit_c_color_rg, g_hover_emit_c_color_rg, g_hover_emit_c_color_b, g_hover_emit_c_color_a);
+                }
+            }
+            part_emit_disk_particles(moby, g_collision_hit_l08.point.i, g_hover_emit_a_count, g_hover_emit_a_param_x, g_hover_emit_a_param_y,
+                g_hover_emit_a_color_r, g_hover_emit_a_color_g, g_hover_emit_a_color_b, 1.0f);
+        }
+        moby_transform_joint_to_world(moby, 0, work.query.position.f);
+        work.query.position.f[2] += g_hover_probe_lift;
+        coll_process_hit(g_hover_hit_radius, work.query.position.f, 0, moby, &work.query.request);
+        if (FastVecLength(vars) > g_hover_min_move_speed * PER_SEC(1)) {
+            f32 vA0[4] __attribute__((aligned(16)));
+
+            moby_transform_joint_to_world(moby, 3, vA0);
+            coll_process_hit(g_hover_wall_hit_radius, vA0, 0, moby, &work.query.request);
+        }
+        if (mounting == 0 && g_hero.ship_moby == moby && (g_pad_state.pressed & PAD_TRIANGLE)) {
+            moby->x20 = 4;
+        }
+        break;
+    }
+    /* Dismount. */
+    case 4:
+        moby->x98 = *(s32 *)(moby->x24 + 0x10);
+        g_hero.moby->ray_collision = 0;
+        hero_set_move_state_l08_jp(HERO_STATE_IDLE, 1);
+        g_hero.ship_class = -1;
+        g_hero.motion.platform_delta[2] = PER_SEC(10);
+        g_hero.ship_moby = 0;
+        g_hero.motion.pos[2] += 1.0f;
+        if (vars->x74 != 0) {
+            DeleteMoby(vars->x74);
+        }
+        vars->x74 = 0;
+        vars->x88 = 0;
+        vars->x8A = 0;
+        moby->x20 = 1;
+        break;
+    /* Destroyed: eject the player, explode and return to the spawn position. */
+    case 5:
+        moby->x98 = *(s32 *)(moby->x24 + 0x10);
+        g_hero.moby->ray_collision = 0;
+        hero_set_move_state_l08_jp(HERO_STATE_IDLE, 1);
+        moby_transform_joint_to_world(moby, 0, dir);
+        SpawnExplosionEffects(moby, vars, dir, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
+        moby->pos.q = vars->x30;
+        g_hero.ship_class = -1;
+        g_hero.ship_moby = 0;
+        if (vars->x74 != 0) {
+            DeleteMoby(vars->x74);
+        }
+        vars->x74 = 0;
+        vars->x88 = 0;
+        vars->x8A = 0;
+        moby->x20 = 0;
+        break;
+    case 6:
+        break;
+    }
+    vars->x58 = moby->pos.f[2];
+    {
+        f32 t = vars->x78 * DEG_PER_SEC(1);
+        vars->x48 = FastAddRotations(vars->x48, g_hover_sway_rate * t);
+    }
+    {
+        f32 t;
+        vars->x4C = FastSin(vars->x48) * g_hover_sway_scale * vars->x78;
+        moby->pos.f[2] += vars->x4C * vars->x78;
+        t = vars->x78 * DEG_PER_SEC(1);
+        moby_wobble(moby, (u8 *)vars + 0x50, (u8 *)vars + 0x54, g_hover_tilt_degrees * DEG(1),
+            g_hover_tilt_rate_x * t, g_hover_tilt_rate_y * t);
+    }
+    moby->rot.f[2] = vars->x28;
+    moby->rot.f[0] = FastAddRotations(moby->rot.f[0], vars->x20);
+    moby->rot.f[1] = FastAddRotations(moby->rot.f[1], vars->x24);
+    if (moby->x20 == 3) {
+        if (g_current_map_index == LEVEL_TABORA) {
+            switch (vars->x8A) {
+            case 0:
+                if (vars->x68 < g_hud_bar_threshold_l08) {
+                    vars->x8A = 1;
+                    vars->x88 = 0;
+                }
+                break;
+            case 1: {
+                s32 limit = g_hover_frame_limit;
+                vars->x88 += 1;
+                if (limit < vars->x88) {
+                    vars->x88 = g_hover_frame_limit;
+                }
+                if (vars->x68 > g_hud_bar_threshold_l08) {
+                    vars->x8A = 3;
+                } else if (vars->x88 >= g_hover_frame_limit) {
+                    vars->x8A = 2;
+                }
+                break;
+            }
+            case 2:
+                if (vars->x68 > g_hud_bar_threshold_l08) {
+                    vars->x8A = 3;
+                }
+                break;
+            case 3:
+                FastDecTimer(&vars->x88);
+                if (vars->x68 < g_hud_bar_threshold_l08) {
+                    vars->x8A = 1;
+                } else if (vars->x88 == 0) {
+                    vars->x8A = 0;
+                }
+                break;
+            }
+            if (vars->x8A != 0 && vars->x6C != 0) {
+                RideableMobyVars *anim = ((u8 **)vars->x6C->pvars);
+                vars->x8C = FloatToInt(IntToFloat((g_hover_step_count - 1) << 5)
+                    * IntToFloat(anim->unk_04) / (IntToFloat(anim->unk_00) * 60.0f));
+            } else {
+                vars->x8C = 0x200;
+            }
+            if (vars->x6C != 0) {
+                if (vars->x74 == 0) {
+                    vars->x74 = part_spawn_attached_effect(moby, vars->x6C->position);
+                } else {
+                    moby_store_position_in_pvars(vars->x74, vars->x6C->position);
+                }
+            } else if (vars->x74 != 0) {
+                DeleteMoby(vars->x74);
+                vars->x74 = 0;
+            }
+        }
+        moby_transform_joint_to_world(moby, g_hover_joint_index, g_hero.motion.pos);
+        g_hero.motion.pos[2] += g_hover_hero_z_offset;
+        *(VecQuad *)g_hero.motion.rot = moby->rot.q;
+        gfx_add_draw_callback_third(hud_draw_health_gauge_jp, moby);
+    }
+    moby->x98 = *(s32 *)(moby->x24 + 0x10);
+    if (moby->x31 != 0 && fast_vec_dist(&moby->pos, g_camera_l08.pos) < 64.0f) {
+        moby_update_ground_check(moby);
+        moby->x6F = 0x3C;
+    }
+    vars->x6C = 0;
+    vars->x68 = 1000000.0f;
+    UpdateAttachedChildObjects(moby);
+}

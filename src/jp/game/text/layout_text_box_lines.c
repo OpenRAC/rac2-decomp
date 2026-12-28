@@ -1,0 +1,70 @@
+#include "common.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+
+/* Text box laid out by msg_box_init_state_jp: text at +0xA8, its line table at +0x1D8. */
+typedef struct {
+    float *position;
+    float *scale;
+    unsigned char pad_08[0xA0];
+    unsigned char text[0x100];
+    int unused_1A8;
+    int unused_1AC;
+    int line_count;
+    int unused_1B4;
+    int duration;
+    unsigned char pad_1BC[8];
+    int mode;
+    unsigned char pad_1C8[0xC];
+    int max_width;
+    unsigned char *lines[30];
+} TextBox;
+
+/* Splits the box text at 0x01 characters into lines, records each line start and the widest line width (v2.00 version of LayoutTextBoxLines). */
+void layout_text_box_lines_jp(TextBox *box, int mode, int duration, float x, float y)
+{
+    unsigned char line[0x100];
+    unsigned char *text;
+    int length = 0;
+    int i = length;
+    int single;
+    int width;
+
+    box->mode = mode;
+    box->position[0] = x;
+    box->position[1] = y;
+    box->duration = duration;
+    box->text[0xFF] = 0;
+    box->max_width = 0;
+    box->line_count = 1;
+    memset(line, 0, sizeof(line));
+    memset(box->lines, 0, sizeof(box->lines));
+    text = box->text;
+    box->lines[box->line_count - 1] = text;
+    single = 1;
+    for (; i < 0xFF && text[i] != 0; i++) {
+        if (text[i] == 1) {
+            line[length] = 0;
+            text[i] = 0;
+            single = 0;
+            length = 0;
+            box->lines[box->line_count] = &box->text[i + 1];
+            box->line_count++;
+            width = ref_JP_0033C1E0_00(line, -1);
+            box->max_width = (box->max_width < width) ? width : box->max_width;
+        } else {
+            line[length] = text[i];
+            length++;
+        }
+    }
+    if (i < 0xFF && box->text[i] == 0) {
+        line[length] = 0;
+    }
+    if (single) {
+        box->max_width = ref_JP_0033C1E0_00(box->text, -1);
+    } else {
+        width = ref_JP_0033C1E0_00(line, -1);
+        box->max_width = (box->max_width < width) ? width : box->max_width;
+    }
+    box->scale[0] = 1.0f;
+}

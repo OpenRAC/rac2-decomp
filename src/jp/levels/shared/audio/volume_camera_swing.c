@@ -1,0 +1,222 @@
+/* Follow camera swing volume update, shared by levels 06, 12 and 13.
+ * A unit of its own because it needs -g and hazard labels, and flags are per file. */
+#include "common.h"
+#include "units.h"
+#include "structs/hero.h"
+#include "structs/pad.h"
+#include "game/camera.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "structs/vector.h"
+#include "structs/camera.h"
+#include "game/gameplay.h"
+#include "structs/audio/volume_camera_swing.h"
+extern void volume_camera_swing_jp(char *arg);
+extern void follow_camera_set_up_spring_jp(float first, float second);
+
+/* Adapted from OpenRAC/rac1-decomp camera_modes_and_scripts.c (GPL-3.0), volume_camera_swing_jp.
+ * hero_pos holds a constant across calls, so it gets no register and every use rebuilds it.
+ * The copies escape cse through qcopy's asm inputs: state must stay separate from rig, and
+ * follow_copy gives follow its two extra references.
+ */
+typedef float CameraVec[4];
+#define FOLLOW_CAM_STATE(cam) ((FollowCamState *)(cam)->state_buf)
+extern char *g_swing_camera_def_table MACRO_ADDR;
+extern char *g_swing_follow_camera_ptr;
+extern char g_swing_camera_state_block[];
+extern float g_swing_camera_yaw, g_swing_camera_speed;
+extern char g_hero_state_block[];
+
+/* Swings the follow camera while the hero is inside a camera volume, easing its distance, height and sideways settings. */
+void volume_camera_swing_jp(char *arg) {
+    Camera *cam = (Camera *)arg;
+    CameraVec dir;
+    SwingCameraParams *params;
+    Camera *rec;
+    Vec4 *pos;
+    FollowCamState *rig;
+    FollowCamState *state;
+    FollowCamBlock *follow;
+    FollowCamTail *tail;
+    FollowCamSnap *snap;
+    FollowCamReset *reset;
+    FollowCamBlock *follow_copy;
+    HeroMotion *hero_pos;
+    f32 zero;
+    s32 at_end;
+    f32 total;
+    f32 swing;
+    f32 blend;
+
+    params = ((CamDesc *)g_swing_camera_def_table)[cam->def_index].params;
+    if (params->type == 8 && FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.mode == 0) {
+        return;
+    }
+    if (params->type == 6 && FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.mode != 0) {
+        return;
+    }
+    if (cam_is_hero_in_volume(cam) == 0) {
+        goto stop;
+    }
+    if (cam_claim_request_slot(cam) <= 0) {
+        if (params->timer != 0) {
+            params->done = 1;
+        }
+        params->timer = 0;
+        return;
+    }
+    if (params->check_yaw != 0
+        && FastDiffRots(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw, g_swing_camera_yaw) >= DEG(80)) {
+        goto stop;
+    }
+    if (params->l_buttons_end != 0 && params->type == 5 && (g_pad_state.held & PAD_L1)) {
+stop:
+        if (params->timer != 0) {
+            params->done = 1;
+        }
+        params->timer = 0;
+        cam_release_request_slot(cam);
+        return;
+    }
+    if (params->timer == 0) {
+        u8 *g = (u8 *)&g_swing_camera_state_block;
+        params->start_lateral_stiffness = FOLLOW_CAM_STATE(*(Camera **)(g + 0x190))->follow.lateral_stiffness;
+        params->start_lateral_damping = FOLLOW_CAM_STATE(*(Camera **)(g + 0x190))->follow.lateral_damping;
+    }
+    if (*(s32 *)&params->type == 5) {
+        *(s32 *)&params->swing = 0;
+        hero_pos = &g_hero.motion;
+        rec = ((Camera *)g_swing_follow_camera_ptr);
+        rig = FOLLOW_CAM_STATE(rec);
+        follow = &rig->follow;
+        tail = &rig->tail;
+        snap = &rig->tail.snap;
+        state = rig;
+        reset = &state->reset;
+        vec_scale_to_length(tail->unk130, tail->unk130, params->distance);
+        follow_copy = follow;
+        tail->unk15C = params->distance;
+        tail->distance = params->height;
+        follow_copy->look_height = params->offset_scale;
+        qcopy(state->tail.unk140, tail->unk130);
+        FastVecScale(dir, g_hero_state_block, -tail->distance);
+        pos = rec->pos;
+        FastVecAdd(state->follow.eye, hero_pos, dir);
+        FastVecAdd(pos, state->follow.eye, tail->unk130);
+        FastVecScale(dir, g_hero_state_block, -follow_copy->look_height);
+        FastVecAdd(state->follow.look_target, hero_pos, dir);
+        qcopy(state->follow.unkD0, state->follow.look_target);
+        qcopy(follow_copy->focus, hero_pos);
+        qcopy(state->follow.offset, follow_copy->focus);
+        qcopy(state->position, pos);
+        qcopy(state->tail.snap.unk1F0, pos);
+        snap->unk200 = tail->unk15C - FastVecLength(tail->unk130);
+        reset->unk34 = 0;
+        reset->look_height = follow_copy->look_height;
+        reset->distance = tail->distance;
+        zero = reset->unk34;
+        reset->unk2C = reset->unk30 = reset->unk38 = reset->unk34 = zero;
+    }
+    at_end = 0;
+    total = IntToFloat(200);
+    params->timer++;
+    if (params->type == 10) {
+        follow_camera_lock_stick();
+        FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.mode = 0x14D;
+    }
+    if (params->type == 11) {
+        follow_camera_lock_stick();
+        FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.mode = 2;
+    }
+    if (params->type == 2 || params->type == 4) {
+        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 3; }
+        if (params->timer > 200) {
+            at_end = 1;
+            params->timer = 200;
+        }
+        follow_camera_no_pull_back();
+    } else if (params->type == 1 || params->type == 7 || params->type == 10 || params->type == 9) {
+        PadState *pad = &g_pad_state;
+        if (pad->analog[0] != 0.0f || pad->analog[1] != 0.0f) {
+            params->timer = 200;
+        }
+        if (params->timer >= 200) {
+            at_end = 1;
+            if (g_swing_camera_speed > 0.0f) {
+                params->timer = 200;
+            }
+        }
+        if (params->timer >= 400) {
+            at_end = 0;
+            params->timer = 1;
+        }
+    } else if (params->type == 3) {
+        total = IntToFloat(1);
+        if (params->timer > 1) {
+            params->timer = 1;
+            at_end = 1;
+        }
+    } else {
+        if (params->timer > 200) {
+            at_end = 1;
+            params->timer = 200;
+        }
+    }
+    dir[0] = FastCos(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw);
+    dir[1] = FastSin(((CamDesc *)g_swing_camera_def_table)[cam->def_index].yaw);
+    dir[2] = 0;
+    swing = params->swing * ((params->timer / total) * DEG(1));
+    if ((params->type != 1 && params->type != 7 && params->type != 9) || at_end == 0) {
+        follow_camera_turn_to_direction_at(dir, swing, params->pitch * DEG(1));
+    }
+    if (params->distance != 0.0f) {
+        if (params->type == 6 || params->type == 8) {
+            follow_camera_set_distance(0, params->distance, 0.002f);
+            cam_set_follow_distance(params->distance + 1.36f);
+        } else {
+            follow_camera_set_distance(0, params->distance, 0.003f);
+            follow_camera_no_pull_back();
+        }
+    }
+    if (params->height != 0.0f) {
+        if (params->type == 6 || params->type == 8) {
+            follow_camera_set_height(params->height, 0.002f);
+        } else {
+            follow_camera_set_height(params->height, 0.003f);
+        }
+    }
+    if (params->offset_scale != 0.0f) {
+        if (params->type == 6 || params->type == 8) {
+            follow_camera_set_look_height(0, params->offset_scale, 0.002f);
+        } else {
+            follow_camera_set_look_height(0, params->offset_scale, 0.005f);
+        }
+    }
+    if (params->unk50 != 0.0f) {
+        follow_camera_set_auto_pitch(params->unk50 * DEG(1));
+    }
+    if (params->set_flag1 != 0) {
+        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 2; }
+    }
+    if (params->set_flag0 != 0) {
+        { FollowCamFlags *ctl = &FOLLOW_CAM_STATE(((Camera *)g_swing_follow_camera_ptr))->tail.ctl; ctl->flags |= 1; }
+    }
+    if (params->keep_unk10 == 0) {
+        set_follow_camera_orbit_clamp_mode(0);
+    }
+    if (params->lateral_stiffness != 0.0f || params->lateral_damping != 0.0f) {
+        if (params->timer >= 120) {
+            follow_camera_set_lateral_spring(params->lateral_stiffness, params->lateral_damping);
+        } else {
+            blend = params->timer / IntToFloat(120);
+            follow_camera_set_lateral_spring(
+                params->start_lateral_stiffness + (params->lateral_stiffness - params->start_lateral_stiffness) * blend,
+                params->start_lateral_damping + (params->lateral_damping - params->start_lateral_damping) * blend);
+        }
+    }
+    if (params->type == 1 || params->type == 7 || params->type == 10) {
+        follow_camera_no_pull_back();
+        follow_camera_start_slide();
+        follow_camera_set_up_spring_jp(0.01f, 0.2f);
+    }
+}

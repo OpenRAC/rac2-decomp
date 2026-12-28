@@ -64,6 +64,15 @@ language at fewer places: one language, so the tables indexed by language are go
 - **What is not C yet.** The functions still in assembly are the `INCLUDE_ASM` lines of
   `src/kr/`. Two functions carry a marked fake match (see `config/fakematch.tsv`).
 
+**How the Japanese release got its C.** 836 functions of `src/jp/` were written without the disc.
+The catalogue (`config/jp/`) keeps a fingerprint of each level function's code, with only its
+addresses masked. Where that fingerprint equals the one of a function that is C in another
+release (most often the Korean one), the same C is used, with the Japanese names of what it calls.
+Each file was compiled and compared with the file it comes from: the same code, the same
+relocations. The Japanese disc has not proved them yet, so the Japanese report does not count
+them. A `ref_JP_...` name is a symbol whose Japanese address is not known; the build reads it from
+the disc. The functions still in assembly need the disc (`SCPS_150.56`).
+
 CI has no Korean or Japanese disc. Their reports change only when someone with the disc runs
 `tools/build.py all --strict --version kr` (or `jp`) and `tools/progress.py --version kr`.
 

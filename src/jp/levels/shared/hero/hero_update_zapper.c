@@ -1,0 +1,136 @@
+#include "common.h"
+#include "units.h"
+#include "structs/moby.h"
+#include "structs/particle.h"
+#include "structs/weapon_row.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "globals/part_tex_by_type.h"
+
+typedef struct {
+    char pad0[0x46];
+    short kind;
+} Type;
+typedef struct {
+    char pad0[0x10];
+    float pos[4];
+    unsigned char state;
+    char pad1[3];
+    Type *type;
+    char pad2[0x34 - 0x28];
+    unsigned short flags;
+    char pad3[0x78 - 0x36];
+    int colour;
+    char pad4[0xc0 - 0x7c];
+    float mat[16];
+} HeroZapperObject;
+
+extern unsigned char g_has_levitator[] __attribute__((sda));
+extern HeroZapperObject *g_target_list_l00[];
+extern PartTexByType g_particle_texture_table_l00;
+extern Vec4 g_zero_vector_l00 MACRO_ADDR;
+
+/* Clank zapper: picks a nearby target, fires the zapper at it on a timer, and spawns charging sparks around the weapon. */
+void hero_update_zapper_jp(void) {
+    float scratch_vec[4] __attribute__((aligned(16)));
+    float spark_a[4] __attribute__((aligned(16)));
+    float spark_b[4] __attribute__((aligned(16)));
+    float offset_a[4] __attribute__((aligned(16)));
+    float offset_b[4] __attribute__((aligned(16)));
+    float angle;
+    int i;
+    int j;
+    int k;
+    Particle *effect;
+    WeaponRow *record;
+
+    if (g_hero.state.current == HERO_STATE_RIDE) {
+        g_hero.beam_hit = 0;
+        g_hero.beam_target = 0;
+    }
+    if (g_hero.beam_hit && !g_hero.vehicle_mode && (g_has_levitator[1] || g_has_levitator[0x41])) {
+        if ((hero_slot_item_id(3) == ITEM_THRUSTER_PACK || hero_slot_item_id(3) == ITEM_HELI_PACK) && !g_hero.pack_disabled) {
+            if (fast_dec_word_timer(&g_hero.beam_timer)) {
+                HeroZapperObject *object;
+                for (k = 0; (object = g_target_list_l00[k]) != 0; k++) {
+                    if (object->type && object->type->kind == 5 && object && object->state != MOBY_FREE && object->state != MOBY_DELETED && moby_get_target_info(object)) {
+                        FastVecSub(scratch_vec, object->pos, g_hero.motion.pos);
+                        if (!(16.0f < vec_length_xy(scratch_vec))) g_hero.beam_target = object;
+                    }
+                }
+                if (g_hero.beam_target && (((HeroZapperObject *)g_hero.beam_target))->type->kind == 5 && (((HeroZapperObject *)g_hero.beam_target))->state != MOBY_FREE && (((HeroZapperObject *)g_hero.beam_target))->state != MOBY_DELETED
+                    && CollLine(g_hero.glow_pos[3], (((HeroZapperObject *)g_hero.beam_target))->pos, 0, g_hero.moby, 0)) {
+                    FastVecSub(scratch_vec, (((HeroZapperObject *)g_hero.beam_target))->pos, g_hero.motion.pos);
+                    if (vec_length_xy(scratch_vec) < 16.0f) {
+                        record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
+                        if (record->unk_58 > 0) {
+                            if (record->level) clank_zapper_spawn(g_hero.glow_pos[3], g_hero.moby, g_hero.beam_target, 1);
+                            else clank_zapper_spawn(g_hero.glow_pos[3], g_hero.moby, g_hero.beam_target, 0);
+                            { WeaponRow *slot_record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
+                            g_hero.beam_timer = 120;
+                            slot_record->unk_58--; }
+                        } else {
+                            g_hero.beam_hit = 0;
+                            g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].unk_58 = 30;
+                        }
+                    }
+                }
+            } else if (g_hero.beam_target) {
+                angle = FastDiffRots(fast_arc_tan((((HeroZapperObject *)g_hero.beam_target))->pos[0] - g_hero.motion.pos[0], (((HeroZapperObject *)g_hero.beam_target))->pos[1] - g_hero.motion.pos[1]), g_hero.motion.rot[2]);
+                if (angle > DEG(80) && g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].level) {
+                    Moby *weapon = g_hero.items[3].moby2;
+                    weapon->glow_color = 0x800000ff;
+                    weapon->flags |= MOBY_GLOWS;
+                    qcopy(scratch_vec, g_hero.glow_pos[3]);
+                    moby_transform_joint_to_world(weapon, 6, spark_a);
+                    moby_transform_joint_to_world(weapon, 7, spark_b);
+                    *(VecQuad *)offset_a = 0;
+                    *(VecQuad *)offset_b = 0;
+                    offset_a[0] = -0.025f; offset_a[1] = 0.01f; offset_a[2] = 0.04f;
+                    offset_b[0] = -0.025f; offset_b[1] = -0.01f; offset_b[2] = 0.04f;
+                    matrix_mul_vec3(offset_a, offset_a, weapon->rot_rows[0]);
+                    FastVecAdd(spark_a, spark_a, offset_a);
+                    matrix_mul_vec3(offset_b, offset_b, weapon->rot_rows[0]);
+                    FastVecAdd(spark_b, spark_b, offset_b);
+                    for (i = 0; i < 30; i++) {
+                        spark_a[0] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_a[1] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_a[2] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_b[0] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_b[1] += math_random_signed_float_range(0.0f, 0.004f);
+                        spark_b[2] += math_random_signed_float_range(0.0f, 0.004f);
+                        effect = part_spawn_cloud(spark_a, &g_zero_vector_l00, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
+                        if (effect) effect->texture = *g_particle_texture_table_l00.owner;
+                        effect = part_spawn_cloud(spark_b, &g_zero_vector_l00, 2, 127, 0x2020ff, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 25200.0f, 500.0f, 1.0f, 0.0f, 0.0f);
+                        if (effect) effect->texture = *g_particle_texture_table_l00.owner;
+                    }
+                }
+                qcopy(scratch_vec, g_hero.glow_pos[3]);
+                if (angle < DEG(80)) {
+                    for (j = 0; j < 20; j++) {
+                        spark_a[0] = scratch_vec[0] + math_random_signed_float_range(0.0f, 0.04f);
+                        spark_a[1] = scratch_vec[1] + math_random_signed_float_range(0.0f, 0.04f);
+                        spark_a[2] = scratch_vec[2] + math_random_signed_float_range(0.0f, 0.04f);
+                        record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
+                        /* Identical arms: retail still reads this flag into $v0 and the next call clobbers it, the
+                           dead load jump2's cross-jump leaves. One arm is 36 bytes short of retail. */
+                        if (record->level) {
+                            effect = part_spawn_cloud(spark_a, &g_zero_vector_l00, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
+                            if (effect) effect->texture = *g_particle_texture_table_l00.owner;
+                        } else {
+                            effect = part_spawn_cloud(spark_a, &g_zero_vector_l00, 2, 127, 0x20ff20, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), 31500.002f, 500.0f, 1.0f, 0.0f, 0.0f);
+                            if (effect) effect->texture = *g_particle_texture_table_l00.owner;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,40 @@
+#include "structs/gs_packet.h"
+#include "include_asm.h"
+#include "names.h"
+
+typedef unsigned char u8;
+
+typedef unsigned long u64;
+
+typedef int TI128 __attribute__((mode(TI)));
+
+extern u8 g_font_glyphs_small[];
+
+extern u64 GetEffectTextureDescriptor_jp(int);
+extern void text_draw_line_jp(int, int, u64, u8 *, int, u64, u8 *);
+
+void text_draw_small_2_jp(int x, int y, u64 style, u8 *text, int length)
+{
+    u64 font = GetEffectTextureDescriptor_jp(1);
+    text_draw_line_jp(x, y, style, text, length, font, g_font_glyphs_small);
+}
+
+void text_draw_small_l00_jp(int x, int y, u64 style, u8 *text, int length)
+{
+    u64 font = GetEffectTextureDescriptor_jp(1);
+    text_draw_line_jp(x, y, style, text, length, font, g_font_glyphs_small);
+}
+
+extern void func_JP_00284110(unsigned short *, u64, u8 *, int, u64, u8 *);
+
+void text_draw_window_small_3_jp(unsigned short *layout, u64 style, u8 *text, int length)
+{
+    u64 font = GetEffectTextureDescriptor_jp(1);
+    func_JP_00284110(layout, style, text, length, font, g_font_glyphs_small);
+}
+
+void text_draw_window_small_l00_jp(unsigned short *layout, u64 style, u8 *text, int length)
+{
+    u64 font = GetEffectTextureDescriptor_jp(1);
+    func_JP_00284110(layout, style, text, length, font, g_font_glyphs_small);
+}

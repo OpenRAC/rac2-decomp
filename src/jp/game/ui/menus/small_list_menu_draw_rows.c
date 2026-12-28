@@ -1,0 +1,34 @@
+#include "common.h"
+#include "structs/pad.h"
+#include "structs/ui_kr.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/math.h"
+
+extern int menu_get_word_c0_jp(void *);
+extern float g_small_list_row_spacing __attribute__((sda));
+extern float g_small_list_text_x_offset __attribute__((sda));
+extern void option_list_draw_rows_jp(void *);
+
+/* Draws the rows of a small list menu. */
+void small_list_menu_draw_rows_jp(UiSmallListMenu *self)
+{
+    int count = menu_get_word_c0_jp(&self->list);
+    int i;
+    int *slot;
+
+    if (g_pad_state.pressed_unmasked & (PAD_UP | PAD_DOWN))
+        color_ping_pong(0, 0, 1, 0, 1);
+    for (i = 0; i < count; i++) {
+        float step = (float)i;
+        widget_set_position(&self->back, self->position[0] + g_small_list_text_x_offset,
+                      self->position[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
+        widget_set_position(&self->frame, self->position[0] + g_small_list_text_x_offset,
+                      self->position[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
+        slot = widget_get_colors(&self->frame);
+        *slot = small_list_menu_get_selected(self) == i ? color_ping_pong(0x20FFFEED, 0x70FFFEED, 0x14, 0, 0) : 0x55F0C070;
+        sprite_draw(&self->back);
+        sprite_draw(&self->frame);
+    }
+    option_list_draw_rows_jp(&self->list);
+}

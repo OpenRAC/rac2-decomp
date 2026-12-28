@@ -3,8 +3,6 @@
 #include "game/text.h"
 #include "game/ui.h"
 
-INCLUDE_ASM("asm/jp/game", func_JP_0027FB70);
-
 void func_JP_00280280(void) {
         extern void func_JP_0027FB70(void);
     extern int g_draw_enable_mask __attribute__((sda));

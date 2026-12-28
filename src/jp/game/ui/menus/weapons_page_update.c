@@ -1,0 +1,44 @@
+#include "common.h"
+#include "structs/music.h"
+#include "structs/menu.h"
+#include "structs/ui_kr.h"
+#include "structs/pad.h"
+#include "game/ui.h"
+#include "globals/menu_flag_target_entry.h"
+
+extern int ui_update_weapon_screen_jp(int value);
+extern MenuSystem g_menu_system;
+extern UiState *g_ui;
+extern char g_page_start[];
+extern MenuGrid g_menu_cursor_fields;
+extern MenuFlagTargetEntry *g_menu_flag_target_list[];
+extern void tex_upload_queued_blocks(void *);
+
+/* Handles button input for a menu page: confirm picks the selected item, back closes the page, and the cursor highlight flag stays in step with the selection. */
+int weapons_page_update_jp(void)
+{
+    int result = 0;
+    int old = menu_get_setting_value();
+    int flags = (int)g_pad_state.pressed_unmasked;
+
+    if (flags & 0x10) {
+        g_menu_system.next = g_page_start;
+        if (g_ui != 0 && g_ui->preview != 0)
+            tex_upload_queued_blocks(g_ui->preview);
+    } else if (flags & 0x900) {
+        if (g_ui != 0 && g_ui->preview != 0)
+            tex_upload_queued_blocks(g_ui->preview);
+        result = 1;
+    } else
+        ui_update_weapon_screen_jp(flags);
+    if (g_ui != 0) {
+        int cur = menu_get_setting_value();
+        if (old == cur && g_music_state.read_state == 0
+            && ((g_menu_cursor_fields.down == cur && g_menu_cursor_fields.cols == 2) || (g_menu_cursor_fields.left == cur && g_menu_cursor_fields.cols == 4)))
+            g_menu_flag_target_list[0]->flags &= -5;
+        else
+            g_menu_flag_target_list[0]->flags |= 4;
+        g_menu_cursor_fields.right = cur;
+    }
+    return result;
+}

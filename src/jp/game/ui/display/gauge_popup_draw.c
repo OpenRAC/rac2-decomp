@@ -1,0 +1,141 @@
+#include "common.h"
+#include "hud_scale.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "globals/view_params.h"
+#include "globals/subtitle_state.h"
+/* The Japanese copy of gauge_popup_draw. */
+#include "structs/ui_kr.h"
+
+extern int g_gauge_popup_blend __attribute__((sda));
+extern int g_gauge_popup_mode __attribute__((sda));
+extern float g_gauge_popup_amount __attribute__((sda));
+extern int g_gauge_popup_color_a __attribute__((sda));
+extern int g_gauge_popup_color_b __attribute__((sda));
+
+extern UiState *g_ui[] __attribute__((sda));
+extern SubtitleState g_subtitle_state;
+extern ViewParams g_view_params;
+extern float g_hud_scale[] __attribute__((sda));
+extern int g_gauge_popup_state __attribute__((sda));
+
+extern int g_hud_mode;
+HUD_SCALE_Y(g_hud_scale[0], g_hud_mode)
+HUD_LABEL_Y_WITH(g_hud_mode)
+
+HUD_SCALE_Y_WITH(g_hud_mode)
+
+int gauge_popup_draw_jp(void)
+{
+    float saved_opacity;
+    float blend;
+    float scale;
+    float zero;
+    float y;
+    char *panel_texture;
+    int back_color;
+    int frame_color;
+    int one;
+
+    if (g_ui[0] != 0 && ((g_subtitle_state.state == 0 && g_subtitle_state.pending == -1) || g_gauge_popup_mode == 2)) {
+        one = 1;
+        saved_opacity = g_view_params.fov;
+        g_view_params.fov = 0.62f;
+        UpdateViewContext();
+        blend = IntToFloat(g_gauge_popup_blend) * 0.1f;
+        back_color = FastTweenColor(0x442D00, 0x60442D00, blend);
+        frame_color = FastTweenColor(0xF0C070, 0x55F0C070, blend);
+        panel_texture = image_table_find(g_ui[0]->images, 0xA6);
+        y = (float)hud_scale_y(206.0f);
+        scale = 1.0f;
+        zero = 0.0f;
+        gfx_draw_scaled_object_two_axes(panel_texture, back_color, 484.0f, y, scale, scale, zero);
+        panel_texture = image_table_find(g_ui[0]->images, 0xA7);
+        gfx_draw_scaled_object_two_axes(panel_texture, frame_color, 484.0f, (float)hud_scale_y(206.0f), 1.0f, 1.0f, 0.0f);
+        switch (g_gauge_popup_mode) {
+        case 0:
+            if (zero <= g_gauge_popup_amount && g_gauge_popup_amount <= scale) {
+                int color1;
+                int color2;
+                int top;
+                int i;
+                float step;
+                float lower;
+                float upper;
+                float edge;
+                float edge2;
+                float s;
+
+                color1 = FastTweenColor(g_gauge_popup_color_a & 0xFFFFFF, g_gauge_popup_color_a, blend);
+                color2 = FastTweenColor(g_gauge_popup_color_b & 0xFFFFFF, g_gauge_popup_color_b, blend);
+                s = g_hud_scale[0];
+                top = hud_scale_y_with((float)(285 - (int)((scale - g_gauge_popup_amount) * 157.0f)), s, 0.5f, one);
+                s = (float)hud_scale_y_with(128.0f, g_hud_scale[0], 0.5f, one);
+                step = s * 0.25f;
+                lower = (float)hud_scale_y_with(285.0f, g_hud_scale[0], 0.5f, one);
+                edge = lower - step;
+                upper = edge + scale;
+                for (i = 0; i < 5; i++) {
+                    scale = (float)top;
+                    if (upper <= scale)
+                        upper = scale;
+                    gfx_draw_colored_rectangle((int)upper, (int)lower, 477, 489, color1);
+                    lower -= step;
+                    upper -= step;
+                    if (lower <= scale)
+                        break;
+                }
+                s = 128.0f;
+                upper = (float)hud_scale_y(s);
+                edge2 = upper + step;
+                lower = edge2 - 1.0f;
+                for (i = 0; i < 5; i++) {
+                                        if ((float)top <= lower)
+                        lower = (float)top;
+                    gfx_draw_colored_rectangle((int)upper, (int)lower, 476, 488, color2);
+                    upper += step;
+                    lower += step;
+                    if ((float)top <= upper)
+                        break;
+                }
+            }
+            break;
+        case 1:
+        case 2: {
+            int color;
+            int top;
+            int i;
+            float step;
+            float lower;
+            float upper;
+            float limit;
+            float s;
+            float edge;
+
+            color = FastTweenColor(g_gauge_popup_color_a & 0xFFFFFF, g_gauge_popup_color_a, blend);
+            s = g_hud_scale[0];
+            top = hud_scale_y_with((float)(285 - (int)((1.0f - g_gauge_popup_amount) * 157.0f)), s, 0.5f, 1);
+            s = (float)hud_scale_y(128.0f);
+            step = s * 0.25f;
+            lower = (float)hud_scale_y(285.0f);
+            edge = lower - step;
+            upper = edge + 1.0f;
+            for (i = 0; i < 5; i++) {
+                limit = (float)top;
+                if (upper <= limit)
+                    upper = limit;
+                gfx_draw_colored_rectangle((int)upper, (int)lower, 476, 488, color);
+                lower -= step;
+                upper -= step;
+                if (lower <= limit)
+                    break;
+            }
+        }
+        }
+        g_view_params.fov = saved_opacity;
+        UpdateViewContext();
+    }
+    return g_gauge_popup_state;
+}

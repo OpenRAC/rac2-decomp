@@ -1,0 +1,32 @@
+#include "common.h"
+#include "structs/pad.h"
+#include "structs/menu.h"
+#include "game/gameplay.h"
+#include "structs/usage_stat.h"
+#include "game/ui.h"
+
+extern int ui_update_camera_screen_jp(int value);
+
+extern unsigned int g_frame_counter __attribute__((sda));
+extern int g_current_map_index __attribute__((sda));
+extern UsageStat g_progress_statistics[];
+
+/* Handles button input for a menu page: counts the visit in the statistics and either accepts, cancels or passes the button to the page. */
+int camera_page_update_jp(void)
+{
+    int result = 0;
+    unsigned int flags = g_pad_state.pressed_unmasked;
+    if (flags & 0x10) {
+        if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
+        if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
+        return menu_go_back();
+    }
+    if (flags & 0x900) {
+        if (g_progress_statistics[39].count < 0xffff) g_progress_statistics[39].count++;
+        if (g_frame_counter > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = g_frame_counter;
+        g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
+        result = 1;
+    } else ui_update_camera_screen_jp(flags);
+    return result;
+}

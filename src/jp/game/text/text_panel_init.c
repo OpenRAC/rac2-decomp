@@ -1,0 +1,118 @@
+#include "common.h"
+#include "structs/ui_kr.h"
+#include "game/gameplay.h"
+#include "game/particles.h"
+#include "game/text.h"
+
+extern int text_measure_width_large_jp(unsigned char *text, int count);
+
+extern int *widget_get_colors(void *);
+extern void widget_set_visible(void *, int);
+extern char g_str_text_bracket_name[];
+extern char g_str_text_top_name[];
+extern UiState *g_ui[] __attribute__((sda));
+
+/* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
+   cells from it with pool_alloc_cell/ui_use_cell (255,108 / colour 0x60442D00 / two cleared
+   cells), then sets up the "aTxBrack" and "aTxTop" widgets at +0x10 and +0x5C with
+   g_ui[0] + 0x8710 and colour 0x55F0C070. The cleared cells store word 0 last, as in
+   mission_screen_init; the colour cell is cleared as floats before its integer colour is stored. */
+void text_panel_init_jp(UiTextBox *panel, UiPool *pool)
+{
+    UiSprite *top;
+    UiSprite *bracket;
+
+    panel->text[0] = 0;
+    panel->half_height = 0;
+    panel->half_width = 0;
+    panel->mode = 0;
+    panel->unk_1CC = 0;
+    panel->kind = 2;
+    panel->max_width = 0x28;
+    panel->line_count = 1;
+    memset(panel->lines, 0, 0x78);
+    if (pool != 0) {
+        float *xy;
+        float *colour;
+        int *cell4;
+        int *cellC;
+
+        xy = ui_use_cell(16, pool_alloc_cell(pool));
+        xy[0] = 255.0f;
+        xy[1] = 108.0f;
+        ((int *)xy)[2] = 0;
+        ((int *)xy)[3] = 0;
+        panel->position = xy;
+        colour = ui_use_cell(16, pool_alloc_cell(pool));
+        colour[0] = 0.0f;
+        colour[1] = 0.0f;
+        *(int *)colour = 0x60442D00;
+        ((int *)colour)[2] = 0;
+        ((int *)colour)[3] = 0;
+        panel->box_color = colour;
+        cell4 = ui_use_cell(16, pool_alloc_cell(pool));
+        panel->fade = cell4;
+        cell4[1] = 0;
+        cell4[2] = 0;
+        cell4[3] = 0;
+        cell4[0] = 0;
+        cellC = ui_use_cell(16, pool_alloc_cell(pool));
+        panel->text_color = cellC;
+        cellC[1] = 0;
+        cellC[2] = 0;
+        cellC[3] = 0;
+        cellC[0] = 0;
+    }
+    bracket = &panel->corner;
+    top = &panel->edge;
+    sprite_init(bracket, g_str_text_bracket_name, pool);
+    sprite_set_image(bracket, g_ui[0]->images, 0x57);
+    sprite_set_frame(bracket, 0.02f);
+    widget_set_visible(bracket, 1);
+    *widget_get_colors(bracket) = 0x55F0C070;
+    sprite_init(top, g_str_text_top_name, pool);
+    sprite_set_image(top, g_ui[0]->images, 0x58);
+    widget_set_visible(top, 1);
+    *widget_get_colors(top) = 0x55F0C070;
+    *panel->text_color = 0x80F0F0F0;
+    panel->timer = 0;
+    *panel->fade = 0;
+}
+
+/* Sets up a message box: position, duration and text width. */
+void msg_box_init_state_jp(UiTextBox *box, int mode, int duration, float x, float y)
+{
+    char *text = (char *)box->text;
+
+    box->kind = mode;
+    *(float *)((int)box->position) = x;
+    box->position[1] = y;
+    box->text[255] = 0;
+    box->timer = duration;
+    *(int *)box->lines = (int)text;
+    box->max_width = text_measure_width_large_jp(text, -1);
+    box->line_count = 1;
+    *(float *)((int)box->fade) = 1.0f;
+}
+
+extern void layout_text_box_lines_jp(void *, int, int, float, float);
+
+/* Copies the long message text into the box and lays it out; a duration of -1 means the default 360 frames. */
+void msg_box_init_long_jp(UiTextBox *screen, int textValue, int requestedDuration)
+{
+    int duration = (requestedDuration == -1) ? 360 : requestedDuration;
+    int textBox = (int)screen + 8156;
+
+    strncpy((void *)((int)screen + 8324), textValue, 255);
+    layout_text_box_lines_jp((void *)textBox, 2, duration, 255.0f, 80.0f);
+}
+
+/* Copies the short message text into the box and lays it out; a duration of -1 means the default 180 frames. */
+void msg_box_init_short_jp(UiTextBox *screen, int textValue, int requestedDuration)
+{
+    int duration = (requestedDuration == -1) ? 180 : requestedDuration;
+    int textBox = (int)screen + 7564;
+
+    strncpy((void *)((int)screen + 7732), textValue, 254);
+    layout_text_box_lines_jp((void *)textBox, 2, duration, 255.0f, 123.0f);
+}

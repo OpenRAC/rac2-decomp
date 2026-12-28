@@ -1,0 +1,66 @@
+#include "common.h"
+#include "structs/menu.h"
+#include "structs/weapon_row.h"
+#include "structs/ui_kr.h"
+#include "game/audio.h"
+
+typedef struct { short v[5]; } SelectionEntry;
+extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
+extern int g_selected_item_material __attribute__((sda));
+extern SelectionEntry g_gadgets_page_items[];
+
+/* Handles the pad in the selection grid: moves the cursor and picks an owned item. */
+void gadget_screen_move_grid_jp(UiGadgetScreen *owner, int buttons)
+{
+    if (buttons & 0x1000) {
+        int row;
+        snd_play_from_global_bank(3, 0, 0);
+        row = owner->row - 1;
+        owner->row = row;
+        if (row < 0) {
+            owner->row = 0;
+            owner->group = 1;
+        }
+    } else if (buttons & 0x4000) {
+        snd_play_from_global_bank(3, 0, 0);
+        if (owner->row == 0) {
+            if (owner->column == 0) {
+                owner->column = 1;
+                owner->row = 1;
+            } else
+                owner->row = 1;
+        } else if (owner->row == 1) {
+            owner->group = 3;
+            owner->row = 0;
+            owner->column--;
+        }
+    } else if (buttons & 0x8000) {
+        snd_play_from_global_bank(3, 0, 0);
+        --owner->column;
+        if (owner->row == 0)
+            owner->column = owner->column < 0 ? 2 : owner->column;
+        else
+            owner->column = owner->column < 1 ? 2 : owner->column;
+    } else if (buttons & 0x2000) {
+        snd_play_from_global_bank(3, 0, 0);
+        ++owner->column;
+        if (owner->row == 0)
+            owner->column = owner->column > 2 ? 0 : owner->column;
+        else
+            owner->column = owner->column > 2 ? 1 : owner->column;
+    } else if (buttons & 0x60) {
+        int id = g_gadgets_page_items[owner->column + owner->row * 3].v[3];
+        if (id && g_item_owned_flags[id]) {
+            snd_play_from_global_bank(4, 0, 0);
+            g_menu_system.equipped[0] = id;
+            owner->selected = id;
+        } else
+            snd_play_from_global_bank(5, 0, 0);
+    }
+    {
+        int id = g_gadgets_page_items[owner->column + owner->row * 3].v[3];
+        owner->selected = id;
+        if (id && g_item_owned_flags[id])
+            g_selected_item_material = g_weapon_table[g_item_slot_to_record[id]].unk_06;
+    }
+}

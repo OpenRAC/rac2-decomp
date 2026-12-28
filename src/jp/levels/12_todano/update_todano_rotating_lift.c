@@ -1,0 +1,123 @@
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "structs/cuboid.h"
+#include "units.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "vector_math.h"
+
+#include "structs/pad.h"
+#include "structs/voice.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/todano_rotating_lift.h"
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
+extern f32 math_approach_target_with_direction_mode(void *, void *, f32, f32, f32, f32, s32);
+
+/* Moves a lift up and down while turning it, when the hero stands on it and asks, or walks up to it. */
+void UpdateTodanoRotatingLift_jp(Moby *self)
+{
+    f32 oldpos[4] __attribute__((aligned(16)));
+    f32 oldrot[4] __attribute__((aligned(16)));
+    f32 delta[4] __attribute__((aligned(16)));
+    TodanoRotatingLiftVars *vars = self->pvars;
+    f32 target, speed, y;
+
+    qcopy(oldpos, self->position);
+    qcopy(oldrot, self->rot);
+    switch (self->state) {
+    case 0:
+        self->rot[2] = FastAddRotations(self->rot[2], DEG(90));
+        qcopy_nc(vars->origin, self->position);
+        vars->origin[3] = self->rot[2];
+        moby_set_state(self, 2, -1);
+        break;
+    case 2:
+        vars->target_height = vars->destination ?
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
+        vars->target_angle = vars->destination ?
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
+                          DEG(270)) : vars->origin[3];
+        y = *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38);
+        if (g_hero.ground_moby == self && g_hero.grounded_frames) {
+            TryClaimNotice(8, TEXT_ACTIVATE_ELEVATOR, 1);
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
+                vars->destination = (vars->destination + 1) & 1;
+                moby_set_state(self, 3, -1);
+            }
+        } else if (vars->destination) {
+            if (math_fabs(g_hero.motion.pos[2] - vars->origin[2]) < 4.0f &&
+                vec_distance_xy(g_hero.motion.pos, self->position) < 32.0f) {
+                vars->destination = 0;
+                moby_set_state(self, 1, -1);
+            }
+        } else if (math_fabs(g_hero.motion.pos[2] - y) < 4.0f &&
+                   vec_distance_xy(g_hero.motion.pos, self->position) < 32.0f) {
+            vars->destination = 1;
+            moby_set_state(self, 1, -1);
+        }
+        break;
+    case 3:
+        if (moby_enters_state(self)) {
+            hero_start_target_state(self->position, 0, g_hero.moby->rot[2]);
+            vars->timer = 0;
+        }
+        if (++vars->timer >= 361) {
+            hero_set_move_state_by_speed();
+            moby_set_state(self, 2, -1);
+        } else if (hero_get_target_state_kind() != 1) {
+            moby_set_state(self, 1, -1);
+        }
+        break;
+    case 1:
+        if (moby_enters_state(self)) {
+            vars->angular_speed = 0;
+            vars->speed = 0;
+        }
+        vars->target_height = vars->destination ?
+            *(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x38) : vars->origin[2];
+        vars->target_angle = vars->destination ?
+            FastAddRotations(*(f32 *)((u8 *)((u8 *)(vars->node * 128 + (u32)g_cuboids_l12)) + 0x78),
+                          DEG(270)) : vars->origin[3];
+        target = vars->target_height;
+        speed = PER_SEC_SQ(14);
+        if (vars->destination) {
+            if (g_hero.motion.pos[2] < self->position[2] - 1.0f &&
+                IsPointInCuboid(g_hero.motion.pos, vars->node)) {
+                target += 3.0f;
+                speed = PER_SEC_SQ(28);
+            } else {
+                target += 0.5f;
+            }
+        }
+        math_step_value_toward_target(&self->position[2], &vars->speed, target, PER_SEC_SQ(7), speed, 0.5f);
+        if (math_fabs(vars->target_height - self->position[2]) < 0.6f &&
+            math_fabs(vars->speed) < 0.01f) {
+            {
+                s32 index = vars->sound;
+
+                if (index != -1) {
+                    VoicePoolRow *entry = VOICE_ROW(index);
+
+                    if ((u8 *)entry->voice.moby == self && entry->voice.state)
+                        snd_stop_voice(index);
+                }
+            }
+            vars->sound = -1;
+            moby_set_state(self, 2, -1);
+        } else {
+            VoicePoolRow *entry = VOICE_ROW(vars->sound);
+
+            if ((u8 *)entry->voice.moby != self || !entry->voice.state)
+                vars->sound = PlayMobySound(0, 4, self);
+        }
+        math_approach_target_with_direction_mode(&self->rot[2], &vars->angular_speed, vars->target_angle,
+                      DEG_PER_SEC_SQ(30), DEG_PER_SEC_SQ(30), PER_SEC(DEG(360)), 0);
+        break;
+    }
+    FastVecSub(delta, self->position, oldpos);
+    moby_ride_from_poses((u8 *)vars + 0x20, delta, oldrot, self->rot);
+}

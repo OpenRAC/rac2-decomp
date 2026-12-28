@@ -1,0 +1,70 @@
+#include "common.h"
+#include "enums/text_id_pal.h"
+#include "structs/ui_pal.h"
+#include "game/particles.h"
+#include "game/text.h"
+
+extern char *label_construct(u8 *);
+extern char *label_construct(u8 *);
+extern unsigned long item_list_construct(u8 *);
+
+extern int *ui_use_cell(int, int);
+extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_hud_label_desc[], g_circle_menu_icon_data[], g_menu_small_icon_desc[];
+/* sda in this -G0 unit gives the one-instruction (macro) load of g_ui that retail has */
+extern UiState *g_ui[] __attribute__((sda));
+extern void label_init_jp(void *, void *, void *);
+extern int *widget_get_colors(void *);
+extern void label_set_text(void *, void *);
+extern void label_set_alignment(void *, int);
+extern void widget_set_scale(void *, float, float, float, float);
+extern void item_list_init(void *, void *);
+extern void item_list_set_spacing(void *, float, float);
+extern void item_list_set_icon_size(void *, float);
+extern int item_list_screen_update_jp(void *, int);
+extern void item_list_screen_set_title_mode_jp(UiItemListScreen *, unsigned int);
+
+/* item_list_screen_init_jp, the Japanese copy of item_list_screen_init: the same C, where the sub-objects past +0x1F8 move,
+   the text id becomes 0xB60 and label_set_alignment is called after the third label_set_text. */
+void item_list_screen_init_jp(UiItemListScreen *self, UiPool *argument)
+{
+    self->pool = argument;
+    if (argument) {
+        int *allocation = ui_use_cell(16, pool_alloc_cell(argument));
+        self->position = allocation;
+        allocation[1] = 0;
+        allocation[2] = 0;
+        allocation[3] = 0;
+        allocation[0] = 0;
+    }
+    self->enabled = 1;
+    *self->position = 251.0f;
+    self->position[1] = 210.0f;
+    sprite_init(&self->back, g_menu_widget_desc_first, argument);
+    sprite_init(&self->inner, g_menu_widget_desc_second, argument);
+    sprite_init(&self->frame, g_menu_widget_desc_third, argument);
+    label_init_jp(&self->title_label, g_menu_hud_label_desc, argument);
+    label_init_jp(&self->text_label, g_circle_menu_icon_data, argument);
+    label_init_jp(&self->hint, g_circle_menu_icon_data, argument);
+    icon_init(&self->icon, g_menu_small_icon_desc, argument);
+    *widget_get_colors(&self->back) = 0x60442D00;
+    *widget_get_colors(&self->inner) = 0x60241700;
+    *widget_get_colors(&self->frame) = 0x55F0C070;
+    *widget_get_colors(&self->title_label) = 0x80F0F0F0;
+    *widget_get_colors(&self->hint) = 0x80F0F0F0;
+    *widget_get_colors(&self->text_label) = 0x80F0F0F0;
+    *widget_get_colors(&self->icon) = 0x80F0F0F0;
+    sprite_set_image(&self->back, g_ui[0]->images, 0x99);
+    sprite_set_image(&self->inner, g_ui[0]->images, 0x9A);
+    sprite_set_image(&self->frame, g_ui[0]->images, 0x9B);
+    label_set_text(&self->title_label, self->title);
+    label_set_text(&self->text_label, self->text);
+    label_set_text(&self->hint, (void *)GetLocalizedString(TEXT_EXIT));
+    label_set_alignment(&self->hint, 2);
+    item_list_screen_set_title_mode_jp((u8 *)self, 0);
+    widget_set_scale(&self->icon, 32.0f, 32.0f, 0.0f, 0.0f);
+    item_list_init(&self->list, argument);
+    item_list_set_spacing(&self->list, 0.0f, 40.0f);
+    item_list_set_icon_size(&self->list, 32.0f);
+    self->extra_value = 0;
+    item_list_screen_update_jp(self, 0);
+}
