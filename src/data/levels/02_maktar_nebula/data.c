@@ -45,6 +45,10 @@ s32 D_L02_002A5600[464] DATA_SECTION(D_L02_002A5600) = {
 #include "data_inc/D_L02_002A5600.inc"
 };
 
+u32 func_L02_003FE1B0_rodata_next[] DATA_SECTION(func_L02_003FE1B0_rodata_next) = {
+#include "data_inc/func_L02_003FE1B0_rodata_next.inc"
+};
+
 char D_L02_002A5FB0[80] DATA_SECTION(D_L02_002A5FB0) = {
 #include "data_inc/D_L02_002A5FB0.inc"
 };

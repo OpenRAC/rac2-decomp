@@ -48,6 +48,42 @@ class Sources(unittest.TestCase):
         self.assertTrue(data_in_c.problems(VALUED + VALUED))
 
 
+class Beside(unittest.TestCase):
+    """Data that no code names is placed by the object it stands next to."""
+
+    def place(self, rows, extents, starts, data, taken=(), raw=b"\1" * 64, open_rows=()):
+        unit = SimpleNamespace(labels=dict.fromkeys(rows, True), sizes=rows, open=set(open_rows))
+        return data_in_c.beside([unit], extents, starts, data, list(taken), lambda a, n: raw[a - 0x100:a - 0x100 + n])
+
+    def test_padding_is_zeros_up_to_an_alignment(self):
+        self.assertEqual(data_in_c.padding(0x101, 0x102, b"\0"), 2)
+        self.assertEqual(data_in_c.padding(0x101, 0x104, b"\0" * 3), 4)
+        self.assertEqual(data_in_c.padding(0x104, 0x108, b"\0" * 4), 8)
+        self.assertEqual(data_in_c.padding(0x104, 0x110, b"\0" * 12), 16)
+        self.assertIsNone(data_in_c.padding(0x104, 0x108, b"\0\0\0\1"))
+        self.assertIsNone(data_in_c.padding(0x100, 0x108, b"\0" * 8))      # already aligned: an object
+        self.assertIsNone(data_in_c.padding(0x104, 0x10C, b"\0" * 8))
+
+    def test_free_is_what_no_stretch_covers(self):
+        self.assertEqual(data_in_c.free([(0, 16), (32, 48)], [(4, 8), (6, 10), (32, 48)]), [(0, 4), (10, 16)])
+
+    def test_rows_after_and_before_an_object(self):
+        rows = {"D_a_next": 2, "D_a_next2": 4, "D_b_prev": 4}
+        found = self.place(rows, {"D_a": (0x100, 0x104), "D_b": (0x118, 0x11C)}, [0x100, 0x110, 0x118], [(0x100, 0x11C)])
+        self.assertEqual(found, {"D_a_next": (0x104, 0x106), "D_a_next2": (0x108, 0x10C)})     # 0x110 is a named place
+        found = self.place(rows, {"D_b": (0x118, 0x11C)}, [0x118], [(0x110, 0x11C)])
+        self.assertEqual(found, {"D_b_prev": (0x110, 0x114)})
+
+    def test_an_open_row_takes_the_rest(self):
+        found = self.place({"D_a_next": 4}, {"D_a": (0x100, 0x104)}, [0x100], [(0x100, 0x11C)], open_rows=["D_a_next"])
+        self.assertEqual(found, {"D_a_next": (0x108, 0x11C)})
+
+    def test_nothing_is_placed_in_padding_or_over_other_data(self):
+        extents = {"D_a": (0x100, 0x104)}
+        self.assertEqual(self.place({"D_a_next": 4}, extents, [0x100, 0x108], [(0x100, 0x110)], raw=bytes(64)), {})
+        self.assertEqual(self.place({"D_a_next": 4}, extents, [0x100], [(0x100, 0x110)], [(0x104, 0x110)]), {})
+
+
 class Values(unittest.TestCase):
     def test_layout_is_read_from_the_compilers_numbers(self):
         one, three = struct.unpack("<2I", struct.pack("<2f", 1, 3))

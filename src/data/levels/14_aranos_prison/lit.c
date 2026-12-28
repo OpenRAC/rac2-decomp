@@ -5,6 +5,18 @@ s32 g_debris_model_ptr_l14 DATA_SECTION(D_L14_001AC790) = {
 #include "data_inc/D_L14_001AC790.inc"
 };
 
+s32 D_L14_001AC790_next DATA_SECTION(D_L14_001AC790_next) = {
+#include "data_inc/D_L14_001AC790_next.inc"
+};
+
+u32 D_L14_001AC790_next2[] DATA_SECTION(D_L14_001AC790_next2) = {
+#include "data_inc/D_L14_001AC790_next2.inc"
+};
+
+char g_str_debug_message_l14[] DATA_SECTION(D_L14_001A7C88) = {
+#include "data_inc/D_L14_001A7C88.inc"
+};
+
 Matrix64 g_base_transform_matrix DATA_SECTION(D_L14_001AEE10) = {
 #include "data_inc/D_L14_001AEE10.inc"
 };
@@ -115,6 +127,10 @@ s32 g_flipbook_quad_flags DATA_SECTION(D_L14_001B0394) = {
 #include "data_inc/D_L14_001B0394.inc"
 };
 
+u32 D_L14_001B0394_next[] DATA_SECTION(D_L14_001B0394_next) = {
+#include "data_inc/D_L14_001B0394_next.inc"
+};
+
 f32 g_flipbook_frame_count DATA_SECTION(D_L14_001B039C) = {
 #include "data_inc/D_L14_001B039C.inc"
 };
@@ -137,6 +153,18 @@ s32 g_flipbook_color DATA_SECTION(D_L14_001B03AC) = {
 
 f32 g_flipbook_z_offset DATA_SECTION(D_L14_001B03B0) = {
 #include "data_inc/D_L14_001B03B0.inc"
+};
+
+f32 g_flipbook_u_table[] DATA_SECTION(D_L14_001B03B8) = {
+#include "data_inc/D_L14_001B03B8.inc"
+};
+
+f32 g_flipbook_uv_table DATA_SECTION(D_L14_001B03BC) = {
+#include "data_inc/D_L14_001B03BC.inc"
+};
+
+u32 D_L14_001B03BC_next[] DATA_SECTION(D_L14_001B03BC_next) = {
+#include "data_inc/D_L14_001B03BC_next.inc"
 };
 
 f32 g_wobble_quad_offset DATA_SECTION(D_L14_001B04B0) = {
@@ -263,8 +291,16 @@ s32 g_ribbon_draw_param_a_l14 DATA_SECTION(D_L14_001B1660) = {
 #include "data_inc/D_L14_001B1660.inc"
 };
 
+s32 D_L14_001B1660_next DATA_SECTION(D_L14_001B1660_next) = {
+#include "data_inc/D_L14_001B1660_next.inc"
+};
+
 s32 g_ribbon_draw_param_b_l14 DATA_SECTION(D_L14_001B1668) = {
 #include "data_inc/D_L14_001B1668.inc"
+};
+
+s32 D_L14_001B1668_next DATA_SECTION(D_L14_001B1668_next) = {
+#include "data_inc/D_L14_001B1668_next.inc"
 };
 
 f32 g_lightning_noise_min_l14 DATA_SECTION(D_L14_001B1670) = 0;
@@ -419,6 +455,10 @@ char g_beam_piece_data_b[8] DATA_SECTION(D_L14_001B1878) = {
 #include "data_inc/D_L14_001B1878.inc"
 };
 
+f32 D_L14_001B1878_next[] DATA_SECTION(D_L14_001B1878_next) = {
+#include "data_inc/D_L14_001B1878_next.inc"
+};
+
 s32 g_beam_piece_param DATA_SECTION(D_L14_001B18A0) = {
 #include "data_inc/D_L14_001B18A0.inc"
 };
@@ -441,6 +481,10 @@ L02Pair g_group_marker_colors[2] DATA_SECTION(D_L14_001B18C0) = {
 
 s32 g_group_marker_scale_vec DATA_SECTION(D_L14_001B18D0) = {
 #include "data_inc/D_L14_001B18D0.inc"
+};
+
+f32 D_L14_001B18D0_next[] DATA_SECTION(D_L14_001B18D0_next) = {
+#include "data_inc/D_L14_001B18D0_next.inc"
 };
 
 s32 g_group_marker_tween_colors[2] DATA_SECTION(D_L14_001B18E0) = {
@@ -473,6 +517,14 @@ f32 g_enemy_turn_degrees DATA_SECTION(D_L14_001B1948) = {
 
 u16 g_enemy_u16_param_a DATA_SECTION(D_L14_001B1950) = {
 #include "data_inc/D_L14_001B1950.inc"
+};
+
+s32 g_enemy_u16_params DATA_SECTION(D_L14_001B1954) = {
+#include "data_inc/D_L14_001B1954.inc"
+};
+
+f32 D_L14_001B1954_next[] DATA_SECTION(D_L14_001B1954_next) = {
+#include "data_inc/D_L14_001B1954_next.inc"
 };
 
 PrisonMatrix g_billboard_matrix DATA_SECTION(D_L14_001B1A00) = {

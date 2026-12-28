@@ -13,8 +13,20 @@ char g_cutscene_particle_vel_c[16] DATA_SECTION(D_L15_001A9440) = {
 #include "data_inc/D_L15_001A9440.inc"
 };
 
+f32 D_L15_001A9440_next[] DATA_SECTION(D_L15_001A9440_next) = {
+#include "data_inc/D_L15_001A9440_next.inc"
+};
+
 s32 D_L15_001AC810 DATA_SECTION(D_L15_001AC810) = {
 #include "data_inc/D_L15_001AC810.inc"
+};
+
+s32 D_L15_001AC810_next DATA_SECTION(D_L15_001AC810_next) = {
+#include "data_inc/D_L15_001AC810_next.inc"
+};
+
+u32 D_L15_001AC810_next2[] DATA_SECTION(D_L15_001AC810_next2) = {
+#include "data_inc/D_L15_001AC810_next2.inc"
 };
 
 f32 g_tether_angle_limit_a DATA_SECTION(D_L15_001AF088) = {
@@ -113,6 +125,14 @@ void *g_label_sprite_e DATA_SECTION(D_L15_001B1570) = 0;
 
 void *g_label_sprite_f DATA_SECTION(D_L15_001B1574) = 0;
 
+s32 g_gate_first_l15 DATA_SECTION(D_L15_001B1584) = {
+#include "data_inc/D_L15_001B1584.inc"
+};
+
+u32 g_gate_second_l15[] DATA_SECTION(D_L15_001B1588) = {
+#include "data_inc/D_L15_001B1588.inc"
+};
+
 s32 g_gorn_path_effect DATA_SECTION(D_L15_001B158C) = 0;
 
 f32 g_gorn_old_hero_value DATA_SECTION(D_L15_001B1590) = {
@@ -126,6 +146,10 @@ f32 g_gorn_old_camera_value DATA_SECTION(D_L15_001B1594) = {
 s32 g_gorn_course_progress_flag DATA_SECTION(D_L15_001B1598) = 0;
 
 s32 g_gorn_course_marker_index DATA_SECTION(D_L15_001B159C) = 0;
+
+u32 D_L15_001B159C_next[] DATA_SECTION(D_L15_001B159C_next) = {
+#include "data_inc/D_L15_001B159C_next.inc"
+};
 
 s32 g_gorn_course_miss_count DATA_SECTION(D_L15_001B15A4) = 0;
 
@@ -151,8 +175,24 @@ s32 g_gorn_reward_table[][3] DATA_SECTION(D_L15_001B15D8) = {
 #include "data_inc/D_L15_001B15D8.inc"
 };
 
+s32 g_gorn_reward_table_first DATA_SECTION(D_L15_001B15E4) = {
+#include "data_inc/D_L15_001B15E4.inc"
+};
+
+u32 D_L15_001B15E4_next[] DATA_SECTION(D_L15_001B15E4_next) = {
+#include "data_inc/D_L15_001B15E4_next.inc"
+};
+
 s32 g_gorn_reward_table_second[3] DATA_SECTION(D_L15_001B15F0) = {
 #include "data_inc/D_L15_001B15F0.inc"
+};
+
+s32 g_gorn_reward_table_third DATA_SECTION(D_L15_001B15FC) = {
+#include "data_inc/D_L15_001B15FC.inc"
+};
+
+u32 D_L15_001B15FC_next[] DATA_SECTION(D_L15_001B15FC_next) = {
+#include "data_inc/D_L15_001B15FC_next.inc"
 };
 
 s32 g_gorn_hud_icon_x DATA_SECTION(D_L15_001B1620) = {
@@ -227,6 +267,10 @@ f32 g_gorn_effect_jitter_large DATA_SECTION(D_L15_001B16B8) = {
 #include "data_inc/D_L15_001B16B8.inc"
 };
 
+f32 D_L15_001B16B8_next DATA_SECTION(D_L15_001B16B8_next) = {
+#include "data_inc/D_L15_001B16B8_next.inc"
+};
+
 f32 g_gorn_effect_tangent_length DATA_SECTION(D_L15_001B16C0) = {
 #include "data_inc/D_L15_001B16C0.inc"
 };
@@ -243,12 +287,36 @@ s32 g_gorn_exhaust_particle_a DATA_SECTION(D_L15_001B17D0) = {
 #include "data_inc/D_L15_001B17D0.inc"
 };
 
+s32 D_L15_001B17D0_next DATA_SECTION(D_L15_001B17D0_next) = {
+#include "data_inc/D_L15_001B17D0_next.inc"
+};
+
+u32 D_L15_001B17D0_next2[] DATA_SECTION(D_L15_001B17D0_next2) = {
+#include "data_inc/D_L15_001B17D0_next2.inc"
+};
+
 s32 g_gorn_exhaust_particle_b DATA_SECTION(D_L15_001B17E0) = {
 #include "data_inc/D_L15_001B17E0.inc"
 };
 
+s32 D_L15_001B17E0_next DATA_SECTION(D_L15_001B17E0_next) = {
+#include "data_inc/D_L15_001B17E0_next.inc"
+};
+
+u32 D_L15_001B17E0_next2[] DATA_SECTION(D_L15_001B17E0_next2) = {
+#include "data_inc/D_L15_001B17E0_next2.inc"
+};
+
 s32 g_gorn_exhaust_particle_c DATA_SECTION(D_L15_001B17F0) = {
 #include "data_inc/D_L15_001B17F0.inc"
+};
+
+s32 D_L15_001B17F0_next DATA_SECTION(D_L15_001B17F0_next) = {
+#include "data_inc/D_L15_001B17F0_next.inc"
+};
+
+u32 D_L15_001B17F0_next2[] DATA_SECTION(D_L15_001B17F0_next2) = {
+#include "data_inc/D_L15_001B17F0_next2.inc"
 };
 
 s32 g_backdrop_effect_flag DATA_SECTION(D_L15_001B1870) = {

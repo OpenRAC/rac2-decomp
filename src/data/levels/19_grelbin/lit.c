@@ -9,6 +9,10 @@ u8 g_hero_particle_template_b[16] DATA_SECTION(D_L19_001A7CB0) = {
 #include "data_inc/D_L19_001A7CB0.inc"
 };
 
+u32 D_L19_001A7CB0_next[] DATA_SECTION(D_L19_001A7CB0_next) = {
+#include "data_inc/D_L19_001A7CB0_next.inc"
+};
+
 f32 g_hero_state_param_a_l19 DATA_SECTION(D_L19_001A7CD8) = {
 #include "data_inc/D_L19_001A7CD8.inc"
 };
@@ -17,16 +21,36 @@ f32 g_hero_state_param_b_l19 DATA_SECTION(D_L19_001A7CDC) = {
 #include "data_inc/D_L19_001A7CDC.inc"
 };
 
+u32 g_hero_animation_ids_l19[] DATA_SECTION(D_L19_001A7DD8) = {
+#include "data_inc/D_L19_001A7DD8.inc"
+};
+
 u8 g_hero_animation_remap_l19[8] DATA_SECTION(D_L19_001A7DE0) = {
 #include "data_inc/D_L19_001A7DE0.inc"
+};
+
+u32 D_L19_001A7DE0_next[] DATA_SECTION(D_L19_001A7DE0_next) = {
+#include "data_inc/D_L19_001A7DE0_next.inc"
 };
 
 u8 g_hero_action_anim_data[8] DATA_SECTION(D_L19_001A7E00) = {
 #include "data_inc/D_L19_001A7E00.inc"
 };
 
+u32 D_L19_001A7E00_next[] DATA_SECTION(D_L19_001A7E00_next) = {
+#include "data_inc/D_L19_001A7E00_next.inc"
+};
+
 void *g_fragment_model_ptr DATA_SECTION(D_L19_001AC790) = {
 #include "data_inc/D_L19_001AC790.inc"
+};
+
+s32 D_L19_001AC790_next DATA_SECTION(D_L19_001AC790_next) = {
+#include "data_inc/D_L19_001AC790_next.inc"
+};
+
+u32 D_L19_001AC790_next2[] DATA_SECTION(D_L19_001AC790_next2) = {
+#include "data_inc/D_L19_001AC790_next2.inc"
 };
 
 u8 g_hero_state_value_data[1096] DATA_SECTION(D_L19_001ACE68) = {
@@ -177,6 +201,10 @@ f32 g_train_length_b DATA_SECTION(D_L19_001B0BB8) = {
 #include "data_inc/D_L19_001B0BB8.inc"
 };
 
+f32 D_L19_001B0BB8_next DATA_SECTION(D_L19_001B0BB8_next) = {
+#include "data_inc/D_L19_001B0BB8_next.inc"
+};
+
 f32 g_train_accel_by_video_l19[2] DATA_SECTION(D_L19_001B0BC0) = {
 #include "data_inc/D_L19_001B0BC0.inc"
 };
@@ -215,6 +243,10 @@ s32 g_train_tween_colors[4] DATA_SECTION(D_L19_001B0C28) = {
 
 f32 g_hud_label_y_base DATA_SECTION(D_L19_001B19BC) = {
 #include "data_inc/D_L19_001B19BC.inc"
+};
+
+f32 D_L19_001B19BC_next[] DATA_SECTION(D_L19_001B19BC_next) = {
+#include "data_inc/D_L19_001B19BC_next.inc"
 };
 
 u8 g_hud_gauge_alpha_flag0 DATA_SECTION(D_L19_001B1A54) = 0;
@@ -293,6 +325,14 @@ s32 g_hud_label_y_inset DATA_SECTION(D_L19_001B1AB8) = {
 #include "data_inc/D_L19_001B1AB8.inc"
 };
 
+s32 D_L19_001B1AB8_next DATA_SECTION(D_L19_001B1AB8_next) = {
+#include "data_inc/D_L19_001B1AB8_next.inc"
+};
+
+u32 D_L19_001B1AB8_next2[] DATA_SECTION(D_L19_001B1AB8_next2) = {
+#include "data_inc/D_L19_001B1AB8_next2.inc"
+};
+
 f32 g_hud_scale_ease_sub DATA_SECTION(D_L19_001B1ACC) = {
 #include "data_inc/D_L19_001B1ACC.inc"
 };
@@ -341,6 +381,14 @@ u32 g_hud_color_end DATA_SECTION(D_L19_001B1AF8) = {
 
 f32 g_platform_sound_gain DATA_SECTION(D_L19_001B1BD0) = {
 #include "data_inc/D_L19_001B1BD0.inc"
+};
+
+f32 D_L19_001B1BD0_next DATA_SECTION(D_L19_001B1BD0_next) = {
+#include "data_inc/D_L19_001B1BD0_next.inc"
+};
+
+f32 D_L19_001B1BD0_next2[] DATA_SECTION(D_L19_001B1BD0_next2) = {
+#include "data_inc/D_L19_001B1BD0_next2.inc"
 };
 
 f32 g_platform_vec_a_x DATA_SECTION(D_L19_001B1BE0) = {
@@ -397,6 +445,14 @@ f32 g_attachment_timer_param DATA_SECTION(D_L19_001B1D28) = {
 #include "data_inc/D_L19_001B1D28.inc"
 };
 
+f32 D_L19_001B1D28_next DATA_SECTION(D_L19_001B1D28_next) = {
+#include "data_inc/D_L19_001B1D28_next.inc"
+};
+
+u32 D_L19_001B1D28_next2[] DATA_SECTION(D_L19_001B1D28_next2) = {
+#include "data_inc/D_L19_001B1D28_next2.inc"
+};
+
 f32 g_lift_travel_height DATA_SECTION(D_L19_001B1D5C) = {
 #include "data_inc/D_L19_001B1D5C.inc"
 };
@@ -417,7 +473,19 @@ s32 g_moby_default_word DATA_SECTION(D_L19_001B1DE0) = {
 #include "data_inc/D_L19_001B1DE0.inc"
 };
 
+f32 D_L19_001B1DE0_next DATA_SECTION(D_L19_001B1DE0_next) = {
+#include "data_inc/D_L19_001B1DE0_next.inc"
+};
+
 f32 g_beam_uv_u_table_l19[1] DATA_SECTION(D_L19_001B1DE8) = {0};
+
+s32 g_beam_uv_v_table_l19 DATA_SECTION(D_L19_001B1DEC) = {
+#include "data_inc/D_L19_001B1DEC.inc"
+};
+
+u32 D_L19_001B1DEC_next[] DATA_SECTION(D_L19_001B1DEC_next) = {
+#include "data_inc/D_L19_001B1DEC_next.inc"
+};
 
 f32 g_carried_marker_radius DATA_SECTION(D_L19_001B1E94) = {
 #include "data_inc/D_L19_001B1E94.inc"
@@ -429,6 +497,10 @@ f32 g_carried_marker_cam_dist_glider DATA_SECTION(D_L19_001B1E98) = {
 
 f32 g_carried_marker_cam_dist DATA_SECTION(D_L19_001B1E9C) = {
 #include "data_inc/D_L19_001B1E9C.inc"
+};
+
+f32 D_L19_001B1E9C_next[] DATA_SECTION(D_L19_001B1E9C_next) = {
+#include "data_inc/D_L19_001B1E9C_next.inc"
 };
 
 f32 g_carried_marker_cam_elv DATA_SECTION(D_L19_001B1EA4) = {
@@ -467,24 +539,56 @@ f32 g_warp_trigger_lift_rate DATA_SECTION(D_L19_001B1EC8) = {
 #include "data_inc/D_L19_001B1EC8.inc"
 };
 
+f32 g_group_release_speed_min_a DATA_SECTION(D_L19_001B1ECC) = {
+#include "data_inc/D_L19_001B1ECC.inc"
+};
+
 f32 g_group_release_speed_max_a[1] DATA_SECTION(D_L19_001B1ED0) = {
 #include "data_inc/D_L19_001B1ED0.inc"
+};
+
+s32 g_group_release_speed_min_b DATA_SECTION(D_L19_001B1ED4) = {
+#include "data_inc/D_L19_001B1ED4.inc"
 };
 
 f32 g_group_release_speed_max_b[1] DATA_SECTION(D_L19_001B1ED8) = {
 #include "data_inc/D_L19_001B1ED8.inc"
 };
 
+s32 g_group_release_glow_alpha DATA_SECTION(D_L19_001B1EDC) = {
+#include "data_inc/D_L19_001B1EDC.inc"
+};
+
 s32 g_group_release_particle_type_a[1] DATA_SECTION(D_L19_001B1EE0) = {
 #include "data_inc/D_L19_001B1EE0.inc"
+};
+
+f32 g_group_release_particle_type_b DATA_SECTION(D_L19_001B1EE4) = {
+#include "data_inc/D_L19_001B1EE4.inc"
 };
 
 f32 g_group_release_particle_scale_a[1] DATA_SECTION(D_L19_001B1EE8) = {
 #include "data_inc/D_L19_001B1EE8.inc"
 };
 
+f32 g_group_release_particle_scale_b DATA_SECTION(D_L19_001B1EEC) = {
+#include "data_inc/D_L19_001B1EEC.inc"
+};
+
 u32 g_group_release_color_start[1] DATA_SECTION(D_L19_001B1EF0) = {
 #include "data_inc/D_L19_001B1EF0.inc"
+};
+
+s32 g_group_release_color_end DATA_SECTION(D_L19_001B1EF4) = {
+#include "data_inc/D_L19_001B1EF4.inc"
+};
+
+f32 D_L19_001B1EF4_next[] DATA_SECTION(D_L19_001B1EF4_next) = {
+#include "data_inc/D_L19_001B1EF4_next.inc"
+};
+
+s32 g_group_release_fade_param_a DATA_SECTION(D_L19_001B1EFC) = {
+#include "data_inc/D_L19_001B1EFC.inc"
 };
 
 s32 g_group_release_fade_param_b[1] DATA_SECTION(D_L19_001B1F00) = {

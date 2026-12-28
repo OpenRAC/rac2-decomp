@@ -101,6 +101,29 @@ def complete_measures(units: list[dict]) -> dict:
     return {"complete_code": str(done), "complete_code_percent": 100.0 * done / total if total else 0.0}
 
 
+def add_data(report: dict, directory: Path) -> None:
+    """The game's initialised data in the report, as rac1-decomp's has it: `total_data` is the
+    data sections of every program, `matched_data` the bytes that come from src/data/, from the
+    C code's own tables and from the linker's alignment (build/<program>/placed.json). The total
+    has the boot and the levels; data belongs to no unit."""
+    held = {}
+    for program in ["boot"] + [levels.level_dir(n) for n in sorted(levels.NAMES)]:
+        data = json.loads((directory / program / "placed.json").read_text()).get("data")
+        if not data:
+            sys.exit(f"the build of {program} counts no data: run tools/build.py all again")
+        held["executable" if program == "boot" else f"level_{program[:2]}"] = (data["total"], data["matched"])
+    both = lambda rows: tuple(map(sum, zip(*rows)))
+    held["level_code"] = held["levels"] = both(v for k, v in held.items() if k != "executable")
+
+    def put(measures: dict, total: int, matched: int) -> None:
+        measures.update({"total_data": str(total), "matched_data": str(matched),
+                         "matched_data_percent": 100.0 * matched / total if total else 0.0})
+    put(report["measures"], *both([held["executable"], held["level_code"]]))
+    for category in report["categories"]:
+        if category["id"] in held:
+            put(category["measures"], *held[category["id"]])
+
+
 def check() -> None:
     report = json.loads(REPORT.read_text())
     matched = {f["name"] for u in report["units"] for f in u["functions"] if f["fuzzy_match_percent"] == 100.0}
@@ -424,7 +447,8 @@ def release_table(version: str, report: dict) -> None:
     line = (f"| `{v['id']}` | {v['release']} | {m['matched_functions']:,} of {m['total_functions']:,} | "
             f"{int(cats['executable']['matched_code']):,} of {int(cats['executable']['total_code']):,} | "
             f"{int(cats['level_code']['matched_code']):,} of {int(cats['level_code']['total_code']):,} | "
-            f"{int(m['matched_code']):,} of {int(m['total_code']):,} ({m['matched_code_percent']:.2f}%) |")
+            f"{int(m['matched_code']):,} of {int(m['total_code']):,} ({m['matched_code_percent']:.2f}%) | "
+            f"{int(m['matched_data']):,} of {int(m['total_data']):,} ({m['matched_data_percent']:.2f}%) |")
     text = doc.read_text()
     marker = f"| `{v['id']}` |"
     lines = [line if l.startswith(marker) else l for l in text.splitlines()]
@@ -478,12 +502,14 @@ def main() -> None:
             sync_check()
             return
         report = release_report(version)
+        add_data(report, levels.build_dir())
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(report, indent=1) + "\n")
         release_table(version, report)
         m = report["measures"]
         print(f"{version}: {m['matched_functions']} of {m['total_functions']} functions, {m['matched_code']} of "
-              f"{m['total_code']} bytes ({m['matched_code_percent']:.2f}%)")
+              f"{m['total_code']} bytes ({m['matched_code_percent']:.2f}%), {m['matched_data']} of "
+              f"{m['total_data']} data bytes ({m['matched_data_percent']:.2f}%)")
         return
     if "--check" in sys.argv:
         check()
@@ -558,6 +584,7 @@ def main() -> None:
     for u in units:
         del u["_rows"], u["_category"]
     report = {"version": 2, "measures": total, "categories": cats, "units": units}
+    add_data(report, ROOT / "build")
     if in_c - placed:
         print(f"{len(in_c - placed)} functions have C in src/ that does not link: move them to nonmatching/ "
               f"({', '.join(sorted(in_c - placed)[:5])})", file=sys.stderr)
@@ -566,7 +593,8 @@ def main() -> None:
     release_table("us", report)
 
     print(f"{total['matched_functions']} of {total['total_functions']} functions, {total['matched_code']} of "
-          f"{total['total_code']} bytes ({total['matched_code_percent']:.2f}%)")
+          f"{total['total_code']} bytes ({total['matched_code_percent']:.2f}%), {total['matched_data']} of "
+          f"{total['total_data']} data bytes ({total['matched_data_percent']:.2f}%)")
 
 
 if __name__ == "__main__":

@@ -5,12 +5,24 @@ s32 D_L24_001AC790 DATA_SECTION(D_L24_001AC790) = {
 #include "data_inc/D_L24_001AC790.inc"
 };
 
+s32 D_L24_001AC790_next DATA_SECTION(D_L24_001AC790_next) = {
+#include "data_inc/D_L24_001AC790_next.inc"
+};
+
+u32 D_L24_001AC790_next2[] DATA_SECTION(D_L24_001AC790_next2) = {
+#include "data_inc/D_L24_001AC790_next2.inc"
+};
+
 s32 g_prompt_angle_a DATA_SECTION(D_L24_001AEBB8) = {
 #include "data_inc/D_L24_001AEBB8.inc"
 };
 
 s32 g_prompt_angle_b DATA_SECTION(D_L24_001AEBBC) = {
 #include "data_inc/D_L24_001AEBBC.inc"
+};
+
+f32 D_L24_001AEBBC_next[] DATA_SECTION(D_L24_001AEBBC_next) = {
+#include "data_inc/D_L24_001AEBBC_next.inc"
 };
 
 f32 g_tether_camera_angle_limit_l24 DATA_SECTION(D_L24_001AEFC8) = {

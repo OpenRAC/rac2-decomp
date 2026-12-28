@@ -262,20 +262,34 @@ def file_digest(path: Path, stat_key: tuple[int, ...]) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def digests(inputs) -> list[tuple[str, str]]:
+    found = []
+    for path in sorted(map(str, inputs)):
+        stat = os.stat(path)  # A missing tool must not silently reuse an old object.
+        version = (stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size, stat.st_ino)
+        found.append((path, file_digest(Path(path), version)))
+    return found
+
+
+# While a program is placed: {(is it an SDK unit, directory): digests}. Its thousands of units share
+# their headers and tools, and looking at all of them again for each unit took most of the time.
+shared_digests: dict | None = None
+
+
 def compile_key(source: Path, flags: str) -> str:
     """Private object-cache key for the inputs used by the selected compiler chain."""
-    compiler = SDK_COMPILER if flags.startswith("sdk") else COMPILER
-    programs = ("xgcc", "cpp", "cc1") if flags.startswith("sdk") else ("cpp", "cc1")
-    inputs = {source, Path(__file__), COMPILER / "as", SDATA_ALIASES}
-    inputs.update(compiler / name for name in programs)
-    for directory in (ROOT / "include", compiler / "include", source.parent):
-        inputs.update(directory.rglob("*.h"))
-    digests = []
-    for path in sorted(inputs):
-        stat = path.stat()  # A missing tool must not silently reuse an old object.
-        version = (stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size, stat.st_ino)
-        digests.append((str(path), file_digest(path, version)))
-    return json.dumps([flags, os.environ.get("RAC2_LINUX", ""), digests])
+    sdk = flags.startswith("sdk")
+    shared = shared_digests.get((sdk, source.parent)) if shared_digests is not None else None
+    if shared is None:
+        compiler = SDK_COMPILER if sdk else COMPILER
+        inputs = {Path(__file__), COMPILER / "as", SDATA_ALIASES}
+        inputs.update(compiler / name for name in (("xgcc", "cpp", "cc1") if sdk else ("cpp", "cc1")))
+        for directory in (ROOT / "include", compiler / "include", source.parent):
+            inputs.update(directory.rglob("*.h"))
+        shared = digests(inputs)
+        if shared_digests is not None:
+            shared_digests[sdk, source.parent] = shared
+    return json.dumps([flags, os.environ.get("RAC2_LINUX", ""), digests([source]), shared])
 
 
 def split_flags(flags: str) -> tuple[list[str], list[str]]:
@@ -336,6 +350,16 @@ def compile_c(source: Path) -> Path:
     fresh.write_text(key)
     os.replace(fresh, stamp)
     return out
+
+
+def compile_program(sources: list[Path]) -> list[Path]:
+    """The objects of SOURCES. The headers and tools do not change meanwhile, so each is read once."""
+    global shared_digests
+    shared_digests = {}
+    try:
+        return [compile_c(source) for source in sources]
+    finally:
+        shared_digests = None
 
 
 @lru_cache(maxsize=1)
@@ -545,8 +569,7 @@ class Placement:
 
     def place(self) -> None:
         taken, needs, objects = set(), {}, {}
-        for source in sources_for(self.name):
-            path = compile_c(source)
+        for path in compile_program(sources_for(self.name)):
             obj = elf.read_object(path)
             objects[path] = obj
             for sym in obj["symbols"]:
@@ -916,9 +939,10 @@ def split_table_data(text: str, tables: dict[int, tuple[int, str]], *, scalar: b
     return pieces, aliases
 
 
-def data_from_c(directory: Path, sources: list[Path], script: str, blocks: dict, placement: Placement,
-                image: dict) -> tuple[list[Path], list[Path], str, dict[str, str]]:
-    """Put BLOCKS, the program's data that src/data/ defines, in place of its assembly.
+def data_from_c(directory: Path, sources: list[Path], script: str, blocks: dict, pads: dict[int, int],
+                placement: Placement, image: dict) -> tuple[list[Path], list[Path], str, dict[str, str]]:
+    """Put BLOCKS, the program's data that src/data/ defines, in place of its assembly, and
+    the linker's own alignment in place of PADS ({start: end}).
 
     Returns the assembly left for SN's assembler, that for the project's own (what surrounds
     the C in a file that held some), the linker script and the labels the C data took over."""
@@ -927,7 +951,9 @@ def data_from_c(directory: Path, sources: list[Path], script: str, blocks: dict,
             if (m := re.search(r"\.section\s+(\.\w+)", t)) and m[1] != ".text"}
     bounds = sorted({*(a for a in data.values() if a is not None), *(a for a, _ in placement.tables.values()),
                      *(end for _, end in data_in_c.spans(image))})
-    places = sorted((a, a + n, o, section) for a, n, o, section in blocks.values())
+    path = lambda o: Path(os.path.relpath(o, directory)).as_posix()
+    places = sorted([(a, a + n, f"{path(o)}({section});") for a, n, o, section in blocks.values()]
+                    + [(a, b, f". = ALIGN({data_in_c.padding(a, b, b'')});") for a, b in pads.items()])
     kept, native, inside, done = [], [], {}, 0
     for source in sources:
         start = data.get(source)
@@ -947,7 +973,7 @@ def data_from_c(directory: Path, sources: list[Path], script: str, blocks: dict,
         native.append(piece)
         out = "build/asm/" + piece.relative_to(directory / "asm_pp").as_posix() + ".o"
         inputs = sorted([(a, f"{out}({s});") for a, _, s in rest]
-                        + [(a, f"{Path(os.path.relpath(o, directory)).as_posix()}({s});") for a, _, o, s in mine])
+                        + [(a, text) for a, _, text in mine])
         # A section's last bytes that make no whole word are in the script (data_tails): here they
         # are in the inputs, like the rest up to END.
         script = re.sub(re.escape(old) + r"(?:\s*BYTE\(0x[0-9A-F]{2}\);)*",
@@ -986,6 +1012,7 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
     placement.place()
     extra, script = dict(placement.values), (directory / "config/rac2.ld").read_text()
     aliases, native, blocks, unfit = {}, [], {}, []     # blocks: the data src/data/ defines
+    data = left = sum(end - start for start, end in data_in_c.spans(image))     # left: what is still assembly
     if placement.placed:
         bodies = {a: (sym, n, f"{Path(os.path.relpath(o, directory)).as_posix()}({sec})")
                   for sym, (a, n, o, sec) in placement.placed.items()}
@@ -1061,11 +1088,17 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
         blocks, unfit, unnamed = data_in_c.place(placement, image, COMPILER, BUILD / "data_in_c",
                                                  out_dir() / "data_in_c" / name)
         if blocks:
-            sources, native, script, inside = data_from_c(directory, sources, script, blocks, placement, image)
+            taken = [(a, a + n) for a, n, *_ in [*blocks.values(), *placement.tables.values()]]
+            left = data_in_c.free(data_in_c.spans(image), taken)
+            named = set(placement.values.values())
+            pads = {a: b for a, b in left if data_in_c.padding(a, b, placement.retail(a, b - a))
+                    and not named & set(range(a, b))}
+            left = sum(b - a for a, b in left if a not in pads)
+            sources, native, script, inside = data_from_c(directory, sources, script, blocks, pads, placement, image)
             aliases.update(inside)
             extra.update(unnamed)
             for label in blocks:
-                del extra[label]         # the object defines it
+                extra.pop(label, None)   # the object defines it
         discarded = placement.objects + sorted({o for _, _, o, _ in blocks.values()})
         discard = "".join(f"        {Path(os.path.relpath(o, directory)).as_posix()}(*)\n" for o in discarded)
         end = script.rindex("}")
@@ -1097,7 +1130,8 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
     label = name if levels.VERSION == "us" else f"{levels.VERSION} {name}"
     print(f"{label}: {'OK' if same else 'DIFFERS'}: {why}; {len(placement.placed)} C functions ({c_bytes} bytes)"
           + (f", {len(placement.differ)} do not match" if placement.differ else "")
-          + (f"; {len(blocks)} data objects ({sum(n for _, n, _, _ in blocks.values())} bytes)" if blocks else "")
+          + (f"; {len(blocks)} data objects ({sum(n for _, n, _, _ in blocks.values())} bytes), "
+             f"{data - left} of {data} data bytes matched" if blocks else "")
           + (f", {len(unfit)} do not fit" if unfit else ""))
     for sym, why_not in [*placement.differ, *unfit]:
         print(f"  {sym}: {why_not}")
@@ -1105,7 +1139,7 @@ def build_program(name: str, reference: Path, strict: bool = False) -> tuple[int
         sys.exit(1)
     (directory / "placed.json").write_text(json.dumps(
         {"program": name, "functions": {sym: [a, n] for sym, (a, n, _, _) in sorted(placement.placed.items())},
-         "differ": dict(placement.differ),
+         "differ": dict(placement.differ), "data": {"total": data, "matched": data - left},
          "values": {k: f"{v:#010x}" for k, v in sorted(placement.values.items())}}, indent=1) + "\n")
     if strict and placement.differ:
         sys.exit(f"{name}: strict check failed: {len(placement.differ)} C functions fell back to assembly")

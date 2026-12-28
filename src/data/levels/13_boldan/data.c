@@ -16,3 +16,7 @@ char D_L13_002ADB90[80] DATA_SECTION(D_L13_002ADB90) = {
 void *D_L13_002ADD00[8] DATA_SECTION(D_L13_002ADD00) = {
 #include "data_inc/D_L13_002ADD00.inc"
 };
+
+u32 func_L13_002C5760_rodata_next[] DATA_SECTION(func_L13_002C5760_rodata_next) = {
+#include "data_inc/func_L13_002C5760_rodata_next.inc"
+};

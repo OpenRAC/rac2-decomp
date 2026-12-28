@@ -57,6 +57,10 @@ s32 g_screen_line_offset DATA_SECTION(D_US2_001A97A4) = {
 #include "data_inc/D_US2_001A97A4.inc"
 };
 
+char D_US2_001A97A4_next[] DATA_SECTION(D_US2_001A97A4_next) = {
+#include "data_inc/D_US2_001A97A4_next.inc"
+};
+
 char g_str_object_label_a[6] DATA_SECTION(D_US2_001AA850) = {
 #include "data_inc/D_US2_001AA850.inc"
 };
@@ -71,6 +75,10 @@ s32 g_last_window_value DATA_SECTION(D_US2_001AB9D0) = {
 
 s32 g_centered_text_x DATA_SECTION(D_US2_001AB9D8) = {
 #include "data_inc/D_US2_001AB9D8.inc"
+};
+
+s32 g_centered_text_y DATA_SECTION(D_US2_001AB9DC) = {
+#include "data_inc/D_US2_001AB9DC.inc"
 };
 
 s32 g_right_text_x DATA_SECTION(D_US2_001AB9E0) = {
@@ -90,6 +98,10 @@ s32 g_right_text_alt_y DATA_SECTION(D_US2_001ABA2C) = {
 };
 
 s32 g_screen_mode_values[2] DATA_SECTION(D_US2_001ABAF0) = {0};
+
+u32 D_US2_001ABAF0_next[] DATA_SECTION(D_US2_001ABAF0_next) = {
+#include "data_inc/D_US2_001ABAF0_next.inc"
+};
 
 s32 g_data_header_offset DATA_SECTION(D_US2_001ABB38) = 0;
 
@@ -129,16 +141,32 @@ s32 g_child_param_pair_a[2] DATA_SECTION(D_US2_001ADE60) = {
 #include "data_inc/D_US2_001ADE60.inc"
 };
 
+u32 D_US2_001ADE60_next[] DATA_SECTION(D_US2_001ADE60_next) = {
+#include "data_inc/D_US2_001ADE60_next.inc"
+};
+
 s32 g_child_param_pair_b[2] DATA_SECTION(D_US2_001ADE70) = {
 #include "data_inc/D_US2_001ADE70.inc"
+};
+
+u32 D_US2_001ADE70_next[] DATA_SECTION(D_US2_001ADE70_next) = {
+#include "data_inc/D_US2_001ADE70_next.inc"
 };
 
 s32 g_child_param_pair_c[2] DATA_SECTION(D_US2_001ADE80) = {
 #include "data_inc/D_US2_001ADE80.inc"
 };
 
+u32 D_US2_001ADE80_next[] DATA_SECTION(D_US2_001ADE80_next) = {
+#include "data_inc/D_US2_001ADE80_next.inc"
+};
+
 s32 g_child_param_pair_d[2] DATA_SECTION(D_US2_001ADE90) = {
 #include "data_inc/D_US2_001ADE90.inc"
+};
+
+u32 D_US2_001ADE90_next[] DATA_SECTION(D_US2_001ADE90_next) = {
+#include "data_inc/D_US2_001ADE90_next.inc"
 };
 
 f32 g_object_offset_x_a_2 DATA_SECTION(D_US2_001AE298) = {
@@ -193,20 +221,40 @@ s32 g_object_desc_a_five DATA_SECTION(D_US2_001AE328) = {
 #include "data_inc/D_US2_001AE328.inc"
 };
 
+f32 D_US2_001AE328_next DATA_SECTION(D_US2_001AE328_next) = {
+#include "data_inc/D_US2_001AE328_next.inc"
+};
+
 s32 g_object_desc_a_six DATA_SECTION(D_US2_001AE330) = {
 #include "data_inc/D_US2_001AE330.inc"
+};
+
+f32 D_US2_001AE330_next DATA_SECTION(D_US2_001AE330_next) = {
+#include "data_inc/D_US2_001AE330_next.inc"
 };
 
 s32 g_object_desc_a_seven DATA_SECTION(D_US2_001AE338) = {
 #include "data_inc/D_US2_001AE338.inc"
 };
 
+f32 D_US2_001AE338_next DATA_SECTION(D_US2_001AE338_next) = {
+#include "data_inc/D_US2_001AE338_next.inc"
+};
+
 s32 g_object_desc_a_eight DATA_SECTION(D_US2_001AE340) = {
 #include "data_inc/D_US2_001AE340.inc"
 };
 
+f32 D_US2_001AE340_next DATA_SECTION(D_US2_001AE340_next) = {
+#include "data_inc/D_US2_001AE340_next.inc"
+};
+
 s32 g_object_desc_a_nine DATA_SECTION(D_US2_001AE348) = {
 #include "data_inc/D_US2_001AE348.inc"
+};
+
+f32 D_US2_001AE348_next DATA_SECTION(D_US2_001AE348_next) = {
+#include "data_inc/D_US2_001AE348_next.inc"
 };
 
 s32 g_object_desc_b_one DATA_SECTION(D_US2_001AE350) = {
@@ -221,20 +269,40 @@ s32 g_object_desc_b_five DATA_SECTION(D_US2_001AE358) = {
 #include "data_inc/D_US2_001AE358.inc"
 };
 
+f32 D_US2_001AE358_next DATA_SECTION(D_US2_001AE358_next) = {
+#include "data_inc/D_US2_001AE358_next.inc"
+};
+
 s32 g_object_desc_b_six DATA_SECTION(D_US2_001AE360) = {
 #include "data_inc/D_US2_001AE360.inc"
+};
+
+f32 D_US2_001AE360_next DATA_SECTION(D_US2_001AE360_next) = {
+#include "data_inc/D_US2_001AE360_next.inc"
 };
 
 s32 g_object_desc_b_seven DATA_SECTION(D_US2_001AE368) = {
 #include "data_inc/D_US2_001AE368.inc"
 };
 
+f32 D_US2_001AE368_next DATA_SECTION(D_US2_001AE368_next) = {
+#include "data_inc/D_US2_001AE368_next.inc"
+};
+
 s32 g_object_desc_b_eight DATA_SECTION(D_US2_001AE370) = {
 #include "data_inc/D_US2_001AE370.inc"
 };
 
+f32 D_US2_001AE370_next DATA_SECTION(D_US2_001AE370_next) = {
+#include "data_inc/D_US2_001AE370_next.inc"
+};
+
 s32 g_object_desc_b_nine DATA_SECTION(D_US2_001AE378) = {
 #include "data_inc/D_US2_001AE378.inc"
+};
+
+f32 D_US2_001AE378_next DATA_SECTION(D_US2_001AE378_next) = {
+#include "data_inc/D_US2_001AE378_next.inc"
 };
 
 s32 ref_US2_002D3138_01 DATA_SECTION(ref_US2_002D3138_01) = {

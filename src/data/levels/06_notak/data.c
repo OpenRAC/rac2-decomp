@@ -1,6 +1,10 @@
 /* Level 06: objects of its data section, by address (tools/data_in_c.py). */
 #include "data.h"
 
+u32 g_coin_door_costs[] DATA_SECTION(D_L06_002958D0) = {
+#include "data_inc/D_L06_002958D0.inc"
+};
+
 s16 **g_item_trigger_entry_lists[] DATA_SECTION(D_L06_002AA490) = {
 #include "data_inc/D_L06_002AA490.inc"
 };

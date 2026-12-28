@@ -13,6 +13,10 @@ s32 g_text_x_by_mode_2_l02[2] DATA_SECTION(D_US2_L02_001B1460) = {
 #include "data_inc/D_US2_L02_001B1460.inc"
 };
 
+u32 D_US2_L02_001B1460_next[] DATA_SECTION(D_US2_L02_001B1460_next) = {
+#include "data_inc/D_US2_L02_001B1460_next.inc"
+};
+
 s32 g_text_window_coord_a_2_l02 DATA_SECTION(D_US2_L02_001B1478) = {
 #include "data_inc/D_US2_L02_001B1478.inc"
 };
@@ -59,4 +63,8 @@ s32 g_font_window_param_b_2_l02 DATA_SECTION(D_US2_L02_001B14A4) = {
 
 s32 g_font_window_param_c_2_l02 DATA_SECTION(D_US2_L02_001B14A8) = {
 #include "data_inc/D_US2_L02_001B14A8.inc"
+};
+
+u32 D_US2_L02_001B14A8_next[] DATA_SECTION(D_US2_L02_001B14A8_next) = {
+#include "data_inc/D_US2_L02_001B14A8_next.inc"
 };

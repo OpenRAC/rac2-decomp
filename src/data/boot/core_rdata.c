@@ -1,8 +1,20 @@
 /* The boot executable: objects of its core_rdata section, by address (tools/data_in_c.py). */
 #include "data.h"
 
+u32 _ctype_[] DATA_SECTION(_ctype_) = {
+#include "data_inc/_ctype_.inc"
+};
+
 void *g_libc_data_block DATA_SECTION(D_0013A308) = {
 #include "data_inc/D_0013A308.inc"
+};
+
+s32 D_0013A308_next DATA_SECTION(D_0013A308_next) = {
+#include "data_inc/D_0013A308_next.inc"
+};
+
+u32 D_0013A308_next2[] DATA_SECTION(D_0013A308_next2) = {
+#include "data_inc/D_0013A308_next2.inc"
 };
 
 char g_str_assert_fail[48] DATA_SECTION(D_0013A370) = {
@@ -19,6 +31,10 @@ char g_str_locale_name_posix[8] DATA_SECTION(D_0013A3A8) = {
 
 char g_str_locale_name_empty[16] DATA_SECTION(D_0013A3B0) = {
 #include "data_inc/D_0013A3B0.inc"
+};
+
+u32 D_0013A490_prev[] DATA_SECTION(D_0013A490_prev) = {
+#include "data_inc/D_0013A490_prev.inc"
 };
 
 char g_str_float_special_a[8] DATA_SECTION(D_0013A490) = {
@@ -105,6 +121,18 @@ char tty_pending_send_bytes_error_format[32] DATA_SECTION(D_0013A9A0) = {
 #include "data_inc/D_0013A9A0.inc"
 };
 
+f32 func_0011BF18_rodata_next DATA_SECTION(func_0011BF18_rodata_next) = {
+#include "data_inc/func_0011BF18_rodata_next.inc"
+};
+
+f32 func_0011BF18_rodata_next2[] DATA_SECTION(func_0011BF18_rodata_next2) = {
+#include "data_inc/func_0011BF18_rodata_next2.inc"
+};
+
+u32 D_0013ABA0_prev[] DATA_SECTION(D_0013ABA0_prev) = {
+#include "data_inc/D_0013ABA0_prev.inc"
+};
+
 char iop_reboot_udnl_prefix[16] DATA_SECTION(D_0013ABA0) = {
 #include "data_inc/D_0013ABA0.inc"
 };
@@ -113,10 +141,26 @@ char iop_reboot_parameter_too_long_format[168] DATA_SECTION(D_0013ABB0) = {
 #include "data_inc/D_0013ABB0.inc"
 };
 
+u32 g_clz_tab_a[] DATA_SECTION(D_0013AE58) = {
+#include "data_inc/D_0013AE58.inc"
+};
+
+u32 g_clz_tab_b[] DATA_SECTION(D_0013AF58) = {
+#include "data_inc/D_0013AF58.inc"
+};
+
 s8 g_str_eh_cie_augmentation_a[8] DATA_SECTION(D_0013B060) = {0};
 
 s8 g_str_eh_cie_augmentation_b[8] DATA_SECTION(D_0013B068) = {
 #include "data_inc/D_0013B068.inc"
+};
+
+f32 D_0013B1C8_prev DATA_SECTION(D_0013B1C8_prev) = {
+#include "data_inc/D_0013B1C8_prev.inc"
+};
+
+char D_0013B1C8_prev2[] DATA_SECTION(D_0013B1C8_prev2) = {
+#include "data_inc/D_0013B1C8_prev2.inc"
 };
 
 char cd_ncmd_sema_fail_msg[40] DATA_SECTION(D_0013B1C8) = {
@@ -209,6 +253,10 @@ char g_str_gs_store_image_msg_c[64] DATA_SECTION(D_0013B588) = {
 
 char g_str_gs_store_image_msg_d[56] DATA_SECTION(D_0013B5C8) = {
 #include "data_inc/D_0013B5C8.inc"
+};
+
+f32 D_0013B6F0_prev DATA_SECTION(D_0013B6F0_prev) = {
+#include "data_inc/D_0013B6F0_prev.inc"
 };
 
 char dma_sync_timeout_msg[24] DATA_SECTION(D_0013B6F0) = {
@@ -379,6 +427,10 @@ char image_buffer_alignment_error_format[72] DATA_SECTION(D_0013BD68) = {
 #include "data_inc/D_0013BD68.inc"
 };
 
+f32 D_0013BDC8_prev DATA_SECTION(D_0013BDC8_prev) = {
+#include "data_inc/D_0013BDC8_prev.inc"
+};
+
 char g_str_mpeg_finish_picture_error[32] DATA_SECTION(D_0013BDC8) = {
 #include "data_inc/D_0013BDC8.inc"
 };
@@ -399,6 +451,10 @@ char unsupported_profile_level_message[32] DATA_SECTION(D_0013BE38) = {
 #include "data_inc/D_0013BE38.inc"
 };
 
+char libc_fflush[] DATA_SECTION(func_0013BE58) = {
+#include "data_inc/func_0013BE58.inc"
+};
+
 char g_str_mpeg_error_a[24] DATA_SECTION(D_0013BE88) = {
 #include "data_inc/D_0013BE88.inc"
 };
@@ -415,8 +471,20 @@ s32 g_math_error_mode DATA_SECTION(D_0013BF10) = {
 #include "data_inc/D_0013BF10.inc"
 };
 
+f32 D_0013BF10_next DATA_SECTION(D_0013BF10_next) = {
+#include "data_inc/D_0013BF10_next.inc"
+};
+
+u32 D_0013BF10_next2[] DATA_SECTION(D_0013BF10_next2) = {
+#include "data_inc/D_0013BF10_next2.inc"
+};
+
 char g_str_sqrt_name[8] DATA_SECTION(D_0013BF28) = {
 #include "data_inc/D_0013BF28.inc"
+};
+
+u32 D_0013BF50_prev[] DATA_SECTION(D_0013BF50_prev) = {
+#include "data_inc/D_0013BF50_prev.inc"
 };
 
 char scf_romver_path[16] DATA_SECTION(D_0013BF50) = {
@@ -433,6 +501,10 @@ char rom_version_read_error_message[24] DATA_SECTION(D_0013BF78) = {
 
 Cfg12 MonthLengths DATA_SECTION(D_0013BF90) = {
 #include "data_inc/D_0013BF90.inc"
+};
+
+f32 D_0013BF90_next DATA_SECTION(D_0013BF90_next) = {
+#include "data_inc/D_0013BF90_next.inc"
 };
 
 char g_str_snd_rpc_poll[88] DATA_SECTION(D_0013BFA0) = {

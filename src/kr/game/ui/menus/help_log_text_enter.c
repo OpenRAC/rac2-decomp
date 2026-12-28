@@ -69,7 +69,7 @@ int help_log_text_leave_kr(HelpLogText *object)
 
 extern unsigned char g_language MACRO_ADDR;
 extern SubtitleState g_subtitle_state;
-extern int g_data_header_offset_kr SDATA(g_data_header_offset_kr);
+extern int g_data_header_offset_kr SDATA(D_KR_001ABB08);
 
 /* Advances the loader: reads the offset table, then the block for the current language, and unpacks and relocates its entries. */
 int help_log_text_update_kr(char *menu)

@@ -88,6 +88,15 @@ class ObjectCache(unittest.TestCase):
         build.compile_c(self.source)
         self.assertEqual(self.compiler.call_count, 1)
 
+    def test_a_program_reads_its_headers_once_and_the_next_one_sees_a_change(self):
+        with patch.object(build, "digests", wraps=build.digests) as digests:
+            build.compile_program([self.source] * 3)
+            self.assertEqual(sum(len(call.args[0]) > 1 for call in digests.call_args_list), 1)
+        self.assertEqual(self.compiler.call_count, 1)
+        self.write(self.source.parent / "local.h", "#define LOCAL 22\n")
+        build.compile_program([self.source])
+        self.assertEqual(self.compiler.call_count, 2)
+
     def test_sdata_metadata_runs_before_assembler_in_both_chains(self):
         for prefix in ("", "sdk "):
             self.write(self.root / "config/cflags.txt", "src/game/example.c\t" + prefix + "-O2\n")
@@ -336,7 +345,7 @@ class StrictBuild(unittest.TestCase):
             stack.enter_context(patch.object(build, "BUILD", root))
             stack.enter_context(patch.object(build, "splat_config", side_effect=configure))
             stack.enter_context(patch.object(build, "Placement", return_value=placement))
-            stack.enter_context(patch.object(build.elf, "read", return_value={"entry": 0}))
+            stack.enter_context(patch.object(build.elf, "read", return_value={"entry": 0, "sections": []}))
             stack.enter_context(patch.object(build.elf, "compare_loads", return_value=(same, "synthetic comparison")))
             for name in ("run", "adapt_linker", "undefined_symbols"):
                 stack.enter_context(patch.object(build, name))

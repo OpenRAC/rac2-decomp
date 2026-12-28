@@ -49,6 +49,10 @@ Params g_spark_params DATA_SECTION(D_L18_002BDA10) = {
 #include "data_inc/D_L18_002BDA10.inc"
 };
 
+u32 D_L18_002BDA10_next[] DATA_SECTION(D_L18_002BDA10_next) = {
+#include "data_inc/D_L18_002BDA10_next.inc"
+};
+
 char g_str_spawner_debug[96] DATA_SECTION(D_L18_002C0A90) = {
 #include "data_inc/D_L18_002C0A90.inc"
 };

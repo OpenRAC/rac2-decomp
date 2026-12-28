@@ -114,6 +114,22 @@ Equal bytes prove the values, the size and the alignment, not the type's meaning
 from the functions that read the object. `python3 tools/data_in_c.py check`, which the repository
 check runs too, refuses any value in `src/data/`.
 
+Some data has no name, because the code only reaches it from the object next to it. Such a row is
+named after its neighbour and placed beside it:
+
+| Label | Place |
+| --- | --- |
+| `D_X_next`, `D_X_next2`, ... | after the object `D_X`, in this order |
+| `D_X_prev`, `D_X_prev2`, ... | in this order, ending where `D_X` starts |
+| `func_X_rodata_next` | after the constants the compiler wrote for the file of `func_X` |
+| `section_X_next` | at the start of the section `X` (`section_X_2_next`: of the second one with this name) |
+
+Zeros that only fill up to the next multiple of 2, 4, 8 or 16 are not data: the linker writes them
+(`. = ALIGN(8);`). The build counts them as matched and prints how many data bytes of the program
+come from C. `tools/progress.py` puts the sum of all programs in the report as `total_data`,
+`matched_data` and `matched_data_percent`, like rac1-decomp. The other bytes in memory (`.bss`) have
+no values on the disc and are not counted.
+
 ### Build in parallel
 
 The 28 programs do not depend on each other, so `all` and `levels` build several at once

@@ -172,13 +172,15 @@ the generated coverage table below uses the current totals.
 
 Current matched coverage (the reports from validated builds; the Korean one was built locally):
 
-| Version | Release | Functions | Boot code | Level code | Total code |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `SCUS_972.68` | USA v1.01 | 8,527 of 8,527 | 1,041,536 of 1,041,536 | 4,482,516 of 4,482,516 | 5,524,052 of 5,524,052 (100.00%) |
-| `SCES_516.07` | Europe/Australia v1.00 | 8,608 of 8,608 | 1,051,276 of 1,051,276 | 4,645,608 of 4,645,608 | 5,696,884 of 5,696,884 (100.00%) |
-| `SCUS_972.68_v2` | USA v2.00 (Greatest Hits) | 8,580 of 8,580 | 1,045,220 of 1,045,220 | 4,532,744 of 4,532,744 | 5,577,964 of 5,577,964 (100.00%) |
-| `SCKA_200.11` | Korea v1.00 | 8,516 of 8,536 | 1,025,500 of 1,045,568 | 4,461,328 of 4,471,236 | 5,486,828 of 5,516,804 (99.46%) |
+| Version | Release | Functions | Boot code | Level code | Total code | Data |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `SCUS_972.68` | USA v1.01 | 8,527 of 8,527 | 1,041,536 of 1,041,536 | 4,482,516 of 4,482,516 | 5,524,052 of 5,524,052 (100.00%) | 10,094,911 of 10,094,911 (100.00%) |
+| `SCES_516.07` | Europe/Australia v1.00 | 8,608 of 8,608 | 1,051,276 of 1,051,276 | 4,645,608 of 4,645,608 | 5,696,884 of 5,696,884 (100.00%) | 10,323,159 of 10,323,159 (100.00%) |
+| `SCUS_972.68_v2` | USA v2.00 (Greatest Hits) | 8,580 of 8,580 | 1,045,220 of 1,045,220 | 4,532,744 of 4,532,744 | 5,577,964 of 5,577,964 (100.00%) | 10,095,804 of 10,095,804 (100.00%) |
+| `SCKA_200.11` | Korea v1.00 | 8,516 of 8,536 | 1,025,500 of 1,045,568 | 4,461,328 of 4,471,236 | 5,486,828 of 5,516,804 (99.46%) | 10,107,516 of 10,107,516 (100.00%) |
 
+Data is every initialised data section of the 28 programs (docs/build/building.md, "Data in C").
+The Japanese release has no row: its coverage can only be counted from a build with its disc.
 `tools/progress.py --version us|pal|us2|kr` maintains the corresponding coverage row.
 In the original layout sample, 1,036 of v1.01's then-matched functions differed in
 PAL, and 508 in v2.00 (50 Hz constants, moved fields and their callers). Those are

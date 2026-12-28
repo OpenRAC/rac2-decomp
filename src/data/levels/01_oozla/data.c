@@ -25,6 +25,18 @@ s32 g_beam_color_table[1940] DATA_SECTION(D_L01_00290108) = {
 #include "data_inc/D_L01_00290108.inc"
 };
 
+u32 g_ferry_rumble_waves_a[] DATA_SECTION(D_L01_00297300) = {
+#include "data_inc/D_L01_00297300.inc"
+};
+
+u32 g_ferry_rumble_waves_b[] DATA_SECTION(D_L01_00297380) = {
+#include "data_inc/D_L01_00297380.inc"
+};
+
+u32 g_ferry_rumble_waves_c[] DATA_SECTION(D_L01_00297400) = {
+#include "data_inc/D_L01_00297400.inc"
+};
+
 s16 g_water_height_grid[496] DATA_SECTION(D_L01_00297580) = {
 #include "data_inc/D_L01_00297580.inc"
 };
@@ -75,6 +87,10 @@ u8 g_str_water_raft_debug[88] DATA_SECTION(D_L01_002A4E20) = {
 
 ParticleConfig g_burst_particle_config DATA_SECTION(D_L01_002A4E78) = {
 #include "data_inc/D_L01_002A4E78.inc"
+};
+
+f32 D_L01_002A4E78_next[] DATA_SECTION(D_L01_002A4E78_next) = {
+#include "data_inc/D_L01_002A4E78_next.inc"
 };
 
 char g_str_message_trigger_debug_2_l01[80] DATA_SECTION(D_L01_002A50F0) = {

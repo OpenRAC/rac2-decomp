@@ -328,7 +328,7 @@ class InterleavedCompilerData(unittest.TestCase):
             stack.enter_context(patch.object(build.data_in_c, "SOURCES", root / "data"))     # no data in C
             stack.enter_context(patch.object(build, "splat_config", side_effect=configure))
             stack.enter_context(patch.object(build, "Placement", return_value=placement))
-            stack.enter_context(patch.object(build.elf, "read", return_value={"entry": 0}))
+            stack.enter_context(patch.object(build.elf, "read", return_value={"entry": 0, "sections": []}))
             stack.enter_context(patch.object(build.elf, "compare_loads", return_value=(True, "synthetic")))
             aliases = stack.enter_context(patch.object(build, "undefined_symbols"))
             for name in ("run", "adapt_linker"):

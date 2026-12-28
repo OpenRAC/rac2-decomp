@@ -17,6 +17,10 @@ f32 g_hero_speed_scale_table_l20[28] DATA_SECTION(D_L20_00298970) = {
 #include "data_inc/D_L20_00298970.inc"
 };
 
+u32 D_L20_00298970_next[] DATA_SECTION(D_L20_00298970_next) = {
+#include "data_inc/D_L20_00298970_next.inc"
+};
+
 s16 **g_message_trigger_lists_l20[26] DATA_SECTION(D_L20_002AB830) = {
 #include "data_inc/D_L20_002AB830.inc"
 };

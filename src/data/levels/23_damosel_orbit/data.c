@@ -9,6 +9,10 @@ f32 g_hero_push_scale_table[28] DATA_SECTION(D_L23_00291A70) = {
 #include "data_inc/D_L23_00291A70.inc"
 };
 
+u32 D_L23_00291A70_next[] DATA_SECTION(D_L23_00291A70_next) = {
+#include "data_inc/D_L23_00291A70_next.inc"
+};
+
 s16 **g_give_trigger_item_lists[26] DATA_SECTION(D_L23_002A62A0) = {
 #include "data_inc/D_L23_002A62A0.inc"
 };
@@ -47,6 +51,10 @@ L23Corner g_spinning_quad_corner_pairs[40][4] DATA_SECTION(D_L23_002A81E0) = {
 
 f32 g_spinning_quad_uvs[45][2] DATA_SECTION(D_L23_002A8460) = {
 #include "data_inc/D_L23_002A8460.inc"
+};
+
+u32 D_L23_002A8460_next[] DATA_SECTION(D_L23_002A8460_next) = {
+#include "data_inc/D_L23_002A8460_next.inc"
 };
 
 void *D_L23_002AB170[8] DATA_SECTION(D_L23_002AB170) = {

@@ -11,8 +11,20 @@ s32 D_L05_002A1800[1] DATA_SECTION(D_L05_002A1800) = {
 
 s32 g_ship_combo_enabled DATA_SECTION(D_L05_002A18E0) = 0;
 
+s32 g_chain_slot_next_links DATA_SECTION(ref_L05_0037AA88_00) = {
+#include "data_inc/ref_L05_0037AA88_00.inc"
+};
+
+u32 ref_L05_0037AA88_00_next[] DATA_SECTION(ref_L05_0037AA88_00_next) = {
+#include "data_inc/ref_L05_0037AA88_00_next.inc"
+};
+
 s32 D_L05_002A1940[10] DATA_SECTION(D_L05_002A1940) = {
 #include "data_inc/D_L05_002A1940.inc"
+};
+
+u32 D_L05_002A1940_next[] DATA_SECTION(D_L05_002A1940_next) = {
+#include "data_inc/D_L05_002A1940_next.inc"
 };
 
 s32 g_lock_on_reticle_enabled[] DATA_SECTION(D_L05_002A1968) = {
@@ -65,6 +77,10 @@ f32 g_aim_crosshair_vertices[9][4] DATA_SECTION(D_L05_002B8850) = {
 
 f32 g_aim_crosshair_uvs[16][2] DATA_SECTION(D_L05_002B88E0) = {
 #include "data_inc/D_L05_002B88E0.inc"
+};
+
+u32 D_L05_002B88E0_next[] DATA_SECTION(D_L05_002B88E0_next) = {
+#include "data_inc/D_L05_002B88E0_next.inc"
 };
 
 s8 g_group_grid_layout[200] DATA_SECTION(D_L05_002BA2B8) = {

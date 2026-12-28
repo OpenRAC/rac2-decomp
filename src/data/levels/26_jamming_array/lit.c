@@ -33,6 +33,14 @@ s32 D_L26_001AC810 DATA_SECTION(D_L26_001AC810) = {
 #include "data_inc/D_L26_001AC810.inc"
 };
 
+s32 D_L26_001AC810_next DATA_SECTION(D_L26_001AC810_next) = {
+#include "data_inc/D_L26_001AC810_next.inc"
+};
+
+u32 D_L26_001AC810_next2[] DATA_SECTION(D_L26_001AC810_next2) = {
+#include "data_inc/D_L26_001AC810_next2.inc"
+};
+
 f32 g_tether_second_angle_limit_l26 DATA_SECTION(D_L26_001AF048) = {
 #include "data_inc/D_L26_001AF048.inc"
 };
@@ -103,12 +111,20 @@ f32 g_orbit_spin_min DATA_SECTION(D_L26_001B0458) = {
 #include "data_inc/D_L26_001B0458.inc"
 };
 
+f32 D_L26_001B0458_next DATA_SECTION(D_L26_001B0458_next) = {
+#include "data_inc/D_L26_001B0458_next.inc"
+};
+
 f32 g_orbit_spin_max DATA_SECTION(D_L26_001B045C) = {
 #include "data_inc/D_L26_001B045C.inc"
 };
 
 f32 g_orbit_tilt_min DATA_SECTION(D_L26_001B0460) = {
 #include "data_inc/D_L26_001B0460.inc"
+};
+
+f32 D_L26_001B0460_next DATA_SECTION(D_L26_001B0460_next) = {
+#include "data_inc/D_L26_001B0460_next.inc"
 };
 
 f32 g_orbit_tilt_max DATA_SECTION(D_L26_001B0464) = {
@@ -151,8 +167,20 @@ u16 g_flying_creature_value_b DATA_SECTION(D_L26_001B05E4) = {
 #include "data_inc/D_L26_001B05E4.inc"
 };
 
+f32 D_L26_001B05E4_next[] DATA_SECTION(D_L26_001B05E4_next) = {
+#include "data_inc/D_L26_001B05E4_next.inc"
+};
+
 f32 g_flicker_rate DATA_SECTION(D_L26_001B0660) = {
 #include "data_inc/D_L26_001B0660.inc"
+};
+
+s32 g_effect_packet_state_values DATA_SECTION(D_L26_001B0664) = {
+#include "data_inc/D_L26_001B0664.inc"
+};
+
+u32 D_L26_001B0664_next[] DATA_SECTION(D_L26_001B0664_next) = {
+#include "data_inc/D_L26_001B0664_next.inc"
 };
 
 s32 g_effect_texture_id_l26 DATA_SECTION(D_L26_001B0678) = {
@@ -163,10 +191,34 @@ u32 g_effect_entry_table[2] DATA_SECTION(D_L26_001B0680) = {
 #include "data_inc/D_L26_001B0680.inc"
 };
 
+u32 g_effect_quad_uvs[] DATA_SECTION(D_L26_001B0688) = {
+#include "data_inc/D_L26_001B0688.inc"
+};
+
+f32 g_effect_quad_uvs_v DATA_SECTION(D_L26_001B068C) = {
+#include "data_inc/D_L26_001B068C.inc"
+};
+
+f32 D_L26_001B068C_next[] DATA_SECTION(D_L26_001B068C_next) = {
+#include "data_inc/D_L26_001B068C_next.inc"
+};
+
 s32 g_effect_packet_flags DATA_SECTION(D_L26_001B06A8) = 0;
+
+s32 g_effect_packet_shift_values DATA_SECTION(D_L26_001B06AC) = {
+#include "data_inc/D_L26_001B06AC.inc"
+};
+
+u32 D_L26_001B06AC_next[] DATA_SECTION(D_L26_001B06AC_next) = {
+#include "data_inc/D_L26_001B06AC_next.inc"
+};
 
 f32 D_L26_001B133C DATA_SECTION(D_L26_001B133C) = {
 #include "data_inc/D_L26_001B133C.inc"
+};
+
+f32 D_L26_001B133C_next[] DATA_SECTION(D_L26_001B133C_next) = {
+#include "data_inc/D_L26_001B133C_next.inc"
 };
 
 f32 g_cam_zone_speed DATA_SECTION(D_L26_001B1344) = {

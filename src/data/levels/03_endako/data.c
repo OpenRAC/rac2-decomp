@@ -9,6 +9,10 @@ f32 g_hero_scale_table[28] DATA_SECTION(D_L03_00291DB0) = {
 #include "data_inc/D_L03_00291DB0.inc"
 };
 
+u32 D_L03_00291DB0_next[] DATA_SECTION(D_L03_00291DB0_next) = {
+#include "data_inc/D_L03_00291DB0_next.inc"
+};
+
 Words128 g_attachment_point_offsets[5] DATA_SECTION(D_L03_0029A880) = {
 #include "data_inc/D_L03_0029A880.inc"
 };

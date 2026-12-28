@@ -65,8 +65,24 @@ f32 g_tether_angle_score_weight_l25 DATA_SECTION(D_L25_001AF08C) = {
 
 s32 g_mission_transition_end DATA_SECTION(D_L25_001B0CB0) = 0;
 
+f32 D_L25_001B0CB0_next DATA_SECTION(D_L25_001B0CB0_next) = {
+#include "data_inc/D_L25_001B0CB0_next.inc"
+};
+
+f32 D_L25_001B0CB0_next2[] DATA_SECTION(D_L25_001B0CB0_next2) = {
+#include "data_inc/D_L25_001B0CB0_next2.inc"
+};
+
 s32 g_mission_transition_start DATA_SECTION(D_L25_001B0CC0) = {
 #include "data_inc/D_L25_001B0CC0.inc"
+};
+
+f32 D_L25_001B0CC0_next DATA_SECTION(D_L25_001B0CC0_next) = {
+#include "data_inc/D_L25_001B0CC0_next.inc"
+};
+
+f32 D_L25_001B0CC0_next2[] DATA_SECTION(D_L25_001B0CC0_next2) = {
+#include "data_inc/D_L25_001B0CC0_next2.inc"
 };
 
 s32 g_hud_icon_a DATA_SECTION(D_L25_001B0CD0) = 0;

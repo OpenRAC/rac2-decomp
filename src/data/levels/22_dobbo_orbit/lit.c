@@ -9,21 +9,61 @@ u8 g_hero_particle_params_b_l22[16] DATA_SECTION(D_L22_001A7CB0) = {
 #include "data_inc/D_L22_001A7CB0.inc"
 };
 
+u32 D_L22_001A7CB0_next[] DATA_SECTION(D_L22_001A7CB0_next) = {
+#include "data_inc/D_L22_001A7CB0_next.inc"
+};
+
+f32 g_hero_action_float_param[] DATA_SECTION(D_L22_001A7CD8) = {
+#include "data_inc/D_L22_001A7CD8.inc"
+};
+
 f32 g_hero_action_float_param_b DATA_SECTION(D_L22_001A7CDC) = {
 #include "data_inc/D_L22_001A7CDC.inc"
+};
+
+u32 g_hero_animation_ids_l22[] DATA_SECTION(D_L22_001A7DD8) = {
+#include "data_inc/D_L22_001A7DD8.inc"
 };
 
 u8 g_hero_animation_lookup[8] DATA_SECTION(D_L22_001A7DE0) = {
 #include "data_inc/D_L22_001A7DE0.inc"
 };
 
+u32 D_L22_001A7DE0_next[] DATA_SECTION(D_L22_001A7DE0_next) = {
+#include "data_inc/D_L22_001A7DE0_next.inc"
+};
+
 u8 g_hero_action_state_data[8] DATA_SECTION(D_L22_001A7E00) = {
 #include "data_inc/D_L22_001A7E00.inc"
+};
+
+u32 D_L22_001A7E00_next[] DATA_SECTION(D_L22_001A7E00_next) = {
+#include "data_inc/D_L22_001A7E00_next.inc"
+};
+
+s32 g_keyed_object_color_init DATA_SECTION(D_L22_001A8AB4) = {
+#include "data_inc/D_L22_001A8AB4.inc"
+};
+
+u32 g_keyed_object_command_init[] DATA_SECTION(D_L22_001A8AB8) = {
+#include "data_inc/D_L22_001A8AB8.inc"
+};
+
+s32 g_keyed_object_color_default DATA_SECTION(D_L22_001A8AC4) = {
+#include "data_inc/D_L22_001A8AC4.inc"
+};
+
+u32 g_keyed_object_command_default[] DATA_SECTION(D_L22_001A8AC8) = {
+#include "data_inc/D_L22_001A8AC8.inc"
 };
 
 f32 g_homing_shot_params[1] DATA_SECTION(D_L22_001A93E0) = {0};
 
 f32 g_homing_shot_knockback_value DATA_SECTION(D_L22_001A93E4) = 0;
+
+f32 D_L22_001A93E4_next[] DATA_SECTION(D_L22_001A93E4_next) = {
+#include "data_inc/D_L22_001A93E4_next.inc"
+};
 
 u16 g_homing_trail_value DATA_SECTION(D_L22_001AA5EC) = {
 #include "data_inc/D_L22_001AA5EC.inc"
@@ -33,8 +73,20 @@ s32 g_bouncing_projectile_model DATA_SECTION(D_L22_001AC790) = {
 #include "data_inc/D_L22_001AC790.inc"
 };
 
+s32 D_L22_001AC790_next DATA_SECTION(D_L22_001AC790_next) = {
+#include "data_inc/D_L22_001AC790_next.inc"
+};
+
+u32 D_L22_001AC790_next2[] DATA_SECTION(D_L22_001AC790_next2) = {
+#include "data_inc/D_L22_001AC790_next2.inc"
+};
+
 f32 g_hero_speed_scale_table_l22[16] DATA_SECTION(D_L22_001ACE68) = {
 #include "data_inc/D_L22_001ACE68.inc"
+};
+
+u32 D_L22_001ACE68_next[] DATA_SECTION(D_L22_001ACE68_next) = {
+#include "data_inc/D_L22_001ACE68_next.inc"
 };
 
 f32 g_lock_on_max_angle_a DATA_SECTION(D_L22_001AEFC8) = {
@@ -153,14 +205,26 @@ f32 g_space_ship_float_param_b DATA_SECTION(D_L22_001AF310) = {
 
 s32 g_space_ship_owner_moby DATA_SECTION(D_L22_001AF314) = 0;
 
+s32 g_spin_effect_target_moby DATA_SECTION(ref_L22_003FD2D8_00) = {
+#include "data_inc/ref_L22_003FD2D8_00.inc"
+};
+
 s32 g_space_ship_pending_flag DATA_SECTION(D_L22_001AF318) = 0;
 
 f32 g_space_ship_part_scale_a DATA_SECTION(D_L22_001AF330) = {
 #include "data_inc/D_L22_001AF330.inc"
 };
 
+f32 D_L22_001AF330_next[] DATA_SECTION(D_L22_001AF330_next) = {
+#include "data_inc/D_L22_001AF330_next.inc"
+};
+
 s32 g_space_ship_tilt_value DATA_SECTION(D_L22_001AF34C) = {
 #include "data_inc/D_L22_001AF34C.inc"
+};
+
+u32 D_L22_001AF34C_next[] DATA_SECTION(D_L22_001AF34C_next) = {
+#include "data_inc/D_L22_001AF34C_next.inc"
 };
 
 s32 g_space_ship_state_default DATA_SECTION(D_L22_001AF354) = {
@@ -173,6 +237,10 @@ f32 g_space_ship_reach DATA_SECTION(D_L22_001AF358) = {
 
 f32 g_space_ship_trigger_distance DATA_SECTION(D_L22_001AF35C) = {
 #include "data_inc/D_L22_001AF35C.inc"
+};
+
+f32 D_L22_001AF35C_next[] DATA_SECTION(D_L22_001AF35C_next) = {
+#include "data_inc/D_L22_001AF35C_next.inc"
 };
 
 s32 g_space_ship_value_max DATA_SECTION(D_L22_001AF364) = {
@@ -327,6 +395,14 @@ f32 g_keyed_object_dist_limit DATA_SECTION(D_L22_001AF9E8) = {
 #include "data_inc/D_L22_001AF9E8.inc"
 };
 
+f32 D_L22_001AF9E8_next DATA_SECTION(D_L22_001AF9E8_next) = {
+#include "data_inc/D_L22_001AF9E8_next.inc"
+};
+
+f32 D_L22_001AF9E8_next2[] DATA_SECTION(D_L22_001AF9E8_next2) = {
+#include "data_inc/D_L22_001AF9E8_next2.inc"
+};
+
 f32 g_charged_shot_vec_scale DATA_SECTION(D_L22_001AF9EC) = {
 #include "data_inc/D_L22_001AF9EC.inc"
 };
@@ -363,8 +439,16 @@ f32 g_spark_rate_min[1] DATA_SECTION(D_L22_001AFF08) = {
 #include "data_inc/D_L22_001AFF08.inc"
 };
 
+f32 g_spark_rate_max DATA_SECTION(D_L22_001AFF0C) = {
+#include "data_inc/D_L22_001AFF0C.inc"
+};
+
 f32 g_spark_value_min[1] DATA_SECTION(D_L22_001AFF10) = {
 #include "data_inc/D_L22_001AFF10.inc"
+};
+
+f32 g_spark_value_max DATA_SECTION(D_L22_001AFF14) = {
+#include "data_inc/D_L22_001AFF14.inc"
 };
 
 s32 g_spark_color_pair[2] DATA_SECTION(D_L22_001AFF18) = {
@@ -379,20 +463,40 @@ f32 g_spark_speed_min_l22 DATA_SECTION(D_L22_001AFF28) = {
 #include "data_inc/D_L22_001AFF28.inc"
 };
 
+f32 g_spark_speed_max_l22 DATA_SECTION(D_L22_001AFF2C) = {
+#include "data_inc/D_L22_001AFF2C.inc"
+};
+
 f32 g_spark_life_min DATA_SECTION(D_L22_001AFF30) = {
 #include "data_inc/D_L22_001AFF30.inc"
+};
+
+f32 g_spark_life_max DATA_SECTION(D_L22_001AFF34) = {
+#include "data_inc/D_L22_001AFF34.inc"
 };
 
 s32 g_spark_particle_type_min DATA_SECTION(D_L22_001AFF38) = {
 #include "data_inc/D_L22_001AFF38.inc"
 };
 
+s32 g_spark_particle_type_max DATA_SECTION(D_L22_001AFF3C) = {
+#include "data_inc/D_L22_001AFF3C.inc"
+};
+
 s32 g_spark_color_min DATA_SECTION(D_L22_001AFF40) = {
 #include "data_inc/D_L22_001AFF40.inc"
 };
 
+s32 g_spark_color_max DATA_SECTION(D_L22_001AFF44) = {
+#include "data_inc/D_L22_001AFF44.inc"
+};
+
 f32 g_spark_radius_min DATA_SECTION(D_L22_001AFF48) = {
 #include "data_inc/D_L22_001AFF48.inc"
+};
+
+f32 g_spark_radius_max DATA_SECTION(D_L22_001AFF4C) = {
+#include "data_inc/D_L22_001AFF4C.inc"
 };
 
 s32 g_spark_emit_chance DATA_SECTION(D_L22_001AFF50) = {
@@ -455,8 +559,20 @@ f32 g_column_float_params_b[3] DATA_SECTION(D_L22_001B0A38) = {
 #include "data_inc/D_L22_001B0A38.inc"
 };
 
+s32 g_column_int_params_a DATA_SECTION(D_L22_001B0A44) = {
+#include "data_inc/D_L22_001B0A44.inc"
+};
+
 s32 g_column_int_params_b[] DATA_SECTION(D_L22_001B0A48) = {
 #include "data_inc/D_L22_001B0A48.inc"
+};
+
+s32 g_column_duration_range DATA_SECTION(D_L22_001B0A4C) = {
+#include "data_inc/D_L22_001B0A4C.inc"
+};
+
+u32 D_L22_001B0A4C_next[] DATA_SECTION(D_L22_001B0A4C_next) = {
+#include "data_inc/D_L22_001B0A4C_next.inc"
 };
 
 f32 g_flyer_offset_x DATA_SECTION(D_L22_001B0B90) = {
@@ -469,8 +585,20 @@ f32 g_flyer_offset_z DATA_SECTION(D_L22_001B0B98) = {
 #include "data_inc/D_L22_001B0B98.inc"
 };
 
+f32 D_L22_001B0B98_next DATA_SECTION(D_L22_001B0B98_next) = {
+#include "data_inc/D_L22_001B0B98_next.inc"
+};
+
+f32 D_L22_001B0B98_next2[] DATA_SECTION(D_L22_001B0B98_next2) = {
+#include "data_inc/D_L22_001B0B98_next2.inc"
+};
+
 f32 g_flyer_ramp_end DATA_SECTION(D_L22_001B0BA8) = {
 #include "data_inc/D_L22_001B0BA8.inc"
+};
+
+s32 D_L22_001B0BA8_next DATA_SECTION(D_L22_001B0BA8_next) = {
+#include "data_inc/D_L22_001B0BA8_next.inc"
 };
 
 f32 g_flyer_scale DATA_SECTION(D_L22_001B0BB0) = {
@@ -501,6 +629,10 @@ f32 g_ring_pulse_amplitude DATA_SECTION(D_L22_001B0CA4) = {
 #include "data_inc/D_L22_001B0CA4.inc"
 };
 
+u32 D_L22_001B0CA4_next[] DATA_SECTION(D_L22_001B0CA4_next) = {
+#include "data_inc/D_L22_001B0CA4_next.inc"
+};
+
 s32 g_ring_gs_bits_a DATA_SECTION(D_L22_001B0CC8) = 0;
 
 s32 g_ring_gs_bits_b DATA_SECTION(D_L22_001B0CCC) = {
@@ -521,6 +653,10 @@ s32 g_ring_texture_id_l22 DATA_SECTION(D_L22_001B0CDC) = {
 #include "data_inc/D_L22_001B0CDC.inc"
 };
 
+u32 D_L22_001B0CDC_next[] DATA_SECTION(D_L22_001B0CDC_next) = {
+#include "data_inc/D_L22_001B0CDC_next.inc"
+};
+
 s32 g_ring_vertex_color_l22 DATA_SECTION(D_L22_001B0CE4) = {
 #include "data_inc/D_L22_001B0CE4.inc"
 };
@@ -533,8 +669,16 @@ f32 g_ring_inner_scale DATA_SECTION(D_L22_001B0CEC) = {
 #include "data_inc/D_L22_001B0CEC.inc"
 };
 
+u32 D_L22_001B0CEC_next[] DATA_SECTION(D_L22_001B0CEC_next) = {
+#include "data_inc/D_L22_001B0CEC_next.inc"
+};
+
 s32 g_ring_color_rgb DATA_SECTION(D_L22_001B0CF4) = {
 #include "data_inc/D_L22_001B0CF4.inc"
+};
+
+u32 D_L22_001B0CF4_next[] DATA_SECTION(D_L22_001B0CF4_next) = {
+#include "data_inc/D_L22_001B0CF4_next.inc"
 };
 
 f32 g_ring_scale_factor DATA_SECTION(D_L22_001B0D00) = {
@@ -617,6 +761,10 @@ f32 g_flyer_steer_turn_c DATA_SECTION(D_L22_001B11B4) = {
 #include "data_inc/D_L22_001B11B4.inc"
 };
 
+f32 D_L22_001B11B4_next[] DATA_SECTION(D_L22_001B11B4_next) = {
+#include "data_inc/D_L22_001B11B4_next.inc"
+};
+
 f32 g_flyer_wander_min DATA_SECTION(D_L22_001B11BC) = {
 #include "data_inc/D_L22_001B11BC.inc"
 };
@@ -689,6 +837,14 @@ f32 g_homing_shot_limit_b DATA_SECTION(D_L22_001B1530) = {
 #include "data_inc/D_L22_001B1530.inc"
 };
 
+f32 D_L22_001B1530_next DATA_SECTION(D_L22_001B1530_next) = {
+#include "data_inc/D_L22_001B1530_next.inc"
+};
+
+f32 D_L22_001B1530_next2[] DATA_SECTION(D_L22_001B1530_next2) = {
+#include "data_inc/D_L22_001B1530_next2.inc"
+};
+
 f32 g_homing_shot_quat_scale_l22 DATA_SECTION(D_L22_001B153C) = {
 #include "data_inc/D_L22_001B153C.inc"
 };
@@ -705,6 +861,14 @@ f32 g_homing_factor_charged DATA_SECTION(D_L22_001B1548) = {
 #include "data_inc/D_L22_001B1548.inc"
 };
 
+f32 D_L22_001B1548_next DATA_SECTION(D_L22_001B1548_next) = {
+#include "data_inc/D_L22_001B1548_next.inc"
+};
+
+f32 D_L22_001B1548_next2[] DATA_SECTION(D_L22_001B1548_next2) = {
+#include "data_inc/D_L22_001B1548_next2.inc"
+};
+
 s32 g_homing_voice_player DATA_SECTION(D_L22_001B155C) = {
 #include "data_inc/D_L22_001B155C.inc"
 };
@@ -719,6 +883,10 @@ s32 g_homing_handle_other DATA_SECTION(D_L22_001B1568) = 0;
 
 f32 g_ride_cam_max_dist DATA_SECTION(D_L22_001B183C) = {
 #include "data_inc/D_L22_001B183C.inc"
+};
+
+f32 D_L22_001B183C_next[] DATA_SECTION(D_L22_001B183C_next) = {
+#include "data_inc/D_L22_001B183C_next.inc"
 };
 
 f32 g_ride_cam_speed DATA_SECTION(D_L22_001B1844) = {
@@ -777,6 +945,14 @@ f32 ref_L22_0039D198_23 DATA_SECTION(ref_L22_0039D198_23) = {
 #include "data_inc/ref_L22_0039D198_23.inc"
 };
 
+f32 ref_L22_0039D198_23_next DATA_SECTION(ref_L22_0039D198_23_next) = {
+#include "data_inc/ref_L22_0039D198_23_next.inc"
+};
+
+f32 ref_L22_0039D198_23_next2[] DATA_SECTION(ref_L22_0039D198_23_next2) = {
+#include "data_inc/ref_L22_0039D198_23_next2.inc"
+};
+
 f32 ref_L22_0039D198_24 DATA_SECTION(ref_L22_0039D198_24) = {
 #include "data_inc/ref_L22_0039D198_24.inc"
 };
@@ -787,6 +963,10 @@ f32 ref_L22_0039D198_25 DATA_SECTION(ref_L22_0039D198_25) = {
 
 f32 ref_L22_0039D198_26 DATA_SECTION(ref_L22_0039D198_26) = {
 #include "data_inc/ref_L22_0039D198_26.inc"
+};
+
+f32 ref_L22_0039D198_26_next DATA_SECTION(ref_L22_0039D198_26_next) = {
+#include "data_inc/ref_L22_0039D198_26_next.inc"
 };
 
 f32 ref_L22_0039D198_27 DATA_SECTION(ref_L22_0039D198_27) = {
@@ -801,12 +981,20 @@ f32 ref_L22_003A39C8_04 DATA_SECTION(ref_L22_003A39C8_04) = {
 #include "data_inc/ref_L22_003A39C8_04.inc"
 };
 
+f32 ref_L22_003A39C8_04_next[] DATA_SECTION(ref_L22_003A39C8_04_next) = {
+#include "data_inc/ref_L22_003A39C8_04_next.inc"
+};
+
 f32 ref_L22_003A39C8_05 DATA_SECTION(ref_L22_003A39C8_05) = {
 #include "data_inc/ref_L22_003A39C8_05.inc"
 };
 
 s32 ref_L22_003A4490_04 DATA_SECTION(ref_L22_003A4490_04) = {
 #include "data_inc/ref_L22_003A4490_04.inc"
+};
+
+f32 ref_L22_003A4490_04_next[] DATA_SECTION(ref_L22_003A4490_04_next) = {
+#include "data_inc/ref_L22_003A4490_04_next.inc"
 };
 
 f32 ref_L22_003A5018_01 DATA_SECTION(ref_L22_003A5018_01) = {
@@ -921,6 +1109,10 @@ s32 ref_L22_003A5018_30 DATA_SECTION(ref_L22_003A5018_30) = {
 #include "data_inc/ref_L22_003A5018_30.inc"
 };
 
+u32 ref_L22_003A5018_30_next[] DATA_SECTION(ref_L22_003A5018_30_next) = {
+#include "data_inc/ref_L22_003A5018_30_next.inc"
+};
+
 s32 ref_L22_003A5018_32 DATA_SECTION(ref_L22_003A5018_32) = {
 #include "data_inc/ref_L22_003A5018_32.inc"
 };
@@ -979,6 +1171,10 @@ f32 ref_L22_003A5BD8_01[4] DATA_SECTION(ref_L22_003A5BD8_01) = {
 #include "data_inc/ref_L22_003A5BD8_01.inc"
 };
 
+f32 ref_L22_003A5BD8_01_next[] DATA_SECTION(ref_L22_003A5BD8_01_next) = {
+#include "data_inc/ref_L22_003A5BD8_01_next.inc"
+};
+
 f32 ref_L22_003A5BD8_02 DATA_SECTION(ref_L22_003A5BD8_02) = {
 #include "data_inc/ref_L22_003A5BD8_02.inc"
 };
@@ -997,6 +1193,10 @@ f32 ref_L22_003A5BD8_05 DATA_SECTION(ref_L22_003A5BD8_05) = {
 
 f32 ref_L22_003A5BD8_06 DATA_SECTION(ref_L22_003A5BD8_06) = {
 #include "data_inc/ref_L22_003A5BD8_06.inc"
+};
+
+u32 ref_L22_003A5BD8_06_next[] DATA_SECTION(ref_L22_003A5BD8_06_next) = {
+#include "data_inc/ref_L22_003A5BD8_06_next.inc"
 };
 
 f32 ref_L22_003A5BD8_07 DATA_SECTION(ref_L22_003A5BD8_07) = {
@@ -1023,8 +1223,16 @@ ParticleSettings_3 ref_L22_003A5BD8_12 DATA_SECTION(ref_L22_003A5BD8_12) = {
 #include "data_inc/ref_L22_003A5BD8_12.inc"
 };
 
+u32 ref_L22_003A5BD8_12_next[] DATA_SECTION(ref_L22_003A5BD8_12_next) = {
+#include "data_inc/ref_L22_003A5BD8_12_next.inc"
+};
+
 ParticleSettings_3 ref_L22_003A5BD8_13 DATA_SECTION(ref_L22_003A5BD8_13) = {
 #include "data_inc/ref_L22_003A5BD8_13.inc"
+};
+
+u32 ref_L22_003A5BD8_13_next[] DATA_SECTION(ref_L22_003A5BD8_13_next) = {
+#include "data_inc/ref_L22_003A5BD8_13_next.inc"
 };
 
 s32 ref_L22_003F45D8_09 DATA_SECTION(ref_L22_003F45D8_09) = 0;
@@ -1081,6 +1289,10 @@ s32 ref_L22_003FB9B8_05 DATA_SECTION(ref_L22_003FB9B8_05) = {
 #include "data_inc/ref_L22_003FB9B8_05.inc"
 };
 
+s32 ref_L22_003FB9B8_05_next DATA_SECTION(ref_L22_003FB9B8_05_next) = {
+#include "data_inc/ref_L22_003FB9B8_05_next.inc"
+};
+
 f32 ref_L22_003FB9B8_06 DATA_SECTION(ref_L22_003FB9B8_06) = {
 #include "data_inc/ref_L22_003FB9B8_06.inc"
 };
@@ -1107,6 +1319,10 @@ f32 ref_L22_003FC048_04 DATA_SECTION(ref_L22_003FC048_04) = {
 
 f32 ref_L22_003FC048_05 DATA_SECTION(ref_L22_003FC048_05) = {
 #include "data_inc/ref_L22_003FC048_05.inc"
+};
+
+u32 ref_L22_003FC048_05_next[] DATA_SECTION(ref_L22_003FC048_05_next) = {
+#include "data_inc/ref_L22_003FC048_05_next.inc"
 };
 
 s32 ref_L22_003FC048_07 DATA_SECTION(ref_L22_003FC048_07) = {

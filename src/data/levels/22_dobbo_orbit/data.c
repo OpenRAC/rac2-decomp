@@ -17,6 +17,10 @@ f32 g_hero_shared_table[28] DATA_SECTION(D_L22_0028F5F0) = {
 #include "data_inc/D_L22_0028F5F0.inc"
 };
 
+u32 D_L22_0028F5F0_next[] DATA_SECTION(D_L22_0028F5F0_next) = {
+#include "data_inc/D_L22_0028F5F0_next.inc"
+};
+
 f32 g_ring_vertex_offsets[290][4] DATA_SECTION(D_L22_002A1260) = {
 #include "data_inc/D_L22_002A1260.inc"
 };

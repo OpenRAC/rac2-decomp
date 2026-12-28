@@ -22,6 +22,14 @@ address: tools/build.py reads where a program keeps D_L02_001619B0 from the code
 writes the include from the bytes there, and links the compiled definition in their place. A
 definition is placed only if the object the compiler makes of it equals those bytes, so a wrong
 type, extent or alignment leaves the program's data as it was and is reported.
+
+Data that no code names is placed by its neighbour. The row `D_L02_001619B0_next`, `_next2`, ...
+starts where the object D_L02_001619B0 ends; the row `D_L02_001619B0_prev`, `_prev2`, ... ends
+where it starts. The neighbour can also be the constants of a function's file
+(`func_00291DC0_rodata_next`) or the start of a section (`section_legal_data_next`). Each object of
+a row is a number, or an open array that takes what is left. A program with nothing free there does
+not have them. Zeros that only bring the next object to its alignment are no object: the linker
+script says `. = ALIGN(n)` there (padding()).
 """
 import bisect
 import hashlib
@@ -227,6 +235,67 @@ def units(compiler: Path, cache: Path) -> list[Unit]:
 
 # --- a program's data -------------------------------------------------------------------
 
+BESIDE = re.compile(r"(\w+?)_(next|prev)(\d*)")
+
+
+def padding(start: int, end: int, raw: bytes) -> int | None:
+    """The alignment (2, 4, 8 or 16) that alone gives the zeros from START to END, or None."""
+    if any(raw):
+        return None
+    return next((k for k in (2, 4, 8, 16) if start % k and start + -start % k == end), None)
+
+
+def free(data: list[tuple[int, int]], taken: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """What is left of the sections DATA without the stretches TAKEN."""
+    left, held = [], sorted(taken)
+    for lo, hi in data:
+        at = lo
+        for a, b in held[bisect.bisect_left(held, (lo, lo)):]:
+            if a >= hi:
+                break
+            if a > at:
+                left.append((at, a))
+            at = max(at, b)
+        if at < hi:
+            left.append((at, hi))
+    return left
+
+
+def beside(sources: list, extents: dict[str, tuple[int, int]], starts: list[int], data: list, taken: list,
+           retail) -> dict[str, tuple[int, int]]:
+    """Where the program has the data of SOURCES that no code names: {label: (start, end)}. EXTENTS are
+    the objects with a name, STARTS the places the code names; padding and those places are left out."""
+    named, found = set(starts), {}
+    pieces = []
+    for lo, hi in free(data, taken + list(extents.values())):
+        edges = [lo, *starts[bisect.bisect_right(starts, lo):bisect.bisect_left(starts, hi)], hi]
+        pieces += [(a, b) for a, b in zip(edges, edges[1:])
+                   if a not in named and padding(a, b, retail(a, b - a)) is None]
+    by_start, by_end = {a: (a, b) for a, b in pieces}, {b: (a, b) for a, b in pieces}
+    rows = {}                      # (object, side) -> [(place in the row, label, size, is it open)]
+    for unit in sources:
+        for label in unit.labels:
+            m = BESIDE.fullmatch(label)
+            if m and m[1] in extents:
+                rows.setdefault((m[1], m[2]), []).append((int(m[3] or 1), label, unit.sizes[label], label in unit.open))
+    used = set()
+    for (name, side), row in sorted(rows.items(), key=lambda item: item[0][1]):      # `next` first
+        piece = by_start.get(extents[name][1]) if side == "next" else by_end.get(extents[name][0])
+        if not piece or piece in used:
+            continue
+        used.add(piece)
+        at, end = piece
+        for _, label, size, is_open in sorted(row):
+            unit = 8 if is_open else size           # the compiler puts every array at a multiple of 8
+            at += -at % unit
+            size *= (end - at) // size if is_open else 1
+            if size <= 0 or at + size > end:
+                break
+            found[label] = (at, at + size)
+            at += size
+    return found
+
+
 def spans(image: dict) -> list[tuple[int, int]]:
     """The program's initialized data sections, as (start, end)."""
     return [(s["address"], s["address"] + s["size"]) for s in image["sections"]
@@ -243,20 +312,46 @@ def place(placement, image: dict, compiler: Path, cache: Path, program_cache: Pa
     data = spans(image)
     whole = [(s["address"], s["address"] + s["memsz"]) for s in image["segments"] if s["type"] == elf.PT_LOAD]
     taken = sorted((a, a + n) for a, n in placement.tables.values())
-    starts = sorted({a for a in placement.values.values()} | {edge for span in taken + data for edge in span})
+    named = sorted(set(placement.values.values()))
+    starts = sorted({*named, *(edge for span in taken + data for edge in span)})
     names = {a: symbol for symbol, a in placement.values.items() if not symbol.startswith("ref_")}
     names.update({a: symbol for symbol, (a, _, _, _) in placement.placed.items()})
     placed, differ, unnamed = {}, [], {}
+    where, extents, held = {}, {}, set()
     for unit in sources:
-        here = {k: placement.values[k] for k in unit.labels if k in placement.values}
-        here = {k: a for k, a in here.items() if any(lo <= a < hi for lo, hi in data)}
+        for label in unit.labels:
+            address = placement.values.get(label)
+            if address is None or address in held or not any(lo <= address < hi for lo, hi in data):
+                continue             # (two names of one place: the first definition stands)
+            held.add(address)
+            size = unit.sizes[label]
+            if label in unit.open and unit.labels[label]:
+                size *= (starts[bisect.bisect_right(starts, address)] - address) // size
+            where[label], extents[label] = address, (address, address + size)
+    # The constants the compiler wrote for a function's file can have a neighbour too.
+    # So can the start of a section (`section_legal_data_next`).
+    pools = {path: (a, a + n) for (path, _), (a, n) in placement.tables.items()}
+    neighbours = extents | {f"{name}_rodata": pools[path] for name, (_, _, path, _) in placement.placed.items()
+                            if path in pools}
+    for section in image["sections"]:
+        if (section["address"], section["address"] + section["size"]) in data:
+            label = "section_" + re.sub(r"\W+", "_", section["name"]).strip("_")
+            label += "_2" * (label in neighbours)      # (the boot has two sections mc1.data)
+            neighbours[label] = (section["address"], section["address"])
+    ends = {}
+    for label, (address, end) in beside(sources, neighbours, [a for a in named if any(lo <= a < hi for lo, hi in data)],
+                                        data, taken, placement.retail).items():
+        where[label], ends[label] = address, end
+    for unit in sources:
+        here = {k: where[k] for k in unit.labels if k in where}
         if not here:
             continue
         values, targets, layouts = {}, {}, {}
         for label, address in here.items():
             if unit.labels[label]:
                 size, layout = unit.sizes[label], unit.layouts[label]
-                count = (starts[bisect.bisect_right(starts, address)] - address) // size if label in unit.open else 1
+                stop = ends.get(label) or starts[bisect.bisect_right(starts, address)]
+                count = (stop - address) // size if label in unit.open else 1
                 layouts[label] = size * count, [[size * i + at, *rest] for i in range(count) for at, *rest in layout]
 
         def target(word: int) -> str | None:
@@ -272,12 +367,12 @@ def place(placement, image: dict, compiler: Path, cache: Path, program_cache: Pa
                 except ValueError as error:
                     wrong[label] = str(error)
         symbols = "".join(f'extern char {p}[] __asm__("{names.get(a, p)}");\n' for a, p in sorted(targets.items()))
-        where = program_cache / unit.name
-        out, stamp = where / "unit.o", where / "unit.key"
+        directory = program_cache / unit.name
+        out, stamp = directory / "unit.o", directory / "unit.key"
         key = digest(unit.key, symbols, json.dumps(values, sort_keys=True))
         if not (out.is_file() and stamp.is_file() and stamp.read_text() == key):
-            unit.write(where, values, symbols)
-            compile_unit(unit.source, where, compiler, out)
+            unit.write(directory, values, symbols)
+            compile_unit(unit.source, directory, compiler, out)
             stamp.write_text(key)
         obj = elf.read_object(out)
         index = {s["name"]: i for i, s in enumerate(obj["sections"])}

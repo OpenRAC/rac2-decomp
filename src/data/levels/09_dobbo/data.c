@@ -25,6 +25,10 @@ s32 g_dobbo_currency_limit_high DATA_SECTION(D_L09_0028E364) = {
 #include "data_inc/D_L09_0028E364.inc"
 };
 
+u32 D_L09_0028E364_next[] DATA_SECTION(D_L09_0028E364_next) = {
+#include "data_inc/D_L09_0028E364_next.inc"
+};
+
 f32 g_light_ring_points[82][3] DATA_SECTION(D_L09_002A1FF0) = {
 #include "data_inc/D_L09_002A1FF0.inc"
 };
