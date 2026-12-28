@@ -14,9 +14,6 @@
 #include "pvars/raritanium_pickup.h"
 #include "structs/gameplay/raritanium_pickup_update.h"
 
-
-
-
 extern CheckpointState g_level_checkpoint_l08;
 /* raritanium_pickup_update_pal, the PAL copy of raritanium_pickup_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename SpawnParticlesAndDrawGlowRings becomes spawn_particles_and_draw_glow_rings_pal; scale g_raritanium_pickup_timer; wrap *(float *)(object->pclass + 0x24) (({e}) * 1.2. */
 extern u8 g_moby_kill_counts[];

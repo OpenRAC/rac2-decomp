@@ -11,10 +11,10 @@
 #include "game/save.h"
 #include "structs/gameplay/level_restart_keep_progress.h"
 
-extern char g_save_packet_scratch[];
 extern PlayerProgressState g_player_bolts MACRO_ADDR;
 extern int g_ship_parts_shown MACRO_ADDR;
 extern int g_ship_parts_shown_gp SDATA(D_001A7AF0);
+extern char g_save_packet_scratch[];
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_weapon_experience[];

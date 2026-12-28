@@ -1,23 +1,29 @@
 #include "common.h"
-#include "structs/collision.h"
 #include "pal_units.h"
-#include "game/math.h"
-#include "game/audio.h"
-#include "game/collision.h"
-#include "vector_math.h"
-#include "game/render.h"
-
+#include "pal_frames.h"
+#include "structs/collision.h"
+#include "units.h"
 #include "pvars/ring_of.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "game/render.h"
+
+/* -frac2-zero-ti-por: the clear of frame.offset stays por + sq at 0($sp).
+ * -g: the nop pair before the div.s of the angle step.
+ */
 
 extern CollisionHit g_collision_hit_l00;
 extern void gfx_draw_scrolling_rings(void *);
-extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
+/* The FP arguments travel in their own bank: declaring the last integer after them keeps its setup late. */
+extern void *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
 
-/* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close (PAL). */
+/* Moves a ring of light along its heading and resets it after a while, and sprays sparks when the player is close. */
 void ring_of_light_update_pal(Moby *obj) {
     struct {
         Vec4 offset, direction, rotated, position;
@@ -65,7 +71,7 @@ void ring_of_light_update_pal(Moby *obj) {
         frame.offset.f[1] = FastSin(obj->rot[2]) * PAL_SPEED(PER_SEC(5));
         frame.offset.f[2] = 0.0f;
         FastVecAdd(obj->position, &frame.offset, obj->position);
-        if (++ctx->frames > 0x1B0) {
+        if (++ctx->frames > PAL_FRAMES(0x207)) {
             ctx->frames = 0;
             qcopy(obj->position, ctx->home);
         }
@@ -99,8 +105,8 @@ void ring_of_light_update_pal(Moby *obj) {
                 --particle_count;
                 frame.position.f[1] += math_random_signed_float_range(0.0f, 0.15f);
                 frame.position.f[2] += math_random_signed_float_range(0.0f, 0.15f);
-                part_spawn_ground_effect(&frame.position, 12, 0xFF400000, 0, sign, &frame.direction, size * 0.1f, size, 0.006f, 0);
-                part_spawn_ground_effect(&frame.position, 12, 0x3F7F7F7F, 1, -sign, &frame.direction, size * 0.04f, size * 0.4f, 0.006f, 0);
+                part_spawn_ground_effect(&frame.position, PAL_FRAMES(15), size * 0.1f, size, 0xFF400000, 0, sign, &frame.direction, 0.006f, 0);
+                part_spawn_ground_effect(&frame.position, PAL_FRAMES(15), size * 0.04f, size * 0.4f, 0x3F7F7F7F, 1, -sign, &frame.direction, 0.006f, 0);
             } while (particle_count >= 0);
             return;
         }

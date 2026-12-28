@@ -6,6 +6,7 @@
 #include "game/gameplay.h"
 
 #include "structs/moby.h"
+
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, unsigned char, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern s32 g_explosion_piece_effect __attribute__((sda));

@@ -11,6 +11,8 @@
 #include "game/system.h"
 #include "game/camera.h"
 
+typedef union { float f[0x40]; int i[0x40]; u16 uh[0x80]; } Fields;
+
 extern int g_stream_scroll_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_saved_mission_flags[];
@@ -37,8 +39,6 @@ extern float g_stream_scroll_x_a __attribute__((sda));
 extern float g_stream_scroll_y_a __attribute__((sda));
 extern void *g_scrolling_stream_actor __attribute__((sda));
 /* The registered entry includes its measured pre-prologue F1 load. */
-
-typedef union { float f[0x40]; int i[0x40]; u16 uh[0x80]; } Fields;
 
 /* Updates a stream of seven moving pieces that slide along a line and wrap around to the start, and draws them (PAL: 50 Hz). */
 void scrolling_stream_update_pal(Moby *actor)

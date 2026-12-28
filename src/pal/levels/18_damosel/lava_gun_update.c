@@ -135,7 +135,7 @@ void lava_gun_update_l18_pal(Moby *obj)
         }
         state->handle = -1;
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) PlayMobySound(2, 0, obj);
-        math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, 0.0f, PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
+        math_spring_float_to_goal(&state->stream_speed, &state->stream_accel, PAL_SPEED(0.0f), PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
         state->fire_frames = 0;
     }
     if (g_hero.state.current == HERO_STATE_LOOK) hero_set_move_state_l18_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);

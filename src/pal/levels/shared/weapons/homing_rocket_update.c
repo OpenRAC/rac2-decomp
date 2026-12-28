@@ -16,8 +16,10 @@
 #include "game/vehicles.h"
 #include "globals/homing_update_template.h"
 #include "globals/homing_rocket_colors_a.h"
+#include "pal_frames.h"
 
 typedef union { HomingRocketColorsA colors; Vec4 vectors[2]; } HomingUpdateColorScratch;
+
 extern HomingUpdateTemplate g_homing_update_template;
 extern unsigned char *g_part_tex_trail_l04;
 extern float g_frame_time_scale_l04 MACRO_ADDR;
@@ -35,6 +37,7 @@ extern void * part_spawn_spinning_debris_pal(void *, void *, int, int, int);
 extern void * part_spawn_firework_spark(void *, void *, int, int, int, int, float, float, int, int);
 extern void * part_spawn_shockwave_ring_pal(void *, void *, void *, float, int, unsigned char, unsigned char, unsigned char, unsigned char);
 extern void * part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
+
 /* Updates a homing rocket: steers it to its target or ahead, leaves a smoke and spark trail, and on impact bursts into fireworks, shakes the camera and removes itself. */
 void homing_rocket_update_pal(Moby *rocket) {
     HomingUpdateTemplate settings;
@@ -51,7 +54,7 @@ void homing_rocket_update_pal(Moby *rocket) {
     Particle *particle;
     CameraSystem *camera;
     float yaw, pitch, jitter, threshold, camDist, angle, speed, fade;
-    int i, j, count, lifeA, life_b;
+    int i, j, count, lifeA, lifeB;
     settings=g_homing_update_template;
     collision=0;
     velocity.q = 0; velocity.f[2] = PAL_SPEED(PER_SEC(8));
@@ -96,17 +99,17 @@ void homing_rocket_update_pal(Moby *rocket) {
             FastVecSub(&motion,target->position,rocket->position);
             jitter = FastVecDot(&motion,&motion);
         } else jitter=200.0f;
-        if (jitter>32.0f && (target || state->timer_24>50)) {
+        if (jitter>32.0f && (target || state->timer_24>PAL_FRAMES(60))) {
             projectile_steer_around_walls_pal(rocket,&state->yaw,&state->pitch);
             yaw=state->yaw;
             pitch=state->pitch;
-        } else if (target && state->timer_24<250 && (signed char)target->state>=0) {
+        } else if (target && state->timer_24<PAL_FRAMES(300) && (signed char)target->state>=0) {
             qcopy(&targetPos,target->position);
             targetPos.f[2]+=state->target_height;
             FastVecSub(&motion,&targetPos,rocket->position);
             yaw=fast_arc_tan(motion.f[0],motion.f[1]);
             pitch=-fast_arc_tan(vec_length_xy(&motion),motion.f[2]);
-        } else if (state->timer_24<250) {
+        } else if (state->timer_24<PAL_FRAMES(300)) {
             yaw=state->yaw; pitch=state->pitch;
         } else { yaw=rocket->rot[2]; pitch=rocket->rot[1]; }
     }
@@ -146,7 +149,7 @@ void homing_rocket_update_pal(Moby *rocket) {
         FastVecAdd(rocket->position,rocket->position,&direction);
         FastVecSub(&direction,rocket->position,&targetPos);
         threshold=0.5f;
-        if(*(int *)((u8 *)target->pvars + 0x744)) threshold=1;
+        if(*(int *)((u8 *)((unsigned char *)target->pvars) + 0x744)) threshold=1;
         if(FastVecDot(&direction,&direction)<threshold) { racer_update_event_streak(); rocket->command=2; }
     } else {
         if(rocket->position[0]<0 || rocket->position[1]<0 || rocket->position[2]<0) goto destroy;
@@ -231,20 +234,20 @@ void homing_rocket_update_pal(Moby *rocket) {
         else shake->shake[0].amplitude=0.050000012f;
     }
     camera=(CameraSystem *)&g_camera_l04;
-    camera->shake[0].frames=21; camera->shake[0].frames_max=0;
+    camera->shake[0].frames=PAL_FRAMES(25); camera->shake[0].frames_max=0;
     moby_spawn_template_effect(&settings,rocket->position,0,0);
     FastVecSub(&random,rocket->position,camera->pos);
     if(FastVecLength(&random)<64) {
         FastVecSub(&colorsA.vectors[1],camera->pos,&colorsA);
         vec_scale_to_length(&colorsA.vectors[1],&colorsA.vectors[1],1);
         part_spawn_blast_effect_moby_pal(rocket,rocket->position,&colorsA.vectors[1],5);
-        camera->shake[2].amplitude=0.1f; camera->shake[2].frames=75;
-        camera->shake[0].amplitude=0.2f; camera->shake[0].frames=50; camera->shake[0].frames_max=0;
+        camera->shake[2].amplitude=0.1f; camera->shake[2].frames=PAL_FRAMES(90);
+        camera->shake[0].amplitude=0.2f; camera->shake[0].frames=PAL_FRAMES(60); camera->shake[0].frames_max=0;
     }
 destroy:
     DeleteMoby(rocket);
     return;
 finish:
     if(target && target->oclass==MOBY_CLASS_HOVERBIKE_RACE) return;
-    if(fast_dec_word_timer(&state->timer_24) || !(unsigned char *)state->owner || vec_distance_xy(rocket->position,state->owner->position)>260) DeleteMoby(rocket);
+    if(fast_dec_word_timer(&state->timer_24) || !(void *)state->owner || vec_distance_xy(rocket->position,state->owner->position)>260) DeleteMoby(rocket);
 }

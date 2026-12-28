@@ -9,6 +9,7 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/effects/flare_spawn.h"
+
 extern void SpawnBurstEffects_pal(char *, char *);
 extern CameraSystem g_camera_l00;
 
@@ -22,7 +23,7 @@ char *flare_spawn_pal(float size, char *position, int trigger, int kind, int red
     char *camera;
     float angle;
     if (object != 0) {
-        moby_view = (Moby *)object;
+        moby_view = object;
         state = moby_view->pvars;
         object->update_dist = 0xff;
         object->draw_dist = 0xff;

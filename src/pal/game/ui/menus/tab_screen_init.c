@@ -1,9 +1,33 @@
 #include "common.h"
 #include "enums/text_id_pal.h"
-#include "structs/ui_pal.h"
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "game/text.h"
+
+/* SPDX-License-Identifier: MIT
+ * MIT License
+ *
+ * Copyright (c) 2026 RC2 decomp contributions
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+#include "structs/ui_pal.h"
 
 extern s32 *widget_get_colors(s8 *);
 extern void widget_set_scale(s8 *, f32, f32, f32, f32);
@@ -21,7 +45,7 @@ extern s8 g_menu_hud_label_desc[];
 extern s8 g_menu_frame_desc[];
 extern s8 g_menu_small_icon_desc[];
 
-/* Sets up the tab menu: its position, widgets, colors, title text and tab icon (PAL). */
+/* Sets up the parts of a tabbed menu: panels, frame, cursor, label and icon. */
 void tab_screen_init_pal(UiTabScreen *self, UiPool *parent) {
     s8 *allocation;
     UiSprite *cursor;

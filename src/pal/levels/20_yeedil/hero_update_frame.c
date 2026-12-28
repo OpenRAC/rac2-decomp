@@ -45,6 +45,8 @@ extern void hero_update_held_object_pal(void);
 void hero_update_frame_l20_pal(void)
 {
     char *blk;
+    unsigned int now;
+    unsigned int then;
 
     AdvanceHeroAnimation_pal();
     hero_update_frame_input_pal();
@@ -111,8 +113,8 @@ void hero_update_frame_l20_pal(void)
         coll_clear_map_bits_around_pos(pos);
         g = pos - 0x80;
         if (g->vehicle_mode == 4 && g_target_lock_disabled_l20 == 0 && g->move_lock_timer == 0 &&
-            g->state.current != HERO_STATE_STAND_STILL)
-            receiver_bot_start_sequence(g->moby);
+            g->state.current != 0x6F)
+            receiver_bot_start_sequence(*(int *)&g->moby);
     }
     UpdateHeroMobyProbedHeightBounds();
     light_moby_from_zones(g_hero.moby);

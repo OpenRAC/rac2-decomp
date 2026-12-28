@@ -13,16 +13,18 @@ extern CheckpointState g_level_checkpoint_l06;
 /* skill_point_zone_update_pal, the PAL copy of skill_point_zone_update: the same C, where the frame counter is
    scaled to 50 Hz at each use and the limits become 900, 200 and 270000. */
 #include "pvars/skill_point_zone.h"
+
+typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
+
 extern char g_subtitle_state_l06[];
 extern UsageStat g_progress_statistics[];
 extern unsigned char g_moby_kill_counts[][0x400];
-typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
 
 extern UsageStat g_subtitle_history[];
 
 extern unsigned char g_has_thermanator;
-extern unsigned int g_frame_counter MACRO_ADDR;
-extern int g_current_map_index MACRO_ADDR;
+extern unsigned int g_frame_counter;
+extern int g_current_map_index;
 extern char *g_moby_list_head_l06;
 extern int g_skill_point_zone_entered __attribute__((sda));
 extern int subtitle_request_voice_line_pal(int, int);
@@ -31,6 +33,9 @@ static __inline__ unsigned int L06StatLevelMask(unsigned int flags, int level)
     return flags & (1 << level);
 }
 
+extern unsigned int L06FrameSda SDATA(D_001A7390);
+extern int L06LevelSda SDATA(D_001A79F0);
+
 /* Watches the hero inside the Notak trigger zones and awards the matching skill point or stat when its conditions are met (PAL: 50 Hz timings). */
 void skill_point_zone_update_pal(Moby *obj)
 {
@@ -38,6 +43,7 @@ void skill_point_zone_update_pal(Moby *obj)
     Moby *other;
     unsigned short slot_index;
     int slot_bits;
+    unsigned int now;
     switch (obj->state) {
     case 0:
         obj->update_dist=255; obj->state=1;
@@ -58,9 +64,9 @@ void skill_point_zone_update_pal(Moby *obj)
                         vars->has_spoken=1;
                         slot=(unsigned short)obj->uid;
                         if(slot&1) {
-                            if(((g_moby_kill_counts[g_current_map_index][(short)slot>>1]>>4)&7)!=7) g_moby_kill_counts[g_current_map_index][(short)slot>>1]+=16;
+                            if(((g_moby_kill_counts[L06LevelSda][(short)slot>>1]>>4)&7)!=7) g_moby_kill_counts[L06LevelSda][(short)slot>>1]+=16;
                         } else {
-                            if((g_moby_kill_counts[g_current_map_index][(short)slot>>1]&7)!=7) g_moby_kill_counts[g_current_map_index][(short)slot>>1]+=1;
+                            if((g_moby_kill_counts[L06LevelSda][(short)slot>>1]&7)!=7) g_moby_kill_counts[L06LevelSda][(short)slot>>1]+=1;
                         }
                     }
                     if(!*(int *)g_subtitle_state_l06 && *(int *)(g_subtitle_state_l06 + 0x24)==-1 && !vars->has_spoken) {
@@ -68,6 +74,7 @@ void skill_point_zone_update_pal(Moby *obj)
                             if(PAL_FRAMES(g_frame_counter)-g_subtitle_history[55].last_time>900 || !g_subtitle_history[55].last_time) subtitle_request_voice_line_pal(0x9e0,0x37);
                             else if(g_subtitle_history[55].last_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[55].last_time=PAL_FRAMES(g_frame_counter);
                         } else {
+                            now=L06FrameSda;
                             g_subtitle_history[55].count++;
                             if(g_subtitle_history[55].last_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[55].last_time=PAL_FRAMES(g_frame_counter);
                             g_subtitle_history[55].level_mask|=(1<<g_current_map_index);
@@ -100,6 +107,7 @@ void skill_point_zone_update_pal(Moby *obj)
         if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_1C) && !*(int *)g_subtitle_state_l06 && *(int *)(g_subtitle_state_l06 + 0x24)==-1 && g_skill_point_zone_entered) {
             if(g_subtitle_history[56].count) subtitle_request_voice_line_pal(0x9e1,0x38);
             else {
+                now=g_frame_counter;
                 g_subtitle_history[56].count++;
                 if(g_subtitle_history[56].last_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[56].last_time=PAL_FRAMES(g_frame_counter);
                 g_subtitle_history[56].level_mask|=(1<<g_current_map_index);

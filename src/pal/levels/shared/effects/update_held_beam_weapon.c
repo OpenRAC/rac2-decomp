@@ -25,7 +25,6 @@
 
 extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 
-
 extern SoundVoices g_sound_state NOT_SDA;
 extern WeaponRow g_weapon_table_l07[] NOT_SDA;
 extern unsigned char *g_nearby_mobys_l07[];
@@ -146,7 +145,7 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
         data->handle = -1;
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked)
             PlayMobySound(2, 0, object);
-        math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, 0.0f, PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
+        math_spring_float_to_goal((float *)&data->stream_speed, (float *)&data->stream_accel, PAL_SPEED(0.0f), PAL_SPEED(0.06f), PAL_SPEED(0.01f), PAL_SPEED(0.125f));
         data->fire_frames = 0;
     }
     if (g_hero.state.current == HERO_STATE_LOOK) SetHeroMoveState_l07_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);

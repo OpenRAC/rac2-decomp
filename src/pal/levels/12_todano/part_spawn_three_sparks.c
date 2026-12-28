@@ -9,6 +9,7 @@
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
+#include "pal_frames.h"
 
 extern u8 *SpawnSpinningSparkParticle_pal(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
@@ -30,11 +31,11 @@ void part_spawn_three_sparks_pal(Moby *self)
     spark1 = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF202020, 0);
     if (spark1) {
         u8 *payload = spark1->data;
-        spark1->timer = 8;
+        spark1->timer = PAL_FRAMES(10);
         spark1->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = ((u8 *)spark1)[10];
+        payload[11] = spark1->timer;
         spark1->blend = 0x44;
     }
     math_random_planar_offset(velocity, PAL_SPEED(0.5f));
@@ -42,11 +43,11 @@ void part_spawn_three_sparks_pal(Moby *self)
     spark2 = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF208080, 0);
     if (spark1) {
         u8 *payload = spark2->data;
-        spark2->timer = 8;
+        spark2->timer = PAL_FRAMES(10);
         spark2->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = ((u8 *)spark2)[10];
+        payload[11] = spark2->timer;
         spark2->blend = 0x48;
     }
     math_random_planar_offset(velocity, PAL_SPEED(PER_SEC(20)));
@@ -54,11 +55,11 @@ void part_spawn_three_sparks_pal(Moby *self)
     spark2 = SpawnSpinningSparkParticle_pal(pos, 0.1f, 1.0f, 0.9f, math_random_int_below(16), velocity, 420000.0f, 0xDF808080, 0);
     if (spark1) {
         u8 *payload = spark2->data;
-        spark2->timer = 8;
+        spark2->timer = PAL_FRAMES(10);
         spark2->draw_range = FloatToInt(4.0f) + 0x70;
         *(s32 *)(payload + 4) = 2;
         payload[10] = 0xDF;
-        payload[11] = ((u8 *)spark2)[10];
+        payload[11] = spark2->timer;
         spark2->blend = 0x44;
     }
 }

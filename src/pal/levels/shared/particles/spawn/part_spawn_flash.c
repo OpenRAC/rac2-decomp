@@ -9,6 +9,8 @@
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "structs/particle_flash.h"
+#include "pal_frames.h"
+
 extern void part_spawn_explosion_l13_pal(char *, char *);
 extern CameraSystem g_camera_l00;
 
@@ -40,7 +42,7 @@ char *part_spawn_flash_l13_pal(float size, char *position, int trigger, int kind
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         m->rot_rows[0][3] = m->rot_rows[1][3] = m->rot_rows[2][3] = 0.0f;
         /* Both countdowns start together. */
-        state->timer = state->life = 50;
+        state->timer = state->life = PAL_FRAMES(60);
         state->outer = size + size;
         state->inner = size*4.0f;
         state->kind = kind;
@@ -61,7 +63,7 @@ char *part_spawn_flash_l13_pal(float size, char *position, int trigger, int kind
                 char *manager = camera - 0x140;
                 *(int *)(manager + 0x16c) = 0;
                 *(volatile float *)(manager + 0x160) = 0.075f;
-                *(volatile int *)(manager + 0x168) = 33;
+                *(volatile int *)(manager + 0x168) = PAL_FRAMES(40);
             }
             if (state->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);

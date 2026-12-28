@@ -1,16 +1,9 @@
 #include "common.h"
+#include "pal_units.h"
+#include "pal_frames.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
-#include "pal_units.h"
-#include "game/math.h"
-#include "game/gameplay.h"
-#include "game/moby.h"
-#include "game/audio.h"
-#include "game/collision.h"
-#include "game/particles.h"
-#include "game/render.h"
-#include "vector_math.h"
-
+#include "units.h"
 #include "pvars/guided_rocket.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -19,22 +12,35 @@
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
-#include "game/weapons.h"
 #include "enums/item_id.h"
-#include "pal_frames.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/particles.h"
+#include "game/collision.h"
+#include "game/render.h"
+#include "game/weapons.h"
+
+extern void rocket_draw_trail_pal(void *);
+
+extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
+
+extern char *guided_rocket_create_pal(Moby *, void *, int, int, int, int);
+
+extern int StartAttachedEffect_pal(char *, int, Moby *);
+
+extern void part_spawn_hit_sparks_l00_pal(void *, int, int);
+
+/* the collision query's result */
 
 extern CollisionHit g_collision_hit_l00 __attribute__((aligned(16)));
 extern CameraSystem g_camera_l00;
 extern f32 g_guided_rocket_turn_rate __attribute__((sda));
-extern Moby *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
-                           float, float, float, int, int);
-extern void part_spawn_hit_sparks_l00_pal(void *, int, int);
-extern int StartAttachedEffect_pal(char *, int, Moby *);
-extern char *guided_rocket_create_pal(Moby *, void *, int, int, int, int);
-extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void rocket_draw_trail_pal(void *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, int);
 
-/* Flies the guided rocket (class 2170) each frame: steers toward its target, bounces off or explodes on hits, updates its trail, and removes it when it ends (PAL: 50 Hz speeds). */
+/* Flies the guided rocket (class 2170) each frame: steers toward its target, bounces off or explodes on hits, updates its trail, and removes it when it ends. */
 void guided_rocket_update_pal(Moby *rocket)
 {
     f32 old_position[4] __attribute__((aligned(16)));
@@ -57,10 +63,10 @@ void guided_rocket_update_pal(Moby *rocket)
     Moby *target;
     Moby *split_rocket;
     GuidedRocketVars *split_vars;
-    float *info;
+    TargetInfo *info;
     TargetInfo *target_health;
     TargetInfo *target_info;
-    float range;
+    float damage;
     WeaponRow *weapon;
     int max_bounces;
     u64 state_bits;
@@ -74,11 +80,11 @@ void guided_rocket_update_pal(Moby *rocket)
     float jitter;
     int hit_moby;
     int target_lost;
-    Moby *b8;
+    Moby *parent;
     int j1, j2, j3, j5, j6, n;
-    VoicePoolRow *se1;
-    VoicePoolRow *ended_voice;
+    VoicePoolRow *voice;
     char *trail_record, *split_trail_record, *follower, *split_follower, *history_point;
+    VoicePoolRow *ended_voice;
     int glow_color_a;
     int glow_color_b;
     int coll_flags;
@@ -116,8 +122,7 @@ void guided_rocket_update_pal(Moby *rocket)
             if (lock_target != 0 && lock_target->state != MOBY_FREE && lock_target->state != MOBY_DELETED) {
                 vars->target_moby = lock_target;
             } else {
-                vars->target_moby = SelectBestTargetInCone(rocket->position, vars, &found, DEG(180), DEG(180), 0, 0, 0,
-                                                     12.0f, DEG(180), DEG(180), 1, 0);
+                vars->target_moby = SelectBestTargetInCone(rocket->position, vars, DEG(180), DEG(180), &found, 0, 0, 0, 12.0f, DEG(180), DEG(180), 1, 0);
             }
             if (vars->target_moby != 0) {
                 vars->is_controlled = 0;
@@ -176,8 +181,8 @@ void guided_rocket_update_pal(Moby *rocket)
                 vars->trail_index = -1;
             }
             if (vars->sound != -1) {
-                se1 = VOICE_ROW(vars->sound);
-                if ((char *)se1->voice.moby == rocket && se1->voice.state != VOICE_FREE) {
+                voice = VOICE_ROW(vars->sound);
+                if ((char *)voice->voice.moby == rocket && voice->voice.state != VOICE_FREE) {
                     snd_stop_voice(vars->sound);
                 }
             }
@@ -204,7 +209,7 @@ void guided_rocket_update_pal(Moby *rocket)
             if (hit_moby != 0) {
                 info = (TargetInfo *)moby_get_target_info(g_collision_hit_l00.moby);
                 if (info != 0) {
-                    if (*(u8 *)((char *)info + 9) == 1) {
+                    if (info->is_living == 1) {
                         PlayMobySound(3, 0, rocket);
                     } else {
                         PlayMobySound(4, 0, rocket);
@@ -214,8 +219,8 @@ void guided_rocket_update_pal(Moby *rocket)
                 }
                 if ((char *)g_collision_hit_l00.moby == vars->target_moby) {
                     weapon = &g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]];
-                    range = weapon->damage;
-                    if (info != 0 && info[0] <= range) {
+                    damage = weapon->damage;
+                    if (info != 0 && info->health <= damage) {
                         vars->target_moby = 0;
                         vars->wants_target = 1;
                     }
@@ -226,9 +231,9 @@ void guided_rocket_update_pal(Moby *rocket)
                     rocket->state = 1;
                 }
                 if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
-                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x41, rocket->parent);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x41, (int)rocket->parent);
                 } else {
-                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x16, rocket->parent);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x16, (int)rocket->parent);
                 }
             } else {
                 PlayMobySound(2, 0, rocket);
@@ -286,13 +291,13 @@ void guided_rocket_update_pal(Moby *rocket)
                             }
                         }
                         qcopy(split_rocket->position, rocket->position);
-                        b8 = rocket->parent;
+                        parent = rocket->parent;
                         for (j3 = 0; j3 < 3; j3++) {
                             qcopy((char *)split_rocket + 0xC0 + j3 * 16, (char *)rocket + 0xC0 + j3 * 16);
                         }
                         qcopy(split_rocket->rot, rocket->rot);
                         qcopy(split_vars, vars);
-                        split_rocket->parent = b8;
+                        split_rocket->parent = parent;
                         math_build_axis_angle_quat(vec_b, vec_a, -split_angle);
                         vec_rotate_by_quaternion(split_vars, split_vars, vec_b);
                     }
@@ -393,7 +398,7 @@ void guided_rocket_update_pal(Moby *rocket)
                 for (j5 = 0; j5 < 7; j5++) {
                     *(f32 *)(((char **)ribbons)[vars->trail_index] + j5 * 16 + 0xC) = 0.15f;
                 }
-                vars->timer_60 = 3;
+                vars->timer_60 = PAL_FRAMES(4);
             } else {
                 for (j6 = 0; j6 < 7; j6++) {
                     FastVecSub(jitter_offset, old_position, ((char **)ribbons)[vars->trail_index] + j6 * 16);
