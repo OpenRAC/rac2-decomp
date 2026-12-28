@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 99.93401976941722,
+  "fuzzy_match_percent": 99.99006671253863,
   "total_code": "5516804",
-  "matched_code": "5513164",
-  "matched_code_percent": 99.93401976941722,
+  "matched_code": "5516256",
+  "matched_code_percent": 99.99006671253863,
   "total_functions": 8536,
-  "matched_functions": 8533,
-  "matched_functions_percent": 99.96485473289597,
-  "complete_code": "5226416",
-  "complete_code_percent": 94.73630022019995,
+  "matched_functions": 8535,
+  "matched_functions_percent": 99.98828491096532,
+  "complete_code": "5516256",
+  "complete_code_percent": 99.99006671253863,
   "total_units": 1363,
-  "complete_units": 1360,
+  "complete_units": 1362,
   "total_data": "10107516",
   "matched_data": "10107516",
   "matched_data_percent": 100.0
@@ -21,15 +21,15 @@
    "id": "executable",
    "name": "Boot executable",
    "measures": {
-    "fuzzy_match_percent": 99.79379629062863,
+    "fuzzy_match_percent": 99.94758829650486,
     "total_code": "1045568",
-    "matched_code": "1043412",
-    "matched_code_percent": 99.79379629062863,
+    "matched_code": "1045020",
+    "matched_code_percent": 99.94758829650486,
     "total_functions": 3096,
-    "matched_functions": 3094,
-    "matched_functions_percent": 99.93540051679587,
-    "complete_code": "1043412",
-    "complete_code_percent": 99.79379629062863,
+    "matched_functions": 3095,
+    "matched_functions_percent": 99.96770025839793,
+    "complete_code": "1045020",
+    "complete_code_percent": 99.94758829650486,
     "total_data": "482160",
     "matched_data": "482160",
     "matched_data_percent": 100.0
@@ -39,15 +39,15 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 99.96681007220374,
+    "fuzzy_match_percent": 100.0,
     "total_code": "4471236",
-    "matched_code": "4469752",
-    "matched_code_percent": 99.96681007220374,
+    "matched_code": "4471236",
+    "matched_code_percent": 100.0,
     "total_functions": 5440,
-    "matched_functions": 5439,
-    "matched_functions_percent": 99.98161764705883,
-    "complete_code": "4183004",
-    "complete_code_percent": 93.55363930689411,
+    "matched_functions": 5440,
+    "matched_functions_percent": 100.0,
+    "complete_code": "4471236",
+    "complete_code_percent": 100.0,
     "total_data": "9625356",
     "matched_data": "9625356",
     "matched_data_percent": 100.0
@@ -57,15 +57,15 @@
    "id": "game",
    "name": "Boot game code",
    "measures": {
-    "fuzzy_match_percent": 99.79379629062863,
+    "fuzzy_match_percent": 99.94758829650486,
     "total_code": "1045568",
-    "matched_code": "1043412",
-    "matched_code_percent": 99.79379629062863,
+    "matched_code": "1045020",
+    "matched_code_percent": 99.94758829650486,
     "total_functions": 3096,
-    "matched_functions": 3094,
-    "matched_functions_percent": 99.93540051679587,
-    "complete_code": "1043412",
-    "complete_code_percent": 99.79379629062863
+    "matched_functions": 3095,
+    "matched_functions_percent": 99.96770025839793,
+    "complete_code": "1045020",
+    "complete_code_percent": 99.94758829650486
    }
   },
   {
@@ -87,15 +87,15 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 99.94363072809044,
+    "fuzzy_match_percent": 100.0,
     "total_code": "2632640",
-    "matched_code": "2631156",
-    "matched_code_percent": 99.94363072809044,
+    "matched_code": "2632640",
+    "matched_code_percent": 100.0,
     "total_functions": 2428,
-    "matched_functions": 2427,
-    "matched_functions_percent": 99.95881383855024,
-    "complete_code": "2344408",
-    "complete_code_percent": 89.05159839552692,
+    "matched_functions": 2428,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2632640",
+    "complete_code_percent": 100.0,
     "total_data": "9625356",
     "matched_data": "9625356",
     "matched_data_percent": 100.0
@@ -303,15 +303,15 @@
    "id": "level_11",
    "name": "Level 11: Joba",
    "measures": {
-    "fuzzy_match_percent": 99.48513697299397,
+    "fuzzy_match_percent": 100.0,
     "total_code": "288232",
-    "matched_code": "286748",
-    "matched_code_percent": 99.48513697299397,
+    "matched_code": "288232",
+    "matched_code_percent": 100.0,
     "total_functions": 275,
-    "matched_functions": 274,
-    "matched_functions_percent": 99.63636363636364,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 275,
+    "matched_functions_percent": 100.0,
+    "complete_code": "288232",
+    "complete_code_percent": 100.0,
     "total_data": "347008",
     "matched_data": "347008",
     "matched_data_percent": 100.0
@@ -11194,17 +11194,17 @@
   {
    "name": "Level 11: Joba",
    "measures": {
-    "fuzzy_match_percent": 99.48513697299397,
+    "fuzzy_match_percent": 100.0,
     "total_code": "288232",
-    "matched_code": "286748",
-    "matched_code_percent": 99.48513697299397,
+    "matched_code": "288232",
+    "matched_code_percent": 100.0,
     "total_functions": 275,
-    "matched_functions": 274,
-    "matched_functions_percent": 99.63636363636364,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 275,
+    "matched_functions_percent": 100.0,
+    "complete_code": "288232",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -12722,7 +12722,7 @@
     {
      "name": "func_KR_L11_004497C8",
      "size": "1484",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1574144",
      "metadata": {
       "virtual_address": "4495304"
@@ -13684,7 +13684,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/11_joba",
     "progress_categories": [
      "level_code",
@@ -96620,41 +96620,6 @@
    }
   },
   {
-   "name": "kr/game/002DA9A8",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "1608",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002DB0A0",
-     "size": "1608",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2994336"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_002da9a8.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
    "name": "kr/game/0033CBC8",
    "measures": {
     "fuzzy_match_percent": 0.0,
@@ -100549,6 +100514,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/kr/game/render/render_frame.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "kr/game/render/render_localized_ui_entry_list",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1608",
+    "matched_code": "1608",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1608",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002DB0A0",
+     "size": "1608",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2994336"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/render/render_localized_ui_entry_list.c",
     "progress_categories": [
      "executable",
      "game"
