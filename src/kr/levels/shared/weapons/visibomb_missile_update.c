@@ -1,0 +1,226 @@
+#include "common.h"
+#include "structs/collision.h"
+#include "structs/camera.h"
+#include "units.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/collision.h"
+#include "moby_classes.h"
+#include "structs/moby.h"
+
+#include "structs/voice.h"
+#include "structs/weapon_row.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "enums/item_id.h"
+typedef struct TetherState TetherState;
+struct TetherState {
+    int unknown00;
+    float speed;
+    int unknown08[2];
+    int timer;
+    Moby *attached;
+    float input_x, input_y;
+    int unknown20;
+    Moby *left_fin, *right_fin;
+    int sound;
+    int unknown30[5];
+    float hover;
+    float target_speed;
+    int camera;
+};
+typedef struct {
+    Vec4 direction;
+    Moby *owner;
+    u32 flags;
+    u8 kind, response;
+    u16 object_class;
+    float power;
+    int mode;
+} DamageRecord;
+extern int g_occl_fallback_mode_l00, g_cinematic_phase_flag, g_turret_target_moby_l00, g_spherical_world_l00;
+extern int g_visibomb_missile_active __attribute__((sda)), g_pad_device_idle_flag __attribute__((sda));
+extern float g_visibomb_pitch_scale __attribute__((sda)), g_visibomb_min_speed __attribute__((sda)), g_visibomb_max_speed __attribute__((sda));
+extern float g_visibomb_target_speed_blend __attribute__((sda)), g_visibomb_speed_blend __attribute__((sda));
+extern CollisionHit g_collision_hit_l00;
+extern CameraSystem g_camera_l00;
+extern int g_nearby_mobys_l00[];
+extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), visibomb_place_flame(Moby *, TetherState *);
+extern int cam_follow_update_target_kr(Moby *, Moby *);
+extern int coll_process_hit(float, void *, int, Moby *, int);
+extern float ref_US2_L00_00392CE0_01;
+
+/* Moves the Visibomb missile each frame (US2 copy of visibomb_missile_update): steers it from the stick, sweeps for hits, bursts on impact and drives the attached fins. */
+void visibomb_missile_update_kr(Moby *actor) {
+    Vec4 previous, blast, blastNormal, velocity, contactEdge, scratch;
+    DamageRecord damage;
+    TetherState *state = actor->pvars;
+    Moby *mount, *ignore;
+    VoicePoolRow *sound;
+    float desiredSpeed, angle, turn, height, roll, yaw;
+    Vec4 *fin;
+    int timer, playerHit = 0, i, hits;
+    blast.q = 0; blastNormal.q = 0;
+    blast.f[2] = PER_SEC(8); blastNormal.f[2] = 1;
+    g_occl_fallback_mode_l00 = 1; g_visibomb_missile_active = 1;
+    level_start_timed_object_once(); g_cinematic_phase_flag = 1; ForceClaimNotice(6, 0, 1);
+    timer = --state->timer;
+    if (timer < -99 || g_hero.state.current == HERO_STATE_HURT || g_hero.state.current == HERO_STATE_DYING || g_hero.state.current == HERO_STATE_STAND_STILL ||
+        g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode > 12 ||
+        g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GLIDE ||
+        g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE || ref_US2_L00_00392CE0_01 > 0.0f || !g_hero.grounded_frames ||
+        ((mount = g_hero.ground_moby) && (mount->oclass == MOBY_CLASS_TELEPORTER_3 || mount->oclass == MOBY_CLASS_TELEPORTER)) || g_pad_device_idle_flag) {
+        tether_release(actor, state); return;
+    }
+    if (timer < 0) {
+        if (g_turret_target_moby_l00) { tether_release(actor, state); g_hero.move_lock_timer = 12; return; }
+        if (state->attached) cam_follow_update_target_kr(state->attached, actor);
+        level_restore_lighting(actor, 0); visibomb_place_flame(actor, state); return;
+    }
+    desiredSpeed = g_visibomb_min_speed * PER_SEC(1);
+    if (g_pad_state.held & PAD_CROSS) desiredSpeed = g_visibomb_max_speed * PER_SEC(1);
+    state->target_speed += (desiredSpeed - state->target_speed) * g_visibomb_target_speed_blend;
+    state->speed += (state->target_speed - state->speed) * g_visibomb_speed_blend;
+    if (state->speed > g_visibomb_max_speed * PER_SEC(1)) state->speed = g_visibomb_max_speed * PER_SEC(1);
+    snd_set_voice_pitch_bend(state->sound, FloatToInt((state->target_speed - (g_visibomb_min_speed * PER_SEC(1)) /
+                      (g_visibomb_max_speed * PER_SEC(1) - g_visibomb_min_speed * PER_SEC(1))) * g_visibomb_pitch_scale));
+    if ((u32)(state->timer - 1) < 0xBB2) {
+        float stickX = g_hero.stick_x, stickY = g_hero.stick_y;
+        state->input_x += (stickX - state->input_x) * 0.1f;
+        state->input_y += (stickY - state->input_y) * 0.1f;
+        if (g_spherical_world_l00) {
+            actor->rot[0] = (state->input_x - actor->rot[0]) * 0.06f;
+            actor->rot[1] = state->input_y * 0.012271847f;
+            actor->rot[2] = state->input_x * 0.012271847f;
+            if (math_fabs(actor->rot[2]) > 0.00001f) {
+                math_build_axis_angle_quat(&scratch, actor->rot_rows[2], -actor->rot[2]);
+                vec_rotate_by_quaternion(actor->rot_rows[0], actor->rot_rows[0], &scratch); vec_rotate_by_quaternion(actor->rot_rows[1], actor->rot_rows[1], &scratch);
+            }
+            if (math_fabs(actor->rot[1]) > 0.00001f) {
+                math_build_axis_angle_quat(&scratch, actor->rot_rows[1], -actor->rot[1]);
+                vec_rotate_by_quaternion(actor->rot_rows[0], actor->rot_rows[0], &scratch); vec_rotate_by_quaternion(actor->rot_rows[2], actor->rot_rows[2], &scratch);
+            }
+            if (math_fabs(actor->rot[0]) > 0.00001f) {
+                math_build_axis_angle_quat(&scratch, actor->rot_rows[0], actor->rot[0]);
+                vec_rotate_by_quaternion(actor->rot_rows[1], actor->rot_rows[1], &scratch); vec_rotate_by_quaternion(actor->rot_rows[2], actor->rot_rows[2], &scratch);
+            }
+            part_steer_effect_direction(state->camera, actor->rot_rows[0], 0);
+        } else {
+            actor->rot[0] += (state->input_x - actor->rot[0]) * 0.06f;
+            angle = fast_subtract_rotations(actor->rot[1], state->input_y * 0.012271847f);
+            actor->rot[1] = angle;
+            if (angle >= PI / 2) actor->rot[1] = 1.5697963f;
+            else if (angle <= -(PI / 2)) actor->rot[1] = -1.5697963f;
+            actor->rot[2] = fast_subtract_rotations(actor->rot[2], state->input_x * 0.012271847f);
+            part_queue_ground_shadow(actor, 0.2f);
+        }
+    }
+    if (g_spherical_world_l00) FastVecScale(&velocity, actor->rot_rows[0], state->speed);
+    else vec_build_spherical_offset(velocity.f, state->speed, actor->rot[2], -actor->rot[1]);
+    qcopy(&previous, actor->position);
+    FastVecAdd(actor->position, actor->position, velocity.f); vec_transform_or_copy(actor->position, actor->position);
+    if (state->timer >= 0xB7D) {
+        height = coll_probe_ground_height_below(actor->position, 0, 0.5f) + state->hover;
+        if (actor->position[2] < height && (!(Moby *)g_collision_hit_l00.moby ||
+            (((Moby *)g_collision_hit_l00.moby)->pclass && ((Moby *)g_collision_hit_l00.moby)->pclass->type == 5))) {
+            turn = fast_arc_tan(state->speed, ApproachValue(&actor->position[2], height, PER_SEC(6)));
+            if (turn > PER_SEC(DEG(90))) turn = PER_SEC(DEG(90));
+            actor->rot[1] -= turn;
+        }
+    }
+    if (actor->position[0] < 4.5f || actor->position[0] > 1018.5f || actor->position[1] < 4.5f ||
+        actor->position[1] > 1018.5f || actor->position[2] < 4.5f || actor->position[2] > 1018.5f) {
+        tether_release(actor, state); return;
+    }
+    visibomb_place_flame(actor, state);
+    build_axis_rotation_quaternion(state->left_fin->position, 1,
+                  -(state->input_y * 0.5f + math_fabs(state->input_x * PER_SEC(20)) + (state->input_x - actor->rot[0]) * 1.1f) * 0.7f);
+    fin = state->right_fin->position;
+    roll = (state->input_y * 0.5f + math_fabs(state->input_x * PER_SEC(20)));
+    build_axis_rotation_quaternion(fin, 1, ((state->input_x - actor->rot[0]) * 1.1f - roll) * 0.7f);
+    damage.flags = 0x830000; damage.direction.q = (VecQuad)velocity.q; damage.owner = actor;
+    damage.mode = 1; damage.power = (&g_weapon_table_l00[g_item_slot_to_record[ITEM_VISIBOMB]])->damage;
+    vec_set_length_xy(&damage.direction, &damage.direction, 1);
+    damage.kind = 3; damage.direction.f[3] = 5627.925f;
+    damage.object_class = actor->oclass; damage.direction.f[2] = 1; damage.response = 2;
+    ignore = actor;
+    if (state->timer > 0xB90) ignore = g_hero.moby;
+    if (moby_find_accepting_table_object(actor->position)) {
+        actor->command = 2;
+        qcopy(&contactEdge, g_camera_l00.matrix[0]);
+        scratch.q = 0; scratch.f[2] = 1; scratch.f[3] = 1;
+        reflect_vector(&blast, &velocity, &scratch); vec_scale_to_length(&blast, &blast, PER_SEC(2));
+        vec_scale_to_length(&blastNormal, &scratch, 1);
+        if (state->sound != -1) {
+            sound = VOICE_ROW(state->sound);
+            if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);
+        }
+        state->sound = -1;
+    } else if (CollLine(&previous, actor->position, 0, ignore, &damage)) {
+        Moby *hit = g_collision_hit_l00.moby;
+        if (hit) {
+            if (hit == g_hero.moby) playerHit = 1;
+            actor->command = 2;
+            qcopy(actor->position, g_collision_hit_l00.point.i);
+            FastVecSub(&contactEdge, g_collision_hit_l00.corner_0.i, g_collision_hit_l00.corner_1.i);
+            vec_scale_to_length(&contactEdge, &contactEdge, 1);
+            reflect_vector(&blast, &velocity, g_collision_hit_l00.normal.i); vec_scale_to_length(&blast, &blast, PER_SEC(2));
+            vec_scale_to_length(&blastNormal, g_collision_hit_l00.normal.i, 1);
+            if (state->sound != -1) {
+                sound = VOICE_ROW(state->sound);
+                if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);
+            }
+            state->sound = -1;
+        } else if (g_collision_hit_l00.surface > 0) {
+            actor->command = 1; qcopy(actor->position, g_collision_hit_l00.point.i);
+            FastVecSub(&contactEdge, g_collision_hit_l00.corner_0.i, g_collision_hit_l00.corner_1.i);
+            vec_scale_to_length(&contactEdge, &contactEdge, 1);
+            reflect_vector(&blast, &velocity, g_collision_hit_l00.normal.i); vec_scale_to_length(&blast, &blast, PER_SEC(2));
+            vec_scale_to_length(&blastNormal, g_collision_hit_l00.normal.i, 1);
+            if (state->sound != -1) {
+                sound = VOICE_ROW(state->sound);
+                if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);
+            }
+            state->sound = -1;
+        }
+    } else if (!state->timer) { tether_release(actor, state); return; }
+after_rebound:
+    if (state->timer < 0xB7C && (g_pad_state.pressed & PAD_CIRCLE)) {
+        actor->command = 1;
+        if (state->sound != -1) {
+            sound = VOICE_ROW(state->sound);
+            if (sound->voice.moby == actor && sound->voice.state) snd_stop_voice(state->sound);
+        }
+        state->sound = -1;
+    }
+    if (actor->command) {
+        if (!playerHit) {
+            SpawnExplosionEffects(actor, &blast, 0, 0, 0, 10, 3, 16, 4, 2, 0, 1, 1, 20, 1, 1, -1, 0, 0x810001);
+            hits = coll_process_hit(4, actor->position, 16, actor, 0);
+            scratch.q = (VecQuad)*(VecQuad *)actor->position;
+            moby_queue_knockback_for_nodes(actor, &scratch, g_nearby_mobys_l00, hits, 0, 0x830000, 3, 2,
+                          (&g_weapon_table_l00[g_item_slot_to_record[ITEM_VISIBOMB]])->damage, 1, 1);
+        }
+        actor->flags |= MOBY_HIDDEN; state->speed = 0.02f;
+        state->input_x *= 0.01f;
+        if (state->timer >= 0xB9B) state->timer = -100;
+        else state->timer = -1;
+        qcopy(&scratch, actor->position);
+        for (i = 4; i >= 0; --i) {
+            qcopy(actor->position, &scratch); vec_add_random_offset(actor->position, 1.5f); visibomb_spawn_explosion(actor, 1);
+            qcopy(actor->position, &scratch);
+        }
+        velocity.f[0] = 0; actor->command = 0;
+    }
+    if (state->attached) cam_follow_update_target_kr(state->attached, actor);
+    if (!g_spherical_world_l00) return;
+    gravity_get_up_direction(actor->position, actor->rot_rows[2], 1);
+    FastVecCross(&scratch, actor->rot_rows[0], actor->rot_rows[2]); vec_scale_to_length(actor->rot_rows[1], &scratch, 1);
+    FastVecCross(actor->rot_rows[2], actor->rot_rows[1], actor->rot_rows[0]);
+    actor->rot_rows[0][3] = actor->rot_rows[1][3] = actor->rot_rows[2][3] = 0;
+}

@@ -1,0 +1,194 @@
+#include "common.h"
+#include "structs/cuboid.h"
+#include "structs/vector.h"
+#include "structs/level_chunks.h"
+#include "units.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "pvars/siberius_shooter_entity.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/camera.h"
+#include "game/animation.h"
+#include "game/particles.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+
+extern int moby_anim_passes_kr(struct Moby *moby, float mark);
+
+/* Unknown-size SDA declarations retain the absolute macro address forms. */
+extern int g_level_frame_count_l07[] __attribute__((sda));
+extern LevelChunks g_level_chunks_l07 NOT_SDA;
+extern float g_shooter_cam_distance __attribute__((sda)), g_shooter_cam_height __attribute__((sda));
+
+extern Cuboid *g_cuboids_l07[] __attribute__((sda));
+extern Vec4 g_zero_vector_l07 __attribute__((sda));
+
+extern void shooter_entity_base_update_b(void *);
+extern void entity_spawn_death_effects_b(void *);
+extern void entity_tick_timers_ride_platform(void *);
+
+/* Update the phase and behavior state, then run the common update pass. */
+/* Per-frame update for moby class 3370: it moves between its behaviour states, aims at its
+   target and shoots. */
+void shooter_entity_update_kr(Moby *object)
+{
+    SiberiusShooterEntityVars *state = object->pvars;
+    Moby *targetObject;
+    float origin[4] __attribute__((aligned(16)));
+    float targetPosition[4] __attribute__((aligned(16)));
+    float direction[4] __attribute__((aligned(16)));
+    float unitDirection[4] __attribute__((aligned(16)));
+    float axis[4] __attribute__((aligned(16)));
+    float delta[4] __attribute__((aligned(16)));
+    float angle;
+    int hitFlags;
+
+    if (g_level_frame_count_l07[0] >= 2 && g_level_chunks_l07.current != state->needed_cutscene) return;
+    shooter_entity_base_update_b(object);
+    switch (object->behavior) {
+    case SIBERIUS_SHOOTER_IS_CALM:
+        if (state->mood == 1) moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
+        else if (state->was_hit) {
+            moby_set_state(object, SIBERIUS_SHOOTER_STANDS_ALERT, SIBERIUS_SHOOTER_IS_ALERT);
+            state->was_hit = 0;
+            if (state->call_delay < 300) state->call_delay = math_random_int_range(480, 600);
+        }
+        break;
+    case SIBERIUS_SHOOTER_IS_ALERT:
+        if (state->mood == 1) moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
+        else if (state->call_delay == 0) moby_set_state(object, SIBERIUS_SHOOTER_STANDS, SIBERIUS_SHOOTER_IS_CALM);
+        break;
+    case SIBERIUS_SHOOTER_FIGHTS:
+        follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
+        follow_camera_set_height(g_shooter_cam_height, 0.003f);
+        if (state->mood != 1) {
+            moby_set_state(object, SIBERIUS_SHOOTER_STANDS_ALERT, SIBERIUS_SHOOTER_IS_ALERT);
+            state->call_delay = math_random_int_range(580, 600);
+        }
+        break;
+    case SIBERIUS_SHOOTER_WAS_HIT:
+        hitFlags = moby_update_hit_reaction(object, &state->reaction.fade.timer);
+        if (hitFlags & 1) {
+            entity_spawn_death_effects_b(object);
+            DeleteMoby(object);
+            return;
+        }
+        if (hitFlags & 2) {
+            if (state->mood == 1) moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
+            else {
+                moby_set_state(object, SIBERIUS_SHOOTER_STANDS_ALERT, SIBERIUS_SHOOTER_IS_ALERT);
+                state->call_delay = math_random_int_range(580, 600);
+            }
+        }
+    }
+    switch (object->state) {
+    case SIBERIUS_SHOOTER_STANDS:
+        if (moby_enters_state(object) && object->next_seq != 2) anim_start_blended(object, 2, 0, 20);
+        break;
+    case SIBERIUS_SHOOTER_STANDS_ALERT:
+        if (moby_enters_state(object) && object->next_seq != 5) anim_start_blended(object, 5, 0, 20);
+        break;
+    case SIBERIUS_SHOOTER_SHOOTS:
+        if (moby_enters_state(object) && object->next_seq != 20) anim_start_blended(object, 20, 0, 20);
+        if (moby_anim_passes_kr(object, 17.0f)) {
+            moby_transform_joint_to_world(object, 4, origin);
+            targetObject = (void *)state->aim.moby;
+            if (targetObject == g_hero.moby) {
+                qcopy(targetPosition, g_hero.motion.near_ground_point);
+                if (state->platform) {
+                    moby_transform_point_by_attachment(object, state->platform, targetPosition, axis);
+                    FastVecAdd(targetPosition, targetPosition, axis);
+                }
+            } else if (targetObject) {
+                qcopy(targetPosition, targetObject->position);
+                targetPosition[2] += targetObject->bsphere[3] * 0.0009765625f;
+            } else qcopy(targetPosition, state->aim.position);
+            FastVecSub(unitDirection, targetPosition, origin);
+            vec_scale_to_length(unitDirection, unitDirection, 1.0f);
+            angle = FastVecDot(object->rot_rows, unitDirection);
+            if (angle < FastCos(0.34906587f)) {
+                FastVecSub(delta, targetPosition, origin);
+                qcopy(direction, object->rot_rows);
+                FastVecCross(axis, object->rot_rows, delta);
+                math_apply_axis_rotation_to_quat(direction, direction, axis, -0.34906587f);
+            } else FastVecSub(direction, targetPosition, origin);
+            vec_scale_to_length(direction, direction, PER_SEC(20));
+            part_spawn_spinning_effect_moby(object, direction, origin, 0, state->platform, (float)state->info.damage);
+        } else if (object->anim_flags & MOBY_ANIM_ENDED) {
+            if (math_random_int_below(2) ||
+                FastDiffRots(object->rot[2],
+                    fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
+                                  g_hero.motion.pos[1] - object->position[1])) > 0.34906587f)
+                moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, -1);
+            else moby_set_state(object, SIBERIUS_SHOOTER_PAUSES, -1);
+        }
+        break;
+    case SIBERIUS_SHOOTER_PAUSES:
+        if (moby_enters_state(object) && object->next_seq != 14) anim_start_blended(object, 14, 0, 20);
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, -1);
+        break;
+    case SIBERIUS_SHOOTER_SIDESTEPS:
+        if (moby_enters_state(object)) {
+            if (object->next_seq != 7) anim_start_blended(object, 7, 0, 15);
+            angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
+                                  g_hero.motion.pos[1] - object->position[1]);
+            state->idle_heading = FastAddRotations(angle, math_random_signed_float_range(45.0f, 100.0f) * DEG(1));
+        }
+        moby_move_to_target_temp_limits(object, &g_zero_vector_l07, state->move.flags | 0x10,
+                         state->idle_heading, -1.0f, -1.0f);
+        moby_turn_to_yaw(object,
+            fast_arc_tan(state->aim.position[0] - object->position[0],
+                          state->aim.position[1] - object->position[1]));
+        if (state->move.blocked_frames >= 31 || object->state_time >= 121) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, -1);
+        break;
+    case SIBERIUS_SHOOTER_WAITS_FOR_GROUP:
+        if (!moby_count_group_not_in_state(state->watched_group, -1) ||
+            state->info.health < (float)state->info.max_health)
+            moby_set_state(object, SIBERIUS_SHOOTER_GETS_UP, -1);
+        break;
+    case SIBERIUS_SHOOTER_GETS_UP:
+        if (moby_enters_state(object) && object->next_seq != 1) anim_start_blended(object, 1, 0, 2);
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
+            if (state->cuboid_index == -1 || state->mount_index == -1) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, SIBERIUS_SHOOTER_FIGHTS);
+            else moby_set_state(object, SIBERIUS_SHOOTER_RUNS_TO_MOUNT, -1);
+        }
+        break;
+    case SIBERIUS_SHOOTER_RUNS_TO_MOUNT:
+        if (moby_enters_state(object) && object->next_seq != 10) anim_start_blended(object, 10, 0, 2);
+        follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
+        follow_camera_set_height(g_shooter_cam_height, 0.003f);
+        FastVecSub(origin, object->position, g_cuboids_l07[0][state->cuboid_index].position);
+        matrix_mul_vec3(origin, origin, g_cuboids_l07[0][state->cuboid_index].inverse[0]);
+        origin[0] = 0.5f;
+        matrix_mul_vec3(origin, origin, &g_cuboids_l07[0][state->cuboid_index]);
+        FastVecAdd(origin, origin, g_cuboids_l07[0][state->cuboid_index].position);
+        moby_turn_toward_target_l01(object, origin);
+        if (IsPointInCuboid(object->position, state->cuboid_index)) {
+            FastVecSub(targetPosition, object->position, g_cuboids_l07[0][state->cuboid_index].position);
+            matrix_mul_vec3(targetPosition, targetPosition, g_cuboids_l07[0][state->cuboid_index].inverse[0]);
+            targetPosition[0] = math_random_float_range(0.0f, 1.0f);
+            matrix_mul_vec3(targetPosition, targetPosition, &g_cuboids_l07[0][state->mount_index]);
+            FastVecAdd(targetPosition, targetPosition, g_cuboids_l07[0][state->mount_index].position);
+            moby_aim_move_record_at_target(object, targetPosition, PER_SEC(6), PER_SEC_SQ(20));
+            moby_set_state(object, SIBERIUS_SHOOTER_JUMPS, -1);
+        }
+        break;
+    case SIBERIUS_SHOOTER_JUMPS:
+        if (moby_enters_state(object) && object->next_seq != 4) anim_start_blended(object, 4, 0, 2);
+        hero_adjust_jump_speed_to_target(object, 1.0f, 8.0f, 12.5f);
+        follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
+        follow_camera_set_height(g_shooter_cam_height, 0.003f);
+        state->reaction.min_height = object->position[2]-3.0f;
+        if (object->anim_flags & MOBY_ANIM_ENDED) {
+            angle = FastDiffRots(object->rot[2],
+                fast_arc_tan(state->aim.position[0] - object->position[0],
+                              state->aim.position[1] - object->position[1]));
+            if (angle < 0.17453294f) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, SIBERIUS_SHOOTER_FIGHTS);
+            else moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
+        }
+        break;
+    }
+    entity_tick_timers_ride_platform(object);
+}

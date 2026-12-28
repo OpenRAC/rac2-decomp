@@ -16,6 +16,7 @@
 #define NAMES_H
 
 #include "names/executable.h"
+#include "names/kr.h"
 #include "names/level_01.h"
 #include "names/level_02.h"
 #include "names/level_03.h"

@@ -1,0 +1,50 @@
+#include "common.h"
+#include "units.h"
+#include "pvars/siberius_boss.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/animation.h"
+
+extern void hud_start_overlay_kr(int icon_id, int result_code, float fade);
+
+extern void ship_attach_parts(void *);
+extern f32 g_gun_muzzle_offset[4] __attribute__((sda));
+extern f32 g_gun_aim_vector[4] __attribute__((sda));
+extern f32 g_gun_pitch_limit __attribute__((sda));
+extern f32 g_gun_aim_pitch_scale __attribute__((sda));
+/* Updates a Siberius gun enemy: turns its body and head joints to face the player within limits. */
+void siberius_gun_update_aim_kr(Moby *moby)
+{
+    f32 delta[4], pos[4];
+    SiberiusBossVars *vars = moby->pvars;
+    f32 angle, pitch, limit;
+    if (moby->behavior != 2) ship_attach_parts(moby);
+    gfx_update_color_fade(moby, &vars->fade);
+    if (moby->behavior < 2) hud_start_overlay_kr(6, 0, vars->info.health / IntToFloat(vars->info.max_health));
+    moby->state_time++;
+    fast_dec_word_timer(&vars->hit_delay);
+    matrix_mul_vec3(pos, g_gun_muzzle_offset, moby->rot_rows);
+    FastVecAdd(pos, pos, moby->position);
+    FastVecSub(delta, vars->aim.position, pos);
+    vec_transform_by_object_or_given(moby, delta, delta, 0);
+    angle = fast_arc_tan(delta[0], delta[1]);
+    switch (moby->next_seq) { case 2: case 3: angle = fast_subtract_rotations(angle, PI); break; }
+    joint_turn_set_cheat_scale(moby, &vars->joint2_turn, 2, 0, 2.5f);
+    if (angle > DEG(45)) angle = DEG(45);
+    else if (angle < -DEG(45)) angle = -DEG(45);
+    vars->joint2_turn.goal[2] = angle * 0.5f;
+    joint_turn_update(moby, &vars->joint2_turn, 2, 0.03f, 0.3f);
+    if ((u32)(moby->next_seq - 2) < 2) {
+        pitch = fast_arc_tan(vec_length_xy(delta), delta[2]) * g_gun_aim_pitch_scale;
+        limit = g_gun_pitch_limit * DEG(1);
+        if (pitch > limit) pitch = limit;
+        else if (pitch < -limit) pitch = -limit;
+        FastVecScale(vars->joint3_turn.goal, g_gun_aim_vector, pitch);
+        vars->joint1_turn.goal[2] = angle * 0.5f;
+    }
+    joint_turn_update(moby, &vars->joint3_turn, 3, 0.03f, 0.3f);
+    joint_turn_update(moby, &vars->joint1_turn, 1, 0.03f, 0.3f);
+}

@@ -1,0 +1,157 @@
+#include "common.h"
+#include "structs/water_pool.h"
+#include "units.h"
+#include "structs/pad.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/render.h"
+#include "game/collision.h"
+#include "game/moby.h"
+#include "game/particles.h"
+#include "pvars/thermanator.h"
+
+extern void gfx_queue_draw_callback(void *, void *);
+
+/* Both differ per level. The colours are one block: element 0 is the one-instruction
+ * load the delay slot can take, while +4/+8/+12 are the backend's two-instruction form. */
+extern int g_thermanator_game_time[] __attribute__((sda));
+extern int g_thermanator_level_beam_colors[] __attribute__((sda));
+
+extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, float, float, char *);
+
+/* Per-frame update of a Thermanator moby (class 4016): it fires a beam at a target in front of it while the player holds the button, and shows the target progress on the HUD. */
+void thermanator_update_l24_kr(Moby *moby)
+{
+    ThermanatorVars *pvars = moby->pvars;
+    Moby *hit;
+    float *beam_start;
+    float velocity[4] __attribute__((aligned(16)));
+    float jittered_velocity[4] __attribute__((aligned(16)));
+    float range, ratio, speed;
+    int color_a, color_b;
+
+    beam_start = pvars->position;
+    moby_transform_joint_to_world(moby, 0, beam_start);
+    range = game_get_override_value(4.5f);
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        range += 6.5f;
+    }
+    pvars->hit = 0;
+    pvars->valid = 0;
+    CalculateAimedLaunchVelocity(velocity, beam_start, 0, 0.00001f, range, 0.25f, PER_SEC_SQ(11), 0);
+    coll_trace_projectile_to_impact(beam_start, velocity, pvars->endpoint, pvars->normal, moby, &pvars->hit, 0, PER_SEC_SQ(11));
+    hit = pvars->hit;
+    if (hit != 0) {
+        if (((MobyClass *)hit->pclass)->type == MOBY_TYPE_WATER) {
+            WaterControl *target = hit->pvars;
+            target->shots_to_freeze = 25;
+            if (pvars->hit->group != 255) {
+                moby_set_entry_list_flag_byte(pvars->hit->group, 25);
+            }
+            ratio = IntToFloat(pvars->hit->command);
+            ratio /= IntToFloat(target->shots_to_freeze);
+            pvars->fraction = ratio;
+            if (target->is_frozen) {
+                pvars->fraction = 1.0f - ratio;
+                if (pvars->fraction == 0.0f) {
+                    pvars->fraction = -0.001f;
+                }
+            }
+            pvars->reverse = target->is_frozen;
+            pvars->disabled = target->freeze_timer != 0;
+            pvars->valid = 1;
+        }
+    } else {
+        pvars->fraction = -1000.0f;
+    }
+
+    switch (moby->state) {
+    case 0:
+        moby->state = 1;
+        /* fall through: retail's table sends state 0 into state 1's store */
+    case 1:
+        moby->state = 2;
+        break;
+    case 2:
+        if ((g_pad_state.held & g_hero.items[0].button_mask) && pvars->hit && pvars->valid && !pvars->disabled) {
+            start_equipped_item_animation();
+            moby->state = 3;
+            if (!pvars->reverse) {
+                part_spawn_flying_chunk_b(moby, pvars->position, velocity);
+            } else {
+                part_spawn_flying_chunk_a(moby, pvars->position, velocity);
+            }
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
+            if (pvars->reverse) {
+                pvars->countdown = 14;
+            } else {
+                pvars->countdown = 7;
+            }
+        }
+        break;
+    case 3:
+        if (!(g_pad_state.held & g_hero.items[0].button_mask) || !pvars->hit || !pvars->valid || pvars->disabled) {
+            cancel_hero_item_animation();
+            moby->state = 2;
+        } else if (fast_dec_word_timer(&pvars->countdown)) {
+            qcopy(jittered_velocity, velocity);
+            speed = FastVecLength(jittered_velocity);
+            jittered_velocity[0] += math_random_float_range(-0.005f, 0.005f);
+            jittered_velocity[1] += math_random_float_range(-0.005f, 0.005f);
+            jittered_velocity[2] += math_random_float_range(-0.005f, 0.005f);
+            vec_scale_to_length(jittered_velocity, jittered_velocity, speed);
+            if (!pvars->reverse) {
+                part_spawn_flying_chunk_b(moby, pvars->position, jittered_velocity);
+            } else {
+                part_spawn_flying_chunk_a(moby, pvars->position, jittered_velocity);
+            }
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
+            if (pvars->reverse) {
+                pvars->countdown = 14;
+            } else {
+                pvars->countdown = 7;
+            }
+        }
+        break;
+    case 4:
+        break;
+    }
+
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
+        moby->state = 4;
+        pvars->unk_50 -= 0.02f;
+    } else {
+        pvars->unk_50 += 0.01f;
+    }
+    if (pvars->unk_50 > 1.0f) {
+        pvars->unk_50 = 1.0f;
+    } else if (pvars->unk_50 < 0.0f) {
+        pvars->unk_50 = 0.0f;
+    }
+
+    if (pvars->fraction > -100.0f) {
+        if (pvars->smoothed < -100.0f) {
+            pvars->smoothed = pvars->fraction;
+        } else if (pvars->fraction < pvars->smoothed - 0.01f) {
+            pvars->smoothed -= 0.01f;
+        } else if (pvars->smoothed + 0.01f < pvars->fraction) {
+            pvars->smoothed += 0.01f;
+        } else {
+            pvars->smoothed = pvars->fraction;
+        }
+    } else {
+        pvars->smoothed = pvars->fraction;
+    }
+
+    color_a = gfx_blend_colors_by_cycle(g_thermanator_game_time[0], 90, g_thermanator_level_beam_colors[0], g_thermanator_level_beam_colors[1]);
+    color_b = gfx_blend_colors_by_cycle(g_thermanator_game_time[0], 90, g_thermanator_level_beam_colors[2], g_thermanator_level_beam_colors[3]);
+    if (pvars->smoothed >= 0.0f && pvars->smoothed <= 1.0f) {
+        gauge_popup_show(0, color_a, color_b, pvars->smoothed);
+    }
+    gfx_queue_draw_callback(moby_update_attached_effect_by_state, moby);
+}

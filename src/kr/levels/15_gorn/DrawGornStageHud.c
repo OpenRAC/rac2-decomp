@@ -1,0 +1,247 @@
+#include "names.h"
+
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "hud_scale.h"
+#include "structs/ui_kr.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "structs/ship_item.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "structs/space_mission.h"
+#include "structs/hud_blink.h"
+
+extern void text_draw_small_l00_kr(int, int y, u64 style, void *text, int length);
+extern void text_draw_small_scaled_kr(float x, float y, u64 color, u8 *text, int length, float scale);
+
+typedef struct { u8 bytes[16]; } GornStageHudBlock;
+
+extern u8 *g_hud_blink_moby_l15 __attribute__((sda));
+extern s32 g_selected_mission_kind_l15 __attribute__((sda));
+extern s32 g_gorn_hud_text_x __attribute__((sda));
+extern s32 g_gorn_hud_icon_x __attribute__((sda));
+extern s32 g_gorn_weapon_slot_index __attribute__((sda));
+extern s32 g_gorn_course_miss_count __attribute__((sda));
+extern void *g_label_sprite_a __attribute__((sda));
+extern void *g_label_sprite_b __attribute__((sda));
+extern void *g_label_sprite_c __attribute__((sda));
+extern void *g_label_sprite_d __attribute__((sda));
+extern void *g_label_sprite_e __attribute__((sda));
+extern void *g_label_sprite_f __attribute__((sda));
+extern UiState *g_ui_l15 MACRO_ADDR;
+extern s32 g_gorn_hud_text_y MACRO_ADDR;
+extern s32 g_gorn_hud_icon_y MACRO_ADDR;
+extern f32 g_hud_scale_l15;
+extern s32 g_hud_mode_l15 MACRO_ADDR;
+extern s32 g_screen_width MACRO_ADDR;
+extern s32 g_gorn_course_timer MACRO_ADDR;
+extern SpaceMissionState g_space_mission_state_l15;
+extern f32 g_hud_marker_x_l15, g_hud_marker_y_l15;
+extern char g_str_gorn_label_count[], g_str_gorn_label_time[], g_str_gorn_label_value[];
+extern GornStageHudBlock g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
+extern ShipItem g_ship_items_l15[];
+
+extern void gorn_hud_draw_sprites(s32, s32, s32, s32);
+extern s32 CountActiveLinkedListObjects(void *);
+extern s32 sprintf(char *, char *, ...);
+extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
+/* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
+   register banks. */
+extern void level_store_value_plus_one_kr(s32);
+extern void hud_draw_scaled_kr(void);
+
+/* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
+static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
+{
+    f32 scaled = value * g_hud_scale_l15 + 0.5f;
+
+    if (mode == 1)
+        return (s32)(scaled + offset);
+    return (s32)scaled;
+}
+
+HUD_SCALE_Y(g_hud_scale_l15, g_hud_mode_l15)
+
+/* Draws the Gorn stage HUD: the stage text, health and ammo bars, weapon icons and
+   corner sprites. Always returns 1. */
+s32 DrawGornStageHud_kr(void) {
+    char text[128];
+    char *label;
+    u32 colors[2], colors2[2];
+    GornStageHudBlock color_a, color_b, color_c;
+    s32 minutes, seconds, hundredths, idx, new_index, color, text_x;
+    HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby_l15 + 0x68);
+    f32 x, y, ratio, bar_end, base, end, fill, tween_color;
+    void *sprite0, *sprite2;
+
+    switch (g_selected_mission_kind_l15) {
+    case 0: {
+        s32 text_x2;
+
+        gorn_hud_draw_sprites(0, 1, 0, 1);
+        label = GetLocalizedString(TEXT_ENEMY_SHIPS);
+        sprintf(text, g_str_gorn_label_count, label, group_count_alive(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)));
+        text_x2 = g_gorn_hud_text_x - 60;
+        text_draw_small_l00_kr(text_x2, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
+        break;
+    }
+    case 1: {
+        s32 text_x2;
+
+        gorn_hud_draw_sprites(0, 1, 0, 1);
+        label = GetLocalizedString(TEXT_ENEMY_SHIPS);
+        sprintf(text, g_str_gorn_label_count, label, g_space_mission_state_l15.enemies);
+        text_x2 = g_gorn_hud_text_x - 60;
+        text_draw_small_l00_kr(text_x2, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
+        break;
+    }
+    case 2: {
+        s32 text_x2;
+
+        gorn_hud_draw_sprites(0, 1, 0, 1);
+        label = GetLocalizedString(TEXT_ENEMY_SHIPS);
+        sprintf(text, g_str_gorn_label_count, label, CountActiveLinkedListObjects(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)));
+        text_x2 = g_gorn_hud_text_x - 60;
+        text_draw_small_l00_kr(text_x2, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
+        break;
+    }
+    case 3: {
+        f32 half = 0.5f;
+        s32 text_x2;
+
+        gorn_hud_draw_sprites(1, 1, 0, 1);
+        label = GetLocalizedString(TEXT_RINGS_MISSED);
+        sprintf(text, g_str_gorn_label_count, label, g_gorn_course_miss_count);
+        text_x = g_gorn_hud_text_x - 60;
+        text_draw_small_l00_kr(text_x, hud_scale_y(g_gorn_hud_text_y - 8), 0x80808080, text, 128);
+        math_split_time_into_parts(g_gorn_course_timer, &minutes, &seconds, &hundredths);
+        label = GetLocalizedString(TEXT_TIME);
+        sprintf(text, g_str_gorn_label_time, label, minutes, seconds, hundredths);
+        text_x2 = g_gorn_hud_icon_x - 80;
+        text_draw_small_scaled_kr((float)text_x2, (float)hud_scale_y(g_gorn_hud_icon_y - 7), 0x80808080, (u8 *)text, 128, 0.85f);
+        break;
+    }
+    }
+
+    if (g_ui_l15) {
+        g_label_sprite_a = image_table_find(g_ui_l15->images, 128);
+        g_label_sprite_b = image_table_find(g_ui_l15->images, 129);
+        g_label_sprite_c = image_table_find(g_ui_l15->images, 130);
+        g_label_sprite_d = image_table_find(g_ui_l15->images, 131);
+        g_label_sprite_e = image_table_find(g_ui_l15->images, 132);
+        g_label_sprite_f = image_table_find(g_ui_l15->images, 133);
+        x = IntToFloat(g_screen_width) * 0.5f;
+        y = screen_coord(g_hud_mode_l15, 200.0f, 4.0f);
+        gfx_draw_scaled_object(g_label_sprite_a, x, y, 0x60442d00, 1.0f, 0.0f);
+        gfx_draw_scaled_object(g_label_sprite_b, x, y, 0x55f0c070, 1.0f, 0.0f);
+
+        /* The weapon's level gauge, red to green in one, two or three segments. */
+        idx = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
+        ratio = IntToFloat(g_ship_items_l15[idx].ammo) / IntToFloat(g_ship_items_l15[idx].start_ammo);
+        switch (idx) {
+        case 6:
+            if (ratio > 0.0f) {
+                tween_color = FastTweenColor(0x800000ff, 0x8000ff00, ratio);
+                gfx_draw_scaled_object(g_label_sprite_d, x, y, (s32)tween_color, 1.0f, 0.0f);
+            }
+            break;
+        case 12:
+            if (ratio > 0.5f) {
+                ratio -= 0.5f;
+                tween_color = FastTweenColor(0x800000ff, 0x8000ff00, ratio + ratio);
+                gfx_draw_scaled_object(g_label_sprite_e, x, y, (s32)tween_color, 1.0f, 0.0f);
+                gfx_draw_scaled_object(g_label_sprite_d, x, y, 0x8000ff00, 1.0f, 0.0f);
+            } else if (ratio > 0.0f) {
+                tween_color = FastTweenColor(0x800000ff, 0x8000ff00, ratio + ratio);
+                gfx_draw_scaled_object(g_label_sprite_d, x, y, (s32)tween_color, 1.0f, 0.0f);
+            }
+            break;
+        case 14:
+            if (ratio > PER_SEC(40)) {
+                ratio -= PER_SEC(40);
+                tween_color = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
+                gfx_draw_scaled_object(g_label_sprite_f, x, y, (s32)tween_color, 1.0f, 0.0f);
+                gfx_draw_scaled_object(g_label_sprite_e, x, y, 0x8000ff00, 1.0f, 0.0f);
+                gfx_draw_scaled_object(g_label_sprite_d, x, y, 0x8000ff00, 1.0f, 0.0f);
+            } else if (ratio > PER_SEC(20)) {
+                ratio -= PER_SEC(20);
+                tween_color = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
+                gfx_draw_scaled_object(g_label_sprite_e, x, y, (s32)tween_color, 1.0f, 0.0f);
+                gfx_draw_scaled_object(g_label_sprite_d, x, y, 0x8000ff00, 1.0f, 0.0f);
+            } else if (ratio > 0.0f) {
+                tween_color = FastTweenColor(0x800000ff, 0x8000ff00, ratio * 3.0f);
+                gfx_draw_scaled_object(g_label_sprite_d, x, y, (s32)tween_color, 1.0f, 0.0f);
+            }
+            break;
+        }
+
+        /* Health bar: blinks below 30%. */
+        fill = g_space_mission_state_l15.health * 0.01f;
+        if (fill > 0.3f) {
+            data->blinkOn = 1;
+        } else if (fast_dec_word_timer(&data->blinkTimer)) {
+            data->blinkTimer = 5;
+            data->blinkOn ^= 1;
+        }
+        colors[1] = FastTweenColor(0x800000ff, 0x8000ff00, fill);
+        colors[0] = 0x800000ff;
+        bar_end = fill * 200.0f + 156.0f;
+        if (data->blinkOn)
+            gfx_draw_screen_rectangle(156, 14, (s32)bar_end, 27, 1, colors);
+
+        /* Ammo bar. */
+        idx = ship_item_get_owned_level(SHIP_ITEM_BOOST);
+        ratio = IntToFloat(g_ship_items_l15[idx].ammo);
+        fill = ratio / IntToFloat(g_ship_items_l15[idx].max_ammo);
+        color = FastTweenColor(0x800000ff, 0x8000ff00, fill);
+        base = IntToFloat(450);
+        end = IntToFloat(386);
+        end -= IntToFloat(450);
+        colors2[0] = 0x800000ff;
+        colors2[1] = color;
+        end = end * fill;
+        bar_end = base + end;
+        if (fill > 0.0f)
+            gfx_draw_screen_rectangle(450, 8, (s32)bar_end, 19, 1, colors2);
+
+        /* Weapon icons and the fill count. */
+        color_a = g_gorn_hud_color_a;
+        color_b = g_gorn_hud_color_b;
+        color_c = g_gorn_hud_color_c;
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &color_b);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &color_a);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l15[ship_item_get_owned_level(g_gorn_weapon_slot_index)].icon), 21, 7, 30, 30, &color_c);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &color_b);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l15[ship_item_get_owned_level(SHIP_ITEM_BOOST)].icon), 462, 9, 30, 30, &color_c);
+        sprintf(text, g_str_gorn_label_value, g_ship_items_l15[ship_item_get_owned_level(g_gorn_weapon_slot_index)].ammo,
+                      g_ship_items_l15[ship_item_get_owned_level(g_gorn_weapon_slot_index)].max_ammo);
+        text_draw_small(67, 5, 0x80808080, text, 128);
+
+        /* Weapon switch. */
+        level_store_value_plus_one_kr(2);
+        new_index = level_lookup_step_table();
+        if (new_index >= 0) {
+            g_ship_items_l15[ship_item_get_owned_level(g_gorn_weapon_slot_index)].is_active = 0;
+            g_gorn_weapon_slot_index = new_index;
+            g_ship_items_l15[ship_item_get_owned_level(new_index)].is_active = 1;
+        }
+        gfx_draw_scaled_object(g_label_sprite_c, x, y, 0x80f0f0f0, 1.0f, 0.0f);
+    }
+
+    hud_draw_scaled_kr();
+    sprite0 = image_table_find(g_ui_l15->images, 186);
+    /* data, done with, holds the second sprite. */
+    data = image_table_find(g_ui_l15->images, 187);
+    sprite2 = image_table_find(g_ui_l15->images, 188);
+    gfx_draw_scaled_object(sprite0, g_hud_marker_x_l15 + 4.0f, hud_scale_y(g_hud_marker_y_l15 + 4.0f), 0x60442d00, 0.8f, 0.0f);
+    gfx_draw_scaled_object(data, g_hud_marker_x_l15 + 4.0f, hud_scale_y(g_hud_marker_y_l15 + 4.0f), 0x60241700, 0.8f, 0.0f);
+    gfx_draw_scaled_object(sprite2, g_hud_marker_x_l15 + 4.0f, hud_scale_y(g_hud_marker_y_l15 + 4.0f), 0x55f0c070, 0.8f, 0.0f);
+    hud_draw_object_markers();
+    return 1;
+}

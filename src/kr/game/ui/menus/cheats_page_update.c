@@ -1,0 +1,97 @@
+#include "common.h"
+#include "game/save.h"
+#include "game/audio.h"
+#include "globals/player_bolts.h"
+
+/* func_KR_002D4720 in its own unit: retail reaches g_unlockable_options_cursor through $gp, so the file is compiled
+   at -G32 (config/cflags.txt), like menu_handle_extras_page_input.c. Menu input handler over the 12-entry table
+   g_unlockable_shop_table (entries with cost 100 are skipped). One pointer variable holds the table base for the
+   cost test and later the g_cheats slot; that reuse makes the base live in two blocks, so global
+   allocation puts it in $a0 as retail does. */
+#include "structs/menu.h"
+#include "structs/pad.h"
+#include "enums/skill_point.h"
+#include "structs/ui/cheats_page_update.h"
+
+extern int g_unlockable_options_cursor __attribute__((sda));
+extern ShopEntry g_unlockable_shop_table[] MACRO_ADDR;
+extern unsigned char g_skill_points[] MACRO_ADDR;
+extern unsigned char g_cheats[] MACRO_ADDR;
+extern PlayerBolts g_player_bolts MACRO_ADDR;
+extern void tex_load_level_pack(void *);
+
+static __inline__ ShopEntry *shop_entry(int index)
+{
+    return &g_unlockable_shop_table[index];
+}
+
+static __inline__ int shop_cost(int index)
+{
+    return shop_entry(index)->cost;
+}
+
+static __inline__ int shop_item(int index)
+{
+    return shop_entry(index)->item;
+}
+
+int cheats_page_update_kr(void)
+{
+    int result = 0;
+    int entry_cost;
+    unsigned char *slot;
+    int available = count_skill_points();
+    int flags = (int)g_pad_state.pressed_unmasked;
+
+    if (flags & PAD_TRIANGLE) {
+        g_unlockable_options_cursor = 0;
+        return menu_go_back();
+    }
+    if (flags & 0x900) {
+        g_unlockable_options_cursor = 0;
+        result = 1;
+    } else {
+        if (flags & 0x1000) {
+            snd_play_from_global_bank(3, 0, 0);
+            do {
+                ShopEntry *table;
+                if (--g_unlockable_options_cursor < 0)
+                    g_unlockable_options_cursor = 11;
+                table = g_unlockable_shop_table;
+                if (table[g_unlockable_options_cursor].cost != 100)
+                    break;
+            } while (1);
+        } else if (flags & 0x4000) {
+            int next_index;
+            ShopEntry *table;
+            snd_play_from_global_bank(3, 0, 0);
+            next_index = g_unlockable_options_cursor;
+            table = g_unlockable_shop_table;
+            do {
+                if (++next_index >= 12)
+                    next_index = 0;
+            } while (table[next_index].cost == 100);
+            g_unlockable_options_cursor = next_index;
+        }
+        if (g_pad_state.pressed_unmasked & (PAD_CROSS | PAD_CIRCLE)) {
+            slot = (unsigned char *)g_unlockable_shop_table;
+            entry_cost = ((ShopEntry *)slot)[g_unlockable_options_cursor].cost;
+            if ((entry_cost != 0x5A && entry_cost <= available)
+                || (shop_cost(g_unlockable_options_cursor) == 0x5A && g_skill_points[SKILL_POINT_THATS_IMPOSSIBLE] != 0)) {
+                snd_play_from_global_bank(4, 0, 0);
+                slot = &g_cheats[shop_entry(g_unlockable_options_cursor)->item];
+                if (*slot)
+                    *slot = 0;
+                else
+                    *slot = 1;
+                {
+                    flags = shop_item(g_unlockable_options_cursor);
+                    if (flags == 9 || flags == 10 || (unsigned char)flags == 2 || (unsigned char)flags == 11)
+                        tex_load_level_pack((void *)(s32)g_player_bolts.armor);
+                }
+            } else
+                snd_play_from_global_bank(5, 0, 0);
+        }
+    }
+    return result;
+}

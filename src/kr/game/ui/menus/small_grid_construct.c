@@ -1,0 +1,85 @@
+#include "common.h"
+#include "structs/ui_kr.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "globals/d001fce0.h"
+
+/* Constructs the sub-objects of a small menu and returns it. */
+u8 *small_grid_construct_kr(UiSmallGrid *self)
+{
+    sprite_construct(&self->frame);
+    sprite_construct(&self->cursor);
+    label_construct(&self->name_label);
+    sprite_construct(&self->back);
+    bar_construct(&self->bar);
+    icon_construct(&self->icon);
+    return self;
+}
+
+/* Moves the selection of a menu grid and keeps the selected entry's value at
+   0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
+   count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
+   step down is stored, read back and stored again after the wrap test. */
+int small_grid_update_kr(UiSmallGrid *self, unsigned int buttons, D001fce0 *table)
+{
+    float offset[2];
+    memset(offset, 0, 8);
+    if (table) {
+        float *position;
+        self->selected = 0;
+        position = self->position;
+        widget_set_position(&self->frame, offset[0] + position[0], offset[1] + position[1], 0.0f, 0.0f);
+        if (buttons & 0x1000) {
+            int n;
+            snd_play_from_global_bank(3, 0, 0);
+            self->row -= 1;
+            n = self->row;
+            if (n < 0) n = self->row_count - 1;
+            self->row = n;
+        } else if (buttons & 0x4000) {
+            int n;
+            snd_play_from_global_bank(3, 0, 0);
+            n = self->row + 1;
+            self->row = n < self->row_count ? n : 0;
+        } else if (buttons & 0x8000) {
+            int n;
+            snd_play_from_global_bank(3, 0, 0);
+            self->column -= 1;
+            n = self->column;
+            if (n < 0) n = self->column_count - 1;
+            self->column = n;
+        } else if (buttons & 0x2000) {
+            int n;
+            snd_play_from_global_bank(3, 0, 0);
+            n = self->column + 1;
+            self->column = n < self->column_count ? n : 0;
+        }
+        self->selected = table[self->column + self->row * self->column_count].item;
+    }
+    return 0;
+}
+
+extern char *func_L00_0042BAD0_6(u8 *);
+extern char *func_L00_0042BFF8_5(u8 *);
+extern char *func_L00_0042C290_6(u8 *);
+extern unsigned long long option_list_construct(u8 *);
+
+/* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
+u8 *tab_screen_construct_kr(UiTabScreen *self) {
+    func_L00_0042BAD0_6(self);
+    func_L00_0042BAD0_6(&self->frame);
+    func_L00_0042BAD0_6(&self->inner);
+    func_L00_0042BAD0_6(&self->border);
+    func_L00_0042BAD0_6(&self->cursor);
+    func_L00_0042BFF8_5(&self->icon);
+    func_L00_0042C290_6(&self->title);
+    option_list_construct(&self->list);
+    return self;
+}
+
+/* stores three consecutive words; byte-identical across all 27 levels. */
+void tab_screen_set_tables_kr(UiTabScreen *menu, s32 tables_first, s32 tables_second, s32 tables_third) { *(s32 *)menu->tab_rows = tables_first; *(s32 *)&menu->tab_rows[1] = tables_second; *(s32 *)&menu->tab_rows[2] = tables_third; }
+
+void tab_screen_set_enabled_kr(UiTabScreen *menu, s32 enabled) { menu->enabled = enabled; }

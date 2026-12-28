@@ -1,0 +1,129 @@
+#include "common.h"
+#include "units.h"
+#include "enums/level.h"
+#include "enums/game_mode.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/moby.h"
+
+extern Moby *g_ship_parts[];
+extern char g_moby_sway_params[], g_moby_sway_state[];
+extern int g_current_game_mode[] __attribute__((sda));
+extern int g_current_game_mode_gp SDATA(D_001A8BB0);
+extern int g_current_map_index[] __attribute__((sda));
+extern float g_hover_height_offset __attribute__((sda)), g_hover_base_height __attribute__((sda)), g_hover_height_current __attribute__((sda));
+extern char g_controller_params_a[16] __attribute__((sda)), g_controller_params_b[16] __attribute__((sda));
+extern char g_controller_params_c[16] __attribute__((sda)), g_controller_params_d[16] __attribute__((sda));
+extern char g_controller_params_e[16] __attribute__((sda)), g_controller_params_f[16] __attribute__((sda));
+extern char g_controller_params_g[16] __attribute__((sda));
+
+/* Spawns the equipment pieces if needed, then makes each piece follow the base object. */
+void ship_update_parts_kr(Moby *object)
+{
+    float p[4], old[4], matrix[16], previous[4], delta[4], offset[4];
+    char *target;
+    int i, j;
+    unsigned char blocked;
+
+    if (!g_ship_parts[0]) {
+        ship_spawn_parts(object);
+        if (!g_current_game_mode[0]) {
+            float height = coll_probe_ground_height_below(object->position, 0, 0.5f);
+            if (height != 0.0f)
+                object->position[2] = height + g_hover_height_offset;
+            g_hover_base_height = object->position[2];
+        }
+        moby_init_controller_params(object, g_moby_sway_params, 0, 0, g_controller_params_d, g_controller_params_e, g_controller_params_a, g_controller_params_g,
+                      g_controller_params_f, g_controller_params_b, g_controller_params_c);
+    }
+    target = 0;
+    if (!g_current_game_mode[0]) {
+        scale_vector(p, object, 0.0009765625f);
+        p[3] += 1.0f;
+        if (fast_bsphere_check(p, 50.0f) == -1)
+            return;
+        if (!g_current_game_mode_gp) {
+            blocked = 0;
+            if (vec_distance_xy(object->position, ((char *)(Hero *)g_hero.motion.pos)) < 6.0f) {
+                if (object->command) {
+                    qcopy(p, &((Hero *)g_hero.motion.pos)->inv_rot_matrix[8]);
+                    p[2] += 2.0f;
+                    if (CollLine(&((Hero *)g_hero.motion.pos)->inv_rot_matrix[8], p, 0, g_hero.moby, 0))
+                        blocked = 1;
+                    else {
+                        FastVecSub(old, object->position, ((char *)(Hero *)g_hero.motion.pos));
+                        old[2] = 0;
+                        vec_scale_to_length(old, old, 0.4f);
+                        FastVecAdd(p, p, old);
+                        blocked = CollLine(&((Hero *)g_hero.motion.pos)->inv_rot_matrix[8], p, 0, g_hero.moby, 0) != 0;
+                    }
+                } else {
+                    qcopy(p, &((Hero *)g_hero.motion.pos)->inv_rot_matrix[8]);
+                    p[2] += 2.0f;
+                    blocked = CollLine(&((Hero *)g_hero.motion.pos)->inv_rot_matrix[8], p, 0, *(int *)(((char *)(Hero *)g_hero.motion.pos) + 0x2210), 0) != 0;
+                }
+            }
+            object->command = blocked;
+            if (object->command)
+                math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height + 0.75f, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(1));
+            else
+                math_step_value_toward_target(g_moby_sway_state, &g_hover_height_current, g_hover_base_height, PER_SEC_SQ(2), PER_SEC_SQ(2), PER_SEC(1));
+        }
+    }
+    moby_transform_joint_point(object, 1, matrix);
+    moby_transform_joint_to_world(object, 1, p);
+    for (i = 0; g_ship_parts[i]; i++) {
+        if (object->flags & MOBY_HIDDEN) {
+            g_ship_parts[i]->collision = 0;
+            g_ship_parts[i]->flags |= 0x41;
+        } else {
+            g_ship_parts[i]->flags &= 0xFFBE;
+            g_ship_parts[i]->collision = g_ship_parts[i]->pclass->collision;
+        }
+        {
+            Moby *part = g_ship_parts[i];
+            qcopy(old, part->position);
+            qcopy(previous, part->rot);
+            {
+                float *from = object->position;
+                qcopy(part->position, from);
+            }
+        }
+        for (j = 0; j < 3; j++) {
+            g_ship_parts[i]->rot_rows[j][0] = matrix[j * 4];
+            g_ship_parts[i]->rot_rows[j][1] = matrix[j * 4 + 1];
+            g_ship_parts[i]->rot_rows[j][2] = matrix[j * 4 + 2];
+        }
+        if (g_current_game_mode[0] == GAME_MODE_CUTSCENE && g_current_map_index[0] == LEVEL_FELTZIN_SYSTEM) {
+            *(VecQuad *)offset = 0;
+            offset[0] = -0.3372f;
+            offset[1] = -0.5364f;
+            offset[2] = -1.79489f;
+            matrix_mul_vec3(offset, offset, g_ship_parts[i]->rot_rows);
+            FastVecAdd(delta, p, offset);
+            qcopy(g_ship_parts[i]->position, delta);
+        }
+        mat_get_euler_angles(g_ship_parts[i]->rot_rows, g_ship_parts[i]->rot);
+        refresh_moby_spatial_bounds_from_basis(g_ship_parts[i]);
+        {
+            char *state = g_ship_parts[i]->pvars;
+            FastVecSub(delta, g_ship_parts[i]->position, old);
+            moby_ride_from_poses(state + 0x20, delta, previous, g_ship_parts[i]->rot);
+        }
+        if (g_hero.grounded_frames >= 2 && g_hero.ground_moby == g_ship_parts[i])
+            target = ((char *)(Hero *)g_hero.motion.pos);
+        if (g_current_game_mode[0]) {
+            g_ship_parts[i]->collision = 0;
+            object->collision = 0;
+        } else if ((int)object->collision)
+            g_ship_parts[i]->collision = g_ship_parts[i]->pclass->collision;
+    }
+    if (!g_current_game_mode[0])
+        moby_update_sway(object, g_moby_sway_params, target);
+}

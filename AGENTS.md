@@ -224,7 +224,9 @@ each have their own worktree for that reason (docs/agents/agent-workflow.md).
   rules and plain source are exhausted; for the last four of them (`func_PAL_002CD520`,
   `func_US2_002CD670`, `func_PAL_L04_0041BC68`, `func_US2_L04_004188B8`) the owner also
   allows the instruction-order hints, `#pragma rac2_sched1_order` with `-frac2-sched1-order`
-  and `#pragma rac2_sched2_order` with `-frac2-sched2-order` (after reload).
+  and `#pragma rac2_sched2_order` with `-frac2-sched2-order` (after reload). By owner ruling of
+  27 December 2026 two Korean functions, `func_KR_00292420` and `func_KR_00351DB0`, may carry the
+  same marked fakematches as the v2.00 functions they are copies of; no other Korean function may.
   Each site carries `/* FAKEMATCH: <reason> */` and a row in
   `config/fakematch.tsv` (`python3 tools/fakematch.py --write`); the repository check
   rejects a site anywhere else, except in a helper defined in the same unit for that

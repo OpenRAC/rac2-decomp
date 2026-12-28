@@ -1,0 +1,206 @@
+#include "common.h"
+#include "globals/request_queue.h"
+#include "structs/memcard.h"
+#include "enums/level.h"
+#include "structs/moby.h"
+#include "enums/game_mode.h"
+#include "structs/menu.h"
+#include "structs/music.h"
+#include "structs/hero.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/render.h"
+#include "game/math.h"
+#include "game/text.h"
+#include "game/camera.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "vector_math.h"
+#include "globals/scene_playback_state.h"
+#include "globals/view_params.h"
+#include "structs/level_memory.h"
+#include "globals/dialogue_talk_state.h"
+#include "structs/cutscene_parts.h"
+
+extern RequestQueue g_request_queue;
+
+typedef struct { char pad[0x24]; CutsceneParts *parts; } CutsceneMoby;
+
+extern ScenePlaybackState g_scene_playback_state;
+extern ViewParams g_view_params;
+extern MenuSystem g_menu_system;
+extern DialogueTalkState g_dialogue_talk_state MACRO_ADDR;
+extern LevelMemory g_level_memory;
+extern float g_cutscene_camera_scale, g_cutscene_camera_blend, g_mode_fade_scale, g_black_fade;
+extern int g_current_map_index, g_current_game_mode, g_white_fade, g_cutscene_active_flag, g_cutscene_letterbox_progress;
+extern int g_packet_buffer_size[] __attribute__((sda));
+extern Moby *g_moby_pool_end;
+extern int g_scene_played_bits[];
+extern char g_cutscene_scratch_d[] MACRO_ADDR, g_big_head_manipulator[] MACRO_ADDR, g_pulsing_glow_record_default[] MACRO_ADDR, g_pulsing_glow_record_alt[] MACRO_ADDR;
+extern char g_glow_records[], g_startup_anim_slots[];
+extern void (*g_cutscene_end_callback)(int);
+extern int g_cutscene_end_callback_arg, g_requested_game_mode;
+extern int g_movie_state_flags[];
+extern void req_mark_queued_in_flag_table(void *);
+extern int sceGsSyncV(int);
+extern void stub_empty_9(int);
+extern void cutscene_run_dialogue_node(void *, void *, int);
+
+/* Starts cutscene n: marks it seen, clears the cutscene state and buffers, sets
+   up the resource bases and hero, then waits for the dialog stream and three
+   frames. */
+/* Starts a cutscene by its number. */
+void cutscene_start_kr(int cutscene_id)
+{
+    int index, i, mem_top;
+    char *buffer_ptr, *moby;
+
+    if ((unsigned)cutscene_id < 0xB1)
+        *(g_scene_played_bits + ((unsigned)cutscene_id >> 2)) |= 1 << (cutscene_id & 31);
+    req_mark_queued_in_flag_table(&g_request_queue);
+    index = cutscene_map_id_to_index(cutscene_id);
+    if (index < 0)
+        return;
+    music_Pause(0);
+    snd_pump_music_and_disc_read(0);
+    FastMemSet(&g_scene_playback_state, 0, 0x1D0);
+    FastMemSet(g_cutscene_scratch_d, 0, 0x40);
+    FastMemSet(g_big_head_manipulator, 0, 0x40);
+    FastMemSet(g_glow_records, 0, 0x40);
+    FastMemSet(g_glow_records + 0x40, 0, 0x40);
+    FastMemSet(g_pulsing_glow_record_default, 0, 0x40);
+    FastMemSet(g_pulsing_glow_record_alt, 0, 0x40);
+    buffer_ptr = g_startup_anim_slots;
+    for (i = 0; i < 7; i++) {
+        char *entry = buffer_ptr;
+        buffer_ptr += 0x40;
+        FastMemSet(entry, 0, 0x40);
+    }
+    g_cutscene_camera_scale = 1.0f;
+    g_scene_playback_state.selected = index;
+    g_cutscene_camera_blend = 0;
+    g_scene_playback_state.frame = 0;
+    g_scene_playback_state.chunk = 0;
+    if (g_current_map_index == LEVEL_YEEDIL)
+        mem_top = g_packet_buffer_size[0] - 0x60000;
+    else
+        mem_top = g_packet_buffer_size[0] - 0x40000;
+    g_packet_buffer_size[0] = mem_top;
+    g_scene_playback_state.start = g_level_memory.draw_lists[0] + mem_top;
+    g_scene_playback_state.destination = g_level_memory.draw_lists[1] + mem_top;
+    subtitle_clear_state();
+    g_black_fade = 1.0f;
+    g_current_game_mode = GAME_MODE_CUTSCENE;
+    g_white_fade = 0;
+    g_mode_fade_scale = 0;
+    if ((int)g_hero.moby) {
+        stub_empty_8(0x61, 2);
+        g_hero.hide_hero = 1;
+        stub_empty_3();
+    }
+    if (g_dialogue_talk_state.moby)
+        ((Moby *)g_dialogue_talk_state.moby)->flags |= MOBY_HIDDEN;
+    if (g_menu_system.scene_moby)
+        ((Moby *)g_menu_system.scene_moby)->flags |= MOBY_HIDDEN;
+    g_cutscene_active_flag = 1;
+    g_cutscene_letterbox_progress = 52;
+    if (g_music_state.read_state) {
+        snd_pump_music_and_disc_read(1);
+        load_chunk_part_from_disc(0);
+    } else
+        load_chunk_part_from_disc(0);
+    if (g_music_state.read_state)
+        snd_pump_music_and_disc_read(1);
+    load_relocate_world_object_parts();
+    gfx_empty_stub();
+    for (moby = g_moby_pool_end; (unsigned char)moby[0x20] != 255; moby += 0x100) {
+        if (!((unsigned char)moby[0x20] & 0x80) && ((Moby *)moby)->oclass == MOBY_CLASS_DECOY)
+            ((Moby *)moby)->flags |= MOBY_HIDDEN_BY_SCENE;
+    }
+    g_music_state.queued_secondary_track = g_scene_playback_state.selected;
+    g_music_state.queued_volume = 0;
+    while (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000) {
+        UpdateSoundVoices();
+        sceGsSyncV(0);
+    }
+    {
+        int ticks = 0;
+
+        g_scene_playback_state.wait = -3;
+        snd_resume_music_stream();
+        load_chunk_part_from_disc(1);
+        for (; g_scene_playback_state.wait < ticks; ticks--)
+            sceGsSyncV(0);
+    }
+}
+
+/* Ends the cutscene: restores the frame rate, camera field of view and the
+   cutscene mobys, drops the hero and camera back to the ground, clears the
+   talk and menu mobys and runs the pending end callback. */
+void cutscene_end_kr(void)
+{
+    char *moby;
+    float hero_ground_z, cutscene_ground_z;
+    int i;
+
+    if ((unsigned short)(g_music_state.secondary.state - 6) >= 2)
+        g_music_state.secondary.state = STREAM_STOP;
+    gfx_select_packet_buffer_setup();
+    FadeToBlack(6);
+    g_cutscene_active_flag = 0;
+    g_cutscene_letterbox_progress = 0;
+    g_white_fade = 0;
+    g_mode_fade_scale = 0;
+    cam_set_transition_frames(6.0f);
+    game_reset_frame_counters();
+    g_view_params.fov = 0.62f;
+    UpdateViewContext();
+    for (i = 0; i < g_scene_playback_state.count; i++) {
+        CutsceneMoby *m = g_scene_playback_state.objects[i];
+        if (m) {
+            m->parts->n--;
+            m->parts->slots[m->parts->n] = 0;
+            DeleteMoby(m);
+        }
+    }
+    for (moby = g_moby_pool_end; (unsigned char)moby[0x20] != 255; moby += 0x100) {
+        if (!((unsigned char)moby[0x20] & 0x80) && ((Moby *)moby)->oclass == MOBY_CLASS_DECOY)
+            ((Moby *)moby)->flags &= ~MOBY_HIDDEN_BY_SCENE;
+    }
+    if ((int)g_hero.moby) {
+        stub_empty_9(1);
+        hero_ground_z = coll_probe_ground_height_below((&g_hero.motion), 0, 0.5f);
+        if (2.0f < hero_ground_z) {
+            if (math_fabs(g_hero.motion.pos[2] - hero_ground_z) < 4.5f)
+                g_hero.motion.pos[2] = hero_ground_z;
+        }
+        g_hero.hide_hero = 0;
+        stub_empty_4();
+        if (g_scene_playback_state.restore) {
+            cutscene_ground_z = coll_probe_ground_height_below(g_scene_playback_state.pos, 0, 0.5f);
+            if (2.0f < cutscene_ground_z && math_fabs(g_scene_playback_state.pos[2] - cutscene_ground_z) < 2.0f)
+                g_scene_playback_state.pos[2] = cutscene_ground_z;
+            stub_empty_14(g_scene_playback_state.pos, g_scene_playback_state.rot, 0, 1);
+        }
+    }
+    if (g_dialogue_talk_state.moby)
+        ((Moby *)g_dialogue_talk_state.moby)->flags &= ~MOBY_HIDDEN;
+    if (g_menu_system.scene_moby) {
+        ((Moby *)g_menu_system.scene_moby)->flags &= ~MOBY_HIDDEN;
+        g_menu_system.scene_moby = 0;
+    }
+    if (g_dialogue_talk_state.moby) {
+        Moby *moby = g_dialogue_talk_state.moby;
+        void *data = g_dialogue_talk_state.dialog;
+        g_dialogue_talk_state.moby = 0;
+        g_dialogue_talk_state.dialog = 0;
+        cutscene_run_dialogue_node(moby, data, 1);
+    }
+    music_set_active_track_value(30);
+    if (g_cutscene_end_callback && !g_movie_state_flags[0] && g_requested_game_mode != GAME_MODE_CUTSCENE && g_requested_game_mode != GAME_MODE_MOVIE) {
+        g_cutscene_end_callback(g_cutscene_end_callback_arg);
+        g_cutscene_end_callback = 0;
+        g_cutscene_end_callback_arg = 0;
+    }
+    hero_destroy_equipment_pieces();
+}

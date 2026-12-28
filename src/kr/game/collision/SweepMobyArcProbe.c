@@ -1,0 +1,120 @@
+#include "common.h"
+#include "units.h"
+#include "pvars/timed_ground_actor.h"
+#include "structs/moby.h"
+#include "structs/collision.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/collision.h"
+
+extern float g_ridden_vehicle_probe_lift __attribute__((sda));
+extern float g_ridden_vehicle_probe_radius __attribute__((sda));
+extern float g_vehicle_gravity_direction[4] __attribute__((sda));
+extern int g_vehicle_probe_skip;
+extern CollisionHit g_collision_hit;
+
+/* Casts 32 rays over a quarter turn about the row at +0xE0, in the direction
+   of the sign of the state's +0x58. Each hit adds its correction to a sum,
+   and the mean of the sum moves the position at +0x10. A hit on a surface of
+   type 5 sets object state 9 and the state word at +0x60 to 10.
+
+   The two copies of the object give the order of the spill slots at
+   0xBC..0xCC. gcse numbers its reaching registers in hash-bucket order, and
+   the bucket of an address includes the number of its base register, so with
+   87 buckets retail's order needs a base of pseudo 118 to 134, set before the
+   block that holds the first object + 0x10. GCSE copy propagation goes one
+   copy deep per pass, so PRE sees self's offsets based on moby. moby has to
+   stay in use beyond the block, and the copies must not be adjacent, or cse
+   collapses them. moby's number follows the declarations before it, so the
+   function's named scalars are what bring it to that pseudo; type and surface
+   add no insn at gcse, which keeps the 87 buckets. */
+void SweepMobyArcProbe_kr(Moby *object)
+{
+    float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
+    float endpoint[4], opposite[4], normal[4], correction[4];
+    TimedGroundActorVars *state = object->pvars;
+    int negative, hits, i, hit, last, type, surface;
+    float angle, sine, cosine;
+    float speed, threshold, radius, zero, lift, drop;
+    float step, span, quarter, x, y, z, nx, ny, nz;
+    float down, unit, one, total;
+    Moby *other;
+    MobyClass *info;
+
+    speed = math_fabs(state->radius_58);
+    threshold = 0.0001f;
+    if (speed < threshold) return;
+    {
+        Moby *self;
+        Moby *moby = object;
+
+        negative = 1;
+        self = moby;
+        radius = state->radius_58;
+        zero = 0.0f;
+        if (!(radius <= zero)) negative = 0;
+        vec_clear_128(sum);
+        hits = 0;
+        lift = g_ridden_vehicle_probe_lift;
+        drop = -lift;
+        vec_scale_to_length(base, g_vehicle_gravity_direction, drop);
+        FastVecAdd(base, base, self->position);
+        if (!g_vehicle_probe_skip && coll_process_triangles(base, g_ridden_vehicle_probe_radius)) {
+            FastVecSub(axis, g_collision_hit.pushed.f, base);
+            FastVecAdd(self->position, axis, self->position);
+        }
+        for (i = 0; i < 32; i++) {
+            step = IntToFloat(i);
+            last = 31;
+            span = IntToFloat(last);
+            angle = step / span;
+            vec_scale_to_length(axis, self->rot_rows[1], g_ridden_vehicle_probe_radius);
+            quarter = PI / 2;
+            angle *= quarter;
+            sine = FastSin(angle);
+            if (!negative) sine = -sine;
+            FastVecScale(rotated, self->rot_rows[2], sine);
+            cosine = FastCos(angle);
+            rotated[3] = cosine;
+            x = rotated[0];
+            nx = -x;
+            inverse[0] = nx;
+            y = rotated[1];
+            ny = -y;
+            inverse[1] = ny;
+            z = rotated[2];
+            nz = -z;
+            inverse[2] = nz;
+            inverse[3] = cosine;
+            multiply_quaternions(temporary, rotated, axis);
+            multiply_quaternions(first, temporary, inverse);
+            FastVecAdd(endpoint, first, base);
+            hit = CollLine(base, endpoint, 0, moby, 0);
+            if (hit) {
+                hits++;
+                down = -1.0f;
+                FastVecScale(opposite, g_vehicle_gravity_direction, down);
+                unit = 0.0009765625f;
+                FastVecScale(normal, g_collision_hit.normal.f, unit);
+                one = 1.0f;
+                vec_scale_to_length(normal, normal, one);
+                FastVecSub(correction, g_collision_hit.point.f, endpoint);
+                FastVecAdd(sum, sum, correction);
+                other = g_collision_hit.moby;
+                if (other) {
+                    info = other->pclass;
+                    if (info->type == 5) {
+                        self->state = 9;
+                        state->timer = 10;
+                    }
+                }
+            }
+        }
+        if (hits) {
+            total = (float)hits;
+            divide_vector_xyz(sum, sum, total);
+            FastVecAdd(self->position, self->position, sum);
+        }
+    }
+}

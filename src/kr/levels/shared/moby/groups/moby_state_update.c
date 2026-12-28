@@ -1,0 +1,178 @@
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "missions.h"
+#include "structs/vector.h"
+#include "units.h"
+#include "structs/voice.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/hero.h"
+#include "game/render.h"
+#include "structs/camera.h"
+#include "globals/camera_position_data.h"
+#include "globals/particle_template.h"
+#include "pvars/moby_state.h"
+
+extern u8 g_saved_mission_flags[];
+extern int g_current_map_index MACRO_ADDR;
+extern u16 g_state_update_id NOT_SDA;
+extern int g_spherical_world_l16 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l16 __attribute__((sda));
+extern float g_moby_push_scale_l16 __attribute__((sda));
+extern float g_moby_pulse_speed_a __attribute__((sda));
+extern u32 g_moby_pulse_colors[] MACRO_ADDR;
+extern u32 colorFirst[] SDATA(D_L16_001B02C0);
+extern float g_moby_pulse_speed_b MACRO_ADDR;
+
+extern char g_str_moby_format[];
+extern int g_level_frame_count_l16 MACRO_ADDR;
+extern int g_last_frame_counter MACRO_ADDR;
+extern CameraSystem g_camera_l16;
+extern Vec4 g_zero_vector_l16 MACRO_ADDR;
+extern int coll_sweep_from_object(u8 *,void *,int,int,int,int,float,float,float);
+extern int subtitle_request_voice_line_kr(int,int);
+extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
+extern int sprintf(char *,char *,...);
+extern int ui_show_help_short_l00_kr(char *,int);
+
+/* Updates a rotating-group moby: state 1 follows a linked lever amount (pushing the moby
+ * along its axis with a sound, spinning the group) and at full amount moves to state 2, which
+ * blasts it, shows how many of its group remain and removes it. */
+void moby_state_update_kr(Moby *object)
+{
+    float point[4],step[4],normal[4];
+    char message[128];
+    MobyStateVars *state=object->pvars;
+    float amount,rate;
+    char *string;
+    int count,i;
+    u32 timer,oldTimer;
+    switch (object->state) {
+    case 0: {
+        float speed;
+        if (MISSION_IS_DONE(object->mission)) goto remove;
+        object->update_dist=255;
+        object->draw_dist=0x113;
+        object->flags|=MOBY_TAKES_HITS;
+        qcopy_nc(state->origin,object->position);
+        speed=g_moby_pulse_speed_a*DEG_PER_SEC(1);
+        state->amount=0.0f;
+        state->sound=-1;
+        state->angular_speed=speed;
+        moby_set_state(object,1,-1);
+        break;
+    }
+    case 1:
+        if (!g_spherical_world_l16) break;
+        amount=moby_get_linked_float(&g_moby_pool_start_l16[state->table_index]);
+        if (amount!=0.0f || state->amount!=0.0f) {
+            part_spawn_spark_side(object);
+            vec_scale_to_length(point,object->rot_rows[2],g_moby_push_scale_l16*amount*(object->scale/ object->pclass->scale));
+            FastVecAdd(object->position,state->origin,point);
+            if (amount<state->amount) coll_sweep_from_object(object, object->position, 0x10000, 0, 1, 0, 2.1f, 3.0f, 1.0f);
+        }
+        if (amount!=state->amount && amount!=1.0f && amount!=0.0f) {
+            VoicePoolRow *playingSound = VOICE_ROW(state->sound);
+            if ((u8 *)playingSound->voice.moby!=object || !playingSound->voice.state) state->sound=PlayMobySound(2,4,object);
+        } else {
+            int sound=state->sound;
+            if (sound!=-1) {
+                VoicePoolRow *stoppingSound = VOICE_ROW(sound);
+                if ((u8 *)stoppingSound->voice.moby==object && stoppingSound->voice.state) snd_stop_voice(sound);
+            }
+            state->sound=-1;
+        }
+        if (amount==1.0f && state->amount!=1.0f) subtitle_request_voice_line_kr(0x9EC,67);
+        state->amount=amount;
+        if (g_last_frame_counter!=g_level_frame_count_l16) {
+            g_last_frame_counter=g_level_frame_count_l16;
+            gfx_add_draw_callback_first(DrawRotatingGroupInstances,object);
+        }
+        if (amount>=1.0f) {
+            if (moby_get_hit(object,0x10000,0)) {
+                PlayMobySound(0,0,object);
+                object->hit_slot=MOBY_NO_HIT;
+                moby_set_state(object,2,-1);
+                g_state_update_id=65535;
+            }
+        } else object->hit_slot=MOBY_NO_HIT;
+        break;
+    case 2:
+        timer=object->state_time;
+        oldTimer=timer++;
+        object->state_time=timer;
+        if (oldTimer>=60) {
+            vec_scale_to_length(point,object->rot_rows[2],-2.0f);
+            vec_scale_to_length(step,object->rot_rows[2],5.0f);
+            FastVecAdd(point,point,object->position);
+            coll_sweep_from_object(object, point, 0x10000, 0, 1, 0, 6.0f, 3.0f, 1.0f);
+            PlayMobySound(1,0,object);
+            for (i=0;i<2;i++) {
+                FastVecSub(normal,g_camera_l16.pos,point);
+                vec_scale_to_length(normal,normal,1.0f);
+                part_spawn_blast_effect_moby(object,point,normal,0.0f);
+                FastVecAdd(point,point,step);
+            }
+            g_camera_l16.shake[2].amplitude=0.1f;
+            g_camera_l16.shake[2].frames=90;
+            g_camera_l16.shake[0].amplitude=0.2f;
+            g_camera_l16.shake[0].frames=60;
+            g_camera_l16.shake[0].frames_max=0;
+            mat_get_euler_angles(object->rot_rows,object->rot);
+            part_spawn_masked_debris(object, 0xFFF, (float *)&g_zero_vector_l16, 255, 2.0f, 4.0f, 10.0f, 20.0f);
+            state->counter=0;
+            state->timer=180;
+            state->flags=0;
+            object->collision=0;
+            object->flags=(object->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xEFFF;
+            count=moby_count_group_not_in_state(object->group,-1)-1;
+            if (count!=0) {
+                char *format=g_str_moby_format;
+                char *text=message;
+                string=GetLocalizedString(TEXT_TRANSPONDERS_REMAINING);
+                sprintf(text,format,string,count);
+                string=text;
+                moby_set_state(object,4,-1);
+                ui_show_help_short_l00_kr(string,180);
+            } else {
+                string=GetLocalizedString(TEXT_SPHERE_DISABLED_MISSION_COMPLETE);
+                ui_show_help_short_l00_kr(string,180);
+                moby_set_state(object,5,-1);
+            }
+        } else {
+            if (object->state_time%20==10) PlayMobySound(3,0,object);
+        }
+        break;
+    case 4:
+        if (fast_dec_word_timer(&state->timer)) {
+remove:
+            DeleteMoby(object);
+            return;
+        }
+        break;
+    case 5:
+        if (fast_dec_word_timer(&state->timer)) {
+            if (object->mission!=MISSION_NONE && g_hero.health.hp!=0) mission_set_done(object->mission);
+            DeleteMoby(object);
+            return;
+        }
+        break;
+    }
+    if (object->in_view) {
+        if (object->state==2) {
+            rate=FastAddRotations(state->angle,g_moby_pulse_speed_b*DEG_PER_SEC(1));
+            state->angle=rate;
+            object->glow_color=PulseColor(g_moby_pulse_colors[2],g_moby_pulse_colors[3],rate);
+        } else {
+            rate=FastAddRotations(state->angle,g_moby_pulse_speed_a*DEG_PER_SEC(1));
+            state->angle=rate;
+            object->glow_color=PulseColor(colorFirst[0],g_moby_pulse_colors[1],rate);
+        }
+    }
+}

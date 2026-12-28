@@ -1,0 +1,88 @@
+#include "common.h"
+#include "game/audio.h"
+/* SPDX-License-Identifier: MIT
+ * MIT License
+ *
+ * Copyright (c) 2026 RC2 decomp contributions
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+#include "structs/ui_kr.h"
+extern void quick_select_screen_add_item(void *o, void *p, s32 n);
+#include "game/ui.h"
+
+extern s16 g_weapons_page_items[][5];
+
+/* Moves the selection around the four-column item grid and remembers the selected value. */
+void quick_select_screen_move_weapon_kr(UiQuickSelectScreen *o, s32 flags) {
+    if (flags & 0x1000) {
+        s32 minus_one;
+        s32 new_page;
+        s32 next_value;
+        snd_play_from_global_bank(3, 0, 0);
+        minus_one = -1;
+        next_value = o->row - 1;
+        new_page = (minus_one < next_value) ? next_value : 5;
+        o->row = new_page;
+    } else if (flags & 0x4000) {
+        s32 next_value;
+        snd_play_from_global_bank(3, 0, 0);
+        next_value = o->row + 1;
+        next_value = (5 < next_value) ? 0 : next_value;
+        o->row = next_value;
+    } else if (flags & 0x8000) {
+        s32 next_value;
+        s32 saved_page;
+        s32 page_offset;
+        snd_play_from_global_bank(3, 0, 0);
+        next_value = o->column - 1;
+        o->column = next_value;
+        if (next_value < 0) {
+            saved_page = o->row;
+            o->column = 3;
+            page_offset = saved_page - 4;
+            if ((u32)page_offset < 2) {
+                o->column = 2;
+                o->row = page_offset;
+                o->selected = 1;
+            }
+        }
+    } else if (flags & 0x2000) {
+        s32 next_value;
+        s32 current_page;
+        snd_play_from_global_bank(3, 0, 0);
+        next_value = o->column + 1;
+        o->column = next_value;
+        if (next_value >= 4) {
+            o->column = 0;
+            current_page = o->row;
+            if (current_page == 4) {
+                o->row = 0;
+                o->selected = 1;
+            } else if (current_page == 5) {
+                o->column = 1;
+                o->row = 1;
+                o->selected = 1;
+            }
+        }
+    } else if (flags & 0x60) {
+        quick_select_screen_add_item(o, g_weapons_page_items, 4);
+    }
+    o->in_ring = g_weapons_page_items[o->column + o->row * 4][3];
+}

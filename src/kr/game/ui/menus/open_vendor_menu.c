@@ -1,0 +1,187 @@
+#include "common.h"
+#include "structs/camera.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "enums/game_mode.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "enums/item_id.h"
+#include "vector_math.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/math.h"
+#include "game/save.h"
+#include "game/text.h"
+#include "game/render.h"
+#include "game/animation.h"
+#include "game/moby.h"
+#include "structs/level_memory.h"
+#include "globals/player_bolts.h"
+#include "structs/vendor.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "game/weapons.h"
+
+extern void cam_update_state_kr(void);
+
+extern VendorState g_vendor_menu_state;
+extern LevelMemory g_level_memory;
+extern PlayerBolts g_player_bolts MACRO_ADDR;
+extern CameraSystem g_camera;
+extern unsigned char g_language[] __attribute__((sda));
+extern unsigned char g_display_mode_flag;
+extern int g_is_pal_video;
+extern int g_ship_parts_shown MACRO_ADDR;
+extern int g_shop_saved_bolts_level;
+extern int g_shop_saved_menu_mode __attribute__((sda)), g_shop_sub_menu_flag __attribute__((sda));
+extern char g_shop_moby_offset_a[] SDATA(D_001AD1E0), g_shop_moby_offset_b[] SDATA(D_001AD1F0);
+extern char g_shop_moby_offset_c[] SDATA(D_001AD210), g_shop_camera_matrix_vec[] SDATA(D_001AD220);
+extern float g_shop_zoom_a SDATA(D_001AD234), g_shop_zoom_b SDATA(D_001AD238);
+extern float g_pal_aspect_scale, g_black_fade;
+extern int g_white_fade;
+extern int g_shop_state_word, g_shop_prev_buttons, g_shop_max_purchase_count;
+extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g_shop_alt_color_g, g_shop_alt_color_b;
+extern int g_current_game_mode;
+extern struct { int w, h; } g_screen_width;
+extern char g_load_entry_index[], g_preview_camera_matrix[];
+
+/* Opens the vendor screen: clears its state, picks the menu type from the vendor or how it was called, builds the item list, and moves the camera to the vendor. */
+void OpenVendorMenu_kr(Moby *moby)
+{
+    Moby *open_arg;
+    int npc_action, visible, count;
+    float temp_vec[4];
+
+    FastMemSet(&g_vendor_menu_state, 0, 0x760);
+    if (g_is_pal_video) g_pal_aspect_scale = 1.076923f;
+    else g_pal_aspect_scale = 1.0f;
+    g_vendor_menu_state.is_portable = 0;
+    g_shop_saved_bolts_level = g_player_bolts.armor;
+    open_arg = moby;
+    if ((unsigned)moby < 4) {
+        g_vendor_menu_state.is_portable = 1;
+        moby = CreateMoby(MOBY_CLASS_MEGACORP_VENDOR);
+        moby->draw_dist = 64;
+        if (g_display_mode_flag) qcopy(temp_vec, g_shop_moby_offset_b);
+        else qcopy(temp_vec, g_shop_moby_offset_a);
+        temp_vec[2] = -temp_vec[2];
+        FastVecAdd(moby->position, g_camera.pos, temp_vec);
+        vec_clear_128(moby->rot);
+        moby->rot[2] = PI;
+        refresh_moby_spatial_bounds(moby);
+        g_vendor_menu_state.is_portable = 1;
+        g_vendor_menu_state.is_gadgetron = 0;
+        moby->state = 3;
+        if (open_arg == 0) {
+            g_vendor_menu_state.is_gadgetron = 0;
+            g_vendor_menu_state.mode = 0;
+        } else if ((int)open_arg == 1) {
+            g_vendor_menu_state.mode = 1;
+        } else if ((int)open_arg == 2) {
+            g_vendor_menu_state.mode = 2;
+            g_vendor_menu_state.model_turn_z = -(PI / 2);
+            g_vendor_menu_state.model_turn_x = 0;
+            g_vendor_menu_state.model_turn_y = 0;
+            g_vendor_menu_state.stick_turn_timer = 0;
+        } else {
+            g_vendor_menu_state.mode = 3;
+        }
+    } else if (moby->oclass == MOBY_CLASS_MEGACORP_VENDOR) {
+        g_vendor_menu_state.is_gadgetron = 0;
+        npc_action = *(int *)(moby->pvars + 0x94);
+        if (npc_action == 0) {
+            g_vendor_menu_state.mode = 0;
+        } else if (npc_action == 1) {
+            g_vendor_menu_state.mode = 1;
+            shop_run_menu_input();
+        } else if (npc_action == 4) {
+            g_vendor_menu_state.mode = 2;
+        } else if (npc_action == 2) {
+            g_vendor_menu_state.mode = 3;
+        } else if (npc_action == 3) {
+            g_vendor_menu_state.is_gadgetron = 1;
+            g_vendor_menu_state.mode = 0;
+        }
+    } else if (moby->oclass == MOBY_CLASS_INTERACT_PROMPT) {
+        g_vendor_menu_state.moby = moby;
+        g_vendor_menu_state.mode = 2;
+    } else if (moby->oclass == MOBY_CLASS_SLIM_COGNITO_BUTTON) {
+        g_vendor_menu_state.moby = moby;
+        g_vendor_menu_state.mode = 1;
+        shop_run_menu_input();
+    }
+    if (g_shop_saved_menu_mode != -1) g_vendor_menu_state.mode = g_shop_saved_menu_mode;
+    g_vendor_menu_state.models_ready = 0;
+    g_vendor_menu_state.file_wanted = 0;
+    g_vendor_menu_state.special_step = 0;
+    g_vendor_menu_state.voice_language = g_language[0] - 1;
+    if (g_vendor_menu_state.voice_language < 0) g_vendor_menu_state.voice_language = 0;
+    g_vendor_menu_state.ammo_hud = -1;
+    g_vendor_menu_state.bolts_hud = -1;
+    g_vendor_menu_state.text_scroll = 0;
+    g_vendor_menu_state.selected = 0;
+    g_shop_prev_buttons = 0;
+    g_vendor_menu_state.buy_step = 0;
+    g_vendor_menu_state.bought_item = -1;
+    g_shop_zoom_a = 0.8f;
+    g_shop_zoom_b = 1.0f;
+    g_shop_alt_color_r = 96;
+    g_shop_max_purchase_count = 0;
+    g_shop_state_word = 0;
+    g_shop_alt_color_g = 96;
+    g_shop_sub_menu_flag = 0;
+    g_shop_color_r = 0;
+    g_shop_color_g = 0;
+    g_shop_alt_color_b = 85;
+    g_shop_color_b = 0;
+    snd_PauseAllSoundsInGroup(93);
+    music_Pause(0);
+    snd_Pump();
+    if (g_vendor_menu_state.mode == 0) shop_build_vendor_weapon_list(0);
+    else if (g_vendor_menu_state.mode == 3) shop_rebuild_unlocked_slot_list();
+    else if (g_vendor_menu_state.mode == 1) BuildShopChannelList();
+    else if (g_vendor_menu_state.mode == 2) shop_build_vendor_list_by_flags();
+    count = g_vendor_menu_state.row_count;
+    visible = count / 2;
+    if (count < 3) visible = 1;
+    g_vendor_menu_state.selected = count / 2;
+    g_vendor_menu_state.row_scroll = (visible - count / 2) * 40;
+    weapon_menu_reset();
+    if (g_vendor_menu_state.mode != 2) hud_show_bolts_for(0x112A880);
+    if (g_vendor_menu_state.mode == 0 && g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].is_ammo == 1 && g_hero.items[0].item_id != ITEM_WRENCH)
+        hud_show_ammo_for(g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].item, 0x112A880);
+    g_vendor_menu_state.step = 0;
+    g_vendor_menu_state.screen_copy = g_level_memory.draw_lists[1] + 0x60000;
+    g_vendor_menu_state.file = g_vendor_menu_state.screen_copy + g_screen_width.w * g_screen_width.h * 4;
+    g_vendor_menu_state.draw_ready = 0;
+    g_vendor_menu_state.draw_wanted = 1;
+    g_vendor_menu_state.moby = moby;
+    g_vendor_menu_state.memory = g_level_memory.draw_lists[0] + 0x60000;
+    PlayMobySound(3, 17, moby);
+    g_vendor_menu_state.ship_look = g_ship_parts_shown;
+    g_vendor_menu_state.old_held_item = *(short *)g_load_entry_index;
+    subtitle_clear_state();
+    g_current_game_mode = GAME_MODE_VENDOR;
+    g_black_fade = 0.0f;
+    g_white_fade = 0;
+    stub_empty_8(97, 1);
+    g_hero.item_use_locked = 1;
+    g_hero.hide_hero = 1;
+    stub_empty_3();
+    if (!g_vendor_menu_state.is_portable) {
+        if (g_display_mode_flag) matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_b, g_vendor_menu_state.moby->rot_rows[0]);
+        else matrix_mul_vec3(g_vendor_menu_state.camera_pos, g_shop_moby_offset_a, g_vendor_menu_state.moby->rot_rows[0]);
+        FastVecAdd(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_pos, g_vendor_menu_state.moby->position);
+        g_vendor_menu_state.camera_rot.f[2] = FastAddRotations(((Moby *)g_vendor_menu_state.moby)->rot[2], PI);
+        SetCamera5Pose(g_vendor_menu_state.camera_pos, g_vendor_menu_state.camera_rot.f, 1, 0, 0);
+        qcopy(temp_vec, g_vendor_menu_state.camera_pos);
+        if (g_vendor_menu_state.mode == 2) temp_vec[1] += 5.0f;
+        cam_set_pose_position(temp_vec);
+        cam_set_pose_rotation(g_vendor_menu_state.camera_rot.f);
+        cam_update_state_kr();
+    }
+    matrix_mul_vec3(g_preview_camera_matrix + 0x10, g_shop_moby_offset_c, g_vendor_menu_state.moby->rot_rows[0]);
+    qcopy(g_preview_camera_matrix, g_shop_camera_matrix_vec);
+    qzero_nc(g_preview_camera_matrix + 0x30);
+    qzero_nc(g_preview_camera_matrix + 0x20);
+}

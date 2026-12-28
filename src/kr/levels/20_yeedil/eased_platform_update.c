@@ -1,0 +1,117 @@
+#include "common.h"
+#include "missions.h"
+#include "units.h"
+#include "structs/checkpoint.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/collision.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "globals/linked_moby_entry.h"
+
+extern CheckpointState g_level_checkpoint_l20;
+/* func_KR_L20_0044D0B8 (UpdateMoby_4687): a platform that eases from its start
+ * position to path point state[0x80] of g_cuboids_l20.  Mode 0 records the start
+ * (or, when already triggered, jumps straight to the end and retires the moby),
+ * mode 1 waits for a trigger, mode 2 eases along a half cosine, mode 3 waits for the
+ * linked moby state[0x94] to release it.  Same family as rising_platform_update_l20.
+ * Built -G8 (g_current_map_index and g_moby_pool_start_l20 through $gp).
+ * The end-of-path copies use qcopy_nc: the only accesses around them read the path
+ * table pointer and state[0x80], never the moby's position/rotation being written,
+ * and retail keeps the table base and the scaled index across the first copy. */
+#include "pvars/eased_platform.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+
+extern void hero_exit_vehicle_mode_kr(int keep);
+
+extern s32 g_current_map_index __attribute__((sda));
+extern Moby *g_moby_pool_start_l20 __attribute__((sda));
+extern u8 g_saved_mission_flags[] __attribute__((nosda));
+extern LinkedMobyEntry *g_cuboids_l20;
+
+/* Moves a platform (moby class 4687) smoothly from its start to the end of a path once it is triggered, then removes it. */
+void eased_platform_update_kr(Moby *moby) {
+    EasedPlatformVars *state = moby->pvars;
+    VecQuad start_pos, start_rot, offset;
+
+    qcopy(&start_pos, moby->position);
+    qcopy(&start_rot, moby->rot);
+    switch (moby->state) {
+    case 0:
+        if (state->target_cuboid == -1) {
+            moby->flags |= MOBY_NO_UPDATE;
+            moby_set_state(moby, 4, -1);
+            return;
+        }
+        state->progress = 0.0f;
+        state->ride.flags |= 1;
+        qcopy(state->start_position, moby->position);
+        qcopy(state->start_rotation, moby->rot);
+        moby->flags |= MOBY_OWN_MATRIX;
+        if (g_level_checkpoint_l20.mobys.gone[state->needed_flag] != 0
+            || (moby->mission != MISSION_NONE && state->uses_mission != 0
+                && MISSION_IS_DONE(moby->mission))
+            || (state->region != -1
+                && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->region) != 0)) {
+            /* Already triggered: snap to the end of the path. */
+            qcopy_nc(moby->position, &g_cuboids_l20[state->target_cuboid].pos);
+            qcopy_nc(moby->rot, &g_cuboids_l20[state->target_cuboid].rot);
+            DeleteMoby(moby);
+            return;
+        }
+        moby_set_state(moby, 1, -1);
+        break;
+    case 1:
+        if (moby->command != 0 || moby_is_switched_on(moby) != 0
+            || state->needed_flag == -1
+            || g_moby_pool_start_l20[state->needed_flag].state == 0xFE
+            || g_moby_pool_start_l20[state->needed_flag].state == 0xFD
+            || (moby->mission != MISSION_NONE && state->uses_mission != 0
+                && MISSION_IS_DONE(moby->mission))
+            || (state->region != -1
+                && coll_point_inside_region(((u32 *)g_hero.motion.pos), state->region) != 0)) {
+            if (state->switch_moby != -1) {
+                g_moby_pool_start_l20[state->switch_moby].command = 1;
+            }
+            if (state->uses_switch != 0) {
+                mission_set_done(moby->mission);
+            }
+            moby_set_state(moby, 2, -1);
+        }
+        break;
+    case 2: {
+        float t, ease;
+
+        state->progress += 1.0f / state->move_frames;
+        if (state->progress > 1.0f) {
+            state->progress = 1.0f;
+        }
+        t = state->progress;
+        ease = (1.0f - FastCos(t * PI)) * 0.5f;
+        vec_scale_to_length(moby->rot_rows[2], moby->rot_rows[2], 1.0f - ease);
+        FastVecSub(&offset, &g_cuboids_l20[state->target_cuboid].pos, state->start_position);
+        FastVecScale(&offset, &offset, ease);
+        FastVecAdd(moby->position, state->start_position, &offset);
+        if (state->progress >= 1.0f) {
+            moby_set_state(moby, 3, -1);
+        }
+        break;
+    }
+    case 3:
+        if (state->switch_moby == -1
+            || g_moby_pool_start_l20[state->switch_moby].command == 0) {
+            if (state->uses_flag != 0) {
+                hero_exit_vehicle_mode_kr(0);
+            }
+            DeleteMoby(moby);
+            return;
+        }
+        break;
+    }
+    if (moby->state < 3) {
+        FastVecSub(&offset, moby->position, &start_pos);
+        moby_ride_from_poses(&state->ride, &offset, &start_rot, moby->rot);
+    }
+}

@@ -1,0 +1,99 @@
+#include "common.h"
+#include "structs/music.h"
+#include "structs/menu.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+
+extern MenuSystem g_menu_system;
+extern int g_extras_menu_cursor __attribute__((sda));
+extern int g_extras_menu_enabled_flags[5] __attribute__((sda));
+extern int g_page_clanks_day[], g_page_paintings[], g_page_endorsements[];
+typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
+extern MenuGrid g_extras_list_fields;
+extern FlagTarget *g_extras_list_flag_targets[];
+
+/* Handles input on the five-entry Extras page: opens a sub-page or spawns a special object for the chosen entry. */
+int random_stuff_page_update_kr(void)
+{
+    int flags = g_pad_state.pressed_unmasked;
+    int oldCursor = g_extras_menu_cursor;
+    int result = 0;
+
+    if (flags & PAD_TRIANGLE) {
+        g_extras_menu_cursor = 0;
+        return menu_go_back();
+    }
+    if (flags & 0x900) {
+        g_extras_menu_cursor = 0;
+        result = 1;
+    } else {
+        if (flags & 0x1000) {
+            snd_play_from_global_bank(3, 0, 0);
+            if (--g_extras_menu_cursor < 0)
+                g_extras_menu_cursor = 4;
+        } else if (flags & 0x4000) {
+            snd_play_from_global_bank(3, 0, 0);
+            if (++g_extras_menu_cursor >= 5)
+                g_extras_menu_cursor = 0;
+        }
+        if (g_pad_state.pressed_unmasked & (PAD_CROSS | PAD_CIRCLE)) {
+            if (g_extras_menu_enabled_flags[g_extras_menu_cursor] != 0) {
+                snd_play_from_global_bank(4, 0, 0);
+                switch (g_extras_menu_cursor) {
+                case 1:
+                case 2: {
+                    Moby *obj;
+                    select_moby_context(0);
+                    obj = CreateMoby(g_extras_menu_cursor == 2 ? MOBY_CLASS_PAIR_GAME : MOBY_CLASS_GOAL_CONTROLLER);
+                    select_moby_context(1);
+                    if (obj != 0) {
+                        obj->update_dist = 0xFF;
+                        {
+                            VecQuad *dst = (VecQuad *)obj->position;
+                            HeroMotion *src = &g_hero.motion;
+                            *dst = *(VecQuad *)src->pos;
+                        }
+                        result = 1;
+                    }
+                    break;
+                }
+                case 0:
+                    g_menu_system.next = g_page_clanks_day;
+                    break;
+                case 3:
+                    g_menu_system.next = g_page_paintings;
+                    break;
+                case 4:
+                    g_menu_system.next = g_page_endorsements;
+                    break;
+                default:
+                    break;
+                }
+            } else {
+                snd_play_from_global_bank(5, 0, 0);
+            }
+        }
+        {
+            MenuGrid *menu = &g_extras_list_fields;
+            menu->right = g_extras_menu_cursor;
+            if (g_extras_menu_enabled_flags[g_extras_menu_cursor] != 0) {
+                if (oldCursor == g_extras_menu_cursor) {
+                    if (g_music_state.read_state == 0) {
+                        if (menu->down == oldCursor && menu->cols == 2) {
+                            g_extras_list_flag_targets[0]->flags &= -5;
+                        } else if (menu->left == oldCursor && menu->cols == 4) {
+                            g_extras_list_flag_targets[0]->flags &= -5;
+                        }
+                    }
+                }
+            } else {
+                g_extras_list_flag_targets[0]->flags |= 4;
+            }
+        }
+    }
+    return result;
+}

@@ -1,0 +1,156 @@
+#include "common.h"
+#include "units.h"
+#include "structs/pad.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/moby.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/ui.h"
+#include "game/collision.h"
+#include "game/particles.h"
+#include "pvars/thermanator.h"
+#include "structs/gameplay/thermanator_update.h"
+
+extern void gauge_popup_show_kr(int mode, int first, int second, float amount);
+
+/* The colours are one block: element 0 is the one-instruction load the delay slot
+ * can take, while +4/+8/+12 are the backend's two-instruction form. */
+extern int g_level_frame_count[] __attribute__((sda));
+extern int g_thermanator_beam_colors[] __attribute__((sda));
+
+extern void CalculateAimedLaunchVelocity_kr(void *, void *, char *, float, float, float, float, char *);
+
+/* Aims a beam from the object, finds what it hits, and fires shots while the button is held. It also fades and smooths the meter that shows how far the target is done. */
+void thermanator_update_kr(Moby *moby)
+{
+    ThermanatorVars *vars = moby->pvars;
+    Moby *hit;
+    float *muzzle_pos;
+    float launch_velocity[4] __attribute__((aligned(16)));
+    float spread[4] __attribute__((aligned(16)));
+    float range, ratio, length;
+    int gauge_color_a, gauge_color_b;
+
+    muzzle_pos = vars->position;
+    moby_transform_joint_to_world(moby, 0, muzzle_pos);
+    range = game_get_override_value(4.5f);
+    if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
+        range += 6.5f;
+    }
+    vars->hit = 0;
+    vars->valid = 0;
+    CalculateAimedLaunchVelocity_kr(launch_velocity, muzzle_pos, 0, 0.00001f, range, 0.25f, PER_SEC_SQ(11), 0);
+    coll_trace_projectile_to_impact(muzzle_pos, launch_velocity, vars->endpoint, vars->normal, moby, &vars->hit, 0, PER_SEC_SQ(11));
+    hit = vars->hit;
+    if (hit != 0) {
+        if (((MobyClass *)hit->pclass)->type == MOBY_TYPE_WATER) {
+            TargetVars *target = hit->pvars;
+            target->maximum = 25;
+            if (vars->hit->group != 255) {
+                moby_set_entry_list_flag_byte(vars->hit->group, 25);
+            }
+            ratio = IntToFloat(vars->hit->command);
+            ratio /= IntToFloat(target->maximum);
+            vars->fraction = ratio;
+            if (target->reverse) {
+                vars->fraction = 1.0f - ratio;
+                if (vars->fraction == 0.0f) {
+                    vars->fraction = -0.001f;
+                }
+            }
+            vars->reverse = target->reverse;
+            vars->disabled = target->disabled != 0;
+            vars->valid = 1;
+        }
+    } else {
+        vars->fraction = -1000.0f;
+    }
+
+    switch (moby->state) {
+    case 0:
+        moby->state = 1;
+        /* fall through: retail's table sends state 0 into state 1's store */
+    case 1:
+        moby->state = 2;
+        break;
+    case 2:
+        if ((g_pad_state.held & g_hero.items[0].button_mask) && vars->hit && vars->valid && !vars->disabled) {
+            stub_empty_10();
+            moby->state = 3;
+            if (!vars->reverse) {
+                part_spawn_flying_chunk_b(moby, vars->position, launch_velocity);
+            } else {
+                part_spawn_flying_chunk_a(moby, vars->position, launch_velocity);
+            }
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
+            if (vars->reverse) {
+                vars->countdown = 14;
+            } else {
+                vars->countdown = 7;
+            }
+        }
+        break;
+    case 3:
+        if (!(g_pad_state.held & g_hero.items[0].button_mask) || !vars->hit || !vars->valid || vars->disabled) {
+            stub_empty_11();
+            moby->state = 2;
+        } else if (fast_dec_word_timer(&vars->countdown)) {
+            qcopy(spread, launch_velocity);
+            length = FastVecLength(spread);
+            spread[0] += math_random_float_range(-0.005f, 0.005f);
+            spread[1] += math_random_float_range(-0.005f, 0.005f);
+            spread[2] += math_random_float_range(-0.005f, 0.005f);
+            vec_scale_to_length(spread, spread, length);
+            if (!vars->reverse) {
+                part_spawn_flying_chunk_b(moby, vars->position, spread);
+            } else {
+                part_spawn_flying_chunk_a(moby, vars->position, spread);
+            }
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
+            if (vars->reverse) {
+                vars->countdown = 14;
+            } else {
+                vars->countdown = 7;
+            }
+        }
+        break;
+    case 4:
+        break;
+    }
+
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
+        moby->state = 4;
+        vars->unk_50 -= 0.02f;
+    } else {
+        vars->unk_50 += 0.01f;
+    }
+    if (vars->unk_50 > 1.0f) {
+        vars->unk_50 = 1.0f;
+    } else if (vars->unk_50 < 0.0f) {
+        vars->unk_50 = 0.0f;
+    }
+
+    if (vars->fraction > -100.0f) {
+        if (vars->smoothed < -100.0f) {
+            vars->smoothed = vars->fraction;
+        } else if (vars->fraction < vars->smoothed - 0.01f) {
+            vars->smoothed -= 0.01f;
+        } else if (vars->smoothed + 0.01f < vars->fraction) {
+            vars->smoothed += 0.01f;
+        } else {
+            vars->smoothed = vars->fraction;
+        }
+    } else {
+        vars->smoothed = vars->fraction;
+    }
+
+    gauge_color_a = gfx_blend_colors_by_cycle(g_level_frame_count[0], 90, g_thermanator_beam_colors[0], g_thermanator_beam_colors[1]);
+    gauge_color_b = gfx_blend_colors_by_cycle(g_level_frame_count[0], 90, g_thermanator_beam_colors[2], g_thermanator_beam_colors[3]);
+    if (vars->smoothed >= 0.0f && vars->smoothed <= 1.0f) {
+        gauge_popup_show_kr(0, gauge_color_a, gauge_color_b, vars->smoothed);
+    }
+    gfx_register_overlay_draw_callback(moby_update_attached_effect_by_state, moby);
+}

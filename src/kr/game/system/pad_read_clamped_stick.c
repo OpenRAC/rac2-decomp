@@ -1,0 +1,42 @@
+#include "common.h"
+#include "pvars/timed_ground_actor.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "vector_math.h"
+
+extern unsigned char g_level_status_byte_kr MACRO_ADDR;
+extern float g_stick_length MACRO_ADDR;
+
+/* Reads the pad stick, negates and clamps it to the unit range and stores its length. */
+void pad_read_clamped_stick_kr(Moby *moby)
+{
+    float stick_vec[2];
+    TimedGroundActorVars *vars = moby->pvars;
+    float stick_x, stick_y, clamped_y;
+
+    if (g_level_status_byte_kr != 0) {
+        vars->stick_x = g_hero.stick_x;
+    } else {
+        vars->stick_x = -g_hero.stick_x;
+    }
+    stick_x = vars->stick_x;
+    stick_y = -g_hero.stick_y;
+    vars->stick_y = stick_y;
+
+    if (stick_x > 1.0f) {
+        vars->stick_x = 1.0f;
+    } else if (stick_x < -1.0f) {
+        vars->stick_x = -1.0f;
+    }
+
+    clamped_y = vars->stick_y;
+    if (clamped_y > 1.0f) {
+        vars->stick_y = 1.0f;
+    } else if (clamped_y < -1.0f) {
+        vars->stick_y = -1.0f;
+    }
+    vec_clear_128(stick_vec);
+    stick_vec[0] = vars->stick_y;
+    stick_vec[1] = vars->stick_x;
+    g_stick_length = FastVecLength(stick_vec);
+}

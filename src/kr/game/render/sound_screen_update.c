@@ -1,0 +1,76 @@
+#include "common.h"
+#include "structs/pad.h"
+#include "structs/ui_kr.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/audio.h"
+
+extern void prompt_bar_update_kr(void *);
+extern unsigned char g_subtitles_option[] __attribute__((sda));
+extern float g_sound_screen_offset_a __attribute__((sda));
+extern float g_sound_screen_offset_c __attribute__((sda));
+extern float g_sound_screen_offset_b, g_sound_screen_offset_d;
+
+/* Handles input for the audio menu: moves the selection and changes the volumes. */
+int sound_screen_update_kr(UiSoundScreen *object, int flags)
+{
+    UiPromptBar *p = &object->prompts;
+    float *vec;
+
+    prompt_bar_update_kr(p);
+    vec = object->position;
+    prompt_bar_set_position(p, vec[0], vec[1]);
+    vec = object->position;
+    widget_set_position(&object->first_bar, vec[0] + g_sound_screen_offset_a,
+                 vec[1] + g_sound_screen_offset_b, 0.0f, 0.0f);
+    vec = object->position;
+    widget_set_position(&object->second_bar, vec[0] + g_sound_screen_offset_c,
+                 vec[1] + g_sound_screen_offset_d, 0.0f, 0.0f);
+    if (flags & 0x1000) {
+        snd_play_from_global_bank(3, 0, 0);
+        object->selected = (object->selected + 2) % 3;
+    } else if (flags & 0x4000) {
+        snd_play_from_global_bank(3, 0, 0);
+        object->selected = (object->selected + 1) % 3;
+    } else if (g_pad_state.held_unmasked & PAD_LEFT) {
+        switch (object->selected) {
+        case 0: {
+            int value = *(int *)(g_subtitles_option + 0xC) - 6;
+            *(int *)(g_subtitles_option + 0xC) = value < 0 ? 0 : value;
+            break;
+        }
+        case 1: {
+            int value = *(int *)(g_subtitles_option + 8) - 6;
+            *(int *)(g_subtitles_option + 8) = value < 0 ? 0 : value;
+            break;
+        }
+        }
+    } else if (g_pad_state.held_unmasked & PAD_RIGHT) {
+        switch (object->selected) {
+        case 0: {
+            int value = *(int *)(g_subtitles_option + 0xC) + 6;
+            *(int *)(g_subtitles_option + 0xC) = value > 1024 ? 1024 : value;
+            break;
+        }
+        case 1: {
+            int value = *(int *)(g_subtitles_option + 8) + 6;
+            *(int *)(g_subtitles_option + 8) = value > 1024 ? 1024 : value;
+            break;
+        }
+        }
+    } else if (flags & (PAD_CROSS | PAD_CIRCLE)) {
+        if (object->selected == 2) {
+            int value;
+            snd_play_from_global_bank(4, 0, 0);
+            value = *(int *)(g_subtitles_option + 4) == 0;
+            *(int *)(g_subtitles_option + 4) = value;
+            snd_SetPlaybackMode(!value);
+        } else {
+            snd_play_from_global_bank(5, 0, 0);
+        }
+    }
+    bar_set_value(&object->second_bar, *(int *)(g_subtitles_option + 8));
+    bar_set_value(&object->first_bar, *(int *)(g_subtitles_option + 0xC));
+    snd_set_default_group_volumes();
+    return (flags & (PAD_CROSS | PAD_CIRCLE)) != 0;
+}

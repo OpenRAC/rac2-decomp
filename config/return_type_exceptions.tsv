@@ -35,3 +35,5 @@ func_00278F80	int32	the wrappers in level_set_flag_c_true.c return the value of 
 func_00278FC0	int32	the wrappers in level_set_flag_c_true.c return the value of this call: a void call would become a bare jump, and the original has a real call
 func_L00_002E2958	int32	the wrappers in level_set_flag_c_true.c return the value of this call: a void call would become a bare jump, and the original has a real call
 func_0028BA88	int32	the wrappers in level_no_op_hook.c and its PAL copy return the value of this call: a void call would become a bare jump, and the original has a real call
+func_KR_0033D7E0	int32	void definition ending on a void layout call (incidental $v0); the Korean level_tables_and_ui_calls.c wrapper returns it, like the USA one (func_003387A0): unwrapping or returning changes their code
+func_KR_L00_00313320	void	void prototypes in the Korean level 11/14 units: the callers ignore the result, and they match only with a call that has no value (a value-returning prototype changes their register allocation)

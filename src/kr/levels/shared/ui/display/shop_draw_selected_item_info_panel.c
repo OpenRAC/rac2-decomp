@@ -1,0 +1,203 @@
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "structs/font_window.h"
+#include "structs/memcard.h"
+#include "structs/weapon_row.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "structs/vendor.h"
+
+extern int text_draw_centered_small_l00_kr(int, int y, u64 style, void *text, int length);
+extern void text_draw_window_small_l00_kr(void *layout, u64 style, void *text, int length);
+extern void text_draw_right_aligned_small_l00_kr(int, int y, u64 style, void *text, int length);
+extern void text_draw_small_l00_kr(int, int y, u64 style, void *text, int length);
+
+extern int g_menu_call_number __attribute__((sda));
+extern int g_player_bolts __attribute__((sda));
+extern char g_str_menu_value_format[7];
+extern char g_str_number_plain_format[3];
+extern int sprintf(char *, char *, ...);
+extern VendorState g_vendor_menu_state_l00;
+extern float g_pal_aspect_scale_l00 __attribute__((sda));
+
+/* Layouts measured from the selected-item panel. */
+typedef struct { unsigned int word[4]; } PanelColors;
+extern PanelColors g_menu_panel_colors;
+extern int g_menu_call_state_words[] __attribute__((sda));
+extern int g_screen_width __attribute__((sda));
+extern int g_bolt_count __attribute__((sda));
+/* The top counter's mode word and scale: the shared g_hud_mode_l00 is another variable in some levels. */
+extern int ref_US2_L00_00378C38_00 __attribute__((sda));
+extern float ref_US2_L00_00378C38_01 __attribute__((sda));
+extern int g_is_pal_video __attribute__((sda));
+
+/* Draws the selected item's info panel: corner art, price, name and the top bolt counter. */
+void shop_draw_selected_item_info_panel_kr(void) {
+    PanelColors colors;
+    char text[256];
+    VendorState *model = &g_vendor_menu_state_l00;
+    int index = model->selected;
+    float y;
+    int icon;
+    colors = g_menu_panel_colors;
+    g_menu_call_state_words[1] = 0;
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_pal_aspect_scale_l00 * 51.0f + 0.5f),
+                  192, (int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 51.0f + 0.5f),
+                  -192, (int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 16, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
+                  192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    hud_draw_sprite_gradient(GetIconFrame(0xEAA8, 0), 400, (int)(g_pal_aspect_scale_l00 * 243.0f + 0.5f),
+                  -192, -(int)(g_pal_aspect_scale_l00 * 96.0f + 0.5f), colors.word);
+    text_draw_right_aligned_small_l00_kr(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL,
+                  (unsigned char *)GetLocalizedString(TEXT_COST_RARITANIUM), -1);
+    text_format_number_with_separators(text, g_vendor_menu_state_l00.rows.ship_parts[index].price);
+    text_draw_small_l00_kr(270, (int)(g_pal_aspect_scale_l00 * 218.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
+    text_draw_centered_small_l00_kr(g_screen_width >> 1, (int)(g_pal_aspect_scale_l00 * 277.0f + 0.5f), 0x80F0F0F0ULL,
+                  g_vendor_menu_state_l00.rows.ship_parts[index].name, -1);
+    colors.word[3] = 0x60F0F0B0;
+    colors.word[2] = 0x60F0F0B0;
+    colors.word[1] = 0x60F0F0B0;
+    colors.word[0] = 0x60F0F0B0;
+    text_format_number_with_separators(text, g_bolt_count);
+    y = ref_US2_L00_00378C38_01 * 17.0f + 0.5f;
+    text_draw_right_aligned_small(444, ref_US2_L00_00378C38_00 == 1 ? (int)(y + -4.0f) : (int)y, 0x80FFFFFFULL,
+                  (unsigned char *)text, -1);
+    icon = GetIconFrame(0xEAA2, 3);
+    hud_draw_sprite_gradient(icon, 458,
+                  g_is_pal_video ? (int)(g_pal_aspect_scale_l00 * 15.0f + 0.5f) - 3 : (int)(g_pal_aspect_scale_l00 * 15.0f + 0.5f),
+                  32,
+                  g_is_pal_video ? (int)(g_pal_aspect_scale_l00 * 32.0f + 0.5f) - 2 : (int)(g_pal_aspect_scale_l00 * 32.0f + 0.5f),
+                  colors.word);
+}
+
+extern void text_draw_shrunk_to_width_kr(int, int, unsigned long long, unsigned char *, int, int, float);
+
+/* The Korean copy of DrawSelectedItemPurchasePanel. */
+void shop_draw_selected_item_purchase_panel_kr(void) {
+    VendorState *model = &g_vendor_menu_state_l00;
+    int index = model->selected;
+    int mode;
+    int y;
+    if (model->buy_step != 0) {
+        if (model->rows.ship_parts[index].price <= g_bolt_count) {
+            text_draw_shrunk_to_width_kr(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
+                              (unsigned char *)GetLocalizedString(TEXT_YES), -1, 82, 0.7f);
+            text_draw_shrunk_to_width_kr(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
+                              (unsigned char *)GetLocalizedString(TEXT_NO), -1, 82, 0.7f);
+        } else {
+            int top;
+            mode = g_is_pal_video;
+            y = (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f);
+            top = mode ? y - 11 : y;
+            text_draw_shrunk_to_width_kr(444, top, 0x80F0F0F0ULL,
+                              (unsigned char *)GetLocalizedString(TEXT_BACK), -1, 82, 0.7f);
+        }
+    } else {
+        text_draw_shrunk_to_width_kr(444, (int)(g_pal_aspect_scale_l00 * 190.0f + 0.5f), 0x80F0F0F0ULL,
+                          (unsigned char *)GetLocalizedString(TEXT_BUY), -1, 82, 0.7f);
+        text_draw_shrunk_to_width_kr(444, (int)(g_pal_aspect_scale_l00 * 214.0f + 0.5f), 0x80F0F0F0ULL,
+                          (unsigned char *)GetLocalizedString(TEXT_EXIT), -1, 82, 0.7f);
+    }
+    {
+        int icon = GetIconFrame(0xEAA8, 1);
+        mode = g_is_pal_video;
+        y = (int)(g_pal_aspect_scale_l00 * 64.0f + 0.5f);
+        hud_draw_sprite(icon, 402, mode ? y - 3 : y, 89, (int)(g_pal_aspect_scale_l00 * 115.0f + 0.5f), 64);
+    }
+    text_draw_centered_small_l00_kr(445, (int)(g_pal_aspect_scale_l00 * 130.0f + 0.5f), 0x80F0F0F0ULL,
+                  (unsigned char *)GetLocalizedString(TEXT_ROTATE), -1);
+    text_draw_centered_small_l00_kr(445, (int)(g_pal_aspect_scale_l00 * 148.0f + 0.5f), 0x80F0F0F0ULL,
+                  (unsigned char *)GetLocalizedString(TEXT_SHIP), -1);
+}
+
+/* Draws the selected purchase prompt, quantity, total price and bolt icon. */
+void shop_draw_vendor_purchase_panel_kr(void) {
+    FontWindow copy;
+    /* This 24-byte workspace becomes the four-color array after drawing text. */
+    union { FontWindow layout; unsigned int colors[4]; } seed;
+    char text[256];
+    VendorState *model = &g_vendor_menu_state_l00;
+    int index;
+    int message;
+    unsigned short unit_price;
+    if (model->buy_step == 0) return;
+    memset(&seed.layout, 0, 24);
+    seed.layout.top = 120;
+    seed.layout.bottom = (short)(g_pal_aspect_scale_l00 * 200.0f + 0.5f);
+    seed.layout.left = 160;
+    seed.layout.right = 352;
+    seed.layout.x = 256;
+    seed.layout.y = (short)(g_pal_aspect_scale_l00 * 160.0f + 0.5f);
+    seed.layout.text_width = 184;
+    seed.layout.text_height = (short)(g_pal_aspect_scale_l00 * 72.0f + 0.5f);
+    seed.layout.line_height = 16;
+    seed.layout.flags = 3;
+    copy = seed.layout;
+    index = model->selected;
+    if (model->rows.items[index].is_ammo == 1) {
+        int selected_id = model->rows.items[index].item;
+        unit_price = g_weapon_table_l00[g_item_slot_to_record[selected_id]].round_price;
+        if ((int)unit_price <= g_player_bolts) {
+            copy.flags = 1;
+            copy.y = (short)((float)(copy.top + 12) * g_pal_aspect_scale_l00 + 0.5f);
+            text_draw_window_small_l00_kr(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_HOW_MANY), -1);
+            sprintf(text, g_str_menu_value_format, g_menu_call_number);
+            copy.y = (short)((float)(copy.top + 40) * g_pal_aspect_scale_l00 + 0.5f);
+            text_draw_window_small_l00_kr(&copy, 0x80F0F0F0ULL, text, -1);
+            sprintf(text, g_str_number_plain_format, (unsigned int)g_menu_call_number *
+                g_weapon_table_l00[g_item_slot_to_record[model->rows.items[model->selected].item]].round_price);
+            text_draw_right_aligned_small_l00_kr(256, (int)(g_pal_aspect_scale_l00 * 180.0f + 0.5f), 0x80F0F0F0ULL, text, -1);
+            seed.colors[0] = 0x60F0F0B0;
+            seed.colors[1] = 0x60F0F0B0;
+            seed.colors[2] = 0x60F0F0B0;
+            seed.colors[3] = 0x60F0F0B0;
+            hud_draw_sprite_gradient(GetIconFrame(0x7567, 0), 260, (int)(g_pal_aspect_scale_l00 * 180.0f + 0.5f),
+                          16, (int)(g_pal_aspect_scale_l00 * 16.0f + 0.5f), seed.colors);
+            return;
+        }
+        message = 0x31B4;
+    } else {
+        if (g_player_bolts >= GetSelectedShopItemPrice()) {
+            copy.flags = 1;
+            copy.y = (short)((float)(copy.top + 6) * g_pal_aspect_scale_l00 + 0.5f);
+            message = 0x31B5;
+        } else goto no_money;
+    }
+    text_draw_window_small_l00_kr(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(message), -1);
+    return;
+no_money:
+    text_draw_window_small_l00_kr(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
+}
+
+/* Draws the confirmation prompt, with another message and layout when the price is affordable. */
+void shop_draw_purchase_affordability_prompt_kr(void) {
+    FontWindow copy;
+    FontWindow layout;
+    VendorState *model = &g_vendor_menu_state_l00;
+    int top;
+    float scale;
+    if (model->buy_step == 0) return;
+    memset(&layout, 0, sizeof(layout));
+    top = 314;
+    scale = g_pal_aspect_scale_l00;
+    layout.top = (short)(scale * 120.0f + 0.5f);
+    layout.bottom = (short)(scale * top + 0.5f);
+    layout.left = top;
+    layout.right = 486;
+    layout.x = 400;
+    layout.y = (short)(scale * 217.0f + 0.5f);
+    layout.text_width = 164;
+    layout.text_height = (short)(scale * 186.0f + 0.5f);
+    layout.line_height = 16;
+    layout.flags = 3;
+    copy = layout;
+    if (g_player_bolts >= model->rows.armor[model->selected].price) {
+        copy.flags = 1;
+        copy.y = (short)((float)(copy.top + 40) * scale + 0.5f);
+        text_draw_window_small_l00_kr(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_PURCHASE), -1);
+    } else {
+        text_draw_window_small_l00_kr(&copy, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_YOU_CANT_AFFORD_IT), -1);
+    }
+}

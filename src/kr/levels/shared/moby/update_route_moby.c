@@ -1,0 +1,188 @@
+#include "common.h"
+#include "pvars/taxi.h"
+#include "kill_counts.h"
+#include "missions.h"
+#include "structs/path.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/pad.h"
+#include "structs/checkpoint.h"
+#include "structs/hero.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "structs/moby.h"
+#include "game/hero.h"
+#include "game/ui.h"
+
+extern CheckpointState g_level_checkpoint_l06;
+extern int g_current_map_index;
+extern u8 g_has_levitator;
+extern u8 g_moby_kill_counts[];
+extern u8 g_saved_mission_flags[];
+extern int currentLevelGp SDATA(D_001A79F0);
+extern int g_notice_owner_l06 __attribute__((sda));
+extern int g_route_flag_l06 __attribute__((sda));
+extern float g_path_wait_seconds __attribute__((sda));
+extern float g_path_pitch_rate __attribute__((sda));
+extern float g_path_roll_rate __attribute__((sda));
+extern LevelPath *g_paths_l06[];
+extern float MobySpringTurn(void *, float, void *, float, float, float);
+extern float math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
+#define M ((Moby *)moby)
+/* Updates the Taxi moby (class 816). It waits at a stop, flies along a path to the next stop when called, and flies back when it is done. */
+void UpdateRouteMoby_kr(Moby *moby)
+{
+    float oldpos[4] __attribute__((aligned(16)));
+    float oldrot[4] __attribute__((aligned(16)));
+    float delta[4] __attribute__((aligned(16)));
+    float rot[4] __attribute__((aligned(16)));
+    TaxiVars *st = moby->pvars;
+    LevelPath *node;
+    if (g_current_map_index == LEVEL_JOBA) {
+      if (!st->line_index && g_has_levitator) {
+        DeleteMoby(moby);
+        return;
+      }
+    }
+    table_set_entry_field(moby,taxi_is_flying(moby));
+    if (g_route_flag_l06) {
+        int i;
+        for(i=0;i<g_paths_l06[st->approach[0]]->count;i++)
+            effect_create_timed((char *)&g_paths_l06[st->approach[0]]->points[i].x,moby,4,0x800000FF,127,2,255,0.333f);
+        for(i=0;i<g_paths_l06[st->depart[0]]->count;i++)
+            effect_create_timed((char *)&g_paths_l06[st->depart[0]]->points[i].x,moby,4,0x8000FF00,127,2,255,0.333f);
+        for(i=0;i<g_paths_l06[st->back[0]]->count;i++)
+            effect_create_timed((char *)&g_paths_l06[st->back[0]]->points[i].x,moby,4,0x80FF0000,127,2,255,0.333f);
+    }
+    qcopy(oldpos,moby->position);
+    qcopy(oldrot,moby->rot);
+    switch(M->state) {
+    case 0:
+        st->base_z=moby->position[2];
+        if(st->approach[0]!=-1) {
+            rot[2]=fast_arc_tan(g_paths_l06[st->approach[0]]->points[1].x-moby->position[0],g_paths_l06[st->approach[0]]->points[1].y-moby->position[1]);
+            if ((moby->flags^1)&1) {
+                node=(char *)g_paths_l06[st->approach[0]];
+                qcopy(moby->position,node->points);
+                qcopy(moby->rot,rot);
+                st->base_z=node->points[0].z;
+            } else {
+                moby_fuse_linked_objects(moby,g_paths_l06[st->approach[0]]->points,rot,0,0);
+                st->base_z=g_paths_l06[st->approach[0]]->points[0].z;
+            }
+        } else if(st->depart[0]!=-1) {
+            rot[2]=fast_arc_tan(g_paths_l06[st->depart[0]]->points[1].x-moby->position[0],g_paths_l06[st->depart[0]]->points[1].y-moby->position[1]);
+            if ((moby->flags^1)&1) {
+                node=(char *)g_paths_l06[st->depart[0]];
+                qcopy(moby->position,node->points);
+                qcopy(moby->rot,rot);
+                st->base_z=node->points[0].z;
+            } else {
+                moby_fuse_linked_objects(moby,g_paths_l06[st->depart[0]]->points,rot,0,0);
+                st->base_z=g_paths_l06[st->depart[0]]->points[0].z;
+            }
+        }
+        M->draw_dist=0x80; moby->update_dist=255; st->forced_route=-1;
+        M->state=1; moby->collision=0;
+        {
+            u16 id=moby->uid;
+            if (!g_level_checkpoint_l06.mobys.gone[(s16)id]) {
+                int bits=KILL_COUNT_BYTE_ON(currentLevelGp, id);
+                if (!((id & 1) ? ((bits >> 4) & 7) != 0 : (bits & 7) != 0)) break;
+            }
+            DeleteMoby(moby); return;
+        }
+    case 1: {
+        int i;
+        if (!st->enabled) break;
+        if (!MISSION_IS_DONE_ON(currentLevelGp, moby->mission)) break;
+        for(i=0;i<5;i++) {
+            if(st->trigger[i]==-1 && st->forced_route!=i) continue;
+            if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forced_route!=i) continue;
+            moby->collision=((MobyClass *)(*(char * *)&moby->pclass))->collision;
+            if(st->approach[i]!=-1) {
+                rot[2]=fast_arc_tan(g_paths_l06[st->approach[i]]->points[1].x-moby->position[0],g_paths_l06[st->approach[i]]->points[1].y-moby->position[1]);
+                moby_fuse_linked_objects(moby,g_paths_l06[st->approach[i]]->points,rot,0,0);
+                st->base_z=g_paths_l06[st->approach[i]]->points[0].z;
+            } else if (st->depart[i]!=-1) {
+                if(fast_vec_dist(moby->position,g_paths_l06[st->depart[i]]->points)>4) {
+                    rot[2]=fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-moby->position[0],g_paths_l06[st->depart[i]]->points[1].y-moby->position[1]);
+                    moby_fuse_linked_objects(moby,g_paths_l06[st->depart[i]]->points,rot,0,0);
+                    st->base_z=g_paths_l06[st->depart[i]]->points[0].z;
+                }
+                MobySpringTurn(moby, fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-moby->position[0],g_paths_l06[st->depart[i]]->points[1].y-moby->position[1]), &st->yaw_rate, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+            }
+            M->command=i; M->state=2; M->draw_dist=0x80;
+            st->speed=g_path_wait_seconds*(1.0f/60); st->done=1; st->forced_route=-1;
+            break;
+        }
+        break;
+    }
+    case 2:
+        if(st->approach[M->command]==-1 || moby_move_along_path(moby,st->approach[M->command],&st->point_index)) {
+            M->state=3; ((TaxiVars *)st)->unk_0E4=-1;
+        }
+        break;
+    case 3: {
+        int i;
+        MobySpringTurn(moby, fast_arc_tan(g_paths_l06[st->depart[M->command]]->points[1].x-moby->position[0],g_paths_l06[st->depart[M->command]]->points[1].y-moby->position[1]), &st->yaw_rate, DEG_PER_SEC(2), DEG_PER_SEC(2), DEG_PER_SEC(70));
+        math_approach_target_with_direction_mode(&moby->rot[1],0,&st->pitch_velocity,g_path_pitch_rate*DEG_PER_SEC_SQ(1),g_path_pitch_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
+        math_approach_target_with_direction_mode(moby->rot,0,&st->roll_velocity,g_path_roll_rate*DEG_PER_SEC_SQ(1),g_path_roll_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
+        if(g_hero.ground_moby==moby && !g_hero.air_frames) {
+            hud_show_event_notice(moby,M->command);
+            if((g_pad_state.pressed&PAD_TRIANGLE) && g_notice_owner_l06==8) {
+                st->speed=0; M->state=5; st->done=1;
+            }
+        }
+        for(i=0;i<5;i++) {
+            if(st->trigger[i]==-1 && st->forced_route!=i) continue;
+            if(i==M->command) continue;
+            if(!IsPointInCuboid(g_hero.motion.pos,st->trigger[i]) && st->forced_route!=i) continue;
+            moby->collision=((MobyClass *)(*(char * *)&moby->pclass))->collision;
+            if(st->approach[i]!=-1) {
+                rot[2]=fast_arc_tan(g_paths_l06[st->approach[i]]->points[1].x-moby->position[0],g_paths_l06[st->approach[i]]->points[1].y-moby->position[1]);
+                moby_fuse_linked_objects(moby,g_paths_l06[st->approach[i]]->points,rot,0,0);
+                st->base_z=g_paths_l06[st->approach[i]]->points[0].z;
+            } else if (st->depart[i]!=-1) {
+                if(fast_vec_dist(moby->position,g_paths_l06[st->depart[i]]->points)>4) {
+                    rot[2]=fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-moby->position[0],g_paths_l06[st->depart[i]]->points[1].y-moby->position[1]);
+                    moby_fuse_linked_objects(moby,g_paths_l06[st->depart[i]]->points,rot,0,0);
+                    st->base_z=g_paths_l06[st->depart[i]]->points[0].z;
+                }
+                MobySpringTurn(moby, fast_arc_tan(g_paths_l06[st->depart[i]]->points[1].x-moby->position[0],g_paths_l06[st->depart[i]]->points[1].y-moby->position[1]), &st->yaw_rate, DEG_PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
+            }
+            M->command=i; M->state=2; M->draw_dist=0x80;
+            st->speed=g_path_wait_seconds*(1.0f/60); st->done=1; st->forced_route=-1;
+            break;
+        }
+        break;
+    }
+    case 4: M->state=5; break;
+    case 5:
+        if(hero_is_on_moby_l06(moby)) {
+            g_hero.jump_lock_timer=4; g_hero.carried_timer=8;
+            path_update_attached_point_table(moby);
+        }
+        if(moby_move_along_path(moby,st->depart[M->command],&st->point_index)) {
+            M->state=6; st->return_timer=120;
+        }
+        break;
+    case 6:
+        math_approach_target_with_direction_mode(&moby->rot[1],0,&st->pitch_velocity,g_path_pitch_rate*DEG_PER_SEC_SQ(1),g_path_pitch_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
+        math_approach_target_with_direction_mode(moby->rot,0,&st->roll_velocity,g_path_roll_rate*DEG_PER_SEC_SQ(1),g_path_roll_rate*DEG_PER_SEC_SQ(1),PER_SEC(DEG(720)),0);
+        if(st->back[M->command]!=-1 && fast_vec_dist(moby->position,g_hero.motion.pos)>15) {
+            M->state=7; st->done=1;
+        } else if(st->back[M->command]==-1 && vec_distance_xy(moby->position,g_hero.motion.pos)>5) M->state=1;
+        break;
+    case 7:
+        if(moby_move_along_path(moby,st->back[M->command],&st->point_index)) {
+            M->draw_dist=0; M->state=1; moby->collision=0;
+        }
+        break;
+    }
+    moby_turn_parts_toward_targets(moby);
+    FastVecSub(delta,moby->position,oldpos);
+    moby_ride_from_poses((char *)st+0x20,delta,oldrot,moby->rot);
+}

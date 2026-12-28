@@ -1,0 +1,134 @@
+#include "common.h"
+#include "units.h"
+#include "enums/game_mode.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/math.h"
+#include "game/animation.h"
+#include "game/hero.h"
+#include "vector_math.h"
+#include "game/text.h"
+#include "globals/request_queue.h"
+
+#include "enums/cheat.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "pvars/grelbin_character_look_at.h"
+
+extern int g_level_frame_count_l19[] __attribute__((sda));
+extern int g_weapon_wheel_slot_seven_l19[4] __attribute__((sda));
+extern int g_current_game_mode_l19 __attribute__((sda));
+extern Moby *g_moby_pool_start_l19 __attribute__((sda));
+extern u8 g_cheats[] __attribute__((sda));
+extern u32 g_glow_class_flags;
+extern RequestQueue g_request_queue_l19;
+extern void mystic_glow_all(void);
+extern int moby_scan_award_when_cleared_kr(void);
+
+/* Updates a Grelbin character: tracks the hero with its head and body while it is close, wanders its gaze otherwise. */
+void UpdateGrelbinCharacterLookAt_kr(Moby *moby)
+{
+    Vec4 target, origin, direction;
+    GrelbinCharacterLookAtVars *vars = moby->pvars;
+    float rate, yaw, pitch, rotation, radians;
+    int aiming;
+    float blend = 0.3f;
+
+    mystic_glow_all();
+    if (g_level_frame_count_l19[0] == 5) text_sum_subtitle_lengths();
+    switch (moby->state) {
+    case 0:
+        moby->update_dist = 0xff;
+        text_sum_subtitle_lengths();
+        if (g_glow_class_flags & 0x4000000) {
+            if (vars->linked_moby != -1)
+                DeleteMoby(&g_moby_pool_start_l19[vars->linked_moby]);
+            vars->linked_moby = -1;
+            DeleteMoby(moby);
+            return;
+        }
+        if (g_glow_class_flags & 0x1000000) {
+            DeleteMoby(moby);
+            return;
+        }
+        moby_set_state(moby,1,-1);
+        moby_reset_vars_defaults(moby);
+        break;
+    case 1:
+        if (hero_is_reachable_for_count(moby,10,2.5f)) {
+            level_apply_index_for_key(moby);
+            if (req_push_queue((u8 *)&g_request_queue_l19,0x98)) {
+                req_launch_queued(&g_request_queue_l19);
+                moby_set_state(moby,2,-1);
+            }
+        }
+        break;
+    case 2:
+        g_weapon_wheel_slot_seven_l19[1] = 1;
+        if (g_current_game_mode_l19 == GAME_MODE_CUTSCENE) {
+            moby->in_view=0;
+            moby->flags |= MOBY_HIDDEN;
+        }
+        if (!game_is_either_mode_two()) {
+            g_weapon_wheel_slot_seven_l19[1] = 0;
+            moby->in_view = 1;
+            moby->flags &= ~MOBY_HIDDEN;
+            DeleteMoby(moby);
+            return;
+        }
+        break;
+    }
+    if (moby->state) {
+        moby_scan_award_when_cleared_kr();
+        if (moby->next_seq == 1 && FastDecTimer(&vars->timer_11E)) {
+            vars->timer_11E = FloatToInt(math_random_float_range(1200.0f,2400.0f));
+            if (moby->next_seq != 2) anim_start_blended(moby,2,0,10);
+        } else if (moby->anim_flags & MOBY_ANIM_ENDED) {
+            if (moby->next_seq != 1) anim_start_blended(moby,1,0,10);
+        }
+    }
+    aiming = 0;
+    rate = 0.02f;
+    if (moby->next_seq == 1) {
+        aiming = 1;
+        if (vec_distance_xy(moby->position,g_hero.motion.pos) < 8.0f &&
+            FastDiffRots(moby->rot[2],
+                fast_arc_tan(g_hero.motion.body_center[0]-moby->position[0],
+                             g_hero.motion.body_center[1]-moby->position[1])) < DEG(90)) {
+            if (FastVecLength(g_hero.motion.displacement)>0.01f) vars->timer_114=120;
+            else fast_dec_word_timer(&vars->timer_114);
+        } else if (vars->timer_114) {
+            vars->timer_114=0;
+            qcopy(vars->look_target, g_hero.motion.body_center);
+        }
+        if (fast_dec_word_timer(&vars->timer_118)) {
+            radians=DEG(1);
+            vars->timer_118=FloatToInt(math_random_float_range(180.0f,300.0f));
+            rotation=FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*radians);
+            vec_build_spherical_offset(vars->look_target,6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
+            FastVecAdd(vars->look_target,vars->look_target,moby->position);
+        }
+        if (vars->timer_114) {
+            qcopy(&target, g_hero.motion.body_center);
+            rate=0.04f;
+        } else qcopy(&target, vars->look_target);
+    }
+    if (aiming) {
+        qcopy(&origin, moby->position);
+        origin.f[2]+=2.0f;
+        FastVecSub(&direction,&target,&origin);
+        yaw=fast_subtract_rotations(fast_arc_tan(direction.f[0],direction.f[1]),moby->rot[2]);
+        pitch=-fast_arc_tan(vec_length_xy(&direction),direction.f[2]);
+        if (yaw>DEG(90)) yaw=DEG(90);
+        else if (yaw< -DEG(90)) yaw= -DEG(90);
+        if (pitch>DEG(30)) pitch=DEG(30);
+        else if (pitch< -DEG(30)) pitch= -DEG(30);
+        vars->head_turn.goal[1]=pitch;
+        vars->head_turn.goal[2]=yaw*0.6f;
+        vars->neck_turn.goal[2]=yaw*0.4f;
+    }
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS]) vars->head_turn.scale=1.9f;
+    joint_turn_update(moby,vars,0,rate,blend);
+    joint_turn_update(moby,&vars->neck_turn,1,rate,blend);
+}

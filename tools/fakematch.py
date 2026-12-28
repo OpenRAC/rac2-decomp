@@ -12,7 +12,8 @@ locals and the like) are owner rulings, not fakematches.
 Fakematches are allowed only in the functions in ALLOWED and in helpers defined in their units (owner ruling, 13 November 2026: the last
 five USA v1.01 functions, after compiler rules and plain source were exhausted; AGENTS.md), and in
 any PAL or USA v2.00 function of its own (owner ruling, 14 November 2026: func_PAL_* and func_US2_*
-functions, defined in src/pal/ or src/us2/).
+functions, defined in src/pal/ or src/us2/). Two Korean copies of such v2.00 functions are in ALLOWED
+(owner ruling, 27 December 2026).
 """
 import re
 import subprocess
@@ -33,6 +34,8 @@ ALLOWED = {
     "func_L04_00417308",
     "func_L05_0042B2C0",
     "func_L17_003E8A58",
+    "func_KR_00292420",
+    "func_KR_00351DB0",
 }
 RELEASE_OWN = re.compile(r"^func_(?:PAL|US2)_\w+$")
 DEFINITION = re.compile(r"^[A-Za-z_][^;{}=\n]*?\b(\w+)\s*\([^;{}]*\)\s*\{", re.M)

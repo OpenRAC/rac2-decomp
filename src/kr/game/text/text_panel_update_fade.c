@@ -1,0 +1,102 @@
+#include "common.h"
+#include "structs/ui_kr.h"
+#include "game/ui.h"
+#include "game/particles.h"
+
+extern int text_measure_width_small_3_kr(u8 *, int, float);
+
+extern float text_panel_get_scale_kr(void *, int);
+
+extern float g_text_panel_edge_scale_override __attribute__((sda));
+
+extern float g_text_panel_corner_scale_override __attribute__((sda));
+
+void text_panel_update_fade_kr(UiTextBox *object)
+{
+    UiTextBox *panel = object;
+    u32 *fill_color;
+    u32 *text_color;
+    u32 *bracket_color;
+    u32 *top_color;
+    u32 fade;
+    int show_timer = panel->timer;
+    int alpha = *(u8 *)((u8 *)(u32 *)panel->box_color + 3);
+    int half_height;
+    int half_width;
+    int i;
+    float height_f;
+    float height_scale;
+
+    if (show_timer > 0) {
+        alpha += 8;
+        show_timer--;
+        alpha = (alpha < 0x61) ? alpha : 0x60;
+        panel->timer = show_timer;
+    } else {
+        alpha = (alpha - 8 >= 0) ? alpha - 8 : 0;
+    }
+
+    if (alpha == 0) {
+        *(int *)panel->fade = 0;
+        return;
+    }
+
+    fade = alpha << 24;
+
+    fill_color = (u32 *)panel->box_color;
+    *fill_color = (*fill_color & 0x00FFFFFF) | fade;
+    text_color = (u32 *)panel->text_color;
+    *text_color = (*text_color & 0x00FFFFFF) | fade;
+    bracket_color = (u32 *)widget_get_colors(&panel->corner);
+    *bracket_color = (*bracket_color & 0x00FFFFFF) | fade;
+    top_color = (u32 *)widget_get_colors(&panel->edge);
+    *top_color = (*top_color & 0x00FFFFFF) | fade;
+
+    while (panel->max_width >= 0x1D6 && panel->kind != 0) {
+        panel->kind = panel->kind - 1;
+        if ((u8 *)panel->lines[0] != 0) {
+            panel->max_width = 0;
+            for (i = 0; i < panel->line_count; i++) {
+                int width = text_measure_width_small_3_kr(panel->lines[i], -1,
+                        text_panel_get_scale_kr(panel, panel->kind));
+                int widest = panel->max_width;
+
+                if (widest < width)
+                    widest = width;
+                panel->max_width = widest;
+            }
+        }
+    }
+
+    switch (panel->kind) {
+    case 0:
+        panel->text_x = 5;
+        panel->text_y = 5;
+        break;
+    case 1:
+        panel->text_x = 6;
+        panel->text_y = 5;
+        break;
+    case 2:
+        panel->text_x = 8;
+        panel->text_y = 6;
+        break;
+    }
+
+    if (panel->kind == 3)
+        return;
+
+    half_width = (panel->max_width >> 1) + panel->text_x;
+    half_height = ((panel->line_count << 4) >> 1) + panel->text_y;
+    panel->half_width = half_width;
+    panel->half_height = half_height;
+    sprite_set_frame(&panel->edge, ((float)half_width - 40.0f) * 0.004950495f * 0.5675f + 0.005f);
+    if (0.0f < g_text_panel_edge_scale_override)
+        sprite_set_frame(&panel->edge, g_text_panel_edge_scale_override);
+    height_f = (float)panel->half_height;
+    height_scale = (height_f - 14.0f) * 0.0065789474f;
+    sprite_set_frame(&panel->corner, height_scale * 0.85f + 0.03f);
+    if (0.0f <= g_text_panel_corner_scale_override)
+        sprite_set_frame(&panel->corner, g_text_panel_corner_scale_override);
+    panel->height = height_scale * 306.0f + 23.5f;
+}

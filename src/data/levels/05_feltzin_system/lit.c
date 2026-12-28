@@ -759,7 +759,7 @@ MenuCorners g_feltzin_hud_color DATA_SECTION(D_L05_001B14A0) = {
 #include "data_inc/D_L05_001B14A0.inc"
 };
 
-char g_str_feltzin_map_label[32] DATA_SECTION(D_L05_001B14B0) = {
+char g_str_feltzin_map_label[8] DATA_SECTION(D_L05_001B14B0) = {
 #include "data_inc/D_L05_001B14B0.inc"
 };
 

@@ -1,0 +1,32 @@
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+
+#include "structs/ui_kr.h"
+extern void SetupGifPaging(s32);
+extern UiState *g_ui;
+extern s32 g_screen_width;
+extern f32 g_menu_alpha_scale;
+extern s32 g_001ABA5C __attribute__((sda));
+extern s32 g_001ABA58 __attribute__((sda));
+
+/* Draws the long page viewer screen with its navigation labels. */
+s32 clanks_day_page_draw_kr(void) {
+    f32 z;
+    s32 sprite;
+
+    SetupGifPaging(0);
+    z = 0.0f;
+    sprite = image_table_find(g_ui->images, 0xDE);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)g_001ABA5C, 1.0f, g_menu_alpha_scale, z);
+    sprite = image_table_find(g_ui->images, 0xDF);
+    gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (f32)(g_screen_width / 2), (f32)g_001ABA5C, 1.0f, g_menu_alpha_scale, z);
+    sprite = image_table_find(g_ui->images, 0xE0);
+    gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)g_001ABA5C, 1.0f, g_menu_alpha_scale, z);
+    DrawMenuNavigationFramesAndLabels(g_001ABA58 != 0, g_001ABA58 != 0x11);
+    text_draw_centered_small(0x1B0, 0x177, (u64)0x80F0F0F0, GetLocalizedString(TEXT_EXIT), -1);
+    DoGifPaging();
+    return 0;
+}

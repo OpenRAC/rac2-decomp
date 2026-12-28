@@ -1,3 +1,3 @@
 #include "include_asm.h"
 
-INCLUDE_ASM("asm/kr/game", func_KR_002A2560);
+ASM_FUNC("asm/kr/game", func_KR_002A2560);

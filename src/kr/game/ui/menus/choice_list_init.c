@@ -1,0 +1,89 @@
+#include "common.h"
+#include "structs/ui.h"
+#include "structs/ui_kr.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
+
+extern void label_init_kr(void *, void *, void *);
+extern void menu_set_word_4bc_kr(u8 *, int);
+extern int choice_list_update_kr(void *, int);
+extern UiState *g_ui[] __attribute__((sda));
+extern char g_choice_list_backdrop_desc[];
+extern char g_menu_widget_desc_second[];
+extern char g_menu_widget_desc_fourth[];
+extern char g_menu_frame_desc[];
+extern char g_choice_list_highlight_desc[];
+extern char g_choice_list_alt_backdrop_desc[];
+extern char g_menu_row_frame_sprite[];
+extern char g_choice_list_row_desc[];
+
+static inline float *position_of(char *o)
+{
+    return *(float **)(o + 0x4a4);
+}
+
+/* Builds a menu page: its position, seven labels, background pieces and seven rows with their colors and
+   text ids, then runs the first update. */
+void choice_list_init_kr(UiChoiceList *menu, UiPool *data)
+{
+    int *allocation;
+    UiChoiceList *self = menu;
+
+    *(int *)((char *)self + 0x4ac) = 0;
+    menu_set_word_4bc_kr((u8 *)self, 0);
+    *(void **)((char *)self + 0x4a8) = data;
+    if (data) {
+        allocation = ui_use_cell(16, pool_alloc_cell(data));
+        *(int **)((char *)self + 0x4a4) = allocation;
+        allocation[1] = 0;
+        allocation[2] = 0;
+        allocation[3] = 0;
+        allocation[0] = 0;
+    }
+    {
+        float *position = position_of(self);
+
+        *(int *)((char *)self + 0x4b0) = 1;
+        position[0] = 250.0f;
+    }
+    position_of(self)[1] = 190.0f;
+    sprite_init(&self->back, g_choice_list_backdrop_desc, data);
+    sprite_init(&self->border, g_menu_widget_desc_second, data);
+    sprite_init(&self->frame, g_menu_widget_desc_fourth, data);
+    sprite_init(&self->lines, g_menu_frame_desc, data);
+    sprite_init(&self->highlight, g_choice_list_highlight_desc, data);
+    sprite_init(&self->row_back, g_choice_list_alt_backdrop_desc, data);
+    sprite_init(&self->row_frame, g_menu_row_frame_sprite, data);
+    *(int *)((char *)self + 0x480) = 0;
+    *(int *)((char *)self + 0x4b4) = 0;
+    {
+        int i;
+        char *row = menu->labels;
+
+        for (i = 0; i < 7; i++) {
+            label_init_kr(row, g_choice_list_row_desc, data);
+            label_set_text(row, 0);
+            widget_set_scale(row, 1.0f, 0.0f, 0.0f, 0.0f);
+            *(int *)(row + 0x54) = 0;
+            *(int *)widget_get_colors(row) = 0x80F0F0F0;
+            *(int *)((char *)menu + 0x488 + i * 4) = 1;
+            row += 88;
+        }
+    }
+    *(int *)widget_get_colors(&self->back) = 0x60442D00;
+    *(int *)widget_get_colors(&self->border) = 0x55F0C070;
+    *(int *)widget_get_colors(&self->frame) = 0x55F0C070;
+    *(int *)widget_get_colors(&self->lines) = 0x80FFDE8D;
+    *(int *)widget_get_colors(&self->highlight) = 0x70FFFEED;
+    *(int *)widget_get_colors(&self->row_back) = 0x60442D00;
+    *(int *)widget_get_colors(&self->row_frame) = 0x55F0C070;
+    sprite_set_image(*&menu, g_ui[0]->images, 28);
+    sprite_set_image(&self->border, g_ui[0]->images, 29);
+    sprite_set_image(&self->frame, g_ui[0]->images, 30);
+    sprite_set_image(&self->lines, g_ui[0]->images, 31);
+    sprite_set_image(&self->highlight, g_ui[0]->images, 32);
+    sprite_set_image(&self->row_back, g_ui[0]->images, 115);
+    sprite_set_image(&self->row_frame, g_ui[0]->images, 116);
+    choice_list_update_kr(self, 0);
+}

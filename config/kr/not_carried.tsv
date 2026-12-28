@@ -49,7 +49,6 @@ func_002CF188	boot: instruction at +0x20 differs
 func_002D33C0	00_aranos_tutorial: instruction at +0x1c differs
 func_002D5290	boot: instruction at +0x20 differs
 func_002D5570	00_aranos_tutorial: instruction at +0x24 differs
-func_00335D30	00_aranos_tutorial: func_00335870 would be at 0x002dc108
 func_00339320	00_aranos_tutorial: instruction at +0x180 differs
 func_0033A520	00_aranos_tutorial: instruction at +0x24 differs
 func_0033B540	00_aranos_tutorial: instruction at +0x314 differs
@@ -98,14 +97,16 @@ func_L00_0030E010	00_aranos_tutorial: instruction at +0x24 differs
 func_L00_00346CD8	00_aranos_tutorial: instruction at +0x20 differs
 func_L00_003485E8	00_aranos_tutorial: instruction at +0x20 differs
 func_L00_0034E6F0	00_aranos_tutorial: instruction at +0x20 differs
-func_L00_00424BB8	16_snivelak: instruction at +0x28 differs
 func_L03_003D20F8	03_endako: instruction at +0x4c differs
 func_L08_00318F90	08_tabora: instruction at +0x38 differs
 func_L10_003F5EF8	10_hrugis_cloud: func_L00_003CD158 would be at 0x003fb340
 func_L10_0041EC10	10_hrugis_cloud: func_L00_00414018 would be at 0x00423ff8
 func_L12_0041DDA8	12_todano: func_L00_00410D18 would be at 0x00421430
-func_L16_00435CE8	16_snivelak: func_L00_00424BB8 would be at 0x00435168
 func_L20_00446E70	20_yeedil: instruction at +0x64 differs
-func_L22_0042ACA0	22_dobbo_orbit: func_L00_00424BB8 would be at 0x0042b758
-func_L23_004402D8	23_damosel_orbit: func_L00_00424BB8 would be at 0x00440d90
-func_L26_0041C598	26_jamming_array: func_L00_00424BB8 would be at 0x0041d070
+func_002923C0	calls func_00292078, which the Korean release has in its own form
+func_002D5B38	calls func_002D5B58, which the Korean release has in its own form
+func_002D5E38	calls func_002D5B58, which the Korean release has in its own form
+func_002D5E70	calls func_002D5B58, which the Korean release has in its own form
+func_002F9778	calls func_002F93B0, which the Korean release has in its own form
+func_00351A80	calls func_00351B20, which the Korean release has in its own form
+func_00335D30	calls another copy of func_00335870 in 5 levels

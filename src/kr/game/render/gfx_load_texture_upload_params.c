@@ -1,0 +1,38 @@
+#include "common.h"
+#include "game/gameplay.h"
+/* The Korean copy of gfx_load_texture_upload_params. */
+typedef struct {
+    long long clear;
+} Pad8;
+
+typedef struct {
+    Pad8 head;
+    short image;
+    short palette;
+    unsigned char width;
+    unsigned char height;
+    short format;
+} GfxTextureUploadEntry;
+
+extern int g_gfx_entry_count __attribute__((sda));
+extern GfxTextureUploadEntry g_texture_upload_params[];
+
+void gfx_load_texture_upload_params_kr(int *records, int count) {
+    for (g_gfx_entry_count = 0; g_gfx_entry_count < count; g_gfx_entry_count++) {
+        int first_offset = *records++;
+        int second_offset = *records++;
+        int w2 = *records++;
+        int w3 = *records++;
+        g_texture_upload_params[g_gfx_entry_count].palette = first_offset >> 4;
+        g_texture_upload_params[g_gfx_entry_count].image = second_offset >> 4;
+        g_texture_upload_params[g_gfx_entry_count].format = 0x13;
+        if (w2 < 0) {
+            g_texture_upload_params[g_gfx_entry_count].format = 0x14;
+            w2 = subtract_integer_with_clamp(w2);
+            w3 = subtract_integer_with_clamp(w3);
+        }
+        g_texture_upload_params[g_gfx_entry_count].width = log2dim(w2);
+        g_texture_upload_params[g_gfx_entry_count].height = log2dim(w3);
+        g_texture_upload_params[g_gfx_entry_count].head.clear = 0;
+    }
+}

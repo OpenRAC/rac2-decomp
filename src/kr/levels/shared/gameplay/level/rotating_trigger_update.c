@@ -1,0 +1,102 @@
+#include "common.h"
+#include "kill_counts.h"
+#include "missions.h"
+#include "units.h"
+#include "structs/checkpoint.h"
+#include "pvars/rotating_trigger.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "vector_math.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/moby.h"
+#include "game/hero.h"
+
+extern void hero_detach_from_object_kr(int keep);
+
+extern CheckpointState g_level_checkpoint_l18;
+
+typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
+typedef u8 TriggerActor[0x100];
+extern TriggerActor *g_moby_pool_start_l18 __attribute__((sda));
+extern u8 g_moby_kill_counts[];
+extern u8 g_saved_mission_flags[];
+
+extern int g_current_map_index;
+
+/* Activate the tagged linkage when the hero touches this rotating trigger. */
+/* Per-frame update for moby class 3792 (a rotating trigger): it turns, glows, and switches on its linked objects when touched. */
+void rotating_trigger_update_kr(Moby *object)
+{
+    TriggerPoint point;
+    RotatingTriggerVars *state = object->pvars;
+    int touched, value;
+    float distance;
+    unsigned short id;
+    u8 *counter; Hero *hero0;
+    if (!state) return;
+    state->spin = FastAddRotations(state->spin, PER_SEC(DEG(360)));
+    if (object->state == 0) {
+        moby_transform_joint_to_world(object, 0, &point);
+        touched = 0;
+        distance = vec_distance_xy(g_hero.motion.pos, &point);
+        state->is_first_frame = 0;
+        hero0 = &g_hero;
+        if (hero0->ground_moby == object && hero0->grounded_frames &&
+            distance < (object->scale * 0.5f) / object->pclass->scale) {
+            touched = 1;
+            if (!state->is_done) {
+                unsigned short id2 = (u16)object->uid;
+                if (id2 & 1) {
+                    u8 *h = &KILL_COUNT_BYTE(id2);
+                    if (((*h >> 4) & 7) != 7) *h += 16;
+                } else {
+                    u8 *h = &KILL_COUNT_BYTE(id2);
+                    if ((*h & 7) != 7) (*h)++;
+                }
+            }
+            if (state->marks_mission) mission_set_done(object->mission);
+        }
+        if (object->mission != MISSION_NONE && !state->ignores_mission) {
+            id = (u16)object->uid;
+            if (g_level_checkpoint_l18.mobys.gone[(short)id]) goto activate;
+            { int n = KILL_COUNT_BYTE(id);
+            if (id & 1) { if ((n >> 4) & 7) goto activate; }
+            else if (n & 7) goto activate; }
+        }
+        if ((state->needs_mission && MISSION_IS_DONE(object->mission)) || touched) {
+activate:
+            object->state = 1;
+            object->command = 1;
+            if (state->target_index != -1) moby_switch(g_moby_pool_start_l18[state->target_index], 1);
+            if (state->holds_hero) hero_detach_from_object_kr(0);
+            if (state->group_id != -1) {
+                if (state->enabled) moby_switch_group(state->group_id, state->enabled);
+                if (state->group_state != 255) moby_set_group_command(state->group_id, state->group_state);
+            }
+            if (state->marks_mission && touched) {
+                if ((char)g_hero.vehicle_mode) {
+                    u8 saved = (char)g_hero.vehicle_mode;
+                    Moby *hero = g_hero.own_moby;
+                    Moby *previous = g_hero.moby;
+                    g_hero.vehicle_mode = HERO_AS_RATCHET;
+                    g_hero.moby = hero;
+                    level_capture_checkpoint_state(hero->position, hero->rot);
+                    g_hero.vehicle_mode = saved;
+                    g_hero.moby = previous;
+                } else level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
+            }
+        }
+        value = FloatToInt((FastSin(state->spin) * 4.0f - 3.0f) * 128.0f);
+        if (value > 128) value = 128;
+        else if (value < 32) value = 32;
+        { u32 color = ((u32)value << 8) | 0x80000000;
+        object->glow_color = (((u32)value << 16) | color) | value; }
+    } else {
+        if (!state->is_first_frame) {
+            snd_play_from_class_bank(0, 0, object, 0x8A1);
+            state->is_first_frame = 1;
+        }
+        object->glow_color = 0x80208010;
+    }
+}

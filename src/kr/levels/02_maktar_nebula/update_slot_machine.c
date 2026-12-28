@@ -1,0 +1,163 @@
+#include "common.h"
+#include "enums/progress_flag.h"
+#include "structs/vector.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "structs/hit_info.h"
+#include "structs/impact.h"
+#include "pvars/slot.h"
+#include "structs/voice.h"
+#include "structs/moby.h"
+#include "structs/hero.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/animation.h"
+#include "game/math.h"
+#include "game/audio.h"
+#include "game/gameplay.h"
+#include "game/render.h"
+#include "game/particles.h"
+
+extern int moby_anim_passes_kr(struct Moby *moby, float mark);
+
+extern float g_slot_effect_rate_range[] __attribute__((sda));
+extern u8 g_game_flag_table[];
+/* The six weights the machine rolls its mode against (slot_machine_roll_result). Each constant index is
+   one two-word assembler macro, so neither update can sit in a delay slot, as in retail. */
+extern int g_slot_machine_prize_weights[] __attribute__((sda));
+extern char g_str_slot_debug_a[], g_str_slot_debug_b[];
+extern Vec4 g_zero_vector_l02 __attribute__((sda));
+extern int g_hovering_object_count, g_player_bolts;
+extern void DrawScrollingTileBands(char *);
+extern void STUB_printf(char *, ...);
+extern void slot_machine_update_reels(void *), slot_machine_award_prize(void *);
+extern void slot_machine_update_reels(void *), slot_machine_award_prize_kr(void *);
+extern void part_spawn_slot_machine_debris(void *);
+extern int coll_process_hit(void *, float, int, void *, void *);
+extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
+extern void slot_machine_roll_result(void *);
+/* Updates the slot-machine actor. State 0 sets it up and rolls the three reel rates; 2 counts the
+   spin (past the 36th, moving 40 of weight 1's share to weight 5) and waits for its animation; 3
+   and 4 hand over to their own updates; 5 destroys it, with a blast and two prizes when the word at
+   +0xA4 is set. Every state but 5 then takes a hit: a hard one from a class other than 0 and 0x47
+   destroys it, and in state 1 one from class 0x47 spends ten bolts and starts a spin. */
+void UpdateSlotMachine_kr(Moby *actor) {
+    SlotVars *state = actor->pvars;
+    float point[4];
+    HitInfo hit;
+    float prizePoint[4];
+    Impact *contact;
+    Moby *other;
+    int i, index;
+    float *rate;
+    float zero;
+    SlotVars *setup = state;
+    if (actor->in_view) gfx_add_draw_callback_first(DrawScrollingTileBands, actor);
+    switch (actor->state) {
+    case 0:
+    moby_set_state(actor, 1, -1);
+    setup->info.health = 3.0f;
+    setup->info.max_health = 3;
+    setup->info.aim_height = 1.0f;
+    zero = 0.0f;
+    setup->has_started = 0;
+    setup->pos[2] = zero;
+    setup->pos[1] = zero;
+    setup->pos[0] = zero;
+    rate = state->rates;
+    for (i = 2; i >= 0; i--) *rate++ = math_random_float_range(g_slot_effect_rate_range[0], g_slot_effect_rate_range[1]) * PER_SEC(1);
+    if (math_random_int_below(2)) actor->flags |= MOBY_MIRRORED;
+    else actor->flags &= ~MOBY_MIRRORED;
+    actor->flags |= MOBY_TAKES_HITS;
+        break;
+    case 2:
+    if (moby_enters_state(actor)) {
+        if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 1);
+        hud_show_bolts_for_l00(0xF0);
+        if (g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] < 0x7F) g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS]++;
+        if (g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] > 0x24 && g_slot_machine_prize_weights[5] < 30) {
+            g_slot_machine_prize_weights[5] += 40;
+            g_slot_machine_prize_weights[1] -= 40;
+            STUB_printf(g_str_slot_debug_a);
+        }
+        STUB_printf(g_str_slot_debug_b, g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS]);
+    }
+    if (actor->next_seq == 1) {
+        if (actor->anim_flags & MOBY_ANIM_ENDED) {
+            actor->state_time = 0;
+            anim_start_blended(actor, 0, 0, 1);
+            moby_set_state(actor, 3, -1);
+        } else if (moby_anim_passes_kr(actor, 10.0f)) {
+            VoicePoolRow *slot = VOICE_ROW(state->sound);
+            if ((char *)slot->voice.moby != actor || slot->voice.state == VOICE_FREE)
+                state->sound = PlayMobySound(1, 4, actor);
+        }
+    }
+        break;
+    case 3:
+    slot_machine_update_reels(actor);
+        break;
+    case 4:
+    if (moby_enters_state(actor)) {
+        VoicePoolRow *slot;
+        index = state->sound;
+        state->unk_50 = 60;
+        if (index != -1) {
+            slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
+        }
+        state->sound = -1;
+    }
+    slot_machine_award_prize_kr(actor);
+        break;
+    case 5:
+    {
+        VoicePoolRow *slot;
+        index = state->sound;
+        if (index != -1) {
+            slot = VOICE_ROW(index);
+            if ((char *)slot->voice.moby == actor && slot->voice.state) snd_stop_voice(index);
+        }
+    }
+    state->sound = -1;
+    anim_start_immediate(actor, 0, 0);
+    PlayMobySound(0, 0, actor);
+    part_spawn_slot_machine_debris(actor);
+    actor->flags = (actor->flags & ~MOBY_TAKES_HITS) | MOBY_NO_UPDATE;
+    if (state->has_started) {
+        moby_compute_local_point(actor, point, 0.0f, 0.0f, 1.5f);
+        hit_info_init(&hit, actor, 0x810001, 2.0f);
+        hit.kind = 2;
+        hit.strength = 1;
+        hit.source_class = actor->oclass;
+        coll_process_hit(point, 4.0f, 16, actor, &hit);
+        SpawnExplosion(actor->position, 1.5f, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, 20.0f);
+        if (state->group) {
+            for (i = 0; i < 2; i++) {
+                Moby *prize = moby_find_group_in_state_13(state->group);
+                if (prize) {
+                    moby_compute_local_point(actor, prizePoint, 0.5f, (float)i * 0.9f - 0.45f, 0.0f);
+                    moby_teleport_to_new_pose(prize, prizePoint, &g_zero_vector_l02);
+                    prize->rot[2] = fast_arc_tan(g_hero.motion.pos[0] - prize->position[0], g_hero.motion.pos[1] - prize->position[1]);
+                }
+            }
+        }
+    }
+    DeleteMoby(actor);
+    return;
+    case 1:
+        break;
+    }
+    contact = moby_get_hit(actor, 0x10000, 0);
+    if (!contact) return;
+    other = contact->source;
+    if (other && other->oclass != MOBY_CLASS_RATCHET && other->oclass != MOBY_CLASS_WRENCH && contact->damage > 2.0f) {
+        g_hovering_object_count--;
+        moby_set_state(actor, 5, -1);
+    } else if (actor->state == 1 && other && other->oclass == MOBY_CLASS_WRENCH && g_player_bolts > 9) {
+        g_player_bolts -= 10;
+        slot_machine_roll_result(actor);
+        moby_set_state(actor, 2, -1);
+    }
+    actor->hit_slot = MOBY_NO_HIT;
+}

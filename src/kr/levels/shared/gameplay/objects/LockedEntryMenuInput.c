@@ -1,0 +1,74 @@
+#include "common.h"
+#include "structs/ui_kr.h"
+#include "enums/game_mode.h"
+#include "game/audio.h"
+#include "game/save.h"
+
+#include "structs/pad.h"
+extern UiState *g_ui_alt[] __attribute__((sda));
+extern int g_feltzin_intro_done __attribute__((sda));
+extern int g_feltzin_menu_opened __attribute__((sda));
+extern int g_feltzin_needs_reset __attribute__((sda));
+extern int g_feltzin_selected_entry __attribute__((sda));
+extern int g_feltzin_challenge_data __attribute__((sda));
+extern int D_L05_001B1350_4[] MACRO_ADDR;
+extern void menu_draw_feltzin_mission_result_any(void);
+extern void level_store_value_pair_kr(int, void *);
+
+/* A four-entry menu: up and down move the cursor (wrapping); accepting an entry needs the flags of
+   every entry before it and returns its index, otherwise -2. The words after the first flag are
+   read at an offset from the block's absolute name, so they never fill a delay slot; each test
+   stands as `if (!flag) break;`, so the tail test of the three cases cross-jumps into one. */
+int LockedEntryMenuInput_kr(void)
+{
+    unsigned int buttons;
+
+    if (g_ui_alt[0] && !g_feltzin_menu_opened) {
+        level_store_value_pair_kr(0, menu_draw_feltzin_mission_result_any);
+        g_feltzin_intro_done = 0;
+        g_feltzin_menu_opened = 1;
+    }
+    buttons = (unsigned int)g_pad_state.pressed;
+    if (buttons & 0x8000) {
+        snd_play_from_global_bank(3, 0, 0);
+        if (--g_feltzin_selected_entry < 0)
+            g_feltzin_selected_entry = 3;
+    } else if (buttons & 0x2000) {
+        snd_play_from_global_bank(3, 0, 0);
+        if (++g_feltzin_selected_entry > 3)
+            g_feltzin_selected_entry = 0;
+    }
+    if (g_pad_state.pressed & PAD_TRIANGLE)
+        game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 4, 0, 0);
+    if (g_pad_state.pressed & (PAD_CROSS | PAD_CIRCLE)) {
+        switch (g_feltzin_selected_entry) {
+        case 1:
+            if (!g_feltzin_challenge_data)
+                break;
+            goto accept;
+        case 2:
+            if (!g_feltzin_challenge_data)
+                break;
+            if (!D_L05_001B1350_4[1])
+                break;
+            goto accept;
+        case 3:
+            if (!g_feltzin_challenge_data)
+                break;
+            if (!D_L05_001B1350_4[1])
+                break;
+            if (!D_L05_001B1350_4[2])
+                break;
+        case 0:
+        accept:
+            g_feltzin_needs_reset = 0;
+            snd_play_from_global_bank(4, 0, 0);
+            return g_feltzin_selected_entry;
+        }
+        snd_play_from_global_bank(5, 0, 0);
+        g_feltzin_needs_reset = 1;
+    }
+    if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & PAD_IN_PRESSED(PAD_CIRCLE | PAD_SQUARE))
+        snd_play_from_global_bank(5, 0, 0);
+    return -2;
+}

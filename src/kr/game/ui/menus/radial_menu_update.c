@@ -1,0 +1,117 @@
+#include "common.h"
+#include "structs/hud.h"
+#include "structs/vector.h"
+#include "structs/ui_kr.h"
+#include "structs/weapon_row.h"
+#include "game/ui.h"
+#include "game/particles.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "game/math.h"
+#include "structs/pad.h"
+
+extern void quick_select_screen_move_weapon_kr(struct UiQuickSelectScreen *o, s32 flags);
+extern void quick_select_screen_move_gadget_kr(struct UiQuickSelectScreen *state, unsigned int buttons);
+
+typedef struct { int value; } MenuColor;
+extern Vec2f g_radial_menu_pos_first[], g_radial_menu_pos_second[], g_radial_menu_pos_third[], g_radial_menu_pos_fourth[], g_radial_menu_pos_fifth[], g_radial_menu_cursor_pos[];
+extern HudRingSlot **g_radial_menu_pages;
+extern UiState *g_ui;
+extern int g_weapon_experience[];
+extern PadState g_pad_state;
+/* Updates the eight item rows, their colors and the current menu selection. */
+int radial_menu_update_kr(UiQuickSelectScreen *self, int buttons)
+{
+    Vec2f offset0, offsetE4, offset130, offset4C, offset828, offset900, offset8B8, offset948, offset990, offsetCursor;
+    MenuColor firstColor, secondColor, textColor;
+    int i;
+    char *child;
+    memset(&offset0,0,8);
+    memset(&offsetE4,0,8);
+    memset(&offset130,0,8);
+    memset(&offset4C,0,8);
+    offset828 = g_radial_menu_pos_first[0];
+    offset900 = g_radial_menu_pos_second[0];
+    offset8B8 = g_radial_menu_pos_third[0];
+    offset948 = g_radial_menu_pos_fourth[0];
+    offset990 = g_radial_menu_pos_fifth[0];
+    widget_set_position(&self->back, offset0.x + ((Vec2f *)self->position)->x, offset0.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->inner, offset4C.x + ((Vec2f *)self->position)->x, offset4C.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->frame, offsetE4.x + ((Vec2f *)self->position)->x, offsetE4.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->border, offset130.x + ((Vec2f *)self->position)->x, offset130.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->title, offset828.x + ((Vec2f *)self->position)->x, offset828.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->left_hint, offset8B8.x + ((Vec2f *)self->position)->x, offset8B8.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->right_hint, offset900.x + ((Vec2f *)self->position)->x, offset900.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->first_arrow, offset948.x + ((Vec2f *)self->position)->x, offset948.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->second_arrow, offset990.x + ((Vec2f *)self->position)->x, offset990.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    offsetCursor=g_radial_menu_cursor_pos[0];
+    widget_set_position(&self->ring_back, offsetCursor.x + ((Vec2f *)self->position)->x, offsetCursor.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->ring_frame, offsetCursor.x + ((Vec2f *)self->position)->x, offsetCursor.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    widget_set_position(&self->ring_cursor, offsetCursor.x + ((Vec2f *)self->position)->x, offsetCursor.y + ((Vec2f *)self->position)->y, 0.0f, 0.0f);
+    if (g_radial_menu_pages) {
+        int resourceOffset;
+        i=0;
+        resourceOffset = 0x36F28;
+        for (child = self->ring_icons; i < 8; child += 0x3C, i++) {
+            char *bar, *row;
+            if (!(*g_radial_menu_pages)[i].icon) widget_set_visible(child,0);
+            else {
+                widget_set_visible(child,1);
+                icon_set(child,(*g_radial_menu_pages)[i].icon,0);
+            }
+            bar=menu_return_object_unchanged((char *)g_ui+resourceOffset)+i*0x48;
+            widget_set_visible(bar,0);
+            firstColor.value = 0;
+            secondColor.value = 0;
+            textColor.value = 0;
+            shop_choose_item_colors((*g_radial_menu_pages)[i].choice,&firstColor.value,&secondColor.value,&textColor.value);
+            {
+                int *primary = widget_get_colors(child);
+                *primary = (*primary & 0xFF000000) | (textColor.value & 0xFFFFFF);
+            }
+            bar=menu_return_object_unchanged((char *)g_ui+resourceOffset)+i*0x48;
+            widget_set_visible(bar,1);
+            bar_set_fill_colors(bar,firstColor.value,secondColor.value);
+            bar_set_max(bar,100);
+            bar_set_value(bar,100);
+            row=(char *)&g_weapon_table[g_item_slot_to_record[(*g_radial_menu_pages)[i].choice]].is_weapon;
+            if (*(int *)row) {
+                int active = (unsigned char)row[4] != 0;
+                if (*(int *)(row+0x6C) || active) {
+                    bar_set_max(bar,*(int *)(row+0x6C));
+                    {
+                        int *secondary = widget_get_colors(child);
+                        *secondary = (*secondary & 0xFF000000) | (textColor.value & 0xFFFFFF);
+                    }
+                    if (g_weapon_table[g_item_slot_to_record[(*g_radial_menu_pages)[i].choice]].xp_next>0)
+                        bar_set_value(bar,g_weapon_experience[(*g_radial_menu_pages)[i].choice]>>5);
+                }
+            }
+        }
+    }
+    if (buttons&4) {
+        int v,lower;
+        snd_play_from_global_bank(3,0,0);
+        lower=-1;
+        v=self->next_slot-1;
+        self->next_slot=v>lower?v:7;
+    } else if (buttons&8) {
+        int v;
+        snd_play_from_global_bank(3,0,0);
+        v=self->next_slot+1;
+        self->next_slot=v>7?0:v;
+    } else {
+        switch (self->selected) {
+        case 0: quick_select_screen_move_weapon_kr(self,buttons); break;
+        case 1: quick_select_screen_move_gadget_kr(self,buttons); break;
+        }
+    }
+    if (g_pad_state.pressed_unmasked&(PAD_L1 | PAD_R1)) color_ping_pong(0,0,1,0,1);
+    {
+        int *p=widget_get_colors(&self->ring_cursor);
+        *p=color_ping_pong(0x60442D00,0x70FFFEED,20,0,0);
+    }
+    sprite_set_frame(&self->ring_cursor,(float)self->next_slot);
+    return 0;
+}

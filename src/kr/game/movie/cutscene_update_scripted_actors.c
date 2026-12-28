@@ -1,0 +1,119 @@
+#include "common.h"
+#include "moby_classes.h"
+#include "enums/game_mode.h"
+#include "structs/pad.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "game/gameplay.h"
+#include "game/audio.h"
+#include "vector_math.h"
+#include "game/render.h"
+#include "game/ui.h"
+#include "game/moby.h"
+#include "game/movie.h"
+#include "globals/scene_playback_state.h"
+#include "globals/player_stats.h"
+#include "globals/scene_music_state.h"
+
+extern void ship_update_parts_kr(struct Moby *object);
+
+extern ScenePlaybackState g_scene_playback_state;
+extern SceneMusicState g_scene_music_state;
+extern Moby *g_transition_effect_list;
+extern PlayerStats g_player_stats MACRO_ADDR;
+extern int g_loader_state_word MACRO_ADDR;
+extern int g_current_map_index MACRO_ADDR;
+extern int g_is_pal_video MACRO_ADDR;
+extern int g_requested_game_mode MACRO_ADDR;
+extern float g_black_fade MACRO_ADDR;
+
+extern void moby_spawn_model_parts(void);
+extern int scene_load_chunk_data(int);
+
+/* Advances the scripted scene one frame: fades in, lets the player skip once the fade is
+   done, pages in the next chunk every 80 or 96 ticks and poses each actor between its two
+   current keys. Returns 1 when the player skipped. */
+int cutscene_update_scripted_actors_kr(void)
+{
+    Moby *actor;
+    float first[4], last[4];
+    float fade;
+    int skip, done, camera, i;
+
+    if (g_scene_playback_state.done)
+        return 0;
+    if (g_scene_playback_state.frame + 1 >= g_scene_playback_state.end) {
+        g_requested_game_mode = GAME_MODE_PLAY;
+        g_scene_playback_state.done = 1;
+        return 0;
+    }
+    game_reset_frame_counters();
+    scene_update_backdrop_quads();
+    fade = g_black_fade - 0.34f;
+    g_scene_playback_state.tick++;
+    g_scene_playback_state.frame++;
+    g_black_fade = fade;
+    if (fade < 0.0f)
+        g_black_fade = 0.0f;
+    if (g_scene_playback_state.frame >= g_scene_playback_state.wait)
+        snd_resume_music_stream();
+
+    skip = 0;
+    done = g_scene_playback_state.frame >= g_scene_playback_state.end;
+    if (g_scene_playback_state.frame >= 18 && g_black_fade == 0.0f) {
+        if ((g_player_stats.challenge_mode_count || g_player_stats.has_double_bolts || g_loader_state_word || g_current_map_index <= 0)
+            && (g_pad_state.pressed & PAD_START))
+            skip = 1;
+        else if ((((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x8000000000FULL) == 0x8000000000FULL)
+            skip = 1;
+    }
+
+    if (skip || done) {
+        g_scene_playback_state.done = 1;
+        g_requested_game_mode = GAME_MODE_PLAY;
+    } else {
+        int ticks = g_is_pal_video ? 80 : 96;
+        if (g_scene_playback_state.tick >= ticks) {
+            g_scene_playback_state.chunk++;
+            if (g_scene_music_state.mode)
+                snd_pump_music_and_disc_read(1);
+            moby_spawn_model_parts();
+            scene_load_chunk_data(g_scene_playback_state.chunk + 1);
+        }
+        camera = cutscene_apply_camera_key();
+        for (i = 0; i < g_scene_playback_state.count; i++) {
+            char *keys;
+            int key, type;
+
+            actor = g_scene_playback_state.objects[i];
+            key = g_scene_playback_state.tick >> 1;
+            actor->next_frame = key + 1;
+            actor->frame = key;
+            update_moby_animation_state(actor);
+            actor->anim_time = IntToFloat(g_scene_playback_state.tick & 1) * 0.5f;
+            if (camera && (g_scene_playback_state.tick & 1))
+                actor->anim_time = 1.0f;
+            keys = actor->pvars;
+            FastVecScale(first, keys + actor->frame * 16, 1.0f - actor->anim_time);
+            FastVecScale(last, keys + actor->next_frame * 16, actor->anim_time);
+            FastVecAdd(actor->position, first, last);
+            type = actor->oclass;
+            if (type == MOBY_CLASS_PLAYER_SHIP) {
+                actor->metal_dist = 8;
+                ship_update_parts_kr(actor);
+                if (!g_transition_effect_list || g_transition_effect_list->oclass == type)
+                    gfx_register_overlay_draw_callback(render_environment_mapped_object, actor);
+            }
+            actor->bounds_frame = 255;
+            refresh_moby_spatial_bounds(actor);
+            if (actor->oclass == MOBY_CLASS_RATCHET) {
+                g_hero.moby = actor;
+                stub_empty_16(actor, 1);
+            }
+        }
+    }
+    UpdateSoundVoices();
+    UpdateLightingEnvironment();
+    game_update_idle_frame_counters();
+    return skip;
+}

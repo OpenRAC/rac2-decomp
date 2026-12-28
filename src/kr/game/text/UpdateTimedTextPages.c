@@ -1,0 +1,138 @@
+#include "common.h"
+#include "structs/text/update_timed_text_pages.h"
+
+extern u8 g_pad_state[], g_menu_system[], g_dialog_menu_text_a[], g_dialog_menu_text_b[], g_dialog_menu_text_c[];
+extern u8 g_menu_text_a[] SDATA(D_001ABBA0);
+extern u8 g_menu_text_b[] SDATA(D_001ABBB8);
+extern int g_menu_text_id[];
+
+/* Runs the timed text pages (such as the credits): each page shows a text for a while, scrolls it, then moves to the next. Holding buttons speeds it up and the player can leave early. */
+int UpdateTimedTextPages_kr(PageC3 *menu)
+{
+    int fast, previous, value, result;
+    InputC3 *pad = g_pad_state;
+    CtxC3 *ctx = g_menu_system;
+    u8 *owner;
+    fast = (pad->held & 15) == 15;
+    if (!ctx->mode || (fast && ((u32)pad->held & 16))) {
+        if ((((u32 *)&pad->held)[1] & 0x900) && !ctx->active) return 1;
+        {
+            u8 *pad2 = g_pad_state;
+            if (*(int *)(pad2 + 0x1c4) & 16) {
+                owner = ((CtxC3 *)g_menu_system)->owner;
+                value = *(int *)(owner + 0xe0);
+                if (value) {
+                    ((CtxC3 *)g_menu_system)->next = value;
+                } else if (!((CtxC3 *)g_menu_system)->active) {
+                    result = -1;
+                    goto back_done;
+                }
+                result = 0;
+back_done:
+                return result;
+            }
+        }
+    }
+    previous = menu->timer;
+    menu->timer = previous - 1;
+    if (fast) menu->timer = previous - 2;
+    if (menu->timer < 0) menu->timer = 0;
+    switch (menu->state) {
+    case 0:
+        ++menu->state;
+        menu->timer = 180;
+        menu->scroll = 0;
+        g_menu_text_id[0] = 0x1CF4;
+        menu->text = (int)g_dialog_menu_text_a;
+        break;
+    case 1:
+    case 5:
+    case 8:
+    case 12:
+    case 16:
+        if (menu->timer) break;
+        menu->done = 0;
+        ++menu->state;
+        break;
+    case 2:
+    case 6:
+    case 9:
+    case 13:
+    case 17:
+        previous = menu->scroll;
+        menu->scroll = previous + 10;
+        if (fast) menu->scroll = previous + 20;
+        if (menu->done) {
+            menu->timer = 180;
+            ++menu->state;
+        }
+        break;
+    case 4:
+        if (menu->timer) break;
+        menu->state = 5;
+        menu->timer = 180;
+        menu->scroll = 0;
+        g_menu_text_id[0] = 0x1D44;
+        menu->text = (int)g_dialog_menu_text_b;
+        break;
+    case 3:
+        if (menu->timer) break;
+        g_menu_text_id[0] = 0x1D42;
+        menu->text = 0x1D43;
+        menu->timer = 240;
+        menu->scroll = 0;
+        ++menu->state;
+        break;
+    case 7:
+        if (menu->timer) break;
+        g_menu_text_id[0] = 0x1D8C;
+        menu->text = (int)g_dialog_menu_text_c;
+        menu->timer = 240;
+        ++menu->state;
+        menu->scroll = 0;
+        break;
+    case 10:
+        if (menu->timer) break;
+        g_menu_text_id[0] = 0x1DBC;
+        menu->text = 0x1DBD;
+        menu->timer = 240;
+        menu->scroll = 0;
+        ++menu->state;
+        break;
+    case 11:
+        if (menu->timer) break;
+        menu->scroll = 0;
+        menu->timer = 180;
+        g_menu_text_id[0] = 0x1DBE;
+        menu->text = (int)g_menu_text_a;
+        menu->state = 12;
+        break;
+    case 14:
+        if (menu->timer) break;
+        g_menu_text_id[0] = 0;
+        menu->text = 0x1DCF;
+        menu->timer = 240;
+        menu->scroll = 0;
+        ++menu->state;
+        break;
+    case 15:
+        if (menu->timer) break;
+        menu->scroll = 0;
+        menu->timer = 180;
+        g_menu_text_id[0] = 0x1DD1;
+        menu->text = (int)g_menu_text_b;
+        menu->state = 16;
+        break;
+    case 18:
+        if (menu->timer) break;
+        g_menu_text_id[0] = 0;
+        menu->timer = 300;
+        menu->text = 0;
+        ++menu->state;
+        break;
+    case 19:
+        if (menu->timer) break;
+        if (((CtxC3 *)g_menu_system)->mode) return 1;
+    }
+    return 0;
+}

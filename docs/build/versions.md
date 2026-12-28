@@ -53,6 +53,20 @@ the game's large structures moved, as the not-carried list shows). The PAL relea
 more: 50 Hz timing (30 frames become 25, 60 become 50, `60.0f` becomes `50.0f`), localised
 text ids, and larger structures.
 
+**How the Korean release differs.** Its menus and records have v2.00's layout, and it reads its
+language at fewer places: one language, so the tables indexed by language are gone.
+- **Text.** A letter is one byte or two; the first byte of a two-byte letter is `0xFC` or more
+  (`include/structs/text/korean_font.h`). Loops over a text step over both bytes. All texts use one
+  glyph table, `g_font_glyphs_small`, and a line is 19 pixels high, not 16. Many texts go through
+  calls that take a scale or a width (`text_draw_small_scaled_kr`, `text_draw_shrunk_to_width_kr`).
+- **Text ids** are its own: `include/enums/text_id_kr.h`.
+- **Pad.** Cross and circle both confirm (`PAD_CROSS | PAD_CIRCLE`).
+- **What is not C yet.** The functions still in assembly are the `INCLUDE_ASM` lines of
+  `src/kr/`. Two functions carry a marked fake match (see `config/fakematch.tsv`).
+
+CI has no Korean or Japanese disc. Their reports change only when someone with the disc runs
+`tools/build.py all --strict --version kr` (or `jp`) and `tools/progress.py --version kr`.
+
 ## Building every release from assembly
 
     python3 tools/build.py all --version pal       # and --version us2; v1.01 as before
@@ -156,15 +170,16 @@ the generated coverage table below uses the current totals.
 | functions of the release's own (markers in `src/<version>/`) | - | 3,575 | 1,101 |
 | v1.01 functions not carried (`not_carried.tsv`) | - | 98 | 58 |
 
-Current matched coverage (the three reports from validated builds):
+Current matched coverage (the reports from validated builds; the Korean one was built locally):
 
 | Version | Release | Functions | Boot code | Level code | Total code |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `SCUS_972.68` | USA v1.01 | 8,527 of 8,527 | 1,041,536 of 1,041,536 | 4,482,516 of 4,482,516 | 5,524,052 of 5,524,052 (100.00%) |
 | `SCES_516.07` | Europe/Australia v1.00 | 8,608 of 8,608 | 1,051,276 of 1,051,276 | 4,645,608 of 4,645,608 | 5,696,884 of 5,696,884 (100.00%) |
 | `SCUS_972.68_v2` | USA v2.00 (Greatest Hits) | 8,580 of 8,580 | 1,045,220 of 1,045,220 | 4,532,744 of 4,532,744 | 5,577,964 of 5,577,964 (100.00%) |
+| `SCKA_200.11` | Korea v1.00 | 8,516 of 8,536 | 1,025,500 of 1,045,568 | 4,461,328 of 4,471,236 | 5,486,828 of 5,516,804 (99.46%) |
 
-`tools/progress.py --version us|pal|us2` maintains the corresponding coverage row.
+`tools/progress.py --version us|pal|us2|kr` maintains the corresponding coverage row.
 In the original layout sample, 1,036 of v1.01's then-matched functions differed in
 PAL, and 508 in v2.00 (50 Hz constants, moved fields and their callers). Those are
 historical sample counts, not the current difference between the totals above.

@@ -1,0 +1,378 @@
+/* func_KR_L23_0041CF40: boss set-up and per-frame refresh for Damosel orbit.
+ * Quad v[10] reproduces retail's 0x100 frame; v[2..9] are never touched (allowed by owner
+ * ruling of 8 November 2026, precedent moby_rescale_vector.c).
+ * The state->health store after i188 sets local-alloc so that 0.4 takes $f7 and 1.5708 $f3,
+ * with sw 0x88 before swc1 0x60 as in retail. */
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "units.h"
+#include "moby_classes.h"
+#include "structs/hero.h"
+#include "structs/vector.h"
+#include "structs/pad.h"
+#include "game/math.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/gameplay.h"
+#include "game/hero.h"
+#include "game/text.h"
+#include "game/collision.h"
+#include "structs/moby.h"
+#include "globals/path_end_masks.h"
+#include "structs/levels/mothership_update.h"
+
+typedef struct L23Boss L23Boss;
+
+struct L23Boss {
+    char pad000[0x20];
+    float health;
+    short maxHealth;
+    char pad026[0x50 - 0x26];
+    float f50, f54, f58, f5C, f60;
+    char pad064[0x80 - 0x64];
+    float f80, f84;
+    int flags88;
+    char pad08C[0x150 - 0x8C];
+    unsigned char b150;
+    char pad151[0x170 - 0x151];
+    float f170, f174;
+    char pad178[4];
+    float f17C;
+    char pad180[8];
+    int i188;
+    char pad18C[0x1B7 - 0x18C];
+    unsigned char b1B7;
+    char pad1B8[0x230 - 0x1B8];
+    int t230[(0x2F4 - 0x230) / 4];
+    short pad2F4;
+    short h2F6;
+    char pad2F8[0x308 - 0x2F8];
+    float f308, f30C, f310, f314;
+    char pad318[4];
+    int i31C;
+    float f320, f324, f328, f32C, f330;
+    short h334, h336, h338;
+    char pad33A[0x358 - 0x33A];
+    Moby *parts[10];
+    char pad380[0x390 - 0x380];
+    short h390;
+    char pad392[6];
+    short h398, h39A, h39C, h39E;
+    char pad3A0[0x408 - 0x3A0];
+    int i408;
+    char pad40C[4];
+    VecQuad m410[(0x570 - 0x410) / 16];
+    char pad570[8];
+    int i578;
+    float f57C;
+    char pad580[8];
+    float f588;
+    char pad58C[4];
+    int i590, i594;
+    char pad598[4];
+    int i59C;
+    char pad5A0[0x5B0 - 0x5A0];
+    int i5B0;
+    char pad5B4[0x5C4 - 0x5B4];
+    int i5C4;
+    float f5C8;
+    int i5CC;
+    float f5D0;
+    char pad5D4[4];
+    int i5D8;
+    char pad5DC[0x608 - 0x5DC];
+    int i608, i60C;
+    Moby *m610, *m614;
+    char pad618[8];
+    Moby *m620, *m624;
+};
+
+extern int g_mothership_state_pair[2];
+extern int g_boss_part_age_counter __attribute__((sda));
+extern int g_boss_part_was_active __attribute__((sda));
+extern int g_boss_camera_timer;
+extern int g_boss_fight_timer;
+extern int g_mothership_blast_reset_flag __attribute__((sda));
+extern int g_charged_blast_fired_flag __attribute__((sda));
+extern int g_charged_blast_armed_flag __attribute__((sda));
+extern int g_charged_blast_timer_l23 __attribute__((sda));
+extern int g_boss_player_seen_flag;
+extern int g_boss_damage_phase_started __attribute__((sda));
+extern int g_enemy_effect_param;
+extern float g_mothership_effect_radius;
+extern float g_mothership_impact_param;
+extern float g_mothership_state_param_a;
+extern float g_mothership_knockback_scale __attribute__((sda));
+extern int g_flying_enemy_active_flag __attribute__((sda));
+extern float g_mothership_state_param_b;
+extern float g_mothership_hit_speed;
+extern int g_boss_part_hit_counter;
+extern int g_selected_moby;
+extern float g_mothership_initial_timer __attribute__((sda));
+extern int g_boss_hud_stat_index;
+extern int g_boss_hud_display_timer;
+extern int g_mothership_reset_flag_b;
+extern int g_mothership_reset_flag_a;
+extern int g_enemy_relocate_count __attribute__((sda));
+extern float g_mothership_surface_radius;
+extern float g_boss_surface_height __attribute__((sda));
+extern float g_mothership_max_health;
+extern float g_mothership_hit_damage_scale;
+extern float g_mothership_hit_damage_floor;
+extern int g_mothership_slot_count;
+extern int g_mothership_scan_slot_index __attribute__((sda));
+extern float g_boss_second_measure_a __attribute__((sda));
+extern float g_mothership_scale_factor __attribute__((sda));
+extern int g_mothership_init_value_a __attribute__((sda));
+extern int g_boss_hud_timer MACRO_ADDR;
+extern Moby *g_mothership_boss_moby __attribute__((sda));
+extern Moby *g_mothership_part_moby __attribute__((sda));
+extern Moby *g_mothership_moby __attribute__((sda));
+extern Moby *g_mothership_moby_begin, *g_mothership_moby_end, *g_mothership_moby_list;
+extern int *g_path_piece_table;
+extern Moby *g_mothership_effect_handles[4] MACRO_ADDR;
+extern int g_mothership_init_values[4] MACRO_ADDR;
+extern int g_mothership_scan_slots[4] SDATA(D_L23_001B1658);
+extern VecQuad g_mothership_start_position SDATA(D_L23_001B13F0);
+extern VecQuad g_boss_target_pos_a, g_boss_target_pos_b;
+extern int g_mothership_beam_handles[8][3];
+extern Moby *g_mothership_beam_end_handles[8][3];
+extern VecQuad g_mothership_barrier_points[8][3];
+extern Moby *g_mothership_crowd_mobys[];
+extern PathEndMasks g_path_end_masks[];
+extern void mothership_project_point_onto_surface(void *, float);
+extern void mothership_link_touching_path_ends(Moby *);
+extern void part_spawn_random_path_effects(Moby *);
+extern void mothership_advance_scan_slot(Moby *);
+extern void level_store_value_pair_us2(int, int);
+extern int mothership_call_helper_return_true(void);
+extern int L23_DrawEncounterHud(void);
+extern int hero_set_move_state_l22_us2(int, int);
+extern int ui_show_help_short_l00_us2(int, int);
+extern void UpdateShieldHitsAndStrength(Moby *);
+
+/* Initialize the encounter objects and refresh their shared presentation state. */
+/* Initialize the encounter objects and refresh their shared presentation state. */
+void mothership_update_kr(Moby *moby) {
+    VecQuad vecs[10];
+    L23Boss *state = moby->pvars;
+    Moby *obj;
+    Moby *scan;
+    int i, j, class_id, crowd_count, part_count, mode;
+    float health;
+
+    fast_dec_word_timer(&g_boss_hud_timer);
+    if (moby->state == 0) {
+        g_mothership_state_pair[1] = 0;
+        g_mothership_state_pair[0] = 0;
+        g_boss_part_age_counter = 1;
+        g_boss_part_was_active = 0;
+        g_boss_camera_timer = 0;
+        g_boss_fight_timer = 0;
+        g_mothership_blast_reset_flag = 0;
+        g_charged_blast_fired_flag = 0;
+        g_charged_blast_armed_flag = 0;
+        g_charged_blast_timer_l23 = 0;
+        g_boss_player_seen_flag = 0;
+        g_boss_damage_phase_started = 0;
+        state->m620 = 0;
+        state->m624 = 0;
+        g_flying_enemy_active_flag = 1;
+        g_mothership_boss_moby = moby;
+        state->i60C = 0;
+        g_enemy_effect_param = state->i31C;
+        g_mothership_effect_radius = state->f308;
+        g_mothership_impact_param = state->f30C;
+        g_mothership_state_param_a = state->f310;
+        g_mothership_knockback_scale = state->f314;
+        if (state->h334 > 8) state->h334 = 8;
+        state->h336 = 2;
+        g_mothership_state_param_b = state->f330;
+        g_mothership_hit_speed = (float)state->h338;
+        g_boss_part_hit_counter = 0;
+        g_selected_moby = 0;
+        state->i608 = 0;
+        state->f5D0 = g_mothership_initial_timer;
+        state->f5C8 = g_mothership_initial_timer;
+        state->i5CC = 0;
+        state->i5D8 = 0;
+        state->i5B0 = 0;
+        state->i5C4 = 0;
+        state->i594 = 0;
+        state->i590 = 0;
+        state->i59C = 0;
+        g_path_piece_table = state->t230;
+        state->b1B7 = 1;
+        srand(T1_COUNT);
+        g_boss_hud_stat_index = -1;
+        g_boss_hud_display_timer = 0;
+        state->i408 = 0;
+        for (i = 0; i < 8; i++) {
+            for (j = 0; j < 3; j++) {
+                qzero(vecs);
+                g_mothership_beam_handles[i][j] = 0;
+                g_mothership_beam_end_handles[i][j] = 0;
+                qcopy(&g_mothership_barrier_points[i][j], vecs);
+            }
+        }
+        for (i = 0; i < 4; i++) g_mothership_effect_handles[i] = 0;
+        i = 0;
+        g_mothership_reset_flag_b = 0;
+        g_mothership_reset_flag_a = 0;
+        state->f57C = 0.09817477f;
+        state->i578 = 0;
+        g_enemy_relocate_count = 0;
+        crowd_count = 0;
+        part_count = 0;
+        if (g_mothership_moby_begin < g_mothership_moby_end) {
+        for (; &g_mothership_moby_begin[i] < g_mothership_moby_end; i++) {
+                obj = &g_mothership_moby_begin[i];
+                class_id = obj->oclass;
+                if (class_id == MOBY_CLASS_STATE_MACHINE_ENEMY) {
+                    g_mothership_crowd_mobys[crowd_count++] = obj;
+                } else if (class_id == MOBY_CLASS_PROXIMITY_EFFECT) {
+                    qcopy(vecs, obj->position);
+                    qcopy(g_hero.motion.pos, obj->position);
+                } else if (class_id == 0xF7E) {
+                    state->parts[part_count++] = obj;
+                } else if (class_id == MOBY_CLASS_BOSS_PART) {
+                    state->m610 = obj;
+                } else if (class_id == 0x123C) {
+                    state->m614 = obj;
+                } else if (class_id == MOBY_CLASS_MOTHERSHIP_BOSS_PART) {
+                    g_mothership_part_moby = obj;
+                } else if (class_id == MOBY_CLASS_TRIGGER_ZONE) {
+                    Tint *tint;
+                    g_mothership_moby = obj;
+                    obj->update_dist = 255;
+                    tint = g_mothership_moby->pvars;
+                    tint->r = 0;
+                    tint->g = 0;
+                    tint->b = -1;
+                }
+        }
+        }
+        FastVecSub(vecs, vecs, g_hero.motion.gravity_point);
+        g_mothership_surface_radius = FastVecLength(vecs);
+        vecs[1] = 0;
+        ((float *)&vecs[1])[0] = 500.0f;
+        ((float *)&vecs[1])[1] = 500.0f;
+        ((float *)&vecs[1])[2] = 430.0f;
+        mothership_project_point_onto_surface(&vecs[1], 0.0f);
+        qcopy(&g_boss_target_pos_a, &vecs[1]);
+        vecs[1] = 0;
+        ((float *)&vecs[1])[0] = 500.0f;
+        ((float *)&vecs[1])[1] = 500.0f;
+        ((float *)&vecs[1])[2] = 552.0f;
+        mothership_project_point_onto_surface(&vecs[1], 0.0f);
+        qcopy(&g_boss_target_pos_b, &vecs[1]);
+        qcopy(moby->position, &g_mothership_start_position);
+        mothership_project_point_onto_surface(moby->position, g_boss_surface_height);
+        moby->draw_dist = 255;
+        moby->update_dist = 255;
+        moby->flags |= MOBY_OWN_MATRIX;
+        health = (float)state->h2F6;
+        state->f17C = 0.15f;
+        state->maxHealth = state->h2F6;
+        state->f170 = 0.5f;
+        state->f174 = 0.5f;
+        state->b150 = 20;
+        state->i188 = -1;
+        state->health = health;
+        g_mothership_max_health = health * state->f328;
+        {
+            float share = health * state->f320 * 0.2f;
+            g_mothership_hit_damage_floor = share * PER_SEC(5);
+            g_mothership_hit_damage_scale = share;
+        }
+        state->f32C = 1.0f - (state->f324 + state->f320 + state->f328);
+        state->f84 = 0.5f;
+        state->f58 = 0.4f;
+        state->f54 = -7.0f;
+        state->f50 = 7.0f;
+        state->f5C = 0.4f;
+        state->flags88 |= 5;
+        state->f60 = DEG(90);
+        state->f80 = DEG(89);
+        moby_set_controller_speed_limits(moby, PER_SEC_SQ(70), PER_SEC(38), DEG_PER_SEC(6), PER_SEC(DEG(720)));
+        moby_set_state(moby, 2, 0);
+        memset((unsigned char *)g_path_end_masks, 0, 0xFE0);
+        state->h390 = 0;
+        state->h39C = -1;
+        state->h39A = -1;
+        state->h398 = -1;
+        state->h39E = 0;
+        g_mothership_slot_count = 4;
+        {
+            int *dst = g_mothership_scan_slots;
+            int *src = g_mothership_init_values;
+            int left;
+            for (left = 4; left != 0; left--) *dst++ = *src++;
+        }
+        g_mothership_scan_slot_index = 0;
+        mothership_link_touching_path_ends(moby);
+        part_spawn_random_path_effects(moby);
+        state->f588 = g_boss_second_measure_a;
+        state->flags88 |= 16;
+        moby->parts_left = 15;
+    } else {
+        mothership_advance_scan_slot(moby);
+        mode = moby->state;
+        if (mode != 4 && mode != 10 && mode != 11) {
+            int part;
+            for (part = 5; part < 10; part++) {
+                if (state->parts[part]) state->parts[part]->flags |= 0x41;
+            }
+        }
+        if (!state->m620) {
+            for (scan = g_mothership_moby_list; scan; scan = scan->next) {
+                if (scan->oclass == MOBY_CLASS_COUNTER_EFFECT) {
+                    state->m620 = scan;
+                    break;
+                }
+            }
+        }
+        if (!state->m624) {
+            for (scan = g_mothership_moby_list; scan; scan = scan->next) {
+                if (scan->oclass == MOBY_CLASS_EFFECT_CONTROLLER) {
+                    state->m624 = scan;
+                    break;
+                }
+            }
+        }
+    }
+    level_store_value_pair_us2((int)mothership_call_helper_return_true, (int)L23_DrawEncounterHud);
+    moby->scale = moby->pclass->scale * g_mothership_scale_factor;
+    {
+        int part;
+        for (part = 0; part < 10; part++) {
+            if (state->parts[part]) state->parts[part]->scale = state->parts[part]->pclass->scale * g_mothership_scale_factor;
+        }
+    }
+    if (state->m610) state->m610->scale = state->m610->pclass->scale * g_mothership_scale_factor;
+    if (state->m614) state->m614->scale = state->m614->pclass->scale * g_mothership_scale_factor;
+    if (g_boss_part_age_counter) {
+        PadState *pad = (PadState *)&g_pad_state;
+        g_boss_part_age_counter++;
+        g_hero.move_lock_timer = 10;
+        state->h390 = 0;
+        if (pad->pressed & (PAD_TRIANGLE | (PAD_CROSS | PAD_CIRCLE))) {
+            g_boss_part_age_counter = 0;
+            moby_set_state(moby, 1, 0);
+            g_hero.move_lock_timer = 20;
+            pad->pressed = 0;
+            g_boss_hud_timer = g_mothership_init_value_a;
+            ui_show_help_short_l00_us2(GetLocalizedString(TEXT_DESTROY_MOTHERSHIP), -1);
+        } else if (g_boss_part_age_counter < 30) {
+            g_hero.state.current = HERO_STATE_IDLE;
+            cancel_hero_item_animation();
+            release_moby_animation_slot(g_hero.moby, (&g_hero.giant_clank_shoot_anim));
+            g_hero.giant_clank_shoots = 0;
+            hero_set_move_state_l22_us2(HERO_STATE_IDLE, 1);
+        }
+    }
+    gravity_get_up_direction(moby->position, state->m410, 0);
+    vec_negate_and_forward(moby->rot_rows[0], state->m410, 0);
+    if (moby->state != 7) mothership_project_point_onto_surface(moby->position, state->f588);
+    UpdateShieldHitsAndStrength(moby);
+}

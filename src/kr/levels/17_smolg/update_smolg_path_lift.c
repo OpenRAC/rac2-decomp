@@ -1,0 +1,221 @@
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "pvars/smolg_path_lift.h"
+#include "structs/cam_override.h"
+#include "structs/path.h"
+#include "units.h"
+#include "structs/pad.h"
+#include "structs/hero.h"
+#include "structs/moby.h"
+#include "game/gameplay.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/camera.h"
+#include "game/math.h"
+
+#include "structs/voice.h"
+#include "structs/vector.h"
+#include "structs/path_route.h"
+extern LevelPath *g_paths_l17[];
+extern float g_lift_speed __attribute__((sda));
+extern float g_lift_cam_dist __attribute__((sda));
+extern float g_lift_cam_height __attribute__((sda));
+extern float g_lift_cam_elv __attribute__((sda));
+extern void platform_attach_path_to_lift(void *);
+
+/* Moves a lift between the first and the last point of its path: triangle
+   starts it while the hero stands on it, it eases to the other end with its
+   travel sound, and while idle it jumps to the hero's end when the hero is more
+   than 10 units above or below it. Riders follow its movement. */
+void UpdateSmolgPathLift_kr(Moby *moby)
+{
+    VecQuad old;
+    VecQuad delta;
+    SmolgPathLiftVars *vars = moby->pvars;
+    LevelPath *path;
+    int sound;
+    int point;
+    Vec4 *velocity;
+
+    qcopy(&old, moby->position);
+    path = g_paths_l17[vars->path];
+    switch (moby->state) {
+    case 0:
+        /* Waiting at one end. */
+        vars->sound = -1;
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
+            if (vars->needs_trigger && !moby_is_switched_on(moby))
+                break;
+            TryClaimNotice(8, TEXT_ACTIVATE_ELEVATOR, 1);
+            if (g_pad_state.pressed & PAD_TRIANGLE) {
+                if (!vars->at_last) {
+                    moby_set_state(moby, 4, -1);
+                    velocity = &vars->velocity;
+                    vars->point = 1;
+                    FastVecSub(velocity, &path->points[1], path->points);
+                    vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
+                } else {
+                    moby_set_state(moby, 5, -1);
+                    velocity = &vars->velocity;
+                    point = path->count - 2;
+                    vars->point = point;
+                    FastVecSub(velocity, &path->points[point], (Vec4 *)&path->points[point + 1]);
+                    vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
+                }
+                break;
+            }
+        }
+        if (moby->position[2] + 10.0f < g_hero.moby->position[2] && vars->at_last) {
+            qcopy(moby->position, path->points);
+            vars->at_last = 0;
+        } else if (g_hero.moby->position[2] < moby->position[2] - 10.0f && !vars->at_last) {
+            qcopy(moby->position, (Vec4 *)&path->points[path->count - 1]);
+            vars->at_last = 1;
+            moby->position[2] += 0.2f;
+        }
+        break;
+
+    case 4:
+        /* Leaving the first point. */
+        if (moby_enters_state(moby))
+            hero_start_target_state(moby->position, 0, moby->rot[2]);
+        if (hero_get_target_state_kind() == 1)
+            break;
+        moby_set_state(moby, 1, -1);
+        break;
+
+    case 5:
+        /* Leaving the last point. */
+        if (moby_enters_state(moby))
+            hero_start_target_state(moby->position, 0, moby->rot[2]);
+        if (hero_get_target_state_kind() == 1)
+            break;
+        moby_set_state(moby, 3, -1);
+        break;
+
+    case 1:
+        /* Travelling to the last point. */
+        if (moby_enters_state(moby))
+            vars->vertical_speed = 0.0f;
+        {
+            VoicePoolRow *voice = VOICE_ROW(vars->sound);
+
+            if (voice->voice.moby != moby || !voice->voice.state)
+                vars->sound = PlayMobySound(0, 4, moby);
+        }
+        if (hero_is_on_moby_l06(moby)) {
+            g_hero.jump_lock_timer = 4;
+            g_hero.carried_timer = 4;
+            platform_attach_path_to_lift(moby);
+            if (!vars->has_record) {
+                CamOverride *record = cam_alloc_override_slot(5);
+                float value;
+
+                vars->record = record;
+                if (record) {
+                    vars->has_record = 1;
+                    record->dist = g_lift_cam_dist;
+                    value = g_lift_cam_height;
+                    vars->record->height = value;
+                    vars->record->elv = g_lift_cam_elv;
+                }
+            }
+        }
+        math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
+                      path->points[path->count - 1].z, PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
+        if (math_fabs(moby->position[2] - path->points[path->count - 1].z) < 0.2f) {
+            moby_set_state(moby, 0, -1);
+            sound = vars->sound;
+            if (sound != -1) {
+                VoicePoolRow *voice = VOICE_ROW(sound);
+
+                if (voice->voice.moby == moby && voice->voice.state)
+                    snd_stop_voice(sound);
+            }
+            vars->sound = -1;
+            if (vars->has_record) {
+                cam_end_override(vars->record);
+                vars->has_record = 0;
+            }
+            vars->at_last = !vars->at_last;
+        }
+        break;
+
+    case 2:
+        /* Stopped: when the count runs out, head back to the first point. */
+        sound = vars->sound;
+        if (sound != -1) {
+            VoicePoolRow *voice = VOICE_ROW(sound);
+
+            if (voice->voice.moby == moby && voice->voice.state)
+                snd_stop_voice(sound);
+        }
+        vars->sound = -1;
+        if (FastDecTimer(&vars->at_last)) {
+            moby_set_state(moby, 5, -1);
+            velocity = &vars->velocity;
+            point = vars->point - 1;
+            vars->point = point;
+            FastVecSub(velocity, &path->points[point], (Vec4 *)&path->points[point + 1]);
+            vec_scale_to_length(velocity, velocity, g_lift_speed * PER_SEC(1));
+        }
+        break;
+
+    case 3:
+        /* Travelling to the first point. */
+        if (moby_enters_state(moby))
+            vars->vertical_speed = 0.0f;
+        {
+            VoicePoolRow *voice = VOICE_ROW(vars->sound);
+
+            if (voice->voice.moby != moby || !voice->voice.state)
+                vars->sound = PlayMobySound(0, 4, moby);
+        }
+        if (hero_is_on_moby_l06(moby)) {
+            g_hero.jump_lock_timer = 4;
+            g_hero.carried_timer = 4;
+            platform_attach_path_to_lift(moby);
+            if (!vars->has_record) {
+                CamOverride *record = cam_alloc_override_slot(5);
+                float value;
+
+                vars->record = record;
+                if (record) {
+                    vars->has_record = 1;
+                    record->dist = g_lift_cam_dist;
+                    value = g_lift_cam_height;
+                    vars->record->height = value;
+                    vars->record->elv = g_lift_cam_elv;
+                }
+            }
+        }
+        math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
+                      path->points[0].z, PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
+        if (math_fabs(moby->position[2] - path->points[0].z) < 0.2f) {
+            vars->at_last = 0;
+            moby_set_state(moby, 0, -1);
+            if (vars->has_record) {
+                cam_end_override(vars->record);
+                vars->has_record = 0;
+            }
+            sound = vars->sound;
+            if (sound != -1) {
+                VoicePoolRow *voice = VOICE_ROW(sound);
+
+                if (voice->voice.moby == moby && voice->voice.state)
+                    snd_stop_voice(sound);
+            }
+            vars->sound = -1;
+        }
+        break;
+    }
+
+    if (!hero_is_on_moby_l06(moby) && vars->has_record) {
+        cam_end_override(vars->record);
+        vars->has_record = 0;
+    }
+    FastVecSub(&delta, moby->position, &old);
+    moby_ride_from_poses(vars->motion, &delta, moby->rot, moby->rot);
+}

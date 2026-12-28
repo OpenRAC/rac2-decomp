@@ -1,0 +1,141 @@
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "enums/save_screen.h"
+#include "structs/memcard.h"
+#include "game/text.h"
+#include "game/ui.h"
+#include "game/gameplay.h"
+#include "globals/save_slot_rows.h"
+#include "structs/menu.h"
+
+extern int text_draw_centered_small_kr(int, int y, u64 style, void *text, int length);
+extern void text_draw_small_kr(int, int y, u64 style, void *text, int length);
+extern void text_draw_right_aligned_small_kr(int, int y, u64 style, void *text, int length);
+
+extern void SetupGifPaging(int);
+extern int g_save_menu_screen;
+extern MenuSystem g_menu_system;
+
+/* GP-relative layout coefficients of the save-slot panel. */
+extern int g_save_slot_line_height __attribute__((sda)); /* line height */
+extern int g_save_slot_gap __attribute__((sda)); /* slot gap */
+extern int g_save_slot_icon_width __attribute__((sda));
+extern int g_save_slot_icon_height __attribute__((sda));
+extern int g_save_slot_extra_icon_offset __attribute__((sda));
+extern int g_save_slot_text_x __attribute__((sda));
+extern int g_save_slot_text_y_offset __attribute__((sda));
+extern int g_save_slot_icon_x __attribute__((sda));
+extern int g_save_slot_icon_y_table[] MACRO_ADDR;
+extern int g_save_slot_icon_z __attribute__((sda));
+extern int g_save_slot_icon_size_table[] MACRO_ADDR;
+extern int g_save_slot_icon_alpha __attribute__((sda));
+
+/* Format strings. */
+extern char g_str_save_slot_time_fmt[] NOT_SDA;
+extern char g_str_save_slot_score_fmt[] NOT_SDA;
+extern char g_str_save_slot_date_fmt[] NOT_SDA;
+
+extern int sprintf(char *, char *, ...);
+
+extern unsigned char g_language_settings[] __attribute__((sda));
+extern int g_score_x_offset_2_kr __attribute__((sda));     /* score column width */
+extern int g_score_comma_offset_x_kr __attribute__((sda));     /* comma offset */
+extern int g_score_comma_offset_y_kr __attribute__((sda));
+extern int g_score_plain_offset_x_kr __attribute__((sda));     /* full stop offset */
+extern int g_score_plain_offset_y_kr __attribute__((sda));
+extern float g_score_digit_spacing_2_kr __attribute__((sda));   /* digit width */
+extern char g_str_score_comma_format_2_kr[] NOT_SDA;               /* "," */
+extern char g_str_score_plain_format_2_kr[] NOT_SDA;               /* "." */
+
+int save_slot_list_draw_kr(MenuSlotList *list)
+{
+    char text[80];
+    SaveSlotRows *record;
+    MemoryCardState *context;
+    int y, hours, minutes, score, extra, color, i;
+    int digits, rest, comma, language, offset_x, offset_y;
+    float place;
+
+    if (g_save_menu_screen == SAVE_SCREEN_START_CHECK)
+        return 2;
+
+    y = list->screen.y;
+    SetupGifPaging(0);
+    hud_draw_sprite(GetIconFrame(0xEAA9, 0), g_save_slot_icon_x, g_save_slot_icon_y_table[0], g_save_slot_icon_z, g_save_slot_icon_size_table[0], g_save_slot_icon_alpha);
+
+    for (i = 0; i < 4; i++) {
+        record = &g_memcard_state.card[0].slots[i].level;
+        context = &g_memcard_state;
+        if (context->state >= 3 || context->job >= 0 || g_menu_system.card_idle_frames <= 10 || context->card[0].type != CARD_TYPE_PS2) {
+            y += g_save_slot_line_height * 3;
+        } else if (record->state == -1) {
+            y += g_save_slot_line_height;
+            text_draw_centered_small_kr(list->screen.x + list->screen.width / 2, y + g_save_slot_text_y_offset, 0x80F0F0F0UL,
+                          GetLocalizedString(TEXT_EMPTY), -1);
+            y += g_save_slot_line_height;
+            y += g_save_slot_line_height;
+        } else {
+            hours = record->ticks / 216000;
+            minutes = record->ticks / 3600 - hours * 60;
+            color = 0x80F0F0F0;
+            if (list->selected == i)
+                color = 0x70FFFEED;
+            if (hours > 99) {
+                hours = 99;
+                minutes = 59;
+            }
+            sprintf(text, g_str_save_slot_time_fmt, hours, minutes);
+            hud_draw_sprite(GetIconFrame(0xE99D, 3), g_save_slot_text_x + 4, y + g_save_slot_text_y_offset, g_save_slot_icon_width, g_save_slot_icon_height, 128);
+            text_draw_small_kr(g_save_slot_text_x + (long)(g_save_slot_icon_height + 6), y + g_save_slot_text_y_offset, color, text, -1);
+
+            if (record->extra) {
+                int iconRight, extraX;
+
+                hud_draw_sprite(GetIconFrame(0xE99D, 4), g_save_slot_text_x + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, g_save_slot_icon_width,
+                              g_save_slot_icon_height, 128);
+                extra = record->extra;
+                if (extra > 99)
+                    extra = 99;
+                sprintf(text, g_str_save_slot_score_fmt, extra);
+                iconRight = g_save_slot_icon_height + 2;
+                extraX = g_save_slot_text_x + iconRight;
+                text_draw_small_kr((long)extraX + g_save_slot_extra_icon_offset, y + g_save_slot_text_y_offset, color, text, -1);
+            }
+
+            score = record->score;
+            if (score > 9999999)
+                score = 9999999;
+            y += g_save_slot_line_height;
+            sprintf(text, g_str_save_slot_score_fmt, score);
+            hud_draw_sprite(GetIconFrame(0x7567, 0), g_save_slot_text_x + 4, y + g_save_slot_text_y_offset, g_save_slot_icon_width, g_save_slot_icon_height, 128);
+            {
+                int iconRight, score_x;
+
+                iconRight = g_save_slot_icon_height + 6;
+                score_x = g_save_slot_text_x + iconRight;
+                text_draw_right_aligned_small_kr((long)score_x + g_score_x_offset_2_kr, y + g_save_slot_text_y_offset, color, text, -1);
+            }
+            digits = 1;
+            for (rest = score; rest >= 10; rest /= 10)
+                digits++;
+            language = g_language_settings[4];
+            comma = language != 3 && language != 5 && language != 4;
+            sprintf(text, comma ? g_str_score_comma_format_2_kr : g_str_score_plain_format_2_kr);
+            offset_y = comma ? g_score_comma_offset_y_kr : g_score_plain_offset_y_kr;
+            offset_x = comma ? g_score_comma_offset_x_kr : g_score_plain_offset_x_kr;
+            for (place = 3.0f; place < (float)digits; place += 3.0f) {
+                text_draw_right_aligned_small_kr(g_save_slot_text_x + offset_x + (long)(g_save_slot_icon_height + 6) + g_score_x_offset_2_kr - (int)(g_score_digit_spacing_2_kr * place),
+                              y + g_save_slot_text_y_offset + offset_y, color, text, -1);
+            }
+            y += g_save_slot_line_height;
+
+            sprintf(text, g_str_save_slot_date_fmt, record->date[2], record->date[1], record->date[3]);
+            hud_draw_sprite(GetIconFrame(0xE99D, 2), g_save_slot_text_x + 4, y + g_save_slot_text_y_offset, g_save_slot_icon_width, g_save_slot_icon_height, 128);
+            text_draw_small_kr(g_save_slot_text_x + (long)(g_save_slot_icon_height + 6), y + g_save_slot_text_y_offset, color, text, -1);
+            y += g_save_slot_line_height;
+        }
+        y += g_save_slot_gap;
+    }
+    DoGifPaging();
+    return 2;
+}

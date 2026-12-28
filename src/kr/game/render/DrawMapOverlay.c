@@ -1,0 +1,514 @@
+#include "common.h"
+#include "structs/map_overlay.h"
+#include "structs/hud.h"
+#include "structs/level_chunks.h"
+#include "units.h"
+#include "enums/level.h"
+#include "structs/gs_packet.h"
+#include "structs/font_window.h"
+#include "structs/hero.h"
+#include "game/render.h"
+#include "game/text.h"
+#include "game/gameplay.h"
+#include "game/ui.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/system.h"
+#include "globals/screen_width.h"
+#include "structs/render/draw_map_overlay.h"
+
+extern void map_icon_copy_text_kr(int index, unsigned char *output);
+extern void text_draw_window_small_kr(void *layout, u64 style, void *text, int length);
+
+/* Adapted from Lombyte's project (GPL-3.0): src/assembly/textbin/ui/map/draw_map_overlay.c. */
+
+extern TagPtr g_dma_packet_cursor MACRO_ADDR;
+extern ScreenWidth g_screen_width MACRO_ADDR;
+extern MapOverlay g_map_overlay_state NOT_SDA;
+extern HudState g_hud_state MACRO_ADDR;
+extern MapIdFlags g_map_id_flags[] NOT_SDA;
+extern s32 g_current_map_index MACRO_ADDR;
+/* PAL-only placement of the no-map text window: anchor x, anchor y, left, right. */
+extern s32 g_map_window_field_4_kr __attribute__((sda));
+extern s32 g_map_window_field_5_kr MACRO_ADDR;
+extern s32 g_map_window_field_2_kr __attribute__((sda));
+extern s32 g_map_window_field_3_kr __attribute__((sda));
+extern s32 g_map_icons_hidden __attribute__((sda));
+extern s32 g_map_scissor_a __attribute__((sda));
+extern s32 g_map_scissor_c __attribute__((sda));
+extern s32 g_map_scissor_b __attribute__((sda));
+extern s32 g_map_scissor_d __attribute__((sda));
+extern LevelChunks g_level_chunks NOT_SDA;
+extern s32 g_map_highlight_active __attribute__((sda));
+extern s32 g_map_highlight_index __attribute__((sda));
+extern s32 g_map_icon_x0 __attribute__((sda));
+extern s32 g_map_icon_y0 __attribute__((sda));
+extern s32 g_map_icon_x1 __attribute__((sda));
+extern s32 g_map_icon_y1 __attribute__((sda));
+extern s32 g_map_color_table[10] __attribute__((sda));
+extern u32 g_map_tint_table[] NOT_SDA;
+extern f32 g_map_variant_angles[4] __attribute__((sda));
+extern f32 g_map_sprite_width_scale_a __attribute__((sda));
+extern f32 g_map_sprite_height_scale_a __attribute__((sda));
+extern f32 g_map_sprite_width_scale_b __attribute__((sda));
+extern f32 g_map_sprite_height_scale_b __attribute__((sda));
+extern f32 g_map_sprite_width_scale_c __attribute__((sda));
+extern f32 g_map_sprite_height_scale_c __attribute__((sda));
+extern void SetupGifPaging(s32);
+extern u64 GetFrameTexture(s32);
+
+/* UNK_NoMapAvailable */
+void DrawMapOverlay_kr(s32 paging, s32 set_clip) {
+    s32 map_x0, map_y0, map_x1, map_y1;
+    DmaTag *tag;
+    u64 *packet_words;
+    u64 background_tex0;
+    u64 map_tex0;
+    s32 palette_block;
+    s32 mirror_sign;
+    s32 tile_size;
+    s32 left_tile_count, top_tile_count, right_tile_count, bottom_tile_count;
+    s32 bg_x0, bg_y0, bg_x1, bg_y1;
+    s32 bg_u, bg_v;
+    s32 dx, dy;
+    s32 i, j;
+    s32 cell, cell_y, cell_x;
+    MapCachedRow *cached_row;
+    MapIconBounds *r;
+    MapIconBounds *icon_bounds;
+    MapIcon *icon;
+    HudTexture *texture_info;
+    f32 zoom;
+    f32 icon_scale;
+    f32 icon_size_multiplier;
+    f32 draw_scale;
+    f32 icon_center_x, icon_center_y;
+    s32 pan_x, map_extent, pan_y, oy1;
+    s32 ax, ay, bx, by;
+    s32 id, sprite_word, texture_width;
+    f32 angle, sprite_width, sprite_height, center_x, center_y;
+    s16 label_width;
+    s32 label_height, label_offset_x, label_offset_y;
+    s32 label_x, label_y;
+    s32 image_index;
+    s32 flip;
+    s32 texture_id;
+    s32 tile_limit;
+
+    if (g_map_icons_hidden) return;
+    if (g_map_overlay_state.enabled == 0 || g_map_overlay_state.loaded_level >= 21) {
+        /* The inner block lets the window's stack slots go before the label code reuses them. */
+        {
+            FontWindow text_window;
+            s16 window_fields[12];
+            char *text = GetLocalizedString(0x3163);
+
+            if (paging) SetupGifPaging(0);
+            memset(window_fields, 0, sizeof(window_fields));
+            window_fields[1] = 400;
+            window_fields[2] = g_map_window_field_2_kr;
+            window_fields[3] = g_map_window_field_3_kr;
+            window_fields[4] = g_map_window_field_4_kr;
+            window_fields[5] = g_map_window_field_5_kr;
+            window_fields[8] = 16;
+            text_window = *(FontWindow *)window_fields;
+            text_draw_window_small(&text_window, 0x80F0F0F0, text, -1);
+            if (paging) DoGifPaging();
+            return;
+        }
+    }
+    if (g_map_overlay_state.loaded_level < 0) {
+        return;
+    }
+
+    if (paging) SetupGifPaging(0);
+    map_x0 = 0x1000;
+    map_y0 = 0x800;
+    mirror_sign = 1;
+    {
+        s32 selected = g_map_overlay_state.loaded_level;
+        s32 ox = g_map_overlay_state.offset_x[selected] >> 15;
+        s32 oy = g_map_overlay_state.offset_y[selected] >> 15;
+        zoom = g_map_overlay_state.zoom[selected];
+        pan_x = zoom * (f32)ox;
+        tile_size = zoom * 512.0f;
+        pan_y = zoom * (f32)oy;
+        map_extent = zoom * 8192.0f;
+    }
+    tile_limit = tile_size + 0x2000;
+    map_x0 -= pan_x * mirror_sign;
+    map_y0 -= pan_y;
+    map_x1 = map_x0 + map_extent * mirror_sign;
+    map_y1 = map_y0 + map_extent;
+    left_tile_count = (map_x0 + tile_size - 1) / tile_size;
+    top_tile_count = (map_y0 + tile_size - 1) / tile_size;
+    right_tile_count = (tile_limit - map_x1 - 1) / tile_size;
+    bottom_tile_count = (tile_limit - map_y1 - 1) / tile_size;
+    bg_x0 = map_x0 - tile_size * left_tile_count;
+    bg_y0 = map_y0 - tile_size * top_tile_count;
+    bg_x1 = map_x1 + tile_size * right_tile_count;
+    bg_y1 = map_y1 + tile_size * bottom_tile_count;
+    bg_u = ((left_tile_count + right_tile_count) << 9) + 0x2000;
+    bg_v = ((top_tile_count + bottom_tile_count) << 9) + 0x2000;
+
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
+    VU1_addGSregister(GS_REG_TEST, 0);
+    if (set_clip) VU1_setScissor(g_map_scissor_a, g_map_scissor_c, g_map_scissor_b, g_map_scissor_d);
+    g_dma_packet_cursor.p->tag = DMA_CNT(5);
+    g_dma_packet_cursor.p->addr = 0;
+    g_dma_packet_cursor.p->vif0 = 0;
+    g_dma_packet_cursor.p->vif1 = VIF_DIRECT(5);
+    g_dma_packet_cursor.p++;
+    background_tex0 =
+        GetFrameTexture(GetIconFrame(0xE999, g_map_overlay_state.loaded_level));
+    packet_words = (u64 *)g_dma_packet_cursor.p;
+    packet_words[0] = GIF_REGLIST_END(7);
+    packet_words[1] = GS_REGS_SPRITE;
+    packet_words[2] = background_tex0;
+    packet_words[3] = 0x156;
+    packet_words[4] = 0x80808080;
+    packet_words[5] = 0;
+    packet_words[6] = ((bg_x0 + g_screen_width.left) - 8) | ((u64)((bg_y0 + g_screen_width.top) - 8) << 16) |
+                      ((u64)g_map_overlay_state.z << 32);
+    packet_words[7] = bg_u | ((u64)bg_v << 16);
+    packet_words[8] = ((bg_x1 + g_screen_width.left) - 8) | ((u64)((bg_y1 + g_screen_width.top) - 8) << 16) |
+                      ((u64)g_map_overlay_state.z << 32);
+    packet_words[9] = 0;
+    g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
+    VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_EDGE);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96));
+
+    palette_block = (background_tex0 >> 37) & 0x3FFF;
+    g_dma_packet_cursor.p->tag = DMA_CNT(5);
+    g_dma_packet_cursor.p->addr = 0;
+    g_dma_packet_cursor.p->vif0 = 0;
+    g_dma_packet_cursor.p->vif1 = VIF_DIRECT(5);
+    map_tex0 = (u64)((g_map_overlay_state.image_vram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) |
+               ((u64)9 << 30) | ((u64)1 << 34) | ((u64)palette_block << 37) |
+               ((long)0x8000000000000000ULL);
+    tag = g_dma_packet_cursor.p;
+    g_dma_packet_cursor.p = tag + 1;
+    packet_words = (u64 *)(tag + 1);
+    packet_words[0] = GIF_REGLIST_END(7);
+    packet_words[1] = GS_REGS_SPRITE;
+    packet_words[2] = map_tex0;
+    packet_words[3] = 0x156;
+    packet_words[4] = 0x80808080;
+    packet_words[5] = 0;
+    packet_words[6] = ((map_x0 + g_screen_width.left) - 8) | ((u64)((map_y0 + g_screen_width.top) - 8) << 16) |
+                      ((u64)g_map_overlay_state.z << 32);
+    packet_words[7] = 0x20002000;
+    packet_words[8] = ((map_x1 + g_screen_width.left) - 8) | ((u64)((map_y1 + g_screen_width.top) - 8) << 16) |
+                      ((u64)g_map_overlay_state.z << 32);
+    packet_words[9] = 0;
+    g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
+    VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR);
+
+    if (g_map_overlay_state.show_markers != 0 && g_map_overlay_state.row_buffer != 0) {
+        dx = map_x1 - map_x0;
+        dy = map_y1 - map_y0;
+        cached_row = g_map_overlay_state.cached_rows;
+        for (i = 0; i < 8; i++, cached_row++) {
+            cell = cached_row->row;
+            if (cell >= 0) {
+                cell_x = cell % 16;
+                cell_y = cell / 16;
+                AppendScreenRectPacket(map_x0 + cell_x * dx / 16, map_y0 + cell_y * dy / 16,
+                                          map_x0 + (cell_x + 1) * dx / 16,
+                                          map_y0 + (cell_y + 1) * dy / 16, 0x20000000, 1);
+            }
+        }
+    }
+
+    if (g_map_overlay_state.icons != 0) {
+        icon_bounds = ((MapIconBounds *)0x70000000);
+        icon_scale = (g_map_overlay_state.zoom[g_map_overlay_state.loaded_level] * 2.0f + 5.0f) / 13.0f;
+        if (!(g_map_overlay_state.icons[0].flags & 4)) {
+            MapIconBounds *r;
+            s32 i;
+            MapIcon *icon;
+            f32 icon_size_multiplier;
+            s32 image_index;
+            f32 icon_center_x, icon_center_y;
+            HudTexture *texture_info;
+            f32 draw_scale, scaled;
+            s32 texture_id;
+
+            i = 0;
+            do {
+                if (g_map_overlay_state.icons[i].active != 0 &&
+                    (texture_id = g_map_overlay_state.icons[i].texture_id) != 0 &&
+                    !(g_map_overlay_state.icons[i].flags & 1)) {
+                    icon_size_multiplier = 1.0f;
+                    if (g_map_overlay_state.icons[i].flags & 0x80) {
+                        icon_size_multiplier = 1.5f;
+                    }
+                    image_index = GetIconFrame(texture_id,
+                                                                   g_map_overlay_state.icons[i].frame_index);
+                    icon_center_x = (f32)map_x0 + g_map_overlay_state.icons[i].x * (f32)(map_x1 - map_x0);
+                    icon_center_y = (f32)map_y0 + g_map_overlay_state.icons[i].y * (f32)(map_y1 - map_y0);
+                    texture_info =
+                        &g_hud_state.images[g_hud_state.frames[image_index].image];
+                    if (g_map_overlay_state.icons[i].flags & 0x200) {
+                        draw_scale = g_map_overlay_state.zoom[g_map_overlay_state.loaded_level];
+                    } else {
+                        draw_scale = icon_scale;
+                    }
+                    scaled = icon_size_multiplier * draw_scale;
+                    icon_bounds[i].x0 =
+                        icon_center_x -
+                        scaled * (f32)(1 << (texture_info->width_log2 + 3));
+                    icon_bounds[i].x1 =
+                        (f32)icon_bounds[i].x0 +
+                        scaled * (f32)(1 << (texture_info->width_log2 + 4));
+                    icon_bounds[i].y0 =
+                        icon_center_y -
+                        scaled * (f32)(1 << (texture_info->height_log2 + 3));
+                    icon_bounds[i].y1 =
+                        (f32)icon_bounds[i].y0 +
+                        scaled * (f32)(1 << (texture_info->height_log2 + 4));
+                }
+                i++;
+            } while (!(g_map_overlay_state.icons[i].flags & 4));
+        }
+
+        {
+            s32 i, j;
+            /* In this block these four hold the overlap distances of a pair of icons on each
+               side. */
+            s32 pan_x, map_extent, pan_y, oy1;
+            s32 ax, ay, bx, by;
+            MapIcon *icon;
+            s32 inner_offset;
+
+            /* The flag-4 entry terminates the list. Separate overlapping icon
+               bounds before either icon is drawn, using half of the smallest
+               positive edge distance for each pair. */
+            i = 0;
+            if (!(g_map_overlay_state.icons[1].flags & 4))
+                do {
+                    if (g_map_overlay_state.icons[i].active != 0 && g_map_overlay_state.icons[i].texture_id != 0 && !(g_map_overlay_state.icons[i].flags & 3)) {
+                        j = i + 1;
+                        for (; !(g_map_overlay_state.icons[j].flags & 4); j++) {
+                            inner_offset = j * sizeof(MapIcon);
+                            pan_x = icon_bounds[j].x1 - icon_bounds[i].x0;
+                            if (pan_x <= 0)
+                                continue;
+                            map_extent = icon_bounds[i].x1 - icon_bounds[j].x0;
+                            if (map_extent <= 0)
+                                continue;
+                            pan_y = icon_bounds[j].y1 - icon_bounds[i].y0;
+                            if (pan_y <= 0)
+                                continue;
+                            oy1 = icon_bounds[i].y1 - icon_bounds[j].y0;
+                            if (oy1 <= 0)
+                                continue;
+                            icon = (MapIcon *)(inner_offset + (s32)g_map_overlay_state.icons);
+                            if (icon->active == 0 || icon->texture_id == 0 || (icon->flags & 3)) {
+                                continue;
+                            }
+                            ax = 0;
+                            ay = 0;
+                            bx = 0;
+                            by = 0;
+                            if (pan_x <= map_extent && pan_x <= pan_y && pan_x <= oy1) {
+                                ax = pan_x >> 1;
+                                bx = ax - pan_x;
+                            } else if (map_extent <= pan_y && map_extent <= oy1) {
+                                bx = map_extent >> 1;
+                                ax = bx - map_extent;
+                            } else if (pan_y <= oy1) {
+                                ay = pan_y >> 1;
+                                by = ay - pan_y;
+                            } else {
+                                by = oy1 >> 1;
+                                ay = by - oy1;
+                            }
+                            icon_bounds[i].x0 += ax;
+                            icon_bounds[i].x1 += ax;
+                            icon_bounds[i].y0 += ay;
+                            icon_bounds[i].y1 += ay;
+                            icon_bounds[j].x0 += bx;
+                            icon_bounds[j].x1 += bx;
+                            icon_bounds[j].y0 += by;
+                            icon_bounds[j].y1 += by;
+                        }
+                    }
+                    i++;
+                } while (!(g_map_overlay_state.icons[i + 1].flags & 4));
+        }
+
+        {
+            s32 i;
+            FontWindow text_window;
+            u8 label_buffer[0x50];
+
+            i = 0;
+            if (!(g_map_overlay_state.icons[0].flags & 4)) {
+                do {
+                    if (g_map_overlay_state.icons[i].active != 0 && !(g_map_overlay_state.icons[i].flags & 1)) {
+                        id = g_map_overlay_state.icons[i].texture_id;
+                        sprite_word = g_map_overlay_state.icons[i].frame_index;
+                        if (id != 0) {
+                            if (g_map_overlay_state.icons[i].flags & 0x40) {
+                                AppendScreenRectPacket(
+                                    icon_bounds[i].x0 - 0x20, icon_bounds[i].y0 - 0x20,
+                                    icon_bounds[i].x1 + 0x20, icon_bounds[i].y1 + 0x20, 0x80000000, 1);
+                            }
+                            if (g_map_highlight_active && i == g_map_highlight_index) {
+                                icon_bounds[i].x0 = g_map_icon_x0;
+                                icon_bounds[i].y0 = g_map_icon_y0;
+                                icon_bounds[i].x1 = g_map_icon_x1;
+                                icon_bounds[i].y1 = g_map_icon_y1;
+                            }
+                            if (g_map_overlay_state.icons[i].flags & 0x200) {
+                                draw_scale = g_map_overlay_state.zoom[g_map_overlay_state.loaded_level];
+                            } else {
+                                draw_scale = icon_scale;
+                            }
+                            if (g_map_overlay_state.icons[i].flags & 0x100) {
+                                angle = g_map_overlay_state.icons[i].angle;
+                                texture_width = 0x20;
+                                sprite_height = draw_scale * 256.0f;
+                                sprite_width = sprite_height;
+                                if (g_map_overlay_state.icons[i].flags & 0x400) {
+                                    angle = FastAddRotations(angle, PI / 2);
+                                    texture_width = 0x40;
+                                    sprite_width = draw_scale * g_map_sprite_width_scale_b;
+                                    sprite_height = draw_scale * g_map_sprite_height_scale_b;
+                                    if (g_map_id_flags[g_map_overlay_state.icons[i].id].flags & 2) {
+                                        sprite_word++;
+                                    }
+                                }
+                                if (g_map_overlay_state.icons[i].flags & 0x800) {
+                                    angle = FastAddRotations(angle, PI / 2);
+                                    texture_width = 0x40;
+                                    sprite_width = draw_scale * g_map_sprite_width_scale_a;
+                                    sprite_height = draw_scale * g_map_sprite_height_scale_a;
+                                    if (g_map_id_flags[g_map_overlay_state.icons[i].id].flags & 2) {
+                                        sprite_word++;
+                                    }
+                                }
+                                if (g_map_overlay_state.icons[i].flags & 0x1000) {
+                                    angle = FastAddRotations(angle, PI / 2);
+                                    sprite_width = draw_scale * g_map_sprite_width_scale_c;
+                                    sprite_height = draw_scale * g_map_sprite_height_scale_c;
+                                }
+                                center_x = (f32)(icon_bounds[i].x0 + icon_bounds[i].x1) * 0.5f;
+                                center_y = (f32)(icon_bounds[i].y0 + icon_bounds[i].y1) * 0.5f;
+                                DrawRotatedSprite(center_x, center_y, sprite_width, sprite_height,
+                                                    angle, texture_width, 0x20,
+                                                    GetFrameTexture(GetIconFrame(
+                                                        id, sprite_word)));
+                            } else {
+                                u32 tint = 0x7f7f7f;
+                                if (g_map_overlay_state.icons[i].texture_id == 0xE99A &&
+                                    (u32)((u16)g_map_overlay_state.icons[i].frame_index - 11) < 4) {
+                                    int k = 0;
+                                    s32 *colors = g_map_color_table;
+                                    /* Entering at the test keeps the loop out of loop.c
+                                     * (multiple entry points) and unpeeled. */
+                                    goto test_tint;
+                                    while (1) {
+                                        k++;
+                                    test_tint:
+                                        if (colors[k * 2] == -1) {
+                                            goto tint_done;
+                                        }
+                                        if (colors[k * 2] == g_map_overlay_state.icons[i].frame_index) {
+                                            tint = g_map_tint_table[k * 2];
+                                            break;
+                                        }
+                                    }
+                                tint_done:
+                                    DrawHudSpriteSubpixel(GetIconFrame(id, sprite_word),
+                                        icon_bounds[i].x0 - 8, icon_bounds[i].y0 - 8,
+                                        icon_bounds[i].x1 - icon_bounds[i].x0 + 8,
+                                        icon_bounds[i].y1 - icon_bounds[i].y0 + 8, 0x80, 0);
+                                }
+                                DrawHudSpriteSubpixel(GetIconFrame(id, sprite_word),
+                                    icon_bounds[i].x0, icon_bounds[i].y0,
+                                    icon_bounds[i].x1 - icon_bounds[i].x0,
+                                    icon_bounds[i].y1 - icon_bounds[i].y0, 0x80, tint);
+                            }
+                            if (g_map_overlay_state.icons[i].flags & 0x10) {
+                                label_width = g_map_overlay_state.icons[i].label_width;
+                                label_offset_x = g_map_overlay_state.icons[i].label_offset_x;
+                                label_height = g_map_overlay_state.icons[i].label_height;
+                                label_offset_y = g_map_overlay_state.icons[i].label_offset_y;
+                                if (label_offset_x == 0) {
+                                    label_x = ((icon_bounds[i].x0 + icon_bounds[i].x1) >> 5) -
+                                              label_width / 2;
+                                } else {
+                                    if (label_offset_x > 0) {
+                                        label_x = (icon_bounds[i].x1 >> 4) - label_width / 2 + label_offset_x;
+                                    } else {
+                                        label_x = (icon_bounds[i].x0 >> 4) - label_width / 2 + label_offset_x;
+                                    }
+                                }
+                                if (label_offset_y == 0) {
+                                    label_y = ((icon_bounds[i].y0 + icon_bounds[i].y1) >> 5) -
+                                              label_height / 2;
+                                } else {
+                                    if (label_offset_y > 0) {
+                                        label_y = (icon_bounds[i].y1 >> 4) - label_height / 2 + label_offset_y;
+                                    } else {
+                                        label_y = (icon_bounds[i].y0 >> 4) - label_height / 2 + label_offset_y;
+                                    }
+                                }
+                                AppendScreenRectPacket(label_x - 2, label_y, label_x + label_width + 2,
+                                              label_y + label_height + 8, 0x40000000, 0);
+                                map_icon_copy_text_kr(i, label_buffer);
+                                memset(&text_window, 0, sizeof(text_window));
+                                text_window.bottom = label_y + label_height;
+                                text_window.right = label_x + label_width;
+                                text_window.x = label_x + label_width / 2;
+                                text_window.y = label_y + 4;
+                                text_window.line_height = 0x13;
+                                text_window.flags = 0x11;
+                                text_window.top = label_y;
+                                text_window.left = label_x;
+                                text_draw_window_small_kr(&text_window, 0x80FFA888, &label_buffer, -1);
+                            }
+                        }
+                    }
+                    i++;
+                } while (!(g_map_overlay_state.icons[i].flags & 4));
+            }
+        }
+    }
+
+    if (g_current_map_index == g_map_overlay_state.loaded_level) {
+        s32 image_index;
+        f32 draw_scale;
+        f32 angle;
+        s32 flip;
+        f32 pos[2];
+
+        image_index = GetIconFrame(0xE99A, 5);
+        draw_scale = ((g_map_overlay_state.zoom[g_map_overlay_state.loaded_level] * 4.0f + 10.0f) * 0.75f) / 13.0f;
+        angle = g_hero.motion.rot[2];
+        flip = g_hero.state.control_mode == HERO_MODE_GRIND;
+        if (flip) {
+            angle = FastAddRotations(angle, PI / 2);
+        }
+        if (g_current_map_index == LEVEL_YEEDIL && g_level_chunks.current == 2)
+            angle = PI;
+        else if (moby_get_current_variant_index() >= 0 && g_current_map_index == LEVEL_SIBERIUS)
+            angle = g_map_variant_angles[moby_get_current_variant_index()];
+        if (!GetSpecialMapCoordinates(g_hero.motion.pos[0], g_hero.motion.pos[1],
+                           pos, &pos[1], g_current_map_index))
+            map_convert_world_to_map_position(g_hero.motion.pos[0], g_hero.motion.pos[1],
+                          pos, &pos[1], g_current_map_index);
+        pos[0] = (f32)map_x0 + pos[0] * (f32)(map_x1 - map_x0);
+        pos[1] = (f32)map_y0 + pos[1] * (f32)(map_y1 - map_y0);
+        {
+            f32 sz = draw_scale * 256.0f;
+
+            DrawRotatedSprite(pos[0], pos[1], sz, sz, angle, 0x40, 0x40,
+                                GetFrameTexture(image_index));
+        }
+    }
+    VU1_setScissor(0, g_screen_width.width - 1, 0, g_screen_width.height - 1);
+    if (paging) DoGifPaging();
+}

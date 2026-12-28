@@ -1,0 +1,44 @@
+#include "common.h"
+#include "enums/text_id_kr.h"
+#include "structs/ui_kr.h"
+#include "game/text.h"
+
+typedef struct SolIds {
+    int ids[2];
+} SolIds;
+extern SolIds g_on_off_text_ids;
+extern char g_str_menu_option_format[];
+extern int g_screen_width __attribute__((sda));
+extern int g_widescreen_flag __attribute__((sda));
+extern float g_hud_scale __attribute__((sda));
+extern void prompt_bar_draw_kr(void *);
+extern int sprintf(char *, const char *, ...);
+
+/* Draws the on/off option menu: the prompt bar, the widescreen option line and the help text. */
+void progressive_scan_screen_draw_kr(UiToggleScreen *object)
+{
+    char buffer[64];
+    SolIds pair;
+    char scratch[32];
+    char *format;
+    char *first;
+    char *second;
+    float x;
+    int w, h;
+
+    prompt_bar_draw_kr(&object->prompts);
+    pair = g_on_off_text_ids;
+    format = g_str_menu_option_format;
+    first = GetLocalizedString(TEXT_PROGRESSIVE_SCAN);
+    second = GetLocalizedString(pair.ids[g_widescreen_flag != 0]);
+    sprintf(buffer, format, first, second);
+    text_draw_centered_small(g_screen_width >> 1, 0x8C, 0x80F0F0F0UL, buffer, -1);
+    x = g_hud_scale;
+    w = (int)(x * 170.0f + 0.5f);
+    if (w != 0)
+        h = (int)(x * 379.0f + 0.5f);
+    else
+        h = (int)(x * 379.0f + 0.5f);
+    FontSetWindow(scratch, w, h, 44, 468, 254, 222, 20, 3);
+    text_draw_window_small(scratch, 0x80F0F0F0UL, GetLocalizedString(TEXT_USE_DIRECTIONAL_BUTTONS_TO_ADJUST_SCREEN), -1);
+}
