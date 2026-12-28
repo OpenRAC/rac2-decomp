@@ -164,7 +164,7 @@ Pages without a name in the table are only reached through the data of another p
 | `g_page_save_question` | | "save now?" |
 | `g_page_save_at_end`, `g_page_save_at_end_question` | | saving after the last movie |
 | `g_page_title` | | New Game, Load, Options; the options add widescreen and progressive scan |
-| `g_page_level_select` | | a list of all levels, for the developers (assumed) |
+| `g_page_level_select` | | the planets that were visited, to fly to one at once. Nothing opens it: left over from the development (assumed). Opened by hand in the running game before any planet was visited, it searches for one forever |
 
 What the entries of the start menu are depends on where the player is: a race has Continue Race, Restart Race, Choose
 Challenge, Options and Exit To Level.

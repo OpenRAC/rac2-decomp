@@ -57,10 +57,11 @@ same pvars, or is 0. So the code that makes a hit or finds a target works for ev
 | Place | Block | What | Who reads it |
 |---|---|---|---|
 | 0 | `TargetInfo` | health, height to aim at, damage that it does, who hit it last | `moby_apply_damage_to_object`, the weapons |
-| 1, 5 | | not known | |
+| 1 | | not known: no code here reads it | |
 | 2 | `MobyRide` | how it moved and turned in this frame, for what stands on it | `coll_apply_push_to_object` |
 | 3 | `AimTarget` | whom it fights | `weapon_select_aim_target` |
 | 4 | `HitReaction` | how a hit throws it | `moby_apply_damage_to_object`, `moby_update_ground_motion` |
+| 5 | `FlightMotion` | how a ship flies in the space levels | `moby_get_flight_motion` |
 | 6 | `MoveController` | how it walks | `moby_step_controller` |
 | 7 | `BreakableParts` | which part falls off at which health | `part_spawn_damage_debris` |
 

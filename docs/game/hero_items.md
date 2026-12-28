@@ -73,7 +73,7 @@ in a vehicle, when the Wrench is in the air, or when the slot is not ready.
 |---|---|---|
 | Wrench | see below | `WRENCH_COMBO`, `WRENCH_THROW`, `WRENCH_SLAM` |
 | Swingshot | see below | `GRAPPLE_SWING`, `GRAPPLE_SHOOT`, `PULL_SHOOT` |
-| Bomb Glove, Decoy Glove, item 15 | Circle after 23 ready frames, with a shot left | `GLOVE_THROW` when standing, crouching or walking slowly; else only the arm moves |
+| Bomb Glove, Decoy Glove, Glove of Doom (item 15) | Circle after 23 ready frames, with a shot left | `GLOVE_THROW` when standing, crouching or walking slowly; else only the arm moves |
 | Chopper and its better kind (65) | Circle is held, after 23 ready frames | `AIMED_ATTACK` |
 | Tractor Beam | Circle | none: it locks on to a moby, or lets go of it |
 
@@ -122,6 +122,12 @@ of target (`enum SwingshotState` in `include/pvars/swingshot.h`):
 - The wave of the rope starts at 0.28 and the rope is tight under 0.168.
 - The hero is pulled only if the button is still held and the target is more than 3.5 away. If not, the hook comes back.
 
-## Unknown
+## Left over from RAC1
 
-- What item 15 is. It is thrown like the Bomb Glove.
+Two items have a row in the table but no name, icon or ammo, and no level has code for their mobys. The moby class says
+what they are: RAC1 has the same class in every level.
+
+| Item | What | Class | What the row still has |
+|---|---|---|---|
+| 11 | Suck Cannon | 849 | held in both hands, price 2000 |
+| 15 | Glove of Doom | 229 | thrown like the Bomb Glove, damage 3 |

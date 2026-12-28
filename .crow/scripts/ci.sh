@@ -107,6 +107,30 @@ sn_tool() {
     echo "$name: SHA-256 checked"
 }
 
+# The compiler source is the ps2dev project's gnu-ee-binutils-gcc-1.1.tar.gz (GPL), which build.sh
+# takes from the Web Archive. The archive refuses downloads when it got many (HTTP 429), so CI uses
+# OpenRAC's unchanged copy first (SOURCE.txt beside it names the source) and keeps the file in the
+# cache. The SHA-256 is the one in build.sh, which checks the file again.
+compiler_source() {
+    local file=gnu-ee-binutils-gcc-1.1.tar.gz dir=$cache/compiler-source build=tools/compiler/build.sh
+    local copy=https://git.openrac.dev/api/packages/OpenRAC/generic/gnu-ee-binutils-gcc/1.1/$file
+    local part=$dir/$file.part.$$ archive sha256 url
+    archive=$(grep -o "https://web.archive.org/[^\"]*/$file" "$build")
+    sha256=$(sed -n "s/^fetch $file \([0-9a-f]\{64\}\).*/\1/p" "$build")
+    mkdir -p "$dir" build/downloads
+    if ! echo "$sha256  $dir/$file" | sha256sum --check --status 2> /dev/null; then
+        for url in "$copy" "$archive" none; do
+            [ "$url" != none ] || { echo "$file: no source gave the file" >&2; exit 1; }
+            echo "$file: from $url"
+            curl -sSfL --connect-timeout 20 --retry 3 -o "$part" "$url" || continue
+            echo "$sha256  $part" | sha256sum --check --quiet && break
+        done
+        mv "$part" "$dir/$file"
+    fi
+    cp "$dir/$file" build/downloads/
+    echo "$file: SHA-256 checked"
+}
+
 # The game's and the SDK's compilers, built from tools/compiler/ (their own downloads are
 # checked by SHA-256 there). A run that is not a pull request keeps them in the cache for the
 # next run with the same sources; a pull request only reads them.
@@ -120,6 +144,7 @@ build_compilers() {
         echo "compilers for tools/compiler ${key::10}: from the cache"
         return 0
     fi
+    compiler_source
     quiet compilers tools/compiler/build.sh
     quiet compilers-sdk python3 tools/compiler/sdk/build.py
     echo "compilers for tools/compiler ${key::10}: built"

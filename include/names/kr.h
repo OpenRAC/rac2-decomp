@@ -359,6 +359,7 @@
 #define menu_process_entry_request_kr              func_KR_002DACE0
 #define menu_start_action_kr                       func_KR_002DAD08
 #define menu_list_update_kr                        func_KR_002DAD30
+#define render_localized_ui_entry_list_kr          func_KR_002DB0A0
 #define weapon_grid_menu_update_kr                 func_KR_002DB780
 #define map_page_update_kr                         func_KR_002DBD48
 #define mission_list_enter_kr                      func_KR_002DC418
@@ -1100,6 +1101,7 @@
 #define arena_start_challenge_result_scene_kr      func_KR_L11_004481F0
 #define UpdateJobaClassSelectionMenu_kr            func_KR_L11_00448ED0
 #define arena_get_challenge_title_text_id_kr       func_KR_L11_00449730
+#define joba_menu_draw_selection_panel_kr          func_KR_L11_004497C8
 #define joba_hud_draw_challenge_kr                 func_KR_L11_00449EE8
 #define joba_menu_draw_header_count_box_kr         func_KR_L11_0044B2D8
 #define joba_menu_select_next_kr                   func_KR_L11_0044B5A0

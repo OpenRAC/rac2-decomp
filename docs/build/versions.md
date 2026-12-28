@@ -61,16 +61,16 @@ language at fewer places: one language, so the tables indexed by language are go
   calls that take a scale or a width (`text_draw_small_scaled_kr`, `text_draw_shrunk_to_width_kr`).
 - **Text ids** are its own: `include/enums/text_id_kr.h`.
 - **Pad.** Cross and circle both confirm (`PAD_CROSS | PAD_CIRCLE`).
-- **What is not C yet.** The functions still in assembly are the `INCLUDE_ASM` lines of
-  `src/kr/`. Four functions carry marked fake matches (see `config/fakematch.tsv`).
+- **What is not C yet.** One function, `func_KR_0033CE58` (`layout_text_box_lines`), is still an `INCLUDE_ASM`
+  line in `src/kr/`. Six functions carry marked fake matches (see `config/fakematch.tsv`).
 
 **How the Japanese release differs.** Its menus, records and pad (cross and circle both confirm) are those of
 the Korean release.
 - **Text.** Every letter is one byte. The kana have the codes of half-width katakana, and a sound mark is a letter of
   its own that is drawn on the letter before it (`include/structs/text/japanese_font.h`).
 - **Text ids** are the PAL release's numbers: `include/enums/text_id_jp.h` has the ones its code uses.
-- **What is not C yet.** The functions still in assembly are the `INCLUDE_ASM` lines of `src/jp/`. Four functions carry
-  marked fake matches, the same four as in the Korean release (see `config/fakematch.tsv`).
+- **All of it is C** (or original assembly, `ASM_FUNC`). Six functions carry marked fake matches, the same six as in the
+  Korean release (see `config/fakematch.tsv`).
 
 **How the Japanese release got its C.** The first 836 functions of `src/jp/` were written without the disc.
 The catalogue (`config/jp/`) keeps a fingerprint of each level function's code, with only its
@@ -192,8 +192,8 @@ Current matched coverage (the reports from validated builds; the Korean and Japa
 | `SCUS_972.68` | USA v1.01 | 8,527 of 8,527 | 1,041,536 of 1,041,536 | 4,482,516 of 4,482,516 | 5,524,052 of 5,524,052 (100.00%) | 10,094,911 of 10,094,911 (100.00%) |
 | `SCES_516.07` | Europe/Australia v1.00 | 8,608 of 8,608 | 1,051,276 of 1,051,276 | 4,645,608 of 4,645,608 | 5,696,884 of 5,696,884 (100.00%) | 10,323,159 of 10,323,159 (100.00%) |
 | `SCUS_972.68_v2` | USA v2.00 (Greatest Hits) | 8,580 of 8,580 | 1,045,220 of 1,045,220 | 4,532,744 of 4,532,744 | 5,577,964 of 5,577,964 (100.00%) | 10,095,804 of 10,095,804 (100.00%) |
-| `SCKA_200.11` | Korea v1.00 | 8,533 of 8,536 | 1,043,412 of 1,045,568 | 4,469,752 of 4,471,236 | 5,513,164 of 5,516,804 (99.93%) | 10,107,516 of 10,107,516 (100.00%) |
-| `SCPS_150.56` | Japan v1.00 | 8,527 of 8,529 | 1,041,292 of 1,042,900 | 4,457,256 of 4,458,740 | 5,498,548 of 5,501,640 (99.94%) | 10,123,956 of 10,123,956 (100.00%) |
+| `SCKA_200.11` | Korea v1.00 | 8,535 of 8,536 | 1,045,020 of 1,045,568 | 4,471,236 of 4,471,236 | 5,516,256 of 5,516,804 (99.99%) | 10,107,516 of 10,107,516 (100.00%) |
+| `SCPS_150.56` | Japan v1.00 | 8,529 of 8,529 | 1,042,900 of 1,042,900 | 4,458,740 of 4,458,740 | 5,501,640 of 5,501,640 (100.00%) | 10,123,956 of 10,123,956 (100.00%) |
 
 Data is every initialised data section of the 28 programs (docs/build/building.md, "Data in C").
 `tools/progress.py --version us|pal|us2|kr|jp` maintains the corresponding coverage row.

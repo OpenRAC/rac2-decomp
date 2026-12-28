@@ -21,11 +21,11 @@ enum ItemId {
     ITEM_CLANK_ZAPPER = 9,
     /* In the hand (slot 0) */
     ITEM_WRENCH = 10, /* the OmniWrench */
-    ITEM_11 = 11, /* no name */
+    ITEM_SUCK_CANNON = 11, /* left over from RAC1: no name in the table, but the same moby class (849) */
     ITEM_BOMB_GLOVE = 12,
     ITEM_SWINGSHOT = 13,
     ITEM_VISIBOMB = 14,
-    ITEM_15 = 15, /* no name */
+    ITEM_GLOVE_OF_DOOM = 15, /* left over from RAC1: no name in the table, but the same moby class (229) */
     ITEM_SHEEPINATOR = 16,
     ITEM_DECOY_GLOVE = 17,
     ITEM_TESLA_CLAW = 18,

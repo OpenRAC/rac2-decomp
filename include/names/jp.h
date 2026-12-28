@@ -76,6 +76,7 @@
 #define g_select_file_list_a_jp                    D_JP_00264FB8
 #define g_title_options_rows_jp                    D_JP_00265490
 #define g_font_glyphs_label_jp                     D_JP_00267A50
+#define g_font_glyphs_medium_jp                    D_JP_00267E30
 #define g_right_text_extra_x_jp                    D_JP_L00_001ABCE0
 #define g_right_text_extra_y_jp                    D_JP_L00_001ABCE4
 #define g_right_text_alt_x_l00_jp                  D_JP_L00_001ABD18
@@ -366,6 +367,7 @@
 #define menu_process_entry_request_jp              func_JP_002DA028
 #define menu_start_action_jp                       func_JP_002DA050
 #define menu_list_update_jp                        func_JP_002DA078
+#define render_localized_ui_entry_list_jp          func_JP_002DA3E8
 #define weapon_grid_menu_update_jp                 func_JP_002DAAC8
 #define map_page_update_jp                         func_JP_002DB090
 #define mission_list_update_jp                     func_JP_002DB810

@@ -33,7 +33,7 @@ enum MenuKind {
     MENU_PLANETS = 4, /* choose the planet to fly to */
     MENU_SAVE_AT_END = 5, /* after the last movie: save the game */
     MENU_TITLE = 6,
-    MENU_LEVEL_SELECT = 8, /* a list of all levels; for the developers (assumed) */
+    MENU_LEVEL_SELECT = 8, /* the visited planets; nothing opens it (docs/game/ui.md) */
     MENU_EMPTY_PAGE = 10,
     MENU_ASK_SAVE_AT_END = 11 /* as 5, with a question first */
 };

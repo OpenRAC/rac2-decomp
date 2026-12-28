@@ -21,7 +21,7 @@
 extern int hero_set_move_state_l11_kr(int action, int animate);
 extern int arena_get_challenge_flag_index(unsigned int);
 extern void arena_reset_encounter(u8 *);
-extern void func_KR_L11_004497C8(void *);
+extern void joba_menu_draw_selection_panel_kr(void *);
 extern int g_hud_flag_triple[3];
 
 extern unsigned char g_item_slot_to_record[], g_game_flag_table[];
@@ -120,5 +120,5 @@ clear_buttons:
         moby_set_state(object,5,-1);
         return;
     }
-    gfx_add_draw_callback_first(func_KR_L11_004497C8,object);
+    gfx_add_draw_callback_first(joba_menu_draw_selection_panel_kr,object);
 }

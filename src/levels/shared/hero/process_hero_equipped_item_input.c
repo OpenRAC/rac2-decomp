@@ -223,7 +223,7 @@ clear_action:
 
     }
     case ITEM_BOMB_GLOVE:
-    case 15:
+    case ITEM_GLOVE_OF_DOOM:
     case ITEM_DECOY_GLOVE:
     case ITEM_SYNTHENOID: {
     int action, frame_window;

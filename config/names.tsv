@@ -31764,3 +31764,7 @@ D_JP_L00_001ABD1C	g_right_text_alt_y_l00_jp	descriptive	local
 D_JP_L06_001B1040	g_bouncer_shot_delay_jp	descriptive	local		
 D_JP_L14_002AAFA0	g_item_trigger_entry_lists_l14_jp	descriptive	local		
 D_JP_L20_002AF6B0	g_item_trigger_entry_lists_l20_jp	descriptive	local		
+func_KR_L11_004497C8	joba_menu_draw_selection_panel_kr	descriptive	local		
+func_KR_002DB0A0	render_localized_ui_entry_list_kr	descriptive	local		
+func_JP_002DA3E8	render_localized_ui_entry_list_jp	descriptive	local		
+D_JP_00267E30	g_font_glyphs_medium_jp	descriptive	local		

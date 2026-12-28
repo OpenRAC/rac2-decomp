@@ -42,6 +42,10 @@ ALLOWED = {
     "func_JP_003511B8",
     "func_JP_L04_0041BE20",
     "func_JP_002D0BF0",
+    "func_KR_002DB0A0",
+    "func_KR_L11_004497C8",
+    "func_JP_002DA3E8",
+    "func_JP_L11_004489C8",
 }
 RELEASE_OWN = re.compile(r"^func_(?:PAL|US2)_\w+$")
 DEFINITION = re.compile(r"^[A-Za-z_][^;{}=\n]*?\b(\w+)\s*\([^;{}]*\)\s*\{", re.M)

@@ -77,6 +77,11 @@ pixi's environment, objdiff and the build's tools stay on the agent, in the fold
 `/ci-cache` in containers (the owner mounts a host folder there), `/var/cache/openrac-ci` or
 `~/.cache/openrac-ci` on a local agent, in a `rac2-decomp` folder. Without one, each run starts
 from nothing. Every download is checked again at each use. Pull requests only read the built compilers; other runs save them.
+The compiler source stays there too. It is `gnu-ee-binutils-gcc-1.1.tar.gz` from the
+[ps2dev project](http://ps2dev.sourceforge.net/) (GNU GPL), saved by the Web Archive. The archive sometimes refuses
+downloads (HTTP 429), so CI takes OpenRAC's unchanged copy first, a
+[package on git.openrac.dev](https://git.openrac.dev/OpenRAC/-/packages/generic/gnu-ee-binutils-gcc/1.1) whose
+`SOURCE.txt` names the source.
 
 The build keeps what the next run can reuse in the same folder, under `kept/` (lib.sh, `kept`):
 the objects of SN's assembler (`RAC2_ASM_CACHE`, tools/build.py) and the C objects
