@@ -21,7 +21,7 @@ extern void console_end_remote_view(char *);
 extern void ui_clear_late_hook_kr(int);
 extern int entity_prepare_shot(void *);
 extern int ui_set_late_hook_kr(void *, void *, int);
-extern int func_KR_L03_003CC7E0(void);
+extern int menu_draw_two_line_panel_kr(void);
 /* Entity pool base (256-byte entries): absolute and $gp-relative views. */
 extern Moby *g_moby_pool_start_l03 MACRO_ADDR;
 extern Moby *g_moby_record_base_gp SDATA(D_L03_001B2A1C);
@@ -101,7 +101,7 @@ void camera_console_update_kr(Moby *obj)
                 if (vars->moby_to_flag != -1)
                     moby_switch(&g_moby_record_base_gp[vars->moby_to_flag], 1);
             }
-            ui_set_late_hook_kr(g_str_camera_console_entry, func_KR_L03_003CC7E0, 0);
+            ui_set_late_hook_kr(g_str_camera_console_entry, menu_draw_two_line_panel_kr, 0);
         }
         break;
     }

@@ -3,7 +3,7 @@
 #include "game/render.h"
 #include "game/ui.h"
 
-extern u64 func_KR_002807A8(int);
+extern u64 GetEffectTextureDescriptor_kr(int);
 extern void text_draw_scaled_with_texture_kr(float, float, u64, u8 *, int, float, u64, u8 *);
 extern float text_fit_scale_to_width_kr(u8 *, int, int, float);
 
@@ -49,6 +49,6 @@ void label_draw_kr(UiLabel *label)
     y = *(float *)((char *)label->base.position + 4) + offset;
     color = *(int *)label->base.colors;
     scale = label->base.scale;
-    texture = func_KR_002807A8(label->style);
+    texture = GetEffectTextureDescriptor_kr(label->style);
     text_draw_scaled_with_texture_kr(drawX, y, color, label->text, textWidth, *scale, texture, label->font);
 }

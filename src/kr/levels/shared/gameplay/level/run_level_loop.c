@@ -85,8 +85,8 @@ extern void update_weapon_upgrade_frame_kr(void), draw_weapon_upgrade_frame(void
 extern void update_weapon_upgrade_frame_kr(void), draw_weapon_upgrade_frame_kr(void);
 extern void update_puzzle_frame_kr(void), draw_puzzle_frame(void);
 extern void update_puzzle_frame_kr(void), draw_puzzle_frame_kr(void);
-extern void func_KR_002FB040(void), cutscene_update_frame(void), gfx_render_frame_all_layers(void), DrawLetterboxBars(void);
-extern void func_KR_002FB040(void), cutscene_update_frame(void), func_KR_002803B0(void), DrawLetterboxBars(void);
+extern void mpeg_play_movie_kr(void), cutscene_update_frame(void), gfx_render_frame_all_layers(void), DrawLetterboxBars(void);
+extern void mpeg_play_movie_kr(void), cutscene_update_frame(void), func_KR_002803B0(void), DrawLetterboxBars(void);
 extern void menu_update_pause_kr(void), level_draw_pause(void), UpdateModalState(void), gfx_render_frame_extra_layers(void);
 extern void menu_update_pause_kr(void), level_draw_pause(void), UpdateModalState(void), func_KR_002803D8(void);
 extern void menu_update_pause_kr(void), level_draw_pause(void), UpdateModalState_kr(void), gfx_render_frame_extra_layers(void);
@@ -211,7 +211,7 @@ void RunLevelLoop_kr(void)
             draw_puzzle_frame_kr();
             break;
         case GAME_MODE_MOVIE:
-            func_KR_002FB040();
+            mpeg_play_movie_kr();
             break;
         case GAME_MODE_CUTSCENE:
             pad_poll_ports();

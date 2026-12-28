@@ -12,7 +12,7 @@ extern float *widget_get_scale(void *);
 extern float *widget_get_position(void *);
 extern unsigned int *widget_get_colors(void *);
 extern void meter_draw(void *);
-extern unsigned long func_KR_002807A8(int);
+extern unsigned long GetEffectTextureDescriptor_kr(int);
 extern void text_draw_scaled_with_texture_kr(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
 extern int sprintf(char *, char *, ...);
 extern int g_notice_owner[] __attribute__((sda));
@@ -111,7 +111,7 @@ void DrawBoltCounterPanel_kr(void *panel)
             step += 3.0f;
             scale = widget_get_scale(t);
             style = t->style;
-            texture = func_KR_002807A8((int)style);
+            texture = GetEffectTextureDescriptor_kr((int)style);
             text_draw_scaled_with_texture_kr(drawX, y + (float)yoffset, color, separator, -1, *scale, texture, t->metrics);
         } while (step < (float)digits);
     }

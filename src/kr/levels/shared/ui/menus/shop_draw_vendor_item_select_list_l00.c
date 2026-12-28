@@ -14,7 +14,7 @@ extern float g_pal_aspect_scale[] MACRO_ADDR;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_screen_width MACRO_ADDR, g_screen_height MACRO_ADDR;
 extern int text_measure_width_first_font_l00_kr(char *,int,float);
-extern void func_KR_002FE958(float,float,unsigned long,float,char *,int);
+extern void draw_large_text_edge_faded_kr(float,float,unsigned long,float,char *,int);
 
 #define screen_y(y) ((int)(g_pal_aspect_scale[0] * (y) + 0.5f) + (g_is_pal_video ? 4 : 0))
 
@@ -64,11 +64,11 @@ void shop_draw_vendor_item_select_list_l00_kr(void)
             if (g_vendor_menu_state.rows.items[index].is_upgrade) {
                 char *text = GetLocalizedString(TEXT_MEGA);
                 int tx = (text_measure_width_first_font_l00_kr(text,-1,0.8f) >> 1) - 25;
-                func_KR_002FE958((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.8f,text,-1);
+                draw_large_text_edge_faded_kr((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.8f,text,-1);
             } else if (g_vendor_menu_state.rows.items[index].is_ammo == 1) {
                 char *text = GetLocalizedString(TEXT_AMMO);
                 int tx = (text_measure_width_first_font_l00_kr(text,-1,0.8f) >> 1) - 25;
-                func_KR_002FE958((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.8f,text,-1);
+                draw_large_text_edge_faded_kr((float)(y - tx - 1),(float)screen_y(366),0x80f0f0f0UL,0.8f,text,-1);
             }
         }
         i++;

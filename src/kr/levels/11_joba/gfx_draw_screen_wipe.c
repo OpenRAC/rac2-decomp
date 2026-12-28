@@ -14,7 +14,7 @@ extern s32 g_screen_wipe_band_color_end __attribute__((sda));
 extern s32 g_screen_wipe_margin __attribute__((sda));
 extern DisplayBuffers g_screen_adjust_offsets;
 extern float IntToFloat(short);
-extern long long func_KR_002807A8(int);
+extern long long GetEffectTextureDescriptor_kr(int);
 
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. */
 void gfx_draw_screen_wipe_l11_kr(Moby *moby) {
@@ -49,7 +49,7 @@ void gfx_draw_screen_wipe_l11_kr(Moby *moby) {
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     screen = &g_screen_adjust_offsets;
     AppendScreenRectPacket(0, 0, screen->display_width, state->bar_y, g_screen_wipe_fill_color, 0);
-    texId = func_KR_002807A8(0x10);
+    texId = GetEffectTextureDescriptor_kr(0x10);
     color = g_screen_wipe_band_color_end;
     {
         float scale = (float)(s32)((u32)color >> 24);

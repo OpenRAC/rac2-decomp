@@ -7,7 +7,7 @@
 #include "game/gameplay.h"
 #include "structs/render/mission_list_draw.h"
 
-extern u64 func_KR_002807A8(int);
+extern u64 GetEffectTextureDescriptor_kr(int);
 extern int g_pause_menu_busy_flag __attribute__((sda));
 extern int g_menu_flag_b __attribute__((sda));
 extern MapOverlay g_map_overlay_state;
@@ -62,7 +62,7 @@ int mission_list_draw_kr(Menu *menu)
         text_box.x = x + 16;
         text_box.y = y - menu->scroll;
         text = GetLocalizedString(text_ids[i]);
-        text_draw_window_with_texture_kr(&text_box, color, text, -1, 0.8f, func_KR_002807A8(1), g_font_glyphs_small);
+        text_draw_window_with_texture_kr(&text_box, color, text, -1, 0.8f, GetEffectTextureDescriptor_kr(1), g_font_glyphs_small);
         if (selected) {
             if ((s16)text_box.y < (limit = (s16)text_box.top + 4))
                 menu->scroll -= 4;

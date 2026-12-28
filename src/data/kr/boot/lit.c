@@ -61,6 +61,10 @@ u32 g_data_header_offset_kr[] DATA_SECTION(D_KR_001ABB08) = {
 #include "data_inc/D_KR_001ABB08.inc"
 };
 
+s32 g_select_file_text_offset_kr DATA_SECTION(D_KR_001ABB10) = {
+#include "data_inc/D_KR_001ABB10.inc"
+};
+
 s32 g_score_x_offset_2_kr DATA_SECTION(D_KR_001ABC6C) = {
 #include "data_inc/D_KR_001ABC6C.inc"
 };
@@ -91,6 +95,30 @@ u32 g_str_score_comma_format_2_kr[] DATA_SECTION(D_KR_001ABC88) = {
 
 u32 g_str_score_plain_format_2_kr[] DATA_SECTION(D_KR_001ABC90) = {
 #include "data_inc/D_KR_001ABC90.inc"
+};
+
+u32 g_image_packet_dma_tag_kr[4] DATA_SECTION(D_KR_001AC790) = {
+#include "data_inc/D_KR_001AC790.inc"
+};
+
+u32 g_image_packet_gif_tag_kr[4] DATA_SECTION(D_KR_001AC7A0) = {
+#include "data_inc/D_KR_001AC7A0.inc"
+};
+
+u32 g_image_packet_blit_kr[4] DATA_SECTION(D_KR_001AC7B0) = {
+#include "data_inc/D_KR_001AC7B0.inc"
+};
+
+u32 g_image_packet_size_kr[4] DATA_SECTION(D_KR_001AC7C0) = {
+#include "data_inc/D_KR_001AC7C0.inc"
+};
+
+u32 g_image_packet_image_tag_kr[4] DATA_SECTION(D_KR_001AC7D0) = {
+#include "data_inc/D_KR_001AC7D0.inc"
+};
+
+u32 D_KR_001AC7D0_next[] DATA_SECTION(D_KR_001AC7D0_next) = {
+#include "data_inc/D_KR_001AC7D0_next.inc"
 };
 
 u32 g_child_param_pair_a_kr[] DATA_SECTION(D_KR_001ADE60) = {

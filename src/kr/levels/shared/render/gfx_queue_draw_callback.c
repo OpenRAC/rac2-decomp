@@ -24,8 +24,8 @@
 
 extern int text_draw_fixed_kr(u8 *, int, float);
 extern int text_measure_width_small_3_kr(u8 *, int, float);
-extern u64 func_KR_002807A8(int);
-extern void func_KR_00283EB0(float, float, u64, u8 *, int, float, u64, u8 *);
+extern u64 GetEffectTextureDescriptor_kr(int);
+extern void FontPrintScaled_kr(float, float, u64, u8 *, int, float, u64, u8 *);
 extern u8 g_font_glyphs_small_l08[];
 
 /* Scaled FontPrintCenter: x is moved left by half the scaled text width, then
@@ -38,8 +38,8 @@ void DrawCenteredScaledText_kr(int x, int y, u64 color, u8 *text, int length, fl
 
     fx = x - (text_measure_width_small_3_kr(text, length, scale) >> 1);
     fy = y;
-    texture = func_KR_002807A8(1);
-    func_KR_00283EB0(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
+    texture = GetEffectTextureDescriptor_kr(1);
+    FontPrintScaled_kr(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
 }
 
 void DrawCenteredScaledText_l18_kr(int x, int y, u64 color, u8 *text, int length, float scale) {
@@ -48,6 +48,6 @@ void DrawCenteredScaledText_l18_kr(int x, int y, u64 color, u8 *text, int length
 
     fx = x - (text_draw_fixed_kr(text, length, scale) >> 1);
     fy = y;
-    texture = func_KR_002807A8(1);
-    func_KR_00283EB0(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
+    texture = GetEffectTextureDescriptor_kr(1);
+    FontPrintScaled_kr(fx, fy, color, text, length, scale, texture, g_font_glyphs_small_l08);
 }

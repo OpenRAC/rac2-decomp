@@ -10,7 +10,7 @@ typedef struct { FRow pos; FRow dir; } LightRec;
 extern float g_quad_uv_rows __attribute__((sda));
 extern LightRec g_ground_shadows[];
 extern int g_ground_shadow_count;
-extern unsigned long func_KR_002807A8(int);
+extern unsigned long GetEffectTextureDescriptor_kr(int);
 /* Draws the ground shadow quads: each light record projects a flat quad onto the ground along its direction. */
 void DrawLightQuads_kr(void) {
     FRow quad[4];
@@ -24,7 +24,7 @@ void DrawLightQuads_kr(void) {
     if (g_ground_shadow_count == 0) {
         return;
     }
-    pkt[1] = func_KR_002807A8(0);
+    pkt[1] = GetEffectTextureDescriptor_kr(0);
     pkt[2] = GS_TEX1_SMOOTH;
     pkt[0] = 5;
     pkt[3] = GS_BLEND_MIX | GS_BLEND_FIXED(128);

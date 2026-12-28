@@ -58,7 +58,7 @@ extern unsigned g_hud_gauge_values[];
 extern char g_str_gauge_limit_format[];
 extern int sprintf(char *, const char *, ...);
 extern double __extendsfdf2(float);
-extern unsigned long func_KR_002807A8(int);
+extern unsigned long GetEffectTextureDescriptor_kr(int);
 
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags, unsigned char value, int shift)
 {
@@ -135,12 +135,12 @@ void hud_draw_health_gauge_kr(Moby *moby)
             angle_y = math_wrap_angle_to_pi(IntToFloat(g_level_frame_count_l08) * PER_SEC(2));
             jitter_x = FastSin(angle_x) * 2.0f * state->shake;
             jitter_y = FastCos(angle_y) * 2.0f * state->shake;
-            tex = func_KR_002807A8(g_gauge_tex_base_d + state->texture);
+            tex = GetEffectTextureDescriptor_kr(g_gauge_tex_base_d + state->texture);
             color = fade | 0x808080;
             AppendSubpixelTexturedScreenQuad(x + jitter_x, g_gauge_screen_y + jitter_y + (1.0f - state->shake) * 4.0f + y, size, size, 0, 0, 0x20, 0x20, color, tex);
-            tex = func_KR_002807A8(g_gauge_tex_base_f + state->texture);
+            tex = GetEffectTextureDescriptor_kr(g_gauge_tex_base_f + state->texture);
             AppendSubpixelTexturedScreenQuad(x, g_gauge_screen_y + 32.0f, size, 32.0f, 0, 0, 0x20, 0x20, color, tex);
-            tex = func_KR_002807A8(g_gauge_tex_base_g + state->texture);
+            tex = GetEffectTextureDescriptor_kr(g_gauge_tex_base_g + state->texture);
             do {
                 float z = IntToFloat(offset);
                 i--;
@@ -149,16 +149,16 @@ void hud_draw_health_gauge_kr(Moby *moby)
                 colors++;
             } while (i >= 0);
             if (state->hit_count < 3) {
-                tex = func_KR_002807A8(g_gauge_tex_base_e + state->texture);
+                tex = GetEffectTextureDescriptor_kr(g_gauge_tex_base_e + state->texture);
                 AppendSubpixelTexturedScreenQuad(x, g_gauge_screen_y + (float)state->extra + 32.0f + y, size, size, 0, 0, 0x20, 0x20, fade | 0x808080, tex);
             }
         }
     }
-    tex = func_KR_002807A8(g_gauge_tex_base_a + state->texture);
+    tex = GetEffectTextureDescriptor_kr(g_gauge_tex_base_a + state->texture);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l08), g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
-    tex = func_KR_002807A8(g_gauge_tex_base_b + state->texture);
+    tex = GetEffectTextureDescriptor_kr(g_gauge_tex_base_b + state->texture);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l08) + 0x40, g_screen_height - 0x50, 0x40, 0x40, 0, 0, 0x40, 0x40, g_gauge_quad_color, tex);
-    tex = func_KR_002807A8(g_gauge_tex_base_c + state->texture);
+    tex = GetEffectTextureDescriptor_kr(g_gauge_tex_base_c + state->texture);
     {
         float distance = g_gauge_distance_scale * (FastVecLength(state) * DEG(1));
         float frame = g_hover_cruise_speed * PER_SEC(1);
@@ -194,9 +194,9 @@ void hud_draw_health_gauge_kr(Moby *moby)
             (*(unsigned **)&g_color_row_ptr)[index] = 0x80000000;
         }
     }
-    tex = func_KR_002807A8(state->texture + g_gauge_tex_base_h);
+    tex = GetEffectTextureDescriptor_kr(state->texture + g_gauge_tex_base_h);
     DrawTexturedQuad(0x170, g_screen_height - 0x90, 0x80, 0x80, 0, 0, 0x80, 0x80, 0x70808080, tex);
-    tex = func_KR_002807A8(state->texture + g_gauge_tex_base_i);
+    tex = GetEffectTextureDescriptor_kr(state->texture + g_gauge_tex_base_i);
     DrawTexturedQuad(0x170, g_screen_height - 0x90, 0x80, 0x80, 0, 0, 0x80, 0x80, 0x70808080, tex);
     state->segments = level;
     if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f) {

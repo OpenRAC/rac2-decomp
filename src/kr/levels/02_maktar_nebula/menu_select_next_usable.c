@@ -180,7 +180,7 @@ extern WeaponRow g_weapon_table_l02[];
 
 extern s32 arena_get_challenge_save_index(s32);
 extern void arena_cancel_challenge_menu(char *);
-extern void func_KR_L02_00405088(char *);
+extern void arena_draw_info_panel_kr(char *);
 
 /* Calls hero_set_move_state_l00_kr(0x6F, 1) unless g_hero_current_state already is 0x6F.  When the input test
    PadPressedWithin(PAD_CROSS, 0x3C, 0) holds, the object changes state to 7 and its selection (state
@@ -222,7 +222,7 @@ void menu_select_next_usable_kr(Moby *moby) {
     } else if (PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) != 0) {
         arena_cancel_challenge_menu(moby);
     } else {
-        gfx_add_draw_callback_first(func_KR_L02_00405088, moby);
+        gfx_add_draw_callback_first(arena_draw_info_panel_kr, moby);
     }
 }
 

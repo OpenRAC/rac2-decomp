@@ -12,7 +12,7 @@
 #include "structs/class_model.h"
 
 extern int PlayBonusReelWithGameLoop_kr(int unused);
-extern int func_KR_002F0D68(unsigned int id);
+extern int mpeg_play_movie_by_id_kr(unsigned int id);
 
 /* The state word this function reads and the word it writes back live in the
    program's own memory, so they carry no level address. */
@@ -37,18 +37,18 @@ void scene_start_sequence_for_state_kr(void)
         g_scene_played_bits.unk_000 |= 2;
         g_scene_played_bits.unk_0A8 |= 0x600;
         if (!PlayBonusReelWithGameLoop_kr(0xA9)) {
-            if (!func_KR_002F0D68(1)) {
+            if (!mpeg_play_movie_by_id_kr(1)) {
                 PlayBonusReelWithGameLoop_kr(0xAA);
             }
         }
     } else if (stateId == 0x17) {
-        func_KR_002F0D68(0x17);
+        mpeg_play_movie_by_id_kr(0x17);
     } else if (stateId == 0xAB) {
         g_scene_played_bits.unk_0A8 |= 0x800;
         g_scene_played_bits.unk_018 = (g_scene_played_bits.unk_018 & 0xFEFFFFFF) | 0x1000000;
         g_scene_played_bits.fac |= 0x1000;
         if (!PlayBonusReelWithGameLoop_kr(0xAB)) {
-            if (!func_KR_002F0D68(0x18)) {
+            if (!mpeg_play_movie_by_id_kr(0x18)) {
                 PlayBonusReelWithGameLoop_kr(0xAC);
             }
         }
@@ -56,20 +56,20 @@ void scene_start_sequence_for_state_kr(void)
         g_scene_played_bits.unk_018 = (g_scene_played_bits.unk_018 & 0xFDFFFFFF) | 0x2000000;
         g_scene_played_bits.fac |= 0x6000;
         if (!PlayBonusReelWithGameLoop_kr(0xAD)) {
-            if (!func_KR_002F0D68(0x19)) {
+            if (!mpeg_play_movie_by_id_kr(0x19)) {
                 PlayBonusReelWithGameLoop_kr(0xAE);
             }
         }
     } else if (stateId == 0x1A) {
-        func_KR_002F0D68(0x1A);
+        mpeg_play_movie_by_id_kr(0x1A);
     } else if (stateId == 0x1B) {
-        func_KR_002F0D68(0x1B);
+        mpeg_play_movie_by_id_kr(0x1B);
     } else if (stateId == 0xAF) {
         g_scene_played_bits.fac |= 0x8000;
         g_scene_played_bits.unk_01C = (g_scene_played_bits.unk_01C & 0xEFFFFFFF) | 0x10000000;
         g_scene_played_bits.unk_0B0 = (g_scene_played_bits.unk_0B0 & 0xFFFEFFFF) | 0x10000;
         if (!PlayBonusReelWithGameLoop_kr(0xAF)) {
-            if (!func_KR_002F0D68(0x1C)) {
+            if (!mpeg_play_movie_by_id_kr(0x1C)) {
                 PlayBonusReelWithGameLoop_kr(0xB0);
             }
         }

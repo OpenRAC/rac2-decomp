@@ -1,17 +1,17 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 99.45664192528862,
+  "fuzzy_match_percent": 99.78335282529522,
   "total_code": "5516804",
-  "matched_code": "5486828",
-  "matched_code_percent": 99.45664192528862,
+  "matched_code": "5504852",
+  "matched_code_percent": 99.78335282529522,
   "total_functions": 8536,
-  "matched_functions": 8516,
-  "matched_functions_percent": 99.76569821930647,
-  "complete_code": "3072116",
-  "complete_code_percent": 55.68651704863903,
+  "matched_functions": 8531,
+  "matched_functions_percent": 99.94142455482661,
+  "complete_code": "3385768",
+  "complete_code_percent": 61.371910258185714,
   "total_units": 1363,
-  "complete_units": 1346,
+  "complete_units": 1358,
   "total_data": "10107516",
   "matched_data": "10107516",
   "matched_data_percent": 100.0
@@ -21,15 +21,15 @@
    "id": "executable",
    "name": "Boot executable",
    "measures": {
-    "fuzzy_match_percent": 98.08066046397748,
+    "fuzzy_match_percent": 99.59753932790598,
     "total_code": "1045568",
-    "matched_code": "1025500",
-    "matched_code_percent": 98.08066046397748,
+    "matched_code": "1041360",
+    "matched_code_percent": 99.59753932790598,
     "total_functions": 3096,
-    "matched_functions": 3081,
-    "matched_functions_percent": 99.51550387596899,
-    "complete_code": "1025500",
-    "complete_code_percent": 98.08066046397748,
+    "matched_functions": 3093,
+    "matched_functions_percent": 99.90310077519379,
+    "complete_code": "1041360",
+    "complete_code_percent": 99.59753932790598,
     "total_data": "482160",
     "matched_data": "482160",
     "matched_data_percent": 100.0
@@ -39,15 +39,15 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 99.77840579204498,
+    "fuzzy_match_percent": 99.8268040425511,
     "total_code": "4471236",
-    "matched_code": "4461328",
-    "matched_code_percent": 99.77840579204498,
+    "matched_code": "4463492",
+    "matched_code_percent": 99.8268040425511,
     "total_functions": 5440,
-    "matched_functions": 5435,
-    "matched_functions_percent": 99.90808823529412,
-    "complete_code": "2046616",
-    "complete_code_percent": 45.77293616351273,
+    "matched_functions": 5438,
+    "matched_functions_percent": 99.96323529411765,
+    "complete_code": "2344408",
+    "complete_code_percent": 52.43310798177506,
     "total_data": "9625356",
     "matched_data": "9625356",
     "matched_data_percent": 100.0
@@ -57,15 +57,15 @@
    "id": "game",
    "name": "Boot game code",
    "measures": {
-    "fuzzy_match_percent": 98.08066046397748,
+    "fuzzy_match_percent": 99.59753932790598,
     "total_code": "1045568",
-    "matched_code": "1025500",
-    "matched_code_percent": 98.08066046397748,
+    "matched_code": "1041360",
+    "matched_code_percent": 99.59753932790598,
     "total_functions": 3096,
-    "matched_functions": 3081,
-    "matched_functions_percent": 99.51550387596899,
-    "complete_code": "1025500",
-    "complete_code_percent": 98.08066046397748
+    "matched_functions": 3093,
+    "matched_functions_percent": 99.90310077519379,
+    "complete_code": "1041360",
+    "complete_code_percent": 99.59753932790598
    }
   },
   {
@@ -87,15 +87,15 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 99.86143187066975,
+    "fuzzy_match_percent": 99.94363072809044,
     "total_code": "2632640",
-    "matched_code": "2628992",
-    "matched_code_percent": 99.86143187066975,
+    "matched_code": "2631156",
+    "matched_code_percent": 99.94363072809044,
     "total_functions": 2428,
-    "matched_functions": 2424,
-    "matched_functions_percent": 99.83525535420098,
-    "complete_code": "2046616",
-    "complete_code_percent": 77.74006320651513,
+    "matched_functions": 2427,
+    "matched_functions_percent": 99.95881383855024,
+    "complete_code": "2344408",
+    "complete_code_percent": 89.05159839552692,
     "total_data": "9625356",
     "matched_data": "9625356",
     "matched_data_percent": 100.0
@@ -141,15 +141,15 @@
    "id": "level_02",
    "name": "Level 02: Maktar Nebula",
    "measures": {
-    "fuzzy_match_percent": 99.58456519522888,
+    "fuzzy_match_percent": 100.0,
     "total_code": "156944",
-    "matched_code": "156292",
-    "matched_code_percent": 99.58456519522888,
+    "matched_code": "156944",
+    "matched_code_percent": 100.0,
     "total_functions": 239,
-    "matched_functions": 238,
-    "matched_functions_percent": 99.581589958159,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 239,
+    "matched_functions_percent": 100.0,
+    "complete_code": "156944",
+    "complete_code_percent": 100.0,
     "total_data": "343456",
     "matched_data": "343456",
     "matched_data_percent": 100.0
@@ -159,15 +159,15 @@
    "id": "level_03",
    "name": "Level 03: Endako",
    "measures": {
-    "fuzzy_match_percent": 99.42917187322503,
+    "fuzzy_match_percent": 100.0,
     "total_code": "140848",
-    "matched_code": "140044",
-    "matched_code_percent": 99.42917187322503,
+    "matched_code": "140848",
+    "matched_code_percent": 100.0,
     "total_functions": 104,
-    "matched_functions": 103,
-    "matched_functions_percent": 99.03846153846153,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 104,
+    "matched_functions_percent": 100.0,
+    "complete_code": "140848",
+    "complete_code_percent": 100.0,
     "total_data": "344584",
     "matched_data": "344584",
     "matched_data_percent": 100.0
@@ -303,13 +303,13 @@
    "id": "level_11",
    "name": "Level 11: Joba",
    "measures": {
-    "fuzzy_match_percent": 99.23950151267034,
+    "fuzzy_match_percent": 99.48513697299397,
     "total_code": "288232",
-    "matched_code": "286040",
-    "matched_code_percent": 99.23950151267034,
+    "matched_code": "286748",
+    "matched_code_percent": 99.48513697299397,
     "total_functions": 275,
-    "matched_functions": 273,
-    "matched_functions_percent": 99.27272727272727,
+    "matched_functions": 274,
+    "matched_functions_percent": 99.63636363636364,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_data": "347008",
@@ -2401,17 +2401,17 @@
   {
    "name": "Level 02: Maktar Nebula",
    "measures": {
-    "fuzzy_match_percent": 99.58456519522888,
+    "fuzzy_match_percent": 100.0,
     "total_code": "156944",
-    "matched_code": "156292",
-    "matched_code_percent": 99.58456519522888,
+    "matched_code": "156944",
+    "matched_code_percent": 100.0,
     "total_functions": 239,
-    "matched_functions": 238,
-    "matched_functions_percent": 99.581589958159,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 239,
+    "matched_functions_percent": 100.0,
+    "complete_code": "156944",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -4109,7 +4109,7 @@
     {
      "name": "func_KR_L02_00405088",
      "size": "652",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1122768",
      "metadata": {
       "virtual_address": "4214920"
@@ -4567,7 +4567,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/02_maktar_nebula",
     "progress_categories": [
      "level_code",
@@ -4579,17 +4579,17 @@
   {
    "name": "Level 03: Endako",
    "measures": {
-    "fuzzy_match_percent": 99.42917187322503,
+    "fuzzy_match_percent": 100.0,
     "total_code": "140848",
-    "matched_code": "140044",
-    "matched_code_percent": 99.42917187322503,
+    "matched_code": "140848",
+    "matched_code_percent": 100.0,
     "total_functions": 104,
-    "matched_functions": 103,
-    "matched_functions_percent": 99.03846153846153,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 104,
+    "matched_functions_percent": 100.0,
+    "complete_code": "140848",
+    "complete_code_percent": 100.0,
     "total_units": 1,
-    "complete_units": 0
+    "complete_units": 1
    },
    "functions": [
     {
@@ -4784,7 +4784,7 @@
     {
      "name": "func_KR_L03_003CC7E0",
      "size": "804",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1138512",
      "metadata": {
       "virtual_address": "3983328"
@@ -5530,7 +5530,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "src/levels/03_endako",
     "progress_categories": [
      "level_code",
@@ -11194,13 +11194,13 @@
   {
    "name": "Level 11: Joba",
    "measures": {
-    "fuzzy_match_percent": 99.23950151267034,
+    "fuzzy_match_percent": 99.48513697299397,
     "total_code": "288232",
-    "matched_code": "286040",
-    "matched_code_percent": 99.23950151267034,
+    "matched_code": "286748",
+    "matched_code_percent": 99.48513697299397,
     "total_functions": 275,
-    "matched_functions": 273,
-    "matched_functions_percent": 99.27272727272727,
+    "matched_functions": 274,
+    "matched_functions_percent": 99.63636363636364,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -12740,7 +12740,7 @@
     {
      "name": "func_KR_L11_0044B2D8",
      "size": "708",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1581072",
      "metadata": {
       "virtual_address": "4502232"
@@ -96497,41 +96497,6 @@
    }
   },
   {
-   "name": "kr/game/0027CF20",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "1696",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_0027CF20",
-     "size": "1696",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2608928"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_0027cf20.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
    "name": "kr/game/0027FCA0",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -96578,190 +96543,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/kr/game/assembly/asm_0027fca0.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/002807A8",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "2084",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002807A8",
-     "size": "2084",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2623400"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_002807a8.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/002828E8",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "684",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002828E8",
-     "size": "684",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2631912"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_002828e8.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/00283818",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "908",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002839F8",
-     "size": "908",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2636280"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_00283818.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/00283E08",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "1060",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_00283EB0",
-     "size": "1060",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2637488"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_00283e08.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/00284538",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "2756",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 2,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_00284838",
-     "size": "1404",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2639928"
-     }
-    },
-    {
-     "name": "func_KR_00284E00",
-     "size": "1352",
-     "fuzzy_match_percent": 0.0,
-     "address": "1480",
-     "metadata": {
-      "virtual_address": "2641408"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_00284538.c",
     "progress_categories": [
      "executable",
      "game"
@@ -96902,155 +96683,6 @@
    "metadata": {
     "complete": false,
     "source_path": "src/kr/game/assembly/asm_002da9a8.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/002DD008",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "2700",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 2,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002DD320",
-     "size": "1276",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3003168"
-     }
-    },
-    {
-     "name": "func_KR_002DD820",
-     "size": "1424",
-     "fuzzy_match_percent": 0.0,
-     "address": "1280",
-     "metadata": {
-      "virtual_address": "3004448"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_002dd008.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/002F0BE8",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "1248",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002F0D68",
-     "size": "1248",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3083624"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_002f0be8.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/002FB040",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "1468",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002FB040",
-     "size": "1468",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3125312"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_002fb040.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "kr/game/002FDAD0",
-   "measures": {
-    "fuzzy_match_percent": 0.0,
-    "total_code": "1256",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
-    "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
-    "total_units": 1,
-    "complete_units": 0
-   },
-   "functions": [
-    {
-     "name": "func_KR_002FE958",
-     "size": "1256",
-     "fuzzy_match_percent": 0.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "3139928"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": false,
-    "source_path": "src/kr/game/assembly/asm_002fdad0.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99312,6 +98944,76 @@
    }
   },
   {
+   "name": "kr/game/movie/mpeg_play_movie",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1468",
+    "matched_code": "1468",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1468",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002FB040",
+     "size": "1468",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3125312"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/movie/mpeg_play_movie.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "kr/game/movie/mpeg_play_movie_by_id",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1248",
+    "matched_code": "1248",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1248",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002F0D68",
+     "size": "1248",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3083624"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/movie/mpeg_play_movie_by_id.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "kr/game/movie/mpeg_vibuf_align_pending_bytes",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -100048,6 +99750,41 @@
    }
   },
   {
+   "name": "kr/game/render/draw_large_text_edge_faded",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1256",
+    "matched_code": "1256",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1256",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002FE958",
+     "size": "1256",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3139928"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/render/draw_large_text_edge_faded.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "kr/game/render/draw_light_quads",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -100153,6 +99890,41 @@
    }
   },
   {
+   "name": "kr/game/render/get_effect_texture_descriptor",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "2084",
+    "matched_code": "2084",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2084",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002807A8",
+     "size": "2084",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2623400"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/render/get_effect_texture_descriptor.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "kr/game/render/gfx_configure_projection",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -100190,6 +99962,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/kr/game/render/gfx_configure_projection.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "kr/game/render/gfx_draw_clamped_quad",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "684",
+    "matched_code": "684",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "684",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002828E8",
+     "size": "684",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2631912"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/render/gfx_draw_clamped_quad.c",
     "progress_categories": [
      "executable",
      "game"
@@ -101616,6 +101423,41 @@
    }
   },
   {
+   "name": "kr/game/system/seq_update_disc_player",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1696",
+    "matched_code": "1696",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1696",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_0027CF20",
+     "size": "1696",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2608928"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/system/seq_update_disc_player.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "kr/game/system/subtitle_init_state",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -101749,6 +101591,50 @@
    "metadata": {
     "complete": true,
     "source_path": "src/kr/game/text/UpdateTimedTextPages.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "kr/game/text/font_print_window",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "2756",
+    "matched_code": "2756",
+    "matched_code_percent": 100.0,
+    "total_functions": 2,
+    "matched_functions": 2,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2756",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_00284838",
+     "size": "1404",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2639928"
+     }
+    },
+    {
+     "name": "func_KR_00284E00",
+     "size": "1352",
+     "fuzzy_match_percent": 100.0,
+     "address": "1480",
+     "metadata": {
+      "virtual_address": "2641408"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/text/font_print_window.c",
     "progress_categories": [
      "executable",
      "game"
@@ -102137,6 +102023,50 @@
    "metadata": {
     "complete": true,
     "source_path": "src/kr/game/text/text_draw_centered_small_scaled.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "kr/game/text/text_draw_line",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1968",
+    "matched_code": "1968",
+    "matched_code_percent": 100.0,
+    "total_functions": 2,
+    "matched_functions": 2,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1968",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002839F8",
+     "size": "908",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2636280"
+     }
+    },
+    {
+     "name": "func_KR_00283EB0",
+     "size": "1060",
+     "fuzzy_match_percent": 100.0,
+     "address": "1208",
+     "metadata": {
+      "virtual_address": "2637488"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/text/text_draw_line.c",
     "progress_categories": [
      "executable",
      "game"
@@ -104050,6 +103980,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/kr/game/ui/display/menu_picture_draw.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "kr/game/ui/display/menu_plain_list_draw",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1424",
+    "matched_code": "1424",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1424",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002DD820",
+     "size": "1424",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3004448"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/ui/display/menu_plain_list_draw.c",
     "progress_categories": [
      "executable",
      "game"
@@ -107424,6 +107389,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/kr/game/ui/menus/menu_list_active_entries.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "kr/game/ui/menus/menu_list_draw",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "1276",
+    "matched_code": "1276",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1276",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_KR_002DD320",
+     "size": "1276",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "3003168"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/kr/game/ui/menus/menu_list_draw.c",
     "progress_categories": [
      "executable",
      "game"

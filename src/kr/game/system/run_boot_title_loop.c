@@ -65,7 +65,7 @@ extern void menu_update_pause_kr(void);
 extern int UpdatePlaybackScene_kr(void);
 extern void transition_draw_background_kr(void);
 extern void RunLevelTransition_kr(void);
-extern void func_KR_002FB040(void);
+extern void mpeg_play_movie_kr(void);
 
 static inline MemoryCardState *Memcard(void) { MemoryCardState *mc = &g_memcard_state; return mc; }
 static inline int CardType(MemoryCardState *mc) { return mc->card[0].type; }
@@ -242,7 +242,7 @@ void RunBootTitleLoop_kr(void)
             }
             break;
         case GAME_MODE_MOVIE:
-            func_KR_002FB040();
+            mpeg_play_movie_kr();
             if (second_splash) {
                 int i;
                 ShowSplashImage((int)second_splash);

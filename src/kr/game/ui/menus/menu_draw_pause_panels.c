@@ -53,8 +53,8 @@ extern void ui_draw_mission_screen_kr(void), ui_draw_list_screen(void);
 extern void ui_draw_mission_screen_kr(void), ui_draw_list_screen_kr(void);
 extern void STUB_printf(void *);
 extern int menu_set_clip_rect(PanelCBC58 *), menu_faded_picture_draw(PanelCBC58 *);
-extern int func_KR_002DD320(PanelCBC58 *), menu_picture_draw(PanelCBC58 *);
-extern int func_KR_002DD320(PanelCBC58 *), menu_picture_draw_kr(PanelCBC58 *);
+extern int menu_list_draw_kr(PanelCBC58 *), menu_picture_draw(PanelCBC58 *);
+extern int menu_list_draw_kr(PanelCBC58 *), menu_picture_draw_kr(PanelCBC58 *);
 
 /* Draws all the panels of the pause menu and fades the screen. */
 void menu_draw_pause_panels_kr(int mode)
@@ -123,7 +123,7 @@ void menu_draw_pause_panels_kr(int mode)
             lh=7; while ((1<<lh)<h) lh++;
             while (lw+lh>=18) lh--;
             if ((panels[i]->draw == menu_set_clip_rect || panels[i]->draw == menu_faded_picture_draw ||
-                 panels[i]->draw == func_KR_002DD320 || panels[i]->draw == menu_picture_draw_kr) && !(panels[i]->flags&8)) {
+                 panels[i]->draw == menu_list_draw_kr || panels[i]->draw == menu_picture_draw_kr) && !(panels[i]->flags&8)) {
                 gfx_setup_screen_copy_draw_state(lw,lh,0,1.0f);
                 gfx_draw_screen_rect_with_depth(0,0,1<<lw,1<<lh,g_menu_panel_fill_color,0,0);
                 result=panels[i]->draw(panels[i]);

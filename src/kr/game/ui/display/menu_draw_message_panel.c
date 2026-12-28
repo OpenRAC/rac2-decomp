@@ -17,7 +17,7 @@
 #include "globals/message_box_primary.h"
 
 extern void level_forward_draw_args_kr(void *box, int style, int text, int mode, int center, int length, int single, int first, void *second, void *third);
-extern u64 func_KR_002807A8(int);
+extern u64 GetEffectTextureDescriptor_kr(int);
 extern void text_print_window_unit_scale_kr(void *window, u64 color, void *string, int max_chars, u64 font_texture, void *glyphs);
 extern ModalState g_modal_state;
 extern MessageBoxPrimary g_message_box_primary;
@@ -306,7 +306,7 @@ void menu_draw_message_panel_kr(void)
             break;
         }
         if (id)
-            text_print_window_unit_scale_kr(&box, textColor, GetLocalizedString(id), -1, func_KR_002807A8(1), g_font_glyphs_label_kr);
+            text_print_window_unit_scale_kr(&box, textColor, GetLocalizedString(id), -1, GetEffectTextureDescriptor_kr(1), g_font_glyphs_label_kr);
         break;
     }
     case MESSAGE_QUESTION: {

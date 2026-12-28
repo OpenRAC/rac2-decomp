@@ -3,33 +3,33 @@
 #include "game/text.h"
 #include "game/ui.h"
 
-void func_JP_00280280(void) {
-        extern void func_JP_0027FB70(void);
+void gfx_render_frame_all_layers_jp(void) {
+        extern void RenderFrame_jp(void);
     extern int g_draw_enable_mask __attribute__((sda));
     clear_large_picture(0);
     g_draw_enable_mask = DRAW_GAME_SCENE;
-    func_JP_0027FB70();
+    RenderFrame_jp();
 }
 
 extern void clear_large_picture(int);
 extern int g_draw_enable_mask __attribute__((sda));
-extern void func_JP_0027FB70(void);
-extern void func_JP_002D0198(int);
+extern void RenderFrame_jp(void);
+extern void menu_draw_pause_panels_jp(int);
 extern void func_JP_00289E68(void);
 
-void func_JP_002802A8(void)
+void gfx_render_frame_extra_layers_jp(void)
 {
     if (menu_get_second_value() == 1) {
         clear_large_picture(0);
         g_draw_enable_mask = DRAW_EMPTY_HOOK | DRAW_HUD | DRAW_GAME_SCENE;
-        func_JP_0027FB70();
+        RenderFrame_jp();
     } else if (!menu_get_second_value()) {
-        func_JP_002D0198(1);
+        menu_draw_pause_panels_jp(1);
     }
     func_JP_00289E68();
 }
 
 void func_JP_00280320(void)
 {
-    func_JP_002D0198(0);
+    menu_draw_pause_panels_jp(0);
 }

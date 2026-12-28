@@ -9,7 +9,7 @@ extern float g_pal_aspect_scale_l00;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_shop_help_string_id __attribute__((sda));
 extern int g_shop_help_string_ids[6] __attribute__((sda));
-extern void func_KR_002FE958(float, float, unsigned long long, unsigned char *, int, float);
+extern void draw_large_text_edge_faded_kr(float, float, unsigned long long, unsigned char *, int, float);
 
 /* Draws the scrolling help text, advancing its scroll and starting a random voice line at the end. */
 void text_draw_scrolling_help_kr(void) {
@@ -34,5 +34,5 @@ void text_draw_scrolling_help_kr(void) {
         else shop_set_message_text((void *)GetLocalizedString(g_shop_help_string_ids[choice]));
     }
     y = (int)((float)baseline * g_pal_aspect_scale_l00 + 0.5f);
-    func_KR_002FE958((float)-g_vendor_menu_state_l00.text_scroll, (float)(g_is_pal_video ? y - 4 : y), 0xF0C070ULL, g_vendor_menu_state_l00.text, -1, magnification);
+    draw_large_text_edge_faded_kr((float)-g_vendor_menu_state_l00.text_scroll, (float)(g_is_pal_video ? y - 4 : y), 0xF0C070ULL, g_vendor_menu_state_l00.text, -1, magnification);
 }

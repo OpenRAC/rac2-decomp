@@ -40,7 +40,7 @@ extern unsigned char g_gauge_palette_ptr[4] __attribute__((sda));
 extern int g_level_frame_count_l30 __attribute__((sda));
 extern int g_screen_height;
 extern unsigned g_palette_copy[];
-extern unsigned long func_KR_002807A8(int);
+extern unsigned long GetEffectTextureDescriptor_kr(int);
 static __inline__ unsigned long PackGaugeFlag(unsigned long flags,
                                               unsigned char value, int shift)
 {
@@ -68,13 +68,13 @@ void DrawMuseumStatusGauge_kr(Moby *vehicle) {
     alpha_reg = PackGaugeFlag(alpha_reg, g_gauge_mode_flag_c, 6);
     gfx_append_vectors_to_packet(2, 0x47, test_reg | ((unsigned long)g_gauge_flags_high_bits << 17),
             0x42, alpha_reg | ((unsigned long)g_gauge_mode_high_byte << 32));
-    tex = func_KR_002807A8(g_effect_texture_base_a + vars->frame);
+    tex = GetEffectTextureDescriptor_kr(g_effect_texture_base_a + vars->frame);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l30), g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
-    tex = func_KR_002807A8(g_effect_texture_base_b + vars->frame);
+    tex = GetEffectTextureDescriptor_kr(g_effect_texture_base_b + vars->frame);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l30) + 64, g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
-    tex = func_KR_002807A8(g_effect_texture_base_c + vars->frame);
+    tex = GetEffectTextureDescriptor_kr(g_effect_texture_base_c + vars->frame);
     angle = g_gauge_angle_scale * (FastVecLength(vars) * deg_to_rad);
     angle /= g_vehicle_turn_speed * PER_SEC(1);
     angle = FastAddRotations(angle, g_gauge_angle_rate * deg_to_rad);
@@ -109,9 +109,9 @@ void DrawMuseumStatusGauge_kr(Moby *vehicle) {
             (*(unsigned **)&g_gauge_palette_ptr)[palette_slot] = 0x80000000;
         }
     }
-    tex = func_KR_002807A8(vars->frame + g_effect_texture_offset);
+    tex = GetEffectTextureDescriptor_kr(vars->frame + g_effect_texture_offset);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
-    tex = func_KR_002807A8(vars->frame + g_effect_texture_offset_alt);
+    tex = GetEffectTextureDescriptor_kr(vars->frame + g_effect_texture_offset_alt);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
     vars->last_fill = fill;
     if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f && ((g_level_frame_count_l30 / 90) & 1)) {

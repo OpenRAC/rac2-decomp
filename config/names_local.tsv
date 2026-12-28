@@ -28019,7 +28019,7 @@ func_JP_0027F128	gfx_init_view_context_jp	Japanese version of gfx_init_view_cont
 func_JP_0027FB70	RenderFrame_jp	Japanese version of RenderFrame_kr (func_KR_0027FCA0)	
 func_JP_00280280	gfx_render_frame_all_layers_jp	Japanese version of func_KR_002803B0 (func_KR_002803B0)	
 func_JP_002802A8	gfx_render_frame_extra_layers_jp	Japanese version of func_KR_002803D8 (func_KR_002803D8)	
-func_JP_00280678	GetEffectTextureDescriptor_jp	Japanese version of func_KR_002807A8 (func_KR_002807A8)	
+func_JP_00280678	GetEffectTextureDescriptor_jp	Japanese version of GetEffectTextureDescriptor_kr (func_KR_002807A8)	
 func_JP_00280F70	DrawLightQuads_jp	Japanese version of DrawLightQuads_kr (func_KR_00281368)	
 func_JP_002812D8	text_draw_pulsing_jp	Japanese version of text_draw_pulsing_kr (func_KR_002816D0)	
 func_JP_002813E0	DrawSubtitles_jp	Japanese version of DrawSubtitles_kr (func_KR_002817D8)	
@@ -28027,7 +28027,7 @@ func_JP_00283210	measure_text_width_jp	Japanese version of measure_text_width_kr
 func_JP_002832B0	text_measure_width_large_jp	Japanese version of text_measure_width_large_kr (func_KR_002838B8)	
 func_JP_00283330	text_measure_width_small_2_jp	Japanese version of text_measure_width_small_2_kr (func_KR_00283938)	
 func_JP_00283408	text_measure_width_small_3_jp	Japanese version of text_measure_width_small_3_kr (func_KR_002839D8)	
-func_JP_00283428	text_draw_line_jp	Japanese version of func_KR_002839F8 (func_KR_002839F8)	
+func_JP_00283428	text_draw_line_jp	Japanese version of text_draw_line_kr (func_KR_002839F8)	
 func_JP_00283780	text_draw_small_jp	Japanese version of text_draw_small_kr (func_KR_00283E08)	
 func_JP_00283B68	text_draw_small_scaled_jp	Japanese version of text_draw_small_scaled_kr (func_KR_002842D8)	
 func_JP_00283E60	text_draw_centered_small_2_jp	Japanese version of text_draw_centered_small_2_kr (func_KR_002845D0)	
@@ -28183,7 +28183,7 @@ func_JP_002DBF58	DrawSoundMenu_jp	Japanese version of DrawSoundMenu_kr (func_KR_
 func_JP_002DC350	help_log_text_enter_jp	Japanese version of help_log_text_enter_kr (func_KR_002DD008)	
 func_JP_002DC3F0	help_log_text_leave_jp	Japanese version of help_log_text_leave_kr (func_KR_002DD0A8)	
 func_JP_002DC460	help_log_text_update_jp	Japanese version of help_log_text_update_kr (func_KR_002DD118)	
-func_JP_002DC668	menu_list_draw_jp	Japanese version of func_KR_002DD320 (func_KR_002DD320)	
+func_JP_002DC668	menu_list_draw_jp	Japanese version of menu_list_draw_kr (func_KR_002DD320)	
 func_JP_002DD9C0	map_page_buttons_draw_jp	Japanese version of map_page_buttons_draw_kr (func_KR_002DE688)	
 func_JP_002DDC10	mission_list_draw_jp	Japanese version of mission_list_draw_kr (func_KR_002DE8D8)	
 func_JP_002DEBD0	menu_picture_draw_jp	Japanese version of menu_picture_draw_kr (func_KR_002DF8D0)	
@@ -28212,12 +28212,12 @@ func_JP_002ED4E0	UpdatePlaybackScene_jp	Japanese version of UpdatePlaybackScene_
 func_JP_002EEB60	transition_draw_background_jp	Japanese version of transition_draw_background_kr (func_KR_002EF860)	
 func_JP_002EF458	cutscene_update_scripted_actors_jp	Japanese version of cutscene_update_scripted_actors_kr (func_KR_002F0158)	
 func_JP_002EFEE8	PlayBonusReelWithGameLoop_jp	Japanese version of PlayBonusReelWithGameLoop_kr (func_KR_002F0BE8)	
-func_JP_002F0068	mpeg_play_movie_by_id_jp	Japanese version of func_KR_002F0D68 (func_KR_002F0D68)	
+func_JP_002F0068	mpeg_play_movie_by_id_jp	Japanese version of mpeg_play_movie_by_id_kr (func_KR_002F0D68)	
 func_JP_002F0438	scene_start_sequence_for_state_jp	Japanese version of scene_start_sequence_for_state_kr (func_KR_002F1248)	
 func_JP_002F0680	RunLevelTransition_jp	Japanese version of RunLevelTransition_kr (func_KR_002F1490)	
 func_JP_002F9640	cutscene_start_jp	Japanese version of cutscene_start_kr (func_KR_002FA450)	
 func_JP_002F9A20	cutscene_end_jp	Japanese version of cutscene_end_kr (func_KR_002FA830)	
-func_JP_002FA230	mpeg_play_movie_jp	Japanese version of func_KR_002FB040 (func_KR_002FB040)	
+func_JP_002FA230	mpeg_play_movie_jp	Japanese version of mpeg_play_movie_kr (func_KR_002FB040)	
 func_JP_002FC418	OpenVendorMenu_jp	Japanese version of OpenVendorMenu_kr (func_KR_002FD320)	
 func_JP_002FCA08	shop_reset_menu_camera_jp	Japanese version of shop_reset_menu_camera_kr (func_KR_002FD910)	
 func_JP_002FCBC8	VendorPurchaseDialogUpdate_jp	Japanese version of VendorPurchaseDialogUpdate_kr (func_KR_002FDAD0)	
@@ -28714,7 +28714,7 @@ func_JP_L02_004023C8	arena_update_challenge_menu_jp	Japanese version of arena_up
 func_JP_L02_00402CC0	language_at_least_two_jp	Japanese version of language_at_least_two_kr (func_KR_L02_00403990)	
 func_JP_L02_00402CD8	arena_get_challenge_name_text_jp	Japanese version of arena_get_challenge_name_text_kr (func_KR_L02_004039A8)	
 func_JP_L02_00402D78	arena_draw_menu_panel_jp	Japanese version of arena_draw_menu_panel_kr (func_KR_L02_00403A48)	
-func_JP_L02_004043AC	arena_draw_info_panel_jp	Japanese version of func_KR_L02_00405088 (func_KR_L02_00405088)	
+func_JP_L02_004043AC	arena_draw_info_panel_jp	Japanese version of arena_draw_info_panel_kr (func_KR_L02_00405088)	
 func_JP_L02_00404648	menu_select_next_usable_jp	Japanese version of menu_select_next_usable_kr (func_KR_L02_00405318)	
 func_JP_L02_00404F88	gfx_draw_screen_wipe_l02_jp	Japanese version of gfx_draw_screen_wipe_l02_kr (func_KR_L02_00405C58)	
 func_JP_L02_004090C0	portal_update_jp	Japanese version of portal_update_kr (func_KR_L02_00409D90)	
@@ -28731,7 +28731,7 @@ func_JP_L03_002D0D28	hero_decide_state_l03_jp	Japanese version of hero_decide_st
 func_JP_L03_00302680	level_update_objects_jp	Japanese version of level_update_objects_kr (func_KR_L03_003033E8)	
 func_JP_L03_003C66E8	bot_update_jp	Japanese version of bot_update_kr (func_KR_L03_003C73B8)	
 func_JP_L03_003CB520	camera_console_update_jp	Japanese version of camera_console_update_kr (func_KR_L03_003CC1F0)	
-func_JP_L03_003CBB10	menu_draw_two_line_panel_jp	Japanese version of func_KR_L03_003CC7E0 (func_KR_L03_003CC7E0)	
+func_JP_L03_003CBB10	menu_draw_two_line_panel_jp	Japanese version of menu_draw_two_line_panel_kr (func_KR_L03_003CC7E0)	
 func_JP_L03_003CFE90	tube_start_update_jp	Japanese version of tube_start_update_kr (func_KR_L03_003D0BF8)	
 func_JP_L03_003D6BF0	console_remote_view_cleanup_jp	Japanese version of console_remote_view_cleanup_kr (func_KR_L03_003D7958)	
 func_JP_L03_003E9180	infiltrator_lock_update_jp	Japanese version of infiltrator_lock_update_kr (func_KR_L03_003E9EE8)	
@@ -28841,7 +28841,7 @@ func_JP_L11_004473F0	arena_start_challenge_result_scene_jp	Japanese version of a
 func_JP_L11_004480D0	UpdateJobaClassSelectionMenu_jp	Japanese version of UpdateJobaClassSelectionMenu_kr (func_KR_L11_00448ED0)	
 func_JP_L11_00448930	arena_get_challenge_title_text_id_jp	Japanese version of arena_get_challenge_title_text_id_kr (func_KR_L11_00449730)	
 func_JP_L11_004489C8	joba_menu_draw_selection_panel_jp	Japanese version of func_KR_L11_004497C8 (func_KR_L11_004497C8)	
-func_JP_L11_0044A4CC	joba_menu_draw_header_count_box_jp	Japanese version of func_KR_L11_0044B2D8 (func_KR_L11_0044B2D8)	
+func_JP_L11_0044A4CC	joba_menu_draw_header_count_box_jp	Japanese version of joba_menu_draw_header_count_box_kr (func_KR_L11_0044B2D8)	
 func_JP_L11_0044A7A0	joba_menu_select_next_jp	Japanese version of joba_menu_select_next_kr (func_KR_L11_0044B5A0)	
 func_JP_L11_0044A940	gfx_draw_screen_wipe_l11_jp	Japanese version of gfx_draw_screen_wipe_l11_kr (func_KR_L11_0044B740)	
 func_JP_L11_0044E788	security_robot_kill_jp	Japanese version of security_robot_kill_kr (func_KR_L11_0044F588)	
@@ -28979,3 +28979,28 @@ func_JP_L30_00418C60	UpdateMuseumExplosionTester_jp	Japanese version of UpdateMu
 func_JP_L30_0041B558	museum_exhibit_display_update_jp	Japanese version of museum_exhibit_display_update_kr (func_KR_L30_0041C018)	
 func_JP_L30_0041C280	UpdateMuseumParticleTester_jp	Japanese version of UpdateMuseumParticleTester_kr (func_KR_L30_0041CD40)	
 func_JP_00283808	text_draw_scaled_with_texture_jp	Japanese version of text_draw_scaled_with_texture_kr (func_KR_00283E90)	
+func_KR_L03_003CC7E0	menu_draw_two_line_panel_kr	Korean version of menu_draw_two_line_panel_us2 (func_US2_L03_003C8620)	
+func_KR_L11_0044B2D8	joba_menu_draw_header_count_box_kr	Korean version of joba_menu_draw_header_count_box_us2 (func_US2_L11_0044709C)	
+func_KR_L02_00405088	arena_draw_info_panel_kr	Korean version of arena_draw_info_panel_us2 (func_US2_L02_00400E04)	
+func_KR_002DD320	menu_list_draw_kr	Korean version of menu_list_draw_us2 (func_US2_002D9178)	
+func_KR_002DD820	menu_plain_list_draw_kr	Korean version of menu_plain_list_draw_us2 (func_US2_002D9718)	
+func_KR_00284838	FontPrintWindowScaled_kr	Korean version of FontPrintWindow_us2 (func_US2_00280550)	
+func_KR_00284E00	FontPrintWindow_kr	Korean version of FontPrintWindow (func_0027FC70)	
+func_KR_002839F8	text_draw_line_kr	Korean version of text_draw_line (func_0027F2A8)	
+func_KR_00283EB0	FontPrintScaled_kr	Korean version of FontPrintScaled_us2 (func_US2_0027FCB0)	
+func_KR_002828E8	gfx_draw_clamped_quad_kr	draws one picture of a letter, kept inside its part of the texture	
+func_KR_002F0D68	mpeg_play_movie_by_id_kr	Korean version of mpeg_play_movie_by_id_us2 (func_US2_002ECC48)	
+func_KR_002FB040	mpeg_play_movie_kr	Korean version of mpeg_play_movie_us2 (func_US2_002F6E10)	
+func_KR_002807A8	GetEffectTextureDescriptor_kr	Korean version of GetEffectTextureDescriptor_us2 (func_US2_0027CED8)	
+func_KR_002FE958	draw_large_text_edge_faded_kr	Korean version of draw_large_text_edge_faded_us2 (func_US2_002FA630)	
+func_KR_0027CF20	seq_update_disc_player_kr	Korean version of seq_update_disc_player_us2 (func_US2_00278FD0)	
+D_KR_00267FD0	g_font_glyphs_medium_kr	the letters of the text windows: FontPrintWindow_kr	
+D_KR_00264E38	g_select_file_list_a_kr	a list with the Select File text in its first row: menu_plain_list_draw_kr	
+D_KR_00264DE8	g_select_file_list_b_kr	a list with the Select File text in its first row: menu_plain_list_draw_kr	
+D_KR_001ABB10	g_select_file_text_offset_kr	where the Select File text starts in the list: menu_plain_list_draw_kr	
+D_KR_001AC790	g_image_packet_dma_tag_kr	a fixed part of the packet that sends an image to the GS: GetEffectTextureDescriptor_kr	
+D_KR_001AC7A0	g_image_packet_gif_tag_kr	a fixed part of the packet that sends an image to the GS: GetEffectTextureDescriptor_kr	
+D_KR_001AC7B0	g_image_packet_blit_kr	a fixed part of the packet that sends an image to the GS: GetEffectTextureDescriptor_kr	
+D_KR_001AC7C0	g_image_packet_size_kr	a fixed part of the packet that sends an image to the GS: GetEffectTextureDescriptor_kr	
+D_KR_001AC7D0	g_image_packet_image_tag_kr	a fixed part of the packet that sends an image to the GS: GetEffectTextureDescriptor_kr	
+D_KR_001AC8A0	g_clamped_quad_template_kr	the fixed part of the packet of gfx_draw_clamped_quad_kr	

@@ -6638,6 +6638,19 @@ src/kr/levels/shared/system/load_level_data.c	-O2 -G8 -ffunction-sections -frac2
 src/kr/levels/shared/ui/menus/menu_draw_challenge.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin -fno-gcse -frac2-sched-arg-copy
 src/kr/levels/shared/vehicles/race_draw_results_panel.c	-O2 -G8 -ffunction-sections -g
 src/kr/game/system/run_boot_title_loop.c	-O2 -G0 -ffunction-sections -fcall-used-hi1 -fcall-used-lo1 -fcall-used-accum1
+src/kr/game/text/text_draw_line.c	-O2 -G8 -ffunction-sections -Wa,-G32
+src/kr/game/text/font_print_window.c	-O2 -G8 -ffunction-sections -Wa,-G32 -mno-split-addresses
+src/kr/game/render/gfx_draw_clamped_quad.c	-O2 -G8 -ffunction-sections -frac2-qcopy
+src/kr/game/movie/mpeg_play_movie_by_id.c	-O2 -G8 -ffunction-sections
+src/kr/game/movie/mpeg_play_movie.c	-O2 -G8 -ffunction-sections
+src/kr/game/render/get_effect_texture_descriptor.c	-O2 -G8 -ffunction-sections
+src/kr/game/render/draw_large_text_edge_faded.c	-O2 -G8 -ffunction-sections
+src/kr/game/system/seq_update_disc_player.c	-O2 -G0 -ffunction-sections
+src/kr/game/ui/menus/menu_list_draw.c	-O2 -G0 -ffunction-sections
+src/kr/game/ui/display/menu_plain_list_draw.c	-O2 -G8 -ffunction-sections
+src/kr/levels/02_maktar_nebula/arena_draw_info_panel.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges -frac2-keep-block-order -frac2-loop-align-in-loop-only
+src/kr/levels/03_endako/menu_draw_two_line_panel.c	-O2 -G0 -ffunction-sections -Wa,--r5900-la-addend=sn -frac2-sched2-barrier-hold
+src/kr/levels/11_joba/joba_menu_draw_header_count_box.c	-O2 -G8 -ffunction-sections
 src/jp/game/particles/part_update_falling_drift.c	-O2 -G8 -ffunction-sections
 src/jp/game/system/subtitle_init_state.c	-O2 -G8 -ffunction-sections
 src/jp/game/ui/menus/menu_run_action_by_index.c	-O2 -G8 -mastra-r5900-extern-buffer -ffunction-sections -fno-builtin

@@ -19,7 +19,7 @@ extern WeaponRow g_weapon_table_l11[];
 
 extern s32 arena_get_challenge_flag_index(s32);
 extern void arena_reset_encounter(char *);
-extern void func_KR_L11_0044B2D8(char *);
+extern void joba_menu_draw_header_count_box_kr(char *);
 
 /* Same shape as menu_select_next_usable: the selection moves to the next usable table entry (this
    table has 13 entries and only the record of entry 8 is checked). */
@@ -51,6 +51,6 @@ void joba_menu_select_next_kr(Moby *moby) {
     } else if (PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) != 0) {
         arena_reset_encounter(moby);
     } else {
-        gfx_add_draw_callback_first(func_KR_L11_0044B2D8, moby);
+        gfx_add_draw_callback_first(joba_menu_draw_header_count_box_kr, moby);
     }
 }
