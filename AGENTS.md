@@ -226,7 +226,9 @@ each have their own worktree for that reason (docs/agents/agent-workflow.md).
   allows the instruction-order hints, `#pragma rac2_sched1_order` with `-frac2-sched1-order`
   and `#pragma rac2_sched2_order` with `-frac2-sched2-order` (after reload). By owner ruling of
   27 December 2026 two Korean functions, `func_KR_00292420` and `func_KR_00351DB0`, may carry the
-  same marked fakematches as the v2.00 functions they are copies of; no other Korean function may.
+  same marked fakematches as the v2.00 functions they are copies of. By owner ruling of 28 December
+  2026 `func_KR_L04_0041CB48` and `func_KR_002D18B0` may too, with the instruction-order hints of
+  their v2.00 twins. No other Korean function may.
   Each site carries `/* FAKEMATCH: <reason> */` and a row in
   `config/fakematch.tsv` (`python3 tools/fakematch.py --write`); the repository check
   rejects a site anywhere else, except in a helper defined in the same unit for that

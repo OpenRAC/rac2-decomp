@@ -6072,6 +6072,7 @@ src/kr/game/gameplay/crate_drop_loot.c	-O2 -G8 -ffunction-sections -fno-gcse
 src/kr/game/gameplay/dynamo_update.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por
 src/kr/game/gameplay/game_mode_get_last.c	-O2 -G8 -ffunction-sections
 src/kr/game/gameplay/game_reset_frame_counters.c	-O2 -G8 -ffunction-sections
+src/kr/game/gameplay/game_reset_frame_counters_2.c	-O2 -G8 -ffunction-sections
 src/kr/game/gameplay/item_grid_build_descriptor_fourth_mode.c	-O2 -G8 -ffunction-sections
 src/kr/game/gameplay/item_grid_draw_third_mode.c	-O2 -G8 -ffunction-sections
 src/kr/game/gameplay/item_reward_trigger_update.c	-O2 -G8 -ffunction-sections
@@ -6092,45 +6093,64 @@ src/kr/game/math/step_angle_toward_target.c	-O2 -G0 -ffunction-sections -g -ffas
 src/kr/game/moby/moby_move_with_friction.c	-O2 -G8 -ffunction-sections
 src/kr/game/moby/moby_test_and_snapshot.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/game/moby/moby_update_rise_hold_fall.c	-O2 -G0 -ffunction-sections -g
+src/kr/game/moby/object_call_base_cleanup.c	-O2 -G0 -ffunction-sections -fno-builtin
 src/kr/game/moby/thrown_object_update.c	-O2 -G8 -ffunction-sections
 src/kr/game/moby/update_object_preview_sequence.c	-O2 -G0 -ffunction-sections -g
 src/kr/game/movie/cinematics_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/kr/game/movie/cinematics_page_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/kr/game/movie/cutscene_update_scripted_actors.c	-O2 -G0 -ffunction-sections -frac2-gcse-unsplit-edges
+src/kr/game/movie/mpeg_play_movie.c	-O2 -G8 -ffunction-sections
+src/kr/game/movie/mpeg_play_movie_by_id.c	-O2 -G8 -ffunction-sections
 src/kr/game/movie/scene_end_playback.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/game/movie/transition_update_scene.c	-O2 -G8 -ffunction-sections
 src/kr/game/movie/update_playback_scene.c	-O2 -G0 -ffunction-sections -g
 src/kr/game/particles/part_update_falling_drift.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/DrawMapOverlay.c	-O2 -G8 -Wa,-G64 -ffunction-sections -ffast-math -g
+src/kr/game/render/DrawRadialSelectorPanel.c	-O2 -G8 -ffunction-sections -frac2-loop-align-in-loop-only
 src/kr/game/render/cheats_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/kr/game/render/clanks_day_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/kr/game/render/controls_screen_init.c	-O2 -G8 -ffunction-sections
+src/kr/game/render/draw_large_text_edge_faded.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/draw_light_quads.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/draw_sound_menu.c	-O2 -G0 -ffunction-sections -mno-split-addresses
 src/kr/game/render/draw_vendor_purchase_prompt.c	-O2 -G8 -ffunction-sections
+src/kr/game/render/get_effect_texture_descriptor.c	-O2 -G8 -ffunction-sections
+src/kr/game/render/gfx_draw_clamped_quad.c	-O2 -G8 -ffunction-sections -frac2-qcopy
 src/kr/game/render/gfx_draw_overlay_quads.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/gfx_load_texture_upload_params.c	-O2 -G0 -ffunction-sections -fno-strength-reduce
 src/kr/game/render/list_page_draw.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/list_page_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/map_page_update.c	-O2 -G8 -ffunction-sections
+src/kr/game/render/menu_label_draw.c	-O2 -G8 -ffunction-sections -frac2-la-multi-death-locals -frac2-sched-keep-live-length -frac2-sched1-order -frac2-sched2-order -frac2-combine-keep-dead-sets -frac2-keep-user-copies -frac2-keep-user-copies-strict
+src/kr/game/render/mission_list_draw.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/model_preview_menu_init.c	-O2 -G8 -ffunction-sections -frac2-loop-exit-dup-first-pass
+src/kr/game/render/monsterpedia_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/kr/game/render/paintings_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/kr/game/render/render_frame.c	-O2 -G8 -ffunction-sections -frac2-hazard-labels
 src/kr/game/render/save_slot_list_enter.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/single_toggle_d_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/single_toggle_e_init.c	-O2 -G8 -ffunction-sections
+src/kr/game/render/sound_screen_update.c	-O2 -G8 -ffunction-sections
 src/kr/game/render/vibration_screen_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/save/save_build_file_names.c	-O2 -G8 -ffunction-sections
 src/kr/game/save/save_menu_choose_screen_by_size.c	-O2 -G8 -ffunction-sections
 src/kr/game/save/save_slot_list_draw.c	-O2 -G8 -ffunction-sections
+src/kr/game/save/save_slot_menu_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
+src/kr/game/save/save_slot_menu_update_with_confirm.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/kr/game/system/gadget_screen_move_column.c	-O2 -G8 -ffunction-sections
 src/kr/game/system/load_data_and_setup_callback.c	-O2 -G8 -ffunction-sections
+src/kr/game/system/load_slot_menu_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/kr/game/system/process_unlock_code_input.c	-O2 -G8 -ffunction-sections
 src/kr/game/system/prompt_bar_init.c	-O2 -G8 -ffunction-sections
+src/kr/game/system/run_boot_title_loop.c	-O2 -G0 -ffunction-sections -fcall-used-hi1 -fcall-used-lo1 -fcall-used-accum1
+src/kr/game/system/seq_update_disc_player.c	-O2 -G0 -ffunction-sections
 src/kr/game/system/subtitle_init_state.c	-O2 -G8 -ffunction-sections
 src/kr/game/system/subtitles_screen_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/text/UpdateTimedTextPages.c	-O2 -G8 -ffunction-sections
+src/kr/game/text/font_print_window.c	-O2 -G8 -ffunction-sections -Wa,-G32 -mno-split-addresses
+src/kr/game/text/text_draw_line.c	-O2 -G8 -ffunction-sections -Wa,-G32
 src/kr/game/text/text_panel_update_fade.c	-O2 -G8 -ffunction-sections
+src/kr/game/ui/display/UpdateItemStatusHud.c	-O2 -G8 -ffunction-sections -ffast-math -fstrict-aliasing -frac2-gcse-hash-415 -frac2-gcse-hash-parm-91 -frac2-gcse-hash-fp-59 -frac2-sched2-pair-units -frac2-reload-reuse-pseudo-reg -frac2-equiv-const-keep-length -frac2-reload-const-in-out-reg -frac2-sched2-pair-after-higher -frac2-reload-reuse-until-label -frac2-output-dep-no-alias-sets -frac2-unsized-sda-no-cond-slot -frac2-regmove-cmove-copy
 src/kr/game/ui/display/camera_screen_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/circle_menu_position_label.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/endorsements_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
@@ -6147,8 +6167,11 @@ src/kr/game/ui/display/hud_init.c	-O2 -G0 -ffunction-sections -frac2-keep-float-
 src/kr/game/ui/display/hud_load_banks.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/item_list_screen_update_empty_label.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/list_screen_init.c	-O2 -G8 -ffunction-sections
+src/kr/game/ui/display/map_screen_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/map_screen_update_layout.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/map_setup_screen.c	-O2 -G64 -Wa,-G64 -ffunction-sections -g -Wa,--r5900-la-addend=sn
+src/kr/game/ui/display/menu_draw_message_panel.c	-O2 -G8 -ffunction-sections -frac2-sched2-fp-load-holds-store -frac2-sched2-stack-store-first -frac2-loop-align-in-loop-only
+src/kr/game/ui/display/menu_plain_list_draw.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/planet_screen_draw_counters.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/planet_screen_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/display/planet_screen_place_counters.c	-O2 -G8 -ffunction-sections
@@ -6158,6 +6181,7 @@ src/kr/game/ui/display/weapons_page_draw.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/ConfigureMenuChoiceList.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/ConfigureMenuChoiceList_2.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/UpdateShopMenuInput.c	-O2 -G8 -ffunction-sections
+src/kr/game/ui/menus/camera_screen_update.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/card_prompts_enter.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/cheats_page_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/kr/game/ui/menus/choice_list_draw.c	-O2 -G8 -ffunction-sections
@@ -6173,13 +6197,17 @@ src/kr/game/ui/menus/help_page_draw.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/help_page_update.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/item_list_screen_draw.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/item_list_screen_update.c	-O2 -G8 -ffunction-sections
+src/kr/game/ui/menus/item_screen_update.c	-O2 -G8 -ffunction-sections
+src/kr/game/ui/menus/item_screen_update_labels.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/items_page_text_update.c	-O2 -G0 -ffunction-sections -frac2-gcse-unsplit-edges
 src/kr/game/ui/menus/items_page_text_update_2.c	-O2 -G0 -ffunction-sections -frac2-gcse-unsplit-edges
 src/kr/game/ui/menus/list_menu_init.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/menu_clear_level_choice.c	-O2 -G8 -ffunction-sections
+src/kr/game/ui/menus/menu_draw_five_row_progress.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
 src/kr/game/ui/menus/menu_draw_pause_panels.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/menu_enter_pause_state.c	-O2 -G16 -Wa,-G16 -ffunction-sections -frac2-la-funcref-weight
 src/kr/game/ui/menus/menu_handle_command.c	-O2 -G8 -mastra-r5900-extern-buffer -ffunction-sections -fno-builtin
+src/kr/game/ui/menus/menu_list_draw.c	-O2 -G0 -ffunction-sections
 src/kr/game/ui/menus/menu_list_update.c	-O2 -G8 -ffunction-sections
 src/kr/game/ui/menus/menu_toggle_list_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/kr/game/ui/menus/menu_update_pause_widgets.c	-O2 -G8 -ffunction-sections
@@ -6287,6 +6315,7 @@ src/kr/game/weapons/update_projectile_thrower.c	-O2 -G0 -ffunction-sections -g -
 src/kr/game/weapons/update_weapon_ammo_pickup.c	-O2 -G8 -ffunction-sections -g -frac2-zero-ti-por -frac2-hazard-labels
 src/kr/game/weapons/weapon_grid_menu_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/kr/game/weapons/weapon_wheel_draw.c	-O2 -G8 -ffunction-sections
+src/kr/levels/00_aranos_tutorial/item_give_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/00_aranos_tutorial/tutorial_scene_objects_update.c	-O2 -G8 -ffunction-sections -g
 src/kr/levels/01_oozla/gold_bolt_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/01_oozla/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
@@ -6302,6 +6331,8 @@ src/kr/levels/01_oozla/swamp_monster_update.c	-O2 -G8 -ffunction-sections -frac2
 src/kr/levels/01_oozla/swamp_monster_update_hit_reaction.c	-O2 -G8 -ffunction-sections
 src/kr/levels/01_oozla/update_floating_platform.c	-O2 -G8 -ffunction-sections -ffast-math -g
 src/kr/levels/02_maktar_nebula/actor_advance_cycle_timer.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges -frac2-keep-block-order
+src/kr/levels/02_maktar_nebula/arena_draw_info_panel.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges -frac2-keep-block-order -frac2-loop-align-in-loop-only
+src/kr/levels/02_maktar_nebula/arena_draw_menu_panel.c	-O2 -G8 -ffunction-sections
 src/kr/levels/02_maktar_nebula/arena_update_challenge_menu.c	-O2 -G8 -ffunction-sections
 src/kr/levels/02_maktar_nebula/brawler_legs_update.c	-O2 -G16 -Wa,-G16 -ffunction-sections -frac2-zero-ti-por -g
 src/kr/levels/02_maktar_nebula/chainblade_update.c	-O2 -G16 -Wa,-G16 -ffunction-sections -frac2-keep-block-order
@@ -6319,6 +6350,7 @@ src/kr/levels/03_endako/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -fr
 src/kr/levels/03_endako/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-hazard-labels
 src/kr/levels/03_endako/laser_bot_init_check_hit.c	-O2 -G8 -ffunction-sections
 src/kr/levels/03_endako/laser_bot_update.c	-O2 -G8 -ffunction-sections
+src/kr/levels/03_endako/menu_draw_two_line_panel.c	-O2 -G0 -ffunction-sections -Wa,--r5900-la-addend=sn -frac2-sched2-barrier-hold
 src/kr/levels/03_endako/sweeper_bot_update_core.c	-O2 -G8 -ffunction-sections -Wa,--r5900-unsigned32-mask=sn
 src/kr/levels/03_endako/tube_start_update.c	-O2 -G8 -ffunction-sections -fno-gcse
 src/kr/levels/03_endako/update_collision_triggered_spawner.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por
@@ -6331,13 +6363,15 @@ src/kr/levels/04_barlow/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -fr
 src/kr/levels/04_barlow/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
 src/kr/levels/04_barlow/update_barlow_conversation_npc.c	-O2 -G8 -ffunction-sections
 src/kr/levels/04_barlow/update_barlow_item_vendor.c	-O2 -G8 -ffunction-sections
+src/kr/levels/05_feltzin_system/DrawFeltzinCombatHud.c	-O2 -G8 -ffunction-sections
 src/kr/levels/05_feltzin_system/feltzin_challenge_controller_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/05_feltzin_system/feltzin_challenge_shutdown.c	-O2 -G8 -ffunction-sections
 src/kr/levels/05_feltzin_system/feltzin_mission_handle_failure.c	-O2 -G8 -ffunction-sections
 src/kr/levels/05_feltzin_system/feltzin_mission_one_update.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por
 src/kr/levels/05_feltzin_system/feltzin_mission_reward_update.c	-O2 -G8 -ffunction-sections
+src/kr/levels/05_feltzin_system/hud_draw_reward_panel_l05.c	-O2 -G8 -ffunction-sections
 src/kr/levels/05_feltzin_system/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
-src/kr/levels/10_hrugis_cloud/sheepinator_find_aim_target.c	-O2 -G8 -ffunction-sections -g -frac2-hazard-labels
+src/kr/levels/05_feltzin_system/menu_draw_feltzin_mission_result.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/06_notak/coin_gated_door_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/06_notak/destructible_machine_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/06_notak/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
@@ -6350,6 +6384,7 @@ src/kr/levels/07_siberius/hero_update_state_machine.c	-O2 -G0 -ffunction-section
 src/kr/levels/07_siberius/shooter_entity_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/07_siberius/siberius_gun_update_aim.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g
 src/kr/levels/07_siberius/siberius_trigger_update.c	-O2 -G16 -Wa,-G16 -ffunction-sections -mno-split-addresses
+src/kr/levels/08_tabora/draw_level_status_hud_l08.c	-O2 -G8 -ffunction-sections -g -fno-gcse
 src/kr/levels/08_tabora/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/08_tabora/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
 src/kr/levels/08_tabora/hero_update_state_transitions.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
@@ -6364,13 +6399,17 @@ src/kr/levels/09_dobbo/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -fra
 src/kr/levels/09_dobbo/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
 src/kr/levels/09_dobbo/talking_npc_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/09_dobbo/track_find_farthest_entry.c	-O2 -G0 -ffunction-sections -frac2-gcse-unsplit-edges
+src/kr/levels/10_hrugis_cloud/DrawHrugisMissionHud.c	-O2 -G8 -ffunction-sections
 src/kr/levels/10_hrugis_cloud/UpdateHrugisController.c	-O2 -G8 -ffunction-sections
 src/kr/levels/10_hrugis_cloud/hrugis_beam_update.c	-O2 -G0 -ffunction-sections -frac2-zero-ti-por
 src/kr/levels/10_hrugis_cloud/hrugis_finish_mission_reward.c	-O2 -G8 -ffunction-sections
-src/kr/levels/14_aranos_prison/item_trigger_update_2.c	-O2 -G8 -ffunction-sections -malign-loops=2
+src/kr/levels/10_hrugis_cloud/hud_draw_reward_panel_l10.c	-O2 -G8 -ffunction-sections
 src/kr/levels/10_hrugis_cloud/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
+src/kr/levels/10_hrugis_cloud/menu_build_level_rows.c	-O2 -G8 -ffunction-sections
+src/kr/levels/10_hrugis_cloud/menu_draw_mission_reward.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/10_hrugis_cloud/mission_first_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/10_hrugis_cloud/mission_third_update.c	-O2 -G8 -ffunction-sections
+src/kr/levels/10_hrugis_cloud/sheepinator_find_aim_target.c	-O2 -G8 -ffunction-sections -g -frac2-hazard-labels
 src/kr/levels/10_hrugis_cloud/update_gate_course.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por
 src/kr/levels/11_joba/UpdateJobaClassSelectionMenu.c	-O2 -G8 -ffunction-sections
 src/kr/levels/11_joba/arena_controller_update.c	-O2 -G64 -Wa,-G64 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
@@ -6381,12 +6420,13 @@ src/kr/levels/11_joba/hero_decide_next_state.c	-O2 -G16 -Wa,-G16 -ffunction-sect
 src/kr/levels/11_joba/hero_handle_contact_hit.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-barrier
 src/kr/levels/11_joba/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-por
 src/kr/levels/11_joba/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
+src/kr/levels/11_joba/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/11_joba/joba_hud_draw_challenge.c	-O2 -G8 -ffunction-sections -frac2-frame-pointer-liveness
+src/kr/levels/11_joba/joba_menu_draw_header_count_box.c	-O2 -G8 -ffunction-sections
 src/kr/levels/11_joba/joba_menu_select_next.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges -frac2-keep-block-order
 src/kr/levels/11_joba/joba_rider_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/11_joba/jobian_lieutenant_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/11_joba/level_update_progress_flags.c	-O2 -G8 -ffunction-sections
-src/kr/levels/10_hrugis_cloud/menu_build_level_rows.c	-O2 -G8 -ffunction-sections
 src/kr/levels/11_joba/saur_beast_update.c	-O2 -G8 -ffunction-sections -frac2-hazard-labels
 src/kr/levels/11_joba/saur_beast_update_base.c	-O2 -G8 -ffunction-sections
 src/kr/levels/11_joba/tribe_fighter_update.c	-O2 -G8 -ffunction-sections -g
@@ -6404,27 +6444,31 @@ src/kr/levels/12_todano/todano_scene_update_events.c	-O2 -G8 -ffunction-sections
 src/kr/levels/12_todano/update_todano_lift.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/12_todano/update_todano_rotating_lift.c	-O2 -G8 -ffunction-sections
 src/kr/levels/12_todano/update_todano_shuttle_platform.c	-O2 -G8 -ffunction-sections -g
-src/kr/levels/23_damosel_orbit/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/13_boldan/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/13_boldan/warp_ring_update.c	-O2 -G16 -Wa,-G16 -ffunction-sections
 src/kr/levels/14_aranos_prison/elevator_platform_update.c	-O2 -G0 -ffunction-sections -frac2-hazard-labels
 src/kr/levels/14_aranos_prison/guard_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/14_aranos_prison/item_seller_update.c	-O2 -G8 -ffunction-sections -frac2-qcopy
-src/kr/levels/15_gorn/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
+src/kr/levels/14_aranos_prison/item_trigger_update_2.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/14_aranos_prison/searchlight_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/14_aranos_prison/swinging_glow_update.c	-O2 -G8 -ffunction-sections
+src/kr/levels/15_gorn/DrawGornStageHud.c	-O2 -G8 -ffunction-sections
 src/kr/levels/15_gorn/UpdateGornController.c	-O2 -G8 -ffunction-sections
 src/kr/levels/15_gorn/apply_gorn_stage_materials.c	-O2 -G8 -ffunction-sections
+src/kr/levels/15_gorn/gorn_challenge_menu_draw.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/15_gorn/gorn_cutscene_update.c	-O2 -G8 -ffunction-sections -frac2-qcopy
 src/kr/levels/15_gorn/gorn_finish_challenge_stage.c	-O2 -G8 -Wa,-G64 -ffunction-sections
 src/kr/levels/15_gorn/gorn_path_course_update.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por
-src/kr/levels/20_yeedil/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
+src/kr/levels/15_gorn/hud_draw_reward_panel_l15.c	-O2 -G8 -ffunction-sections
+src/kr/levels/15_gorn/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/15_gorn/ranged_enemy_update.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/15_gorn/scene_trigger_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/15_gorn/update_gorn_stage_effects.c	-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/16_snivelak/hero_decide_state_snivelak.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
 src/kr/levels/16_snivelak/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-por
 src/kr/levels/16_snivelak/hero_update_state_handler.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-hazard-labels
+src/kr/levels/16_snivelak/lock_on_tether_update.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
+src/kr/levels/16_snivelak/sheepinator_find_aim_target.c	-O2 -G8 -ffunction-sections -g -frac2-hazard-labels
 src/kr/levels/16_snivelak/snivelak_attach_child_to_parent_pose.c	-O2 -G8 -ffunction-sections
 src/kr/levels/16_snivelak/snivelak_room_scene_update.c	-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-por
 src/kr/levels/16_snivelak/snivelak_turret_update.c	-O2 -G8 -ffunction-sections
@@ -6436,19 +6480,17 @@ src/kr/levels/17_smolg/target_pad_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/17_smolg/update_bolt_purchase_moby.c	-O2 -G8 -ffunction-sections
 src/kr/levels/17_smolg/update_ride_platform.c	-O2 -G8 -ffunction-sections
 src/kr/levels/17_smolg/update_smolg_path_lift.c	-O2 -G8 -ffunction-sections
-src/kr/levels/shared/gameplay/objects/fireball_spawn.c	-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/18_damosel/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/18_damosel/hero_update_state_decider.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
 src/kr/levels/18_damosel/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
-src/kr/levels/11_joba/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
+src/kr/levels/18_damosel/item_give_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/18_damosel/ship_part_pickup_update.c	-O2 -G8 -ffunction-sections
-src/kr/levels/shared/gameplay/objects/update_damosel_group_trigger_controller.c	-O2 -G8 -ffunction-sections
 src/kr/levels/18_damosel/update_parts_purchase_npc.c	-O2 -G8 -ffunction-sections
+src/kr/levels/19_grelbin/draw_level_status_hud_l19.c	-O2 -G8 -ffunction-sections -g -fno-gcse
 src/kr/levels/19_grelbin/hero_decide_state_transition.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
 src/kr/levels/19_grelbin/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/19_grelbin/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
 src/kr/levels/19_grelbin/leviathan_update.c	-O2 -G8 -ffunction-sections -frac2-hazard-labels
-src/kr/levels/16_snivelak/lock_on_tether_update.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
 src/kr/levels/19_grelbin/moby_scan_award_when_cleared.c	-O2 -G8 -ffunction-sections
 src/kr/levels/19_grelbin/moby_update_timers_attachment.c	-O2 -G8 -ffunction-sections
 src/kr/levels/19_grelbin/warp_pad_update.c	-O2 -G8 -ffunction-sections
@@ -6459,6 +6501,7 @@ src/kr/levels/20_yeedil/hero_decide_state_transition.c	-O2 -G16 -Wa,-G16 -ffunct
 src/kr/levels/20_yeedil/hero_exit_vehicle_mode.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/20_yeedil/hero_set_move_state.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-por
 src/kr/levels/20_yeedil/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
+src/kr/levels/20_yeedil/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/20_yeedil/level_script_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/20_yeedil/scripted_pickup_update.c	-O2 -G8 -ffunction-sections -g
 src/kr/levels/20_yeedil/yeedil_boss_frame_upkeep.c	-O2 -G8 -ffunction-sections
@@ -6467,21 +6510,19 @@ src/kr/levels/20_yeedil/yeedil_small_enemy_init_damage.c	-O2 -G8 -ffunction-sect
 src/kr/levels/20_yeedil/yeedil_small_enemy_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/22_dobbo_orbit/flying_enemy_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/22_dobbo_orbit/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
-src/kr/levels/00_aranos_tutorial/item_give_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
+src/kr/levels/22_dobbo_orbit/item_give_trigger_update_2.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/22_dobbo_orbit/moby_wait_no_active_trigger_event.c	-O2 -G0 -ffunction-sections -mno-split-addresses
 src/kr/levels/23_damosel_orbit/boss_update_damage_phases.c	-O2 -G8 -ffunction-sections
 src/kr/levels/23_damosel_orbit/draw_encounter_hud.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g
 src/kr/levels/23_damosel_orbit/enemy_update_state_machine.c	-O2 -G8 -ffunction-sections
 src/kr/levels/23_damosel_orbit/hero_update_state_machine.c	-O2 -G0 -ffunction-sections -g -ffast-math -frac2-zero-ti-por -frac2-keep-block-order -frac2-no-null-pointer-checks -frac2-hazard-labels
-src/kr/levels/18_damosel/item_give_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
-src/kr/levels/22_dobbo_orbit/item_give_trigger_update_2.c	-O2 -G8 -ffunction-sections -malign-loops=2
+src/kr/levels/23_damosel_orbit/item_trigger_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/kr/levels/23_damosel_orbit/mothership_boss_part_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/23_damosel_orbit/mothership_is_held.c	-O2 -G8 -ffunction-sections
 src/kr/levels/23_damosel_orbit/mothership_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/24_ship_shack/interact_prompt_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/25_wupash_nebula/draw_wupash_combat_hud.c	-O2 -G8 -ffunction-sections
 src/kr/levels/25_wupash_nebula/mission_timer_update.c	-O2 -G8 -ffunction-sections
-src/kr/levels/16_snivelak/sheepinator_find_aim_target.c	-O2 -G8 -ffunction-sections -g -frac2-hazard-labels
 src/kr/levels/30_insomniac_museum/draw_museum_status_gauge.c	-O2 -G8 -ffunction-sections -g
 src/kr/levels/30_insomniac_museum/hud_draw_health_gauge.c	-O2 -G8 -ffunction-sections -g
 src/kr/levels/30_insomniac_museum/museum_exhibit_display_update.c	-O2 -G8 -ffunction-sections
@@ -6503,6 +6544,11 @@ src/kr/levels/shared/enemies/robot_guard_update.c	-O2 -G8 -ffunction-sections -f
 src/kr/levels/shared/enemies/spider_bot_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/level/SetupLevelCameras.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/level/checkpoint_trigger_update.c	-O2 -G8 -ffunction-sections
+src/kr/levels/shared/gameplay/level/level_clear_init_flag_a.c	sdk -O2 -G8 -ffunction-sections
+src/kr/levels/shared/gameplay/level/level_clear_init_flag_b.c	sdk -O2 -G8 -ffunction-sections
+src/kr/levels/shared/gameplay/level/level_clear_init_flag_c.c	sdk -O2 -G8 -ffunction-sections
+src/kr/levels/shared/gameplay/level/level_clear_init_flag_d.c	sdk -O2 -G8 -ffunction-sections
+src/kr/levels/shared/gameplay/level/level_clear_init_flag_e.c	sdk -O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/level/level_get_setting_value.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/level/level_init_object_tables.c	-O2 -G8 -ffunction-sections -frac2-zero-ti-por -Wa,-G8
 src/kr/levels/shared/gameplay/level/level_store_value_plus_one.c	-O2 -G8 -ffunction-sections
@@ -6516,6 +6562,7 @@ src/kr/levels/shared/gameplay/objects/LockedEntryMenuInput.c	-O2 -G8 -ffunction-
 src/kr/levels/shared/gameplay/objects/UpdateItemPurchaseConfirmation.c	-O2 -G64 -Wa,-G64 -ffunction-sections
 src/kr/levels/shared/gameplay/objects/UpdateSelectedItemPurchaseDialog.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/objects/chickenbot_state_machine_update.c	-O2 -G8 -ffunction-sections
+src/kr/levels/shared/gameplay/objects/fireball_spawn.c	-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/shared/gameplay/objects/glider_flight_update.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -ffast-math
 src/kr/levels/shared/gameplay/objects/hk22_update.c	-O2 -G8 -ffunction-sections -g -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/shared/gameplay/objects/infiltrator_lock_update.c	-O2 -G8 -ffunction-sections -frac2-qcopy
@@ -6531,6 +6578,7 @@ src/kr/levels/shared/gameplay/objects/teleporter_start_arrival.c	-O2 -G8 -ffunct
 src/kr/levels/shared/gameplay/objects/teleporter_update_2.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/objects/tv_screens_update_2.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/objects/tv_screens_update_3.c	-O2 -G8 -ffunction-sections
+src/kr/levels/shared/gameplay/objects/update_damosel_group_trigger_controller.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/objects/update_triggered_tilting_platform.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/gameplay/objects/wrench_update.c	-O2 -G8 -ffunction-sections -frac2-keep-block-order -frac2-hazard-labels
 src/kr/levels/shared/hero/giant_clank_pad_update.c	-O2 -G8 -ffunction-sections
@@ -6560,14 +6608,17 @@ src/kr/levels/shared/moby/rideable_moby_update.c	-O2 -G8 -ffunction-sections -g 
 src/kr/levels/shared/moby/target_follower_update.c	-O2 -G16 -Wa,-G16 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/kr/levels/shared/moby/update_route_moby.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/moby/update_timed_ground_actor.c	-O2 -G8 -ffunction-sections
+src/kr/levels/shared/render/DrawRaceStandingsHud.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/render/draw_play_frame.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/render/draw_space_combat_hud.c	-O2 -G8 -ffunction-sections -g -frac2-sched-global-yield
 src/kr/levels/shared/render/draw_weapon_upgrade_frame.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/system/challenge_controller_update.c	-O2 -G16 -ffunction-sections -Wa,-G16
 src/kr/levels/shared/system/load_level_archive_resources.c	-O2 -G16 -Wa,-G16 -ffunction-sections
+src/kr/levels/shared/system/load_level_data.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges
 src/kr/levels/shared/text/text_draw_scrolling_help.c	-O2 -G32 -Wa,-G32 -ffunction-sections
 src/kr/levels/shared/ui/display/counter_meter_update.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/ui/display/hud_draw_health_gauge.c	-O2 -G8 -ffunction-sections -g
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	-O2 -G8 -ffunction-sections -Wa,-G16 -frac2-loop-align-in-loop-only -frac2-la-const-longer-first -frac2-sched-hoisted-first -frac2-cse-path-11 -frac2-loop-move-temps -frac2-sched-arg-sum-first -frac2-reload-cse-branch-to-next -frac2-ga-hoisted-var-first -frac2-sched-call-last -frac2-sched-argreg-wait -frac2-sched-frame-temp-first -frac2-sched-call-with-arg-copy -frac2-sched1-order
 src/kr/levels/shared/ui/display/hud_show_event_notice.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/ui/display/hud_start_overlay.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/ui/display/hud_update_bolt_counter_if_enabled.c	-O2 -G8 -ffunction-sections
@@ -6576,6 +6627,7 @@ src/kr/levels/shared/ui/menus/menu_build_level_rows_l01.c	-O2 -G8 -ffunction-sec
 src/kr/levels/shared/ui/menus/menu_build_level_rows_l09.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/ui/menus/menu_draw_centered_prompt.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/ui/menus/menu_draw_centered_prompt_low.c	-O2 -G8 -ffunction-sections
+src/kr/levels/shared/ui/menus/menu_draw_challenge.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin -fno-gcse -frac2-sched-arg-copy
 src/kr/levels/shared/ui/menus/menu_init_page_record_h_l00.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/ui/menus/menu_init_page_record_i_l00.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/ui/menus/shop_dispatch_purchase_confirm.c	-O2 -G8 -ffunction-sections
@@ -6589,6 +6641,7 @@ src/kr/levels/shared/ui/menus/slim_cognito_button_update.c	-O2 -G8 -ffunction-se
 src/kr/levels/shared/ui/menus/vibration_screen_construct_l00.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/vehicles/UpdateRaceSelectionMenu.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/vehicles/mining_vehicle_update.c	-O2 -G8 -ffunction-sections -ffast-math -g -frac2-keep-block-order
+src/kr/levels/shared/vehicles/race_draw_results_panel.c	-O2 -G8 -ffunction-sections -g
 src/kr/levels/shared/vehicles/race_reset_controller.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/vehicles/race_set_state_flags_a.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/vehicles/space_pickup_home_and_heal.c	-O2 -G8 -ffunction-sections
@@ -6600,57 +6653,6 @@ src/kr/levels/shared/weapons/bouncer_update_2.c	-O2 -G8 -ffunction-sections -g
 src/kr/levels/shared/weapons/shots/one_shot_trigger_update.c	-O2 -G0 -ffunction-sections -mno-split-addresses
 src/kr/levels/shared/weapons/update_homing_pickup.c	-O2 -G8 -ffunction-sections
 src/kr/levels/shared/weapons/visibomb_missile_update.c	-O2 -G8 -ffunction-sections -frac2-hazard-labels
-src/kr/game/render/DrawRadialSelectorPanel.c	-O2 -G8 -ffunction-sections -frac2-loop-align-in-loop-only
-src/kr/game/ui/display/UpdateItemStatusHud.c	-O2 -G8 -ffunction-sections -ffast-math -fstrict-aliasing -frac2-gcse-hash-415 -frac2-gcse-hash-parm-91 -frac2-gcse-hash-fp-59 -frac2-sched2-pair-units -frac2-reload-reuse-pseudo-reg -frac2-equiv-const-keep-length -frac2-reload-const-in-out-reg -frac2-sched2-pair-after-higher -frac2-reload-reuse-until-label -frac2-output-dep-no-alias-sets -frac2-unsized-sda-no-cond-slot -frac2-regmove-cmove-copy
-src/kr/levels/shared/gameplay/level/level_clear_init_flag_a.c	sdk -O2 -G8 -ffunction-sections
-src/kr/levels/shared/gameplay/level/level_clear_init_flag_b.c	sdk -O2 -G8 -ffunction-sections
-src/kr/levels/shared/gameplay/level/level_clear_init_flag_c.c	sdk -O2 -G8 -ffunction-sections
-src/kr/levels/shared/gameplay/level/level_clear_init_flag_d.c	sdk -O2 -G8 -ffunction-sections
-src/kr/levels/shared/gameplay/level/level_clear_init_flag_e.c	sdk -O2 -G8 -ffunction-sections
-src/kr/game/gameplay/game_reset_frame_counters_2.c	-O2 -G8 -ffunction-sections
-src/kr/game/moby/object_call_base_cleanup.c	-O2 -G0 -ffunction-sections -fno-builtin
-src/kr/game/render/mission_list_draw.c	-O2 -G8 -ffunction-sections
-src/kr/game/render/monsterpedia_page_draw.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
-src/kr/game/render/sound_screen_update.c	-O2 -G8 -ffunction-sections
-src/kr/game/save/save_slot_menu_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
-src/kr/game/save/save_slot_menu_update_with_confirm.c	-O2 -G32 -Wa,-G32 -ffunction-sections
-src/kr/game/system/load_slot_menu_update.c	-O2 -G32 -Wa,-G32 -ffunction-sections
-src/kr/game/ui/display/map_screen_init.c	-O2 -G8 -ffunction-sections
-src/kr/game/ui/display/menu_draw_message_panel.c	-O2 -G8 -ffunction-sections -frac2-sched2-fp-load-holds-store -frac2-sched2-stack-store-first -frac2-loop-align-in-loop-only
-src/kr/game/ui/menus/camera_screen_update.c	-O2 -G8 -ffunction-sections
-src/kr/game/ui/menus/item_screen_update.c	-O2 -G8 -ffunction-sections
-src/kr/game/ui/menus/item_screen_update_labels.c	-O2 -G8 -ffunction-sections
-src/kr/game/ui/menus/menu_draw_five_row_progress.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin
-src/kr/levels/02_maktar_nebula/arena_draw_menu_panel.c	-O2 -G8 -ffunction-sections
-src/kr/levels/05_feltzin_system/DrawFeltzinCombatHud.c	-O2 -G8 -ffunction-sections
-src/kr/levels/05_feltzin_system/hud_draw_reward_panel_l05.c	-O2 -G8 -ffunction-sections
-src/kr/levels/05_feltzin_system/menu_draw_feltzin_mission_result.c	-O2 -G8 -ffunction-sections -malign-loops=2
-src/kr/levels/08_tabora/draw_level_status_hud_l08.c	-O2 -G8 -ffunction-sections -g -fno-gcse
-src/kr/levels/10_hrugis_cloud/DrawHrugisMissionHud.c	-O2 -G8 -ffunction-sections
-src/kr/levels/10_hrugis_cloud/hud_draw_reward_panel_l10.c	-O2 -G8 -ffunction-sections
-src/kr/levels/10_hrugis_cloud/menu_draw_mission_reward.c	-O2 -G8 -ffunction-sections -malign-loops=2
-src/kr/levels/15_gorn/DrawGornStageHud.c	-O2 -G8 -ffunction-sections
-src/kr/levels/15_gorn/gorn_challenge_menu_draw.c	-O2 -G8 -ffunction-sections -malign-loops=2
-src/kr/levels/15_gorn/hud_draw_reward_panel_l15.c	-O2 -G8 -ffunction-sections
-src/kr/levels/19_grelbin/draw_level_status_hud_l19.c	-O2 -G8 -ffunction-sections -g -fno-gcse
-src/kr/levels/shared/render/DrawRaceStandingsHud.c	-O2 -G8 -ffunction-sections
-src/kr/levels/shared/system/load_level_data.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges
-src/kr/levels/shared/ui/menus/menu_draw_challenge.c	-O2 -G8 -fno-expensive-optimizations -ffunction-sections -fno-builtin -fno-gcse -frac2-sched-arg-copy
-src/kr/levels/shared/vehicles/race_draw_results_panel.c	-O2 -G8 -ffunction-sections -g
-src/kr/game/system/run_boot_title_loop.c	-O2 -G0 -ffunction-sections -fcall-used-hi1 -fcall-used-lo1 -fcall-used-accum1
-src/kr/game/text/text_draw_line.c	-O2 -G8 -ffunction-sections -Wa,-G32
-src/kr/game/text/font_print_window.c	-O2 -G8 -ffunction-sections -Wa,-G32 -mno-split-addresses
-src/kr/game/render/gfx_draw_clamped_quad.c	-O2 -G8 -ffunction-sections -frac2-qcopy
-src/kr/game/movie/mpeg_play_movie_by_id.c	-O2 -G8 -ffunction-sections
-src/kr/game/movie/mpeg_play_movie.c	-O2 -G8 -ffunction-sections
-src/kr/game/render/get_effect_texture_descriptor.c	-O2 -G8 -ffunction-sections
-src/kr/game/render/draw_large_text_edge_faded.c	-O2 -G8 -ffunction-sections
-src/kr/game/system/seq_update_disc_player.c	-O2 -G0 -ffunction-sections
-src/kr/game/ui/menus/menu_list_draw.c	-O2 -G0 -ffunction-sections
-src/kr/game/ui/display/menu_plain_list_draw.c	-O2 -G8 -ffunction-sections
-src/kr/levels/02_maktar_nebula/arena_draw_info_panel.c	-O2 -G8 -ffunction-sections -frac2-gcse-unsplit-edges -frac2-keep-block-order -frac2-loop-align-in-loop-only
-src/kr/levels/03_endako/menu_draw_two_line_panel.c	-O2 -G0 -ffunction-sections -Wa,--r5900-la-addend=sn -frac2-sched2-barrier-hold
-src/kr/levels/11_joba/joba_menu_draw_header_count_box.c	-O2 -G8 -ffunction-sections
 src/jp/game/particles/part_update_falling_drift.c	-O2 -G8 -ffunction-sections
 src/jp/game/system/subtitle_init_state.c	-O2 -G8 -ffunction-sections
 src/jp/game/ui/menus/menu_run_action_by_index.c	-O2 -G8 -mastra-r5900-extern-buffer -ffunction-sections -fno-builtin

@@ -10,7 +10,34 @@ src/game/render/menu_label_draw.c	func_002CC6B0	unshift after the s[0] copy, so 
 src/game/render/menu_label_draw.c	func_002CC6B0	y holds gap*3 and then the s[0] copy, so the lhu waits for the add that
 src/game/render/menu_label_draw.c	func_002CC6B0	y/x/m only serve the second scroll block below
 src/kr/game/render/DrawRadialSelectorPanel.c	func_KR_00292420	do { } while (0) group; its loop notes make the read after the last draw a
+src/kr/game/render/menu_label_draw.c	-	the #pragma rac2_sched1_order list below fixes the pre-reload order of the clip
+src/kr/game/render/menu_label_draw.c	-	the #pragma rac2_sched2_order lists below fix the post-reload order of the clip
+src/kr/game/render/menu_label_draw.c	func_KR_002D18B0	dead shift/unshift on stand-in globals (RAC1 win_shift/win_unshift without the
+src/kr/game/render/menu_label_draw.c	func_KR_002D18B0	mask kept in the reused stand-in
+src/kr/game/render/menu_label_draw.c	func_KR_002D18B0	tests with no effect: the Korean release has one font. The second set of glyphs keeps it on the stack,
+src/kr/game/render/menu_label_draw.c	func_KR_002D18B0	unshift after the s[0] copy
+src/kr/game/render/menu_label_draw.c	func_KR_002D18B0	volatile store keeps the sum's store, which the constant gap no longer
+src/kr/game/render/menu_label_draw.c	func_KR_002D18B0	y holds s[5] + 57 and then the s[0] copy, so the lhu waits for the add
+src/kr/game/render/menu_label_draw.c	func_KR_002D18B0	y/x only serve the second scroll block below
 src/kr/game/ui/display/UpdateItemStatusHud.c	func_KR_00351DB0	do { } while (0) adds loop notes, so flow counts the 0x70202080 register's refs at a deeper loop level; global then allocates it (s6) before `low`, as retail
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	-	order hint (owner ruling, 28 December 2026): the marker heading and the -1.0 constant
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	before i = 0 so one3 is born before the &vec_f0 copy dies
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	call inside the rank-row group so the 24.0 li.s precedes the s copy (0xAF8); label_y4 with n20 active keeps n20 (23/250 = 0.368..0.375 window) above s and below the s1 allocno
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	dead store, overwritten next: its &tmp, the first, gives tmp its frame slot (0xF0) ahead of sy and sy2
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	fz
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	index precomputed outside the group
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	named &m[2], declared last: its alter_reg slot 0x11C follows arr's 0x118
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	named &sy and &sy2 declared after hp and before pa: their alter_reg slots 0x108/0x10C follow hp's 0x104 and precede pa's 0x110
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	per-iteration ruler half, hoisted by loop.c; reload_cse makes it retail's mov.s f23,f20 (gcse would otherwise copy-propagate the 0.5 register into the ruler)
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	set-once &m[2], see decl
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	set-once &sy, see decl
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	set-once &sy2, see decl
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	set-once -1 after j = 0 puts j's daddu fp before the hoisted -1 (0x1070/0x1090)
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	set-once copy: sy is read after the top row
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	set-once copy: the heading is read before tmp is stored
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	set-once zero, hoisted first (retail preheader order)
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	func_KR_L04_0041CB48	the group keeps this store before the address of the music state
+src/kr/levels/shared/ui/display/hud_draw_race_ruler.c	label_y4	hud_label_y_with plus a second dead mode test (D_L04_001B2D40 + 1 == active): one more n20 reference, no code
 src/levels/17_smolg/snapper_init_state_check_hits.c	func_L17_003E8A58	`register` keeps look_range live to the end of its scope (-frac2-register-scope, retail's $f20); no-code copy chain of the 1.0 for info.aim_height (tied in local-alloc, deleted by reload); its quantity holds $f2 over the init window like retail
 src/levels/17_smolg/snapper_init_state_check_hits.c	func_L17_003E8A58	chain copy
 src/levels/17_smolg/snapper_init_state_check_hits.c	func_L17_003E8A58	chain copy

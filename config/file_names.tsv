@@ -1319,12 +1319,10 @@ src/kr/game/0027FCA0.c	src/kr/game/assembly/asm_0027fca0.c
 src/kr/game/0029CEF8.c	src/kr/game/assembly/asm_0029cef8.c
 src/kr/game/002A2560.c	src/kr/game/assembly/asm_002a2560.c
 src/kr/game/002A74E0.c	src/kr/game/assembly/asm_002a74e0.c
-src/kr/game/002D18B0.c	src/kr/game/assembly/asm_002d18b0.c
 src/kr/game/002DA9A8.c	src/kr/game/assembly/asm_002da9a8.c
 src/kr/game/0033CBC8.c	src/kr/game/assembly/asm_0033cbc8.c
 src/kr/levels/11_joba/L11_00449730.c	src/kr/levels/11_joba/asm_00449730.c
 src/kr/levels/shared/L01_00309450.c	src/kr/levels/shared/assembly/3/asm_00309450.c
-src/kr/levels/shared/L04_0041C5D8.c	src/kr/levels/shared/assembly/4/asm_0041c5d8.c
 src/levels/00_aranos_tutorial/L00_002C42E0-state-g8.c	src/levels/00_aranos_tutorial/hero_set_move_state.c
 src/levels/00_aranos_tutorial/L00_002FC7A8-exhaust-g8.c	src/levels/00_aranos_tutorial/update_paired_spark_emitter.c
 src/levels/00_aranos_tutorial/L00_002FC7A8-g8.c	src/levels/00_aranos_tutorial/menu_build_level_rows.c

@@ -29004,3 +29004,5 @@ D_KR_001AC7B0	g_image_packet_blit_kr	a fixed part of the packet that sends an im
 D_KR_001AC7C0	g_image_packet_size_kr	a fixed part of the packet that sends an image to the GS: GetEffectTextureDescriptor_kr	
 D_KR_001AC7D0	g_image_packet_image_tag_kr	a fixed part of the packet that sends an image to the GS: GetEffectTextureDescriptor_kr	
 D_KR_001AC8A0	g_clamped_quad_template_kr	the fixed part of the packet of gfx_draw_clamped_quad_kr	
+func_KR_002D18B0	menu_label_draw_kr	Korean version of menu_label_draw_us2 (func_US2_002CD670)	
+func_KR_L04_0041CB48	hud_draw_race_ruler_kr	Korean version of hud_draw_race_ruler_us2 (func_US2_L04_004188B8)	

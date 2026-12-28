@@ -31470,3 +31470,5 @@ D_KR_001AC7B0	g_image_packet_blit_kr	descriptive	local
 D_KR_001AC7C0	g_image_packet_size_kr	descriptive	local		
 D_KR_001AC7D0	g_image_packet_image_tag_kr	descriptive	local		
 D_KR_001AC8A0	g_clamped_quad_template_kr	descriptive	local		
+func_KR_002D18B0	menu_label_draw_kr	descriptive	local		
+func_KR_L04_0041CB48	hud_draw_race_ruler_kr	descriptive	local		

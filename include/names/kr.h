@@ -265,6 +265,7 @@
 #define menu_update_page_input_kr                  func_KR_002D0CE0
 #define menu_draw_pause_panels_kr                  func_KR_002D0E58
 #define menu_cheat_list_enter_kr                   func_KR_002D1750
+#define menu_label_draw_kr                         func_KR_002D18B0
 #define menu_entry_button_update_kr                func_KR_002D2150
 #define start_page_update_kr                       func_KR_002D22D0
 #define weapons_page_update_kr                     func_KR_002D2438
@@ -990,6 +991,7 @@
 #define DrawRaceStandingsHud_kr                    func_KR_L04_00416A00
 #define race_draw_title_box_kr                     func_KR_L04_0041C5D8
 #define DrawRaceTimerHud_kr                        func_KR_L04_0041C868
+#define hud_draw_race_ruler_kr                     func_KR_L04_0041CB48
 #define UpdateHoverbikeRace_kr                     func_KR_L04_0041F280
 #define UpdateBarlowConversationNpc_kr             func_KR_L04_00428BD8
 #define UpdateBarlowItemVendor_kr                  func_KR_L04_0043A550
