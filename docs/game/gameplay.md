@@ -137,6 +137,8 @@ the order of the page Special, Skill Points ([`SkillPoint`](../../include/enums/
 sets the byte, plays a sound and shows text 0x1233. `count_skill_points` counts them. The save file keeps them, and a new
 game after the end keeps them too ([`level_restart_keep_progress`](../../src/game/gameplay/level_restart_keep_progress.c)).
 
+The skill points open the cheats of the page Special, Cheats: see [cheats.md](cheats.md).
+
 Some files read a byte through a name of its own, such as `g_skill_point_vandalize`: it is the same array.
 
 | Id | Name | Hint in the game | Given in |

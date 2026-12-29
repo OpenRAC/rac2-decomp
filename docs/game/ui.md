@@ -145,7 +145,7 @@ functions call the widgets: `sound_page_update` runs `UiSoundScreen`.
 - Triangle is `menu_go_back()` nearly everywhere: to `MenuPage.back`, or out of the menu when there is none and
   `close_locked` is 0. It is an inline function. The original has the same 12 instructions about 100 times.
 - After a movie or a scene the menu opens again where it was: `return_page`, `return_kind`.
-- `Special` is in the start menu only when `has_goodies` is set.
+- `Special` is in the start menu only when `has_goodies` is set. Its page Cheats has [a page of its own](cheats.md).
 
 ### The pages
 

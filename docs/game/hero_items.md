@@ -62,7 +62,8 @@ them. What was there before goes to `saved_item`.
 `SwitchCachedDiscAsset`. A new item in the hand must wait until `respawn_frame`. A weapon with no shots sets
 `out_of_ammo` to 255 as it comes out.
 
-The helmet and the boots are not made when the hero has the fourth armor or when one of four cheats is on.
+The helmet and the boots are not made when the hero has the fourth armor or when one of the four
+[skin cheats](cheats.md) is on.
 
 ## Using the item in the hand
 

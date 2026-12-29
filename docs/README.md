@@ -39,6 +39,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [hero.md](game/hero.md) | How the player works: one frame, states, jumps, water, ground |
 | [hero_motion.md](game/hero_motion.md) | How the hero moves: steering, slopes, ledges, wall jumps, joints, being hit |
 | [hero_items.md](game/hero_items.md) | What the hero holds and wears: slots, choosing, the Wrench, the Swingshot |
+| [cheats.md](game/cheats.md) | The cheats: skill points, what each one does, and three that are never shown |
 | [datamining.md](game/datamining.md) | Left in the game: debug messages, unused texts and numbers |
 | [pvars.md](game/pvars.md) | The private data of each kind of moby, and where its struct is |
 | [moby-classes.md](game/moby-classes.md) | Every kind of object: its name, update function, levels, count, and struct |
