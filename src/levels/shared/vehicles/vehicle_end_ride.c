@@ -28,7 +28,7 @@ void vehicle_end_ride(Moby *vehicle)
     script_queue_keyed_request(vars->request_key, vars->request);
     ui_set_hook(0, 0, 1);
     g_hero.hide_hero = 0;
-    SetHeroMoveState(0, 1);
+    hero_set_move_state_l08(0, 1);
     g_hero.motion.platform_delta[2] = PER_SEC(10);
     g_hero.ship_class = -1;
     g_hero.ship_moby = 0;

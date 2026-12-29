@@ -56,7 +56,7 @@ extern struct {
 extern CameraSystem g_camera_l01 NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
-extern void stub_empty_9(int);
+extern void hero_start_move_state_walk_or_run(int);
 extern int ref_L01_00394240_02(int, int); /* result unused here */
 /* Camera trigger: when Ratchet is inside the trigger box it takes over the camera until the timer ends, then resets it (USA v2.00). */
 void UpdateCameraPoseTrigger_us2(CamMoby *moby)
@@ -146,7 +146,7 @@ void UpdateCameraPoseTrigger_us2(CamMoby *moby)
         if (fast_dec_word_timer(&vars->timer) || moby->active != 1) {
             if (vars->mode) cam_set_mode_state(2);
             else cam_set_mode_state(0);
-            stub_empty_9(0);
+            hero_start_move_state_walk_or_run(0);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 0;
             g_cutscene_active_flag_l01[0] = 0;
             g_camera_l01.in_water = 0;

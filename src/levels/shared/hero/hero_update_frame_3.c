@@ -50,7 +50,7 @@ void hero_update_frame_l18(void)
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(((int)g_hero.moby->pvars) + 0x3BC) != 0) {
                         g_hero.health.hp = 0;
-                        SetHeroMoveState(0x91, 1);
+                        hero_set_move_state_l18(0x91, 1);
                     }
                     if (g_current_map_index == LEVEL_YEEDIL) {
                         if (g_hero_frame_flag == 0) {

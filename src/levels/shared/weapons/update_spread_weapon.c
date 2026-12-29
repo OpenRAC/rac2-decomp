@@ -90,7 +90,7 @@ void UpdateSpreadWeapon(Moby *self)
             self->state = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        stub_empty_8(0x1D, 1);
+        hero_set_move_state_l00(0x1D, 1);
     fast_dec_float_timer(vars);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         u32 color;

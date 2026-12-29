@@ -133,7 +133,7 @@ void group_encounter_controller_update_us2(Moby *object)
                 }
             } else {
                 g_weapon_wheel_slot_seven_l19[1] = 0;
-                hero_start_loader_state(0);
+                snd_start_mode_sound(0);
                 g_warp_sequence_state = 0;
                 if (!g_has_mapper[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
                     give_item(ITEM_MAPPER);

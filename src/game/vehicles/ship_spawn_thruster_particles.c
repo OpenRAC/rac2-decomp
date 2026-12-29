@@ -24,10 +24,10 @@ void ship_spawn_thruster_particles(void *object)
 #ifdef OPENRAC_HOSTGEN
  /* OpenRAC: as in ship_spawn_engine_flame, the new records' colour and alpha now (+0x30, +0x38) are drawn once as
     the stack left them; retail's alpha byte 0 there, so that first draw changes no pixel. */
- effect.unknown = 0x001A0000;
- effect.unknown2 = 0x001C0000;
- spark.unknown = 0x001A0000;
- spark.unknown2 = 0x001C0000;
+ effect.color = 0x001A0000;
+ effect.alpha = 0x001C0000;
+ spark.color = 0x001A0000;
+ spark.alpha = 0x001C0000;
 #endif
  next = *(unsigned long long *)(o->next_frame_data + 0x10);
  vec_fast_helper_e(first, *(unsigned long long *)(o->cur_frame_data + 0x10));

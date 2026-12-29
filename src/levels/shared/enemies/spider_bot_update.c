@@ -10,6 +10,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/save.h"
+#include "game/hero.h"
 #include "game/render.h"
 #include "game/camera.h"
 #include "game/animation.h"
@@ -125,7 +126,7 @@ void spider_bot_update(Moby *object)
             qcopy(object->position, hitinfo + 0x20);
             vec_clear_128(data);
             ForceClaimNotice(6, 0, 1);
-            stub_empty_8(28, 1);
+            hero_set_move_state_l00(28, 1);
             cam_switch_to_camera_27(object->position, object->rot, object);
             object->state = SPIDER_BOT_LANDS;
             anim_start_blended(object, 1, 0, 10);
@@ -240,7 +241,7 @@ void spider_bot_update(Moby *object)
         break;
     }
     case 8: {
-        if (g_hero.state.current == HERO_STATE_VISIBOMB) stub_empty_8(0, 1);
+        if (g_hero.state.current == HERO_STATE_VISIBOMB) hero_set_move_state_l00(0, 1);
         if (g_camera_l00.current->id == 27) lancer_call_setup_any();
         g_hud_timer_a_state_l00 = 0;
         level_store_value_pair(0, 0);

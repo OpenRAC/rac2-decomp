@@ -25,7 +25,7 @@ extern int D_001A7390_sda __attribute__((sda));
 extern void AdvanceHeroAnimation_pal(void);
 extern void hero_update_frame_input_pal(void);
 extern void hero_reset_mode_flags_any(void);
-extern int hero_set_move_state_l00_pal(int a0, int a1);
+extern int hero_set_move_state_l18_pal(int a0, int a1);
 extern int subtitle_request_voice_line_pal(int a0, int a1);
 extern void hero_update_state_decider_any(void);
 extern void UpdateDelayedSounds_pal(void);
@@ -47,7 +47,7 @@ void hero_update_frame_l18_pal(void)
                 if (g_hero.state.current != HERO_STATE_STAND_STILL) {
                     if (FastDecTimer(((int)g_hero.moby->pvars) + 0x3BC) != 0) {
                         g_hero.health.hp = 0;
-                        hero_set_move_state_l00_pal(0x91, 1);
+                        hero_set_move_state_l18_pal(0x91, 1);
                     }
                     if (g_current_map_index == LEVEL_YEEDIL) {
                         if (g_hero_frame_flag == 0) {

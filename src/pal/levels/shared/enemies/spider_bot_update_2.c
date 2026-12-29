@@ -13,6 +13,8 @@
 #include "game/render.h"
 #include "game/camera.h"
 #include "game/audio.h"
+
+extern int SetHeroMoveState_pal(int, int);
 extern char g_gravity_direction_l00[] __attribute__((section(".sdata")));
 extern int g_spider_bot_timer MACRO_ADDR;
 extern char *g_spider_bot_effect_slot[] MACRO_ADDR;
@@ -27,7 +29,7 @@ extern char *g_turret_target_moby_l00[] MACRO_ADDR;
 extern CameraSystem g_camera_l00;
 extern char g_coll_hit_normal_l00[], g_collision_hit_l00[];
 extern float g_wobbling_ball_angles[][2];
-extern void gravity_get_dir_at_object(char *, char *, int);
+extern void moby_forward_position_call(char *, char *, int);
 extern void moby_get_facing_direction(char *, char *);
 extern int CollLine(char *, char *, int, char *, int);
 extern void level_store_value_pair_pal(int, void (*)(void));
@@ -54,7 +56,7 @@ void spider_bot_update_l01_pal(Moby *object)
     int i, result;
     float (*randoms)[2];
     if ((unsigned char)(char)object->state >= SPIDER_BOT_LANDS) {
-        gravity_get_dir_at_object(object, g_gravity_direction_l00, 1);
+        moby_forward_position_call(object, g_gravity_direction_l00, 1);
     } else {
         char *moby_position = (char *)object->position;
         moby_get_facing_direction(moby_position, g_gravity_direction_l00);
@@ -123,7 +125,7 @@ void spider_bot_update_l01_pal(Moby *object)
             qcopy(object->position, hitinfo + 0x20);
             vec_clear_128(data);
             ForceClaimNotice(6, 0, 1);
-            stub_empty_8(28, 1);
+            SetHeroMoveState_pal(28, 1);
             cam_switch_to_camera_27(object->position, object->rot, object);
             object->state = SPIDER_BOT_LANDS;
             anim_start_blended_pal(object, 1, 0, 10);
@@ -238,7 +240,7 @@ void spider_bot_update_l01_pal(Moby *object)
         break;
     }
     case 8: {
-        if (g_hero.state.current == HERO_STATE_VISIBOMB) stub_empty_8(0, 1);
+        if (g_hero.state.current == HERO_STATE_VISIBOMB) SetHeroMoveState_pal(0, 1);
         if (g_camera_l00.current->id == 27) lancer_call_setup_any();
         g_hud_timer_a_state_l00 = 0;
         level_store_value_pair_pal(0, 0);

@@ -55,7 +55,7 @@ void charging_weapon_update(Moby *object)
 
     moby_init_first_frame(object);
     if (g_hero.state.current == HERO_STATE_LOOK) {
-        stub_empty_8(29, 1);
+        hero_set_move_state_l00(29, 1);
     }
     if (object->in_view) {
         g_beam_damping_factor_l00 = 0.1f;

@@ -152,7 +152,7 @@ void ClipHeroVelocityAtWall(s32 probe_facing)
     }
 }
 
-extern s32 SetHeroMoveState(s32 a0, s32 a1);
+extern s32 hero_set_move_state_l18(s32 a0, s32 a1);
 
 /* When g_hero.vehicle_mode is 0 or 4, calls the handler with id 0 or 0x8D respectively, probably
    to play a sound. The handler's second argument is 2 if alternate is nonzero, else 1. */
@@ -160,10 +160,10 @@ void snd_start_mode_sound(s32 alternate) {
     s32 play_arg = alternate ? 2 : 1;
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
-        SetHeroMoveState(0, play_arg);
+        hero_set_move_state_l18(0, play_arg);
         break;
     case HERO_AS_RECEIVER_BOT:
-        SetHeroMoveState(0x8D, play_arg);
+        hero_set_move_state_l18(0x8D, play_arg);
         break;
     }
 }

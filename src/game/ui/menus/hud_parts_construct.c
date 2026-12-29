@@ -383,8 +383,8 @@ void proceedAudio(void) {
 
 /* Resets the movie sound transfer and reports success. */
 /* rac1-decomp src/game/movie/videodec.c: videoDecSetStream() */
-int mpeg_reset_audio_dma(VideoDec *dec, int type, int number, int (*callback)(void *, void *, void *), void *arg) {
-    snd_close_movie_sound(dec, type, number, (int)callback, (int)arg);
+int mpeg_reset_audio_dma(void *audio) {
+    snd_close_movie_sound();
     return 1;
 }
 

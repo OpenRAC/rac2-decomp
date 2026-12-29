@@ -16,6 +16,8 @@
 #include "game/render.h"
 #include "globals/recorded_moby_classes.h"
 
+extern int hero_set_move_state_l13(int, int);
+
 extern RecordedMobyClasses g_recorded_moby_classes;
 
 /* Remembers this object in the level list so it is only added once. */
@@ -68,7 +70,7 @@ void trigger_list_check_hero(Moby *moby)
                 FadeToBlack(10);
                 hero_record_death();
             } else if (hero_state->state.current != HERO_STATE_FATAL_FALL) {
-                stub_empty_8(0x74, 1);
+                hero_set_move_state_l13(0x74, 1);
             }
         }
         /* Reaching a cuboid in the second half of the list always fades the screen to black. */
@@ -123,7 +125,7 @@ void levitator_pad_update_l13(Moby *moby)
             if (g_hero.state.current == HERO_STATE_LEVITATOR) {
                 cuboid = pvars->level;
                 if (cuboid >= 0 && IsPointInCuboid(&g_hero.motion, cuboid) != 0)
-                    stub_empty_8(6, 1);
+                    hero_set_move_state_l13(6, 1);
             }
         }
         break;

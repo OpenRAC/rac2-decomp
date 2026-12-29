@@ -77,7 +77,7 @@ int hero_try_grab_object(int apply)
     case HERO_AS_RATCHET: {
         p = g_hero.damage_source_moby;
         if (p && (p->oclass == MOBY_CLASS_ELECTRIC_ARC_LIGHT || p->oclass == MOBY_CLASS_FLEET_TURRET_SHOT)) {
-            stub_empty_8(125, 1);
+            hero_set_move_state_l00(125, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) &&
@@ -86,7 +86,7 @@ int hero_try_grab_object(int apply)
             if (p)
                 AdjustPlayerHealth(FloatToInt(p->scale));
             if (!g_hero.health.hp)
-                stub_empty_8(22, 1);
+                hero_set_move_state_l00(22, 1);
             g_hero.invulnerable_frames = 77;
             if (!g_hero.glow_quads_timer)
                 g_hero.glow_quads_timer = 18;
@@ -94,13 +94,13 @@ int hero_try_grab_object(int apply)
             return 0;
         }
         if (g_hero.state.control_mode == HERO_MODE_WATER_SURFACE)
-            stub_empty_8(114, 1);
+            hero_set_move_state_l00(114, 1);
         else if (g_hero.state.control_mode == HERO_MODE_SWIM)
-            stub_empty_8(115, 1);
+            hero_set_move_state_l00(115, 1);
         else if (slot->flags & 8)
-            stub_empty_8(140, 1);
+            hero_set_move_state_l00(140, 1);
         else
-            stub_empty_8(22, 1);
+            hero_set_move_state_l00(22, 1);
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(v);
         } else {
@@ -114,7 +114,7 @@ int hero_try_grab_object(int apply)
         break;
     }
     case HERO_AS_CLANK: {
-        stub_empty_8(66, 1);
+        hero_set_move_state_l00(66, 1);
         hero_flatten_push_vector(v, special, PER_SEC(5), PER_SEC(3));
         break;
     }

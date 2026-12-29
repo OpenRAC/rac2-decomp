@@ -1,8 +1,6 @@
 /* IntegrateVerletChain_pal, the PAL copy of IntegrateVerletChain: the same C with gravity -1/720 per
    frame squared becomes -1/500. */
 #include "common.h"
-#include "pvars/sliding_part.h"
-#include "structs/voice.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -38,21 +36,6 @@ typedef struct RotorState {
     /* 0x37C */ char pad37C[4];
     /* 0x380 */ u8 disabled[10];
 } RotorState;
-
-extern void func_3739C0(int);
-
-static inline void stop_owned_sound(SlidingPartVars *state, char *p)
-{
-    int slot = state->sound;
-
-    if (slot != -1) {
-        VoicePoolRow *e = VOICE_ROW(slot);
-
-        if ((char *)e->voice.moby == p && e->voice.state)
-            func_3739C0(slot);
-    }
-    state->sound = -1;
-}
 
 /* Advances the thirteen chain points one Verlet step: each moves by its damped displacement
    from its old position plus a small downward pull, and the old position takes the point's

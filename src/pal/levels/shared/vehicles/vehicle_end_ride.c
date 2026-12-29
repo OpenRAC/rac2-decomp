@@ -16,7 +16,7 @@
 extern CameraSystem g_camera_l08;
 extern CollisionHit g_collision_hit_l08;
 extern int ui_set_hook_pal(int, int, unsigned int);
-extern int hero_set_move_state_l00_pal(void *, int);
+extern int hero_set_move_state_l08_pal(void *, int);
 
 /* Ends the hero's ride on a vehicle: frees the vehicle's effects, resets the hero's state and places the hero on the ground in front of the vehicle. */
 void vehicle_end_ride_pal(Moby *vehicle)
@@ -28,7 +28,7 @@ void vehicle_end_ride_pal(Moby *vehicle)
     script_queue_keyed_request(vars->request_key, vars->request);
     ui_set_hook_pal(0, 0, 1);
     g_hero.hide_hero = 0;
-    hero_set_move_state_l00_pal(0, 1);
+    hero_set_move_state_l08_pal(0, 1);
     g_hero.motion.platform_delta[2] = PAL_SPEED(PER_SEC(10));
     g_hero.ship_class = -1;
     g_hero.ship_moby = 0;

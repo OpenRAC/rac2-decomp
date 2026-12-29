@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "structs/timed_sequence.h"
+#include "game/audio.h"
 #include "game/hero.h"
 #include "game/moby.h"
 #include "pvars/damosel_group_trigger.h"
@@ -55,7 +56,7 @@ void part_update_timed_sequence(Moby *moby)
     if ((intro_frames + hold_frames) < frame) {
         sequence->is_active = 0;
         cam_set_mode_state(0, frame);
-        hero_start_loader_state(0);
+        snd_start_mode_sound(0);
         sequence->chosen = -1;
         return;
     }

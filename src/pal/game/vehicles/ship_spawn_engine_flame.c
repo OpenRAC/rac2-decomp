@@ -31,8 +31,8 @@ void ship_spawn_engine_flame_pal(void *object, int index, int alternate)
     with what the stack held, before part_update_effect_records sets them. Retail's stack held 0x001A0000 and 0x001C0000
     there at every spawn of a New Game flight, an alpha byte of 0, so that draw changes no pixel; the host's
     held float bits, a puff of alpha up to 0xFD at the engine every tick. */
- effect.unknown = 0x001A0000;
- effect.unknown2 = 0x001C0000;
+ effect.color = 0x001A0000;
+ effect.alpha = 0x001C0000;
 #endif
  next = *(unsigned long long *)(o->next_frame_data + 0x10);
  vec_fast_helper_e(first, *(unsigned long long *)(o->cur_frame_data + 0x10));

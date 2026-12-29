@@ -31,7 +31,7 @@ typedef struct TileTextureFadeDrawVars {
    C, where switching the camera on rescales its timer to 50 Hz, and the trigger taken
    when g_current_map_index[0] is 19 and every frame of the running camera also call
    SetHeroMoveState_pal(0x6F, 1)
-   (hero_set_move_state_l00_pal: that function's copy in each level, which returns a value
+   (that function's copy in each level, which returns a value
    nobody reads). As in USA, cutscene_scale_big_heads is called with the moby although its
    parameter went unused: it is this level's copy of moby_reset_matching_effects(object), which
    tests kinds instead of the object's id. Retail still sets up the call: the move of the
@@ -63,8 +63,8 @@ extern CameraSystem g_camera_l01 NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
-extern void stub_empty_9(int);
-extern int hero_set_move_state_l00_pal(int, int);
+extern void hero_start_move_state_walk_or_run(int);
+extern int SetHeroMoveState_pal(int, int);
 /* Camera trigger: when the hero enters its box it takes over the camera, then hands it back
    when the timer runs out (PAL: timer rescaled to 50 Hz). */
 void update_camera_pose_trigger_pal(CamMoby *moby)
@@ -144,7 +144,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
                 nibble = *nibble_ptr;
                 if ((nibble & 7) != 7) *nibble_ptr = nibble + 1;
             } }
-            hero_set_move_state_l00_pal(0x6F, 1);
+            SetHeroMoveState_pal(0x6F, 1);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
             { int camera = vars->camera; Cuboid *base = g_cuboids_l01[0];
             qcopy(&vars->position, base[camera].position);
@@ -155,7 +155,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
         if (fast_dec_word_timer(&vars->timer) || moby->active != 1) {
             if (vars->mode) cam_set_mode_state(2);
             else cam_set_mode_state(0);
-            stub_empty_9(0);
+            hero_start_move_state_walk_or_run(0);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 0;
             g_cutscene_active_flag_l01[0] = 0;
             g_camera_l01.in_water = 0;
@@ -163,7 +163,7 @@ void update_camera_pose_trigger_pal(CamMoby *moby)
             moby->active = 0;
         } else {
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
-            hero_set_move_state_l00_pal(0x6F, 1);
+            SetHeroMoveState_pal(0x6F, 1);
             cam_set_pose_position(&vars->position);
             cam_set_pose_rotation(&vars->rotation);
         }
