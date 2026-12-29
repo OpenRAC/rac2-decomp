@@ -100616,7 +100616,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/jp/game/render/model_preview_menu_init.c",
+    "source_path": "src/jp/game/render/ship_page_enter.c",
     "progress_categories": [
      "executable",
      "game"
@@ -106847,7 +106847,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/jp/game/ui/menus/list_menu_selected_row_address.c",
+    "source_path": "src/jp/game/ui/menus/small_list_menu_get_selected_record.c",
     "progress_categories": [
      "executable",
      "game"
@@ -107163,7 +107163,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/jp/game/ui/menus/menu_draw_five_row_progress.c",
+    "source_path": "src/jp/game/ui/menus/skill_points_page_draw.c",
     "progress_categories": [
      "executable",
      "game"
