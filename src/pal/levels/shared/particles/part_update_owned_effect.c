@@ -17,7 +17,7 @@ extern OwnedGlow *g_blast_pool_l00 MACRO_ADDR;
 void part_update_owned_effect_pal(char *owner)
 {
     Vec4f displacement, axis, velocity;
-    BlastEntry *glow;
+    OwnedGlow *glow;
     Moby *moby;
     char *data;
     float numerator, denominator, progress, first, alpha_drop, curve;
@@ -55,7 +55,7 @@ interpolate:
             FastVecAdd(glow, glow, &velocity);
             if (glow->kind != 1)
                 FastVecAdd(glow, &displacement, glow);
-            moby = *(char **)(((u8 *)glow->owner) + 0x30);
+            moby = glow->owner->moby;
             data = moby->pvars;
             glow->angle = FastAddRotations(glow->angle, glow->spin);
             if (moby->state == 2 && *(int *)(data + 0x14) < 32 && glow->kind != 2) {

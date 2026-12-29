@@ -22,9 +22,9 @@
 #include "structs/disc_table.h"
 #include "structs/vendor.h"
 #include "structs/voice.h"
-extern void shop_draw_purchase_affordability_prompt_jp(void);
+extern void DrawPurchaseAffordabilityPrompt_jp(void);
 extern void text_draw_window_small_l00_jp(void *layout, u64 style, void *text, int length);
-extern void shop_draw_vendor_purchase_panel_jp(void);
+extern void DrawVendorPurchasePanel_jp(void);
 extern void text_draw_right_aligned_small_l00_jp(int, int y, u64 style, void *text, int length);
 
 /* The private data of the object, as far as this file uses it. */
@@ -175,7 +175,7 @@ extern int g_menu_dispatch_mode;
 extern void UpdateShopMenuInput(void);
 
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
-void shop_draw_vendor_purchase_panel_jp(void) {
+void DrawVendorPurchasePanel_jp(void) {
     FontWindow copy;
     /* This 24-byte workspace becomes the four-color array after drawing text. */
     union { FontWindow layout; unsigned int colors[4]; } seed;
@@ -237,7 +237,7 @@ no_money:
 extern void *memset(void *, int, unsigned int);
 
 /* Draws the confirmation prompt, with another message and layout when the price is affordable. */
-void shop_draw_purchase_affordability_prompt_jp(void) {
+void DrawPurchaseAffordabilityPrompt_jp(void) {
     FontWindow copy;
     FontWindow layout;
     VendorState *model = &g_vendor_menu_state_l00;

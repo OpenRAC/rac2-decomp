@@ -54,7 +54,7 @@ extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern MapOverlay g_map_overlay_state;
-extern int info_panel_update_call_us2(int);
+extern int ui_update_planet_screen_us2(int);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
 int planet_info_update_us2(void)
@@ -86,7 +86,7 @@ int planet_info_update_us2(void)
             FadeToBlack(4);
         }
     } else {
-        info_panel_update_call_us2(flags);
+        ui_update_planet_screen_us2(flags);
     }
 finish:
     return result;

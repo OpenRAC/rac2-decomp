@@ -17,7 +17,7 @@ void mpeg_build_frame_packet_us2(void *packet, int textureAddress, int height, i
     int rows = height >> 4;
     int cols = width >> 4;
     int i, j;
-    u64 c00, c10, c18, c28, c38, c40;
+    u64 dma_tag, gif_tag, gif_regs, trxpos_reg, trxdir_reg, image_tag;
     u32 off, addr;
 
     GS_VALUE(cursor, 0) = DMA_CNT(3);
@@ -32,21 +32,21 @@ void mpeg_build_frame_packet_us2(void *packet, int textureAddress, int height, i
     cursor += 0x40;
     for (i = 0; i < rows; i++) {
         for (j = 0; j < cols; j++) {
-            c00 = DMA_CNT(4);
-            c10 = 0x1000000000000002ULL;
-            c18 = 0xE;
-            c28 = 0x51;
-            c38 = 0x53;
-            c40 = 0x0800000000000040ULL;
-            GS_VALUE(cursor, 0) = c00;
+            dma_tag = DMA_CNT(4);
+            gif_tag = 0x1000000000000002ULL;
+            gif_regs = 0xE;
+            trxpos_reg = 0x51;
+            trxdir_reg = 0x53;
+            image_tag = 0x0800000000000040ULL;
+            GS_VALUE(cursor, 0) = dma_tag;
             GS_VALUE(cursor, 1) = 0;
-            GS_VALUE(cursor, 2) = c10;
-            GS_VALUE(cursor, 3) = c18;
+            GS_VALUE(cursor, 2) = gif_tag;
+            GS_VALUE(cursor, 3) = gif_regs;
             GS_VALUE(cursor, 4) = (((u64)(i << 4)) << 32) | (((u64)(j << 4)) << 48);
-            GS_VALUE(cursor, 5) = c28;
+            GS_VALUE(cursor, 5) = trxpos_reg;
             GS_VALUE(cursor, 6) = 0;
-            GS_VALUE(cursor, 7) = c38;
-            GS_VALUE(cursor, 8) = c40;
+            GS_VALUE(cursor, 7) = trxdir_reg;
+            GS_VALUE(cursor, 8) = image_tag;
             GS_VALUE(cursor, 9) = 0;
             *(u32 *)(cursor + 0x50) = DMA_REF(64);
             *(u32 *)(cursor + 0x54) = textureAddress & 0x0FFFFFFF;

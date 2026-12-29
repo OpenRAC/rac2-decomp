@@ -22,8 +22,8 @@ int UpdateTimedTextPages_pal(PageC3 *menu)
     if (!ctx->mode || (fast && ((u32)pad->held & 16))) {
         if ((((u32 *)&pad->held)[1] & 0x900) && !ctx->active) return 1;
         {
-            u8 *pad2 = g_pad_state;
-            if (*(int *)(pad2 + 0x1c4) & 16) {
+            u8 *pads = g_pad_state;
+            if (*(int *)(pads + 0x1c4) & 16) {
                 owner = ((CtxC3 *)g_menu_system)->owner;
                 value = *(int *)(owner + 0xe0);
                 if (value) {

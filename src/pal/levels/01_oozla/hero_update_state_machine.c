@@ -93,7 +93,7 @@ extern void moby_raise_state_to_eight_copy();
 
 /* Runs the hero's per-frame logic for whichever action the hero is in (idle, run, jump, swing and so on) (PAL copy). */
 void hero_update_state_machine_l01_pal(void) {
-    f32 speed62;
+    f32 speed_scale;
     f32 work_vec0[4] __attribute__((aligned(16)));
     f32 work_vec1[4] __attribute__((aligned(16)));
     f32 work_vec2[8] __attribute__((aligned(16)));
@@ -104,7 +104,7 @@ void hero_update_state_machine_l01_pal(void) {
     s32 next_anim_blend;
     f32 accel;
     void *impulse_vec;
-    void* var_s1_5_u2;
+    void* velocity_9;
     s32 early_frame;
     s32 late_frame;
     s32 middle_frame;
@@ -114,7 +114,7 @@ void hero_update_state_machine_l01_pal(void) {
     f32 glide_vertical_speed;
     s32 entry_state_counter;
     s32 entry_anim_id;
-    f32 temp_f0;
+    f32 anim_speed;
     f32 target_range;
     f32 probe_y;
     f32 probe_y_right;
@@ -128,7 +128,7 @@ void hero_update_state_machine_l01_pal(void) {
     f32 sink_ratio_override;
     f32 floor_z;
     f32 current_z;
-    f32 temp_f1_16;
+    f32 fall_gravity;
     f32 height_above_floor;
     f32 attack_clock;
     f32 abs_target_angle;
@@ -189,7 +189,7 @@ void hero_update_state_machine_l01_pal(void) {
     s32 frames_state10;
     s32 button_held;
     s32 velocity_addr;
-    s32 var_a0_8;
+    s32 was_looking;
     s32 can_aim;
     s32 i;
     s32 j;
@@ -199,31 +199,31 @@ void hero_update_state_machine_l01_pal(void) {
     s32 table_offset;
     s32 can_aim_2;
     s32 speed_table;
-    u32 temp_v1;
+    u32 state;
     u32 state_2;
     u32 state_3;
     u32 state_4;
     u8 anim_id;
-    void* temp_a0_12;
-    void* temp_a0_15;
-    VoicePoolRow *temp_a0_16;
+    void* velocity_2;
+    void* velocity_3;
+    VoicePoolRow *voice;
     VoicePoolRow *voice_2;
     Moby *hero_moby;
     Moby *mount_moby;
     Moby *entry_hero_moby;
     f32 gauge_angle;
-    void* temp_s0_2;
-    void* temp_s0_3;
+    void* velocity_4;
+    void* target_direction;
     MobyTrail *trail_history;
-    void* temp_s0_7;
-    void* temp_s1_4;
-    HeroMotion *temp_s1_5;
+    void* velocity_5;
+    void* velocity_6;
+    HeroMotion *position;
     HeroMotion *position_2;
     HeroAttack *attack_timing;
     Moby *held_moby;
     Moby *current_hero_moby;
-    void* var_s0_3;
-    void* var_s1_5;
+    void* velocity_7;
+    void* velocity_8;
 
     entry_state_counter = g_hero.state.step;
     entry_hero_moby = g_hero.moby;
@@ -243,8 +243,8 @@ void hero_update_state_machine_l01_pal(void) {
         hero_build_move_impulse(0.5f, PAL_SPEED(PER_SEC(2)));
         hero_try_surface_push_response(3.7f, 0.0f, 0.35f);
         hero_resolve_stick_direction(1.0f, 0);
-        temp_v1 = g_hero.state.current;
-        if ((temp_v1 == HERO_STATE_LOOK) || (temp_v1 == HERO_STATE_LOOK_WITH_WEAPON)) {
+        state = g_hero.state.current;
+        if ((state == HERO_STATE_LOOK) || (state == HERO_STATE_LOOK_WITH_WEAPON)) {
             if (g_hero.hide_hero != 0) {
                 (*(VecQuad*)work_vec0) = 0;
                 work_vec0[0] = 1.0f;
@@ -278,9 +278,9 @@ void hero_update_state_machine_l01_pal(void) {
                     if (g_hero.moby->next_seq != turn_anim_id) {
                         set_hero_animation_pal(turn_anim_id, 0, 4.0f);
                     }
-                    temp_f0 = math_fabs(g_hero.motion.yaw_rate) * 12.564863f;
-                    g_hero.anim_speed = temp_f0;
-                    if (temp_f0 < 0.55f) {
+                    anim_speed = math_fabs(g_hero.motion.yaw_rate) * 12.564863f;
+                    g_hero.anim_speed = anim_speed;
+                    if (anim_speed < 0.55f) {
                         g_hero.anim_speed = 0.55f;
                     }
                     if (g_hero.anim_speed > 2.5f) {
@@ -442,22 +442,22 @@ void hero_update_state_machine_l01_pal(void) {
         state_frames = g_hero.state_timer;
         middle_frame = 0xc;
         if (state_frames < 7) {
-            temp_s0_2 = g_hero.motion.velocity;
-            vertical_speed = cam_get_view_space_height(temp_s0_2);
+            velocity_4 = g_hero.motion.velocity;
+            vertical_speed = cam_get_view_space_height(velocity_4);
             ApproachValue(&vertical_speed, rise_speed, PAL_SPEED(0.05f));
-            cam_set_view_space_height(temp_s0_2, temp_s0_2, vertical_speed);
+            cam_set_view_space_height(velocity_4, velocity_4, vertical_speed);
         } else if (state_frames > middle_frame) {
-            temp_s1_4 = g_hero.motion.velocity;
-            hero_apply_mode_transform((s32) temp_s1_4, (s32) temp_s1_4, 0.052f);
-            if (cam_get_view_space_height(temp_s1_4) < 0.0f) {
+            velocity_6 = g_hero.motion.velocity;
+            hero_apply_mode_transform((s32) velocity_6, (s32) velocity_6, 0.052f);
+            if (cam_get_view_space_height(velocity_6) < 0.0f) {
                 g_hero.slam_descending = 1.0f;
             }
             max_fall_speed = -0.74000007f;
             if (g_spherical_world_l01 != 0) {
                 max_fall_speed = -PAL_SPEED(PER_SEC(70));
             }
-            if (cam_get_view_space_height(temp_s1_4) < max_fall_speed) {
-                cam_set_view_space_height(temp_s1_4, temp_s1_4, max_fall_speed);
+            if (cam_get_view_space_height(velocity_6) < max_fall_speed) {
+                cam_set_view_space_height(velocity_6, velocity_6, max_fall_speed);
             }
         }
         break;
@@ -467,14 +467,14 @@ void hero_update_state_machine_l01_pal(void) {
         if ((g_hero.anim_changing != 0) || (g_hero.anim_frame < (f32) g_hero_state_params_l01[g_hero.attack_record].end_frame)) {
             g_hero.items[0].timer = 2;
         }
-        var_a0_8 = (g_hero.state.prev == HERO_STATE_LOOK) && (g_hero.state.prev_timer >= 0x12);
-        if (var_a0_8 == 0) {
+        was_looking = (g_hero.state.prev == HERO_STATE_LOOK) && (g_hero.state.prev_timer >= 0x12);
+        if (was_looking == 0) {
             if ((g_hero.heading_locked != 0) || (g_hero.melee_target != 0)) {
                 turn_within_limit = 0;
                 if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
-                    temp_s0_3 = g_hero.melee_target_dir;
-                    signed_turn_to_target = hero_get_direction_angle_delta(temp_s0_3, 0);
-                    abs_turn_to_target = hero_get_direction_angle_delta(temp_s0_3, 1);
+                    target_direction = g_hero.melee_target_dir;
+                    signed_turn_to_target = hero_get_direction_angle_delta(target_direction, 0);
+                    abs_turn_to_target = hero_get_direction_angle_delta(target_direction, 1);
                 } else {
                     signed_turn_to_target = fast_subtract_rotations(g_hero.attack_target_yaw, g_hero.motion.rot[2]);
                     abs_turn_to_target = math_shortest_angle_delta(1, g_hero.attack_target_yaw, g_hero.motion.rot[2]);
@@ -530,10 +530,10 @@ void hero_update_state_machine_l01_pal(void) {
         g_hero.target_speed = 0.0f;
         attack_timing = &g_hero_state_params_l01[g_hero.attack_record];
         if (((s32)lunge_target_moby != 0) && (g_hero.state_timer < 3)) {
-            temp_s1_5 = &g_hero.motion;
-            distance_to_target = vec_distance_xy(lunge_target_moby->position, temp_s1_5);
+            position = &g_hero.motion;
+            distance_to_target = vec_distance_xy(lunge_target_moby->position, position);
             if (g_spherical_world_l01 != 0) {
-                distance_to_target = fast_vec_dist(g_hero.melee_target->position, temp_s1_5);
+                distance_to_target = fast_vec_dist(g_hero.melee_target->position, position);
             }
             distance_to_target = distance_to_target - 0.5f;
             if (distance_to_target < 0.0f) {
@@ -625,8 +625,8 @@ void hero_update_state_machine_l01_pal(void) {
         if (g_hero.air_frames != 0) {
             hero_apply_mode_transform((s32) g_hero.motion.velocity, (s32) g_hero.motion.resolved_velocity_z, PAL_ACCEL(PER_SEC_SQ(25)));
         } else {
-            temp_a0_12 = g_hero.motion.velocity;
-            hero_apply_mode_transform((s32) temp_a0_12, (s32) temp_a0_12, 0.0216f);
+            velocity_2 = g_hero.motion.velocity;
+            hero_apply_mode_transform((s32) velocity_2, (s32) velocity_2, 0.0216f);
         }
         hero_try_surface_push_response(3.7f, 0.0f, 0.35f);
             break;
@@ -1013,24 +1013,24 @@ void hero_update_state_machine_l01_pal(void) {
         if (g_hero.move_lock_timer == 0) {
             UpdateHeroVelocityForState_pal();
         }
-        var_s1_5 = g_hero.motion.velocity;
+        velocity_8 = g_hero.motion.velocity;
         hero_apply_mode_pose_offsets_pal();
         hero_build_move_impulse(0.7f, 0.0f);
-        hero_apply_mode_transform((s32) var_s1_5, (s32) var_s1_5, g_hero.fall_state_gravity);
-        if (cam_get_view_space_height(var_s1_5) < -PAL_SPEED(PER_SEC(50))) {
-            cam_set_view_space_height(var_s1_5, var_s1_5, -PAL_SPEED(PER_SEC(50)));
+        hero_apply_mode_transform((s32) velocity_8, (s32) velocity_8, g_hero.fall_state_gravity);
+        if (cam_get_view_space_height(velocity_8) < -PAL_SPEED(PER_SEC(50))) {
+            cam_set_view_space_height(velocity_8, velocity_8, -PAL_SPEED(PER_SEC(50)));
         }
         break;
     case HERO_STATE_FATAL_FALL:
         g_hero.item_use_locked = 1;
-        var_s1_5_u2 = g_hero.motion.velocity;
+        velocity_9 = g_hero.motion.velocity;
         ApproachValue(&g_hero.fatal_fall_roll_rate, g_hero.pivot_rot_x_target, PAL_ACCEL(DEG_PER_SEC_SQ(500)));
         ApproachValue(&g_hero.fixed_pivot_rot_y, g_hero.fatal_fall_tumble_target_y, PAL_ACCEL(DEG_PER_SEC_SQ(500)));
         hero_start_pose_offset(g_hero.fatal_fall_roll_rate, g_hero.fixed_pivot_rot_y, 0.0f);
-        clamp_vec_length_xy(var_s1_5_u2, var_s1_5_u2, vec_length_xy(var_s1_5_u2) * 0.88f);
-        hero_apply_mode_transform((s32) var_s1_5_u2, (s32) var_s1_5_u2, g_hero.fall_state_gravity);
-        if (cam_get_view_space_height(var_s1_5_u2) < -PAL_SPEED(PER_SEC(50))) {
-            cam_set_view_space_height(var_s1_5_u2, var_s1_5_u2, -PAL_SPEED(PER_SEC(50)));
+        clamp_vec_length_xy(velocity_9, velocity_9, vec_length_xy(velocity_9) * 0.88f);
+        hero_apply_mode_transform((s32) velocity_9, (s32) velocity_9, g_hero.fall_state_gravity);
+        if (cam_get_view_space_height(velocity_9) < -PAL_SPEED(PER_SEC(50))) {
+            cam_set_view_space_height(velocity_9, velocity_9, -PAL_SPEED(PER_SEC(50)));
         }
         break;
     case HERO_STATE_LEVITATOR:
@@ -1043,8 +1043,8 @@ void hero_update_state_machine_l01_pal(void) {
         }
         if (button_held != 0) {
             ApproachValue(&g_hero.levitator_power, 0.0f, PAL_SPEED(0.1f));
-            temp_a0_15 = g_hero.motion.velocity;
-            cam_offset_point_in_view_space(temp_a0_15, temp_a0_15, PAL_ACCEL(0.025f));
+            velocity_3 = g_hero.motion.velocity;
+            cam_offset_point_in_view_space(velocity_3, velocity_3, PAL_ACCEL(0.025f));
         } else {
             ApproachValue(&g_hero.levitator_power, 0.0f, PAL_SPEED(0.02f));
         }
@@ -1089,8 +1089,8 @@ void hero_update_state_machine_l01_pal(void) {
         if (hero_slot_item_id(3) == ITEM_HELI_PACK) {
             voice_index = g_hero.sound_slots[4];
             if (voice_index != -1) {
-                temp_a0_16 = VOICE_ROW(voice_index);
-                if ((((s32)temp_a0_16->voice.moby) == g_hero.moby) && (temp_a0_16->voice.state != VOICE_FREE)) {
+                voice = VOICE_ROW(voice_index);
+                if ((((s32)voice->voice.moby) == g_hero.moby) && (voice->voice.state != VOICE_FREE)) {
                     snd_stop_voice(voice_index);
                 }
             }
@@ -1120,16 +1120,16 @@ void hero_update_state_machine_l01_pal(void) {
         if (sink_ratio_override != 0.0f) {
             sink_ratio = sink_ratio_override;
         }
-        temp_s0_7 = g_hero.motion.velocity;
-        glide_vertical_speed = cam_get_view_space_height(temp_s0_7);
+        velocity_5 = g_hero.motion.velocity;
+        glide_vertical_speed = cam_get_view_space_height(velocity_5);
         hero_resolve_stick_direction(glide_speed, 0);
         hero_steer_heading(0, PAL_ACCEL(0.025f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(DEG(720))));
         hero_approach_speed(0.006f, PAL_ACCEL(PER_SEC_SQ(7)));
         hero_compute_push_direction(99999.0f);
         hero_apply_mode_pose_offsets_pal();
-        cam_project_vector_onto_view_plane(temp_s0_7, temp_s0_7);
+        cam_project_vector_onto_view_plane(velocity_5, velocity_5);
         math_spring_float_to_goal(&glide_vertical_speed, &g_hero.glide_sink_vel, -glide_speed * sink_ratio, PAL_ACCEL(0.025f), PAL_ACCEL(0.3f), PAL_SPEED(PER_SEC(17)));
-        hero_apply_mode_transform((s32) temp_s0_7, (s32) temp_s0_7, -glide_vertical_speed);
+        hero_apply_mode_transform((s32) velocity_5, (s32) velocity_5, -glide_vertical_speed);
         hero_z = g_hero.motion.pos[2];
         if (hero_z < g_hero.smoothed_ground_z) {
             ApproachValue(&g_hero.smoothed_ground_z, hero_z, PAL_SPEED(PER_SEC(4)));
@@ -1238,10 +1238,10 @@ void hero_update_state_machine_l01_pal(void) {
             g_hero.smoothed_ground_z = current_z;
         }
         if ((g_hero.takeoff_frame < g_hero.state_timer) && (cam_get_view_space_height(g_hero.motion.velocity) < 0.001f) && ((g_hero.velocity_keys_active == 0) || (g_hero.state_timer > g_hero.velocity_keys_end_frame)) && ((g_hero.state.current != HERO_STATE_DOUBLE_JUMP) || (g_hero.state_timer >= 0xf))) {
-            temp_f1_16 = g_hero.fall_gravity;
+            fall_gravity = g_hero.fall_gravity;
             g_hero.past_jump_apex = 1;
-            if (temp_f1_16 != 0.0f) {
-                g_hero.jump_gravity = temp_f1_16;
+            if (fall_gravity != 0.0f) {
+                g_hero.jump_gravity = fall_gravity;
             }
         }
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
@@ -1286,9 +1286,9 @@ void hero_update_state_machine_l01_pal(void) {
         if (g_hero.on_magnet_ground != 0) {
             hero_try_surface_push_response(3.7f, 0.0f, 0.35f);
         }
-        var_s0_3 = g_hero.motion.velocity;
-        cam_set_view_space_vector_length(var_s0_3, var_s0_3, horizontal_speed);
-        hero_apply_mode_transform((s32) var_s0_3, (s32) var_s0_3, 0.004f);
+        velocity_7 = g_hero.motion.velocity;
+        cam_set_view_space_vector_length(velocity_7, velocity_7, horizontal_speed);
+        hero_apply_mode_transform((s32) velocity_7, (s32) velocity_7, 0.004f);
         break;
     case HERO_STATE_SURFACE_HURT:
         qzero(g_drive_velocity_view);
@@ -1315,7 +1315,7 @@ void hero_update_state_machine_l01_pal(void) {
             g_hero.motion.move_yaw = (f32) g_hero.target_pose[3];
             g_hero.target_speed = 0.0f;
         }
-        speed62 = 1.0f;
+        speed_scale = 1.0f;
         if (g_hero.vehicle_mode == HERO_AS_HOLOGUISE) {
             hero_steer_heading(0, PAL_ACCEL(0.03f), PAL_ACCEL(0.3f), 0.11170109f);
         } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
@@ -1326,7 +1326,7 @@ void hero_update_state_machine_l01_pal(void) {
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
             hero_apply_mode_pose_offsets_pal();
         }
-        hero_approach_speed(speed62 * PAL_ACCEL(0.005f), 0.008f);
+        hero_approach_speed(speed_scale * PAL_ACCEL(0.005f), 0.008f);
         hero_compute_push_direction(99999.0f);
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
             ClipHeroVelocityAgainstWall_pal(1);

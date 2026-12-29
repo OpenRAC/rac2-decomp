@@ -61,7 +61,7 @@ void charged_beam_weapon_update_l00_pal(Moby *moby)
             anim_start_blended_pal(moby, 1, 0, 0);
         state->charge = 0;
         state->glow_phase = 0;
-        AttachManipulator(moby, 0, &state->pad_14[12]);
+        AttachManipulator(moby, 0, &state->barrel);
         handle = AcquireEntitySlot(moby, 0, query);
         state->handle = handle;
         state->ammo_moby = level_get_slot_body(moby->oclass, handle);

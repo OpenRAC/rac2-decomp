@@ -79,14 +79,14 @@ void moby_switch_group(int groupId, int enabled) {
 
 /* Packs three numbers describing an object into one handle number. */
 int moby_pack_handle(char *object) {
-    int w0;
-    int w4;
-    int w8;
+    int red;
+    int green;
+    int blue;
     int packed;
 
-    get_moby_color(object, &w0, &w4, &w8);
-    packed = (w4 << 8) | 0x80000000;
-    return (w8 << 16) | packed | w0;
+    get_moby_color(object, &red, &green, &blue);
+    packed = (green << 8) | 0x80000000;
+    return (blue << 16) | packed | red;
 }
 
 extern Cuboid *g_cuboids_l02 __attribute__((section(".sdata")));

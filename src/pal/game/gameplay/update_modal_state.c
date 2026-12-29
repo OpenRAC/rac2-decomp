@@ -80,8 +80,8 @@ extern void cam_apply_stick_roll_pal(float *);
 extern void weapon_wheel_init(unsigned char *);
 extern void UpdateRadialMenuSelection();
 extern int DrawRadialSelectorPanel();
-extern void resident_notice_timers_update(void);
-extern void level_forward_value_b_pal(int);
+extern void menu_start_notice_if_unpaused_pal(void);
+extern void hud_meter_show_pal(int);
 extern void game_mode_set_delay_pal(int);
 
 /* Run the active modal dialog, camera return, or display-confirmation phase. */
@@ -533,8 +533,8 @@ accept_reload:
             } else {
                 hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel, 0, 0);
             }
-            resident_notice_timers_update();
-            level_forward_value_b_pal(300);
+            menu_start_notice_if_unpaused_pal();
+            hud_meter_show_pal(300);
             hud_show_bolts_for(150);
             hud_request_letterbox_bars();
             {
@@ -558,8 +558,8 @@ accept_reload:
             } else {
                 hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel, 0, 0);
             }
-            resident_notice_timers_update();
-            level_forward_value_b_pal(300);
+            menu_start_notice_if_unpaused_pal();
+            hud_meter_show_pal(300);
             hud_show_bolts_for(150);
             hud_request_letterbox_bars();
             {

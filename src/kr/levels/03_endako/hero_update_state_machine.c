@@ -22,6 +22,7 @@
 #include "structs/hero_attack.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
+#include "structs/particle.h"
 
 extern void gauge_popup_show_kr(int mode, int first, int second, float amount);
 
@@ -798,9 +799,9 @@ void hero_update_state_machine_l03_kr(void) {
             vec_scale_to_length(vec40, &g_hero, 2.0f);
             make_hit_descriptor(vec10, g_hero.moby, 0x10000, 2.0f, vec40);
             vec10[3] = HIT_PUSH_MARK;
-            (((HeroUpdateStateMachineVec20 *)vec20)->unk_09) = 1;
-            (((HeroUpdateStateMachineVec20 *)vec20)->unk_0A) = 0x47;
-            (((HeroUpdateStateMachineVec20 *)vec20)->unk_08) = 0;
+            (((Particle *)vec20)->draw_range) = 1;
+            (((Particle *)vec20)->timer) = 0x47;
+            (((Particle *)vec20)->spin) = 0;
             coll_process_hit(0.4f, vec0, 0x10, g_hero.moby, vec10);
         }
         if (math_is_below_plane_within_depth(25.7f) != 0) {
@@ -1069,11 +1070,11 @@ void hero_update_state_machine_l03_kr(void) {
                     vec30[1] = 2.0f * FastSin(g_hero.motion.rot[2]);
                     vec30[2] = 1.3f;
                     make_hit_descriptor(vec0, g_hero.moby, 0x30000, 3.0f, vec30);
-                    (((HeroUpdateStateMachineVec10 *)vec10)->unk_09) = 3;
+                    (((Particle *)vec10)->draw_range) = 3;
                     vec0[3] = HIT_PUSH_MARK;
-                    (((HeroUpdateStateMachineVec10 *)vec10)->unk_08) = 0;
+                    (((Particle *)vec10)->spin) = 0;
                     probe_angle = g_hero.motion.rot[2];
-                    (((HeroUpdateStateMachineVec10 *)vec10)->unk_0A) = ((u16)held_moby->oclass);
+                    (((Particle *)vec10)->timer) = ((u16)held_moby->oclass);
                     vec40[0] = FastCos(probe_angle) * 0.8f;
                     probe_y_center = FastSin(probe_angle) * 0.8f;
                     vec40[2] = 0.55f;

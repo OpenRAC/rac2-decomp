@@ -32,35 +32,35 @@ extern Moby *g_moby_pool_start_l02 __attribute__((sda));
    (+0x74) is set, clears the actor's own flags, and clears its child entity's state (the child
    is the table record that the state names at +0x244); the child is then handed to moby_detach_manipulator
    with each of the three sub-objects of the state whose byte at +0x171, +0x1B1, +0x1F1 is set. */
-void brawler_switch_off_actor(Moby *arg0) {
-    BrawlerLegsVars *state = arg0->pvars;
+void brawler_switch_off_actor(Moby *moby) {
+    BrawlerLegsVars *state = moby->pvars;
     int slot;
     VoicePoolRow *rec;
 
-    moby_set_state(arg0, 1, 0);
+    moby_set_state(moby, 1, 0);
     slot = state->slot;
     if (slot != -1) {
         rec = VOICE_ROW(slot);
-        if ((char *)rec->voice.moby == arg0 && rec->voice.state != VOICE_FREE)
+        if ((char *)rec->voice.moby == moby && rec->voice.state != VOICE_FREE)
             snd_stop_voice(slot);
     }
     state->slot = -1;
-    anim_start_blended(arg0, 0, 0, 3);
-    MobyAnimAdvance(arg0);
-    arg0->in_view = 0;
-    arg0->collision = 0;
-    arg0->flags = (arg0->flags & ~MOBY_IS_TARGET) | 3;
-    g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].flags |= 1;
-    g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].in_view = 0;
-    g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body].collision = 0;
-    if ((char *)((BrawlerLegsVars *)arg0->pvars)->top != 0)
-        DeleteMoby((char *)((BrawlerLegsVars *)arg0->pvars)->top);
+    anim_start_blended(moby, 0, 0, 3);
+    MobyAnimAdvance(moby);
+    moby->in_view = 0;
+    moby->collision = 0;
+    moby->flags = (moby->flags & ~MOBY_IS_TARGET) | 3;
+    g_moby_pool_start_l02[((BrawlerLegsVars *)moby->pvars)->body].flags |= 1;
+    g_moby_pool_start_l02[((BrawlerLegsVars *)moby->pvars)->body].in_view = 0;
+    g_moby_pool_start_l02[((BrawlerLegsVars *)moby->pvars)->body].collision = 0;
+    if ((char *)((BrawlerLegsVars *)moby->pvars)->top != 0)
+        DeleteMoby((char *)((BrawlerLegsVars *)moby->pvars)->top);
     if (state->part_170.attached != 0)
-        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body], &state->part_170);
+        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)moby->pvars)->body], &state->part_170);
     if (state->part_1B0.attached != 0)
-        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body], &state->part_1B0);
+        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)moby->pvars)->body], &state->part_1B0);
     if (state->part_1F0.attached != 0)
-        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)arg0->pvars)->body], &state->part_1F0);
+        moby_detach_manipulator(&g_moby_pool_start_l02[((BrawlerLegsVars *)moby->pvars)->body], &state->part_1F0);
 }
 
 /* Stores the entity this actor is watching. */

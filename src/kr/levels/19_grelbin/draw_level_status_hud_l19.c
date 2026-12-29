@@ -153,7 +153,7 @@ int draw_level_status_hud_l19_kr(void)
     HudState *vars = hero_moby->pvars;
     int mask = -1;
 
-    if (*(float *)(hero + 0x183C) < *(float *)(hero + 0x1840) * 0.25f)
+    if (((Hero *)hero)->ship_hp < ((Hero *)hero)->ship_hp_max * 0.25f)
         if ((g_level_frame_count_l19 / 90) & 1) mask = 0xFF0F0FFF;
     {
         unsigned long test, alpha;
@@ -193,7 +193,7 @@ int draw_level_status_hud_l19_kr(void)
         x = (float)(g_screen_width / 2);
         y = label_y(str, g_hud_label_y_base, g_hud_scale_l19, 0.5f, 1);
         sprite(str, mask & 0x55F0C070, x, g_screen_height / 2 + y, fade, fade, z);
-        delta = *(float *)(hero + 0x183C) - vars->level;
+        delta = ((Hero *)hero)->ship_hp - vars->level;
         delta *= 0.2f;
         {
             float magnitude = math_fabs(delta);

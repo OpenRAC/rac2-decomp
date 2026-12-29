@@ -57,7 +57,7 @@ void hero_update_held_object_pal(void) {
             }
         } else {
             p = g_hero.clank_pack_moby;
-            if (*(u8 *)(p + 0x43) != 0) {
+            if (p[67] != 0) {
                 anim_start_blended_pal(g_hero.clank_pack_moby, 0, 0, 0xE);
             }
         }

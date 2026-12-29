@@ -9,7 +9,7 @@
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern UsageStat g_progress_statistics[];
-extern int menu_update_camera_screen_pal(int);
+extern int ui_update_camera_screen_pal(int);
 
 int camera_page_update_pal(void)
 {
@@ -26,18 +26,18 @@ int camera_page_update_pal(void)
         if (PAL_FRAMES(g_frame_counter) > g_progress_statistics[39].last_time) g_progress_statistics[39].last_time = PAL_FRAMES(g_frame_counter);
         g_progress_statistics[39].level_mask = (g_progress_statistics[39].level_mask | (1 << g_current_map_index)) | 0x80000000;
         result = 1;
-    } else menu_update_camera_screen_pal(flags);
+    } else ui_update_camera_screen_pal(flags);
     return result;
 }
 
 extern void SetupGifPaging(long);
-extern void menu_draw_camera_screen_pal(void);
+extern void ui_draw_camera_screen_pal(void);
 
 /* Draws the camera page of the menu. */
 int camera_page_draw_pal(void)
 {
   SetupGifPaging(0);
-  menu_draw_camera_screen_pal();
+  ui_draw_camera_screen_pal();
   DoGifPaging();
   return 0;
 }

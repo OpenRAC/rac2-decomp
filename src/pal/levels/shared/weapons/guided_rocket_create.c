@@ -132,7 +132,7 @@ char *guided_rocket_create_pal(Moby *owner, void *position, int aim_from_view, i
     vars->scale = 1.0f;
     if (coll_process_hit(rocket->position, 1, g_hero.moby, 0, 1.0f) != 0
         && ((g_collision_hit_l00.moby != 0 && g_collision_hit_l00.moby->pclass != 0
-             && *(s16 *)(*(char **)((int)g_collision_hit_l00.moby + 0x24) + 0x46) == 5)
+             && ((Moby *)g_collision_hit_l00.moby)->pclass->type == 5)
             || moby_is_in_special_class_range(g_collision_hit_l00.moby) != 0)) {
         vars->target = g_collision_hit_l00.moby;
         target_vars = moby_get_target_info(vars->target);

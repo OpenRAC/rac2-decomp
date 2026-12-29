@@ -32,7 +32,7 @@ void msg_box_show_short_text_id_pal(int first, int second)
 }
 
 /* Passes three values on to the first menu panel (PAL). */
-void value_forward_three_args_pal(int first, int second, int third) {
+void msg_box_show_localized_pal(int first, int second, int third) {
     msg_box_show_text_id(first, second, third);
 }
 

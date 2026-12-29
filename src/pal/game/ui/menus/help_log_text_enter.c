@@ -26,7 +26,7 @@ typedef struct {
 } HelpLogTextEnterObject;
 
 /* help_log_text_enter_pal, the PAL copy of help_log_text_enter: the same C without the stream halving and the read. */
-int help_log_text_enter_pal(HelpLogTextEnterObject *object)
+int help_log_text_enter_pal(HelpLogText *object)
 {
     int length;
     int i;
@@ -34,8 +34,8 @@ int help_log_text_enter_pal(HelpLogTextEnterObject *object)
     unsigned int *flags;
 
     menu_stream_chunk_table_init(1);
-    object->unk_54 = 0;
-    object->unk_38 = 0;
+    object->saved_base = 0;
+    object->saved_count = 0;
     flags = &g_menu_chunk_table[0].model.sector;
     key = &g_menu_chunk_table[0].oclass;
     for (i = 0; i < 5; i++) {
@@ -44,8 +44,8 @@ int help_log_text_enter_pal(HelpLogTextEnterObject *object)
         flags += 2;
         key += 2;
     }
-    object->unk_50 = 0;
-    object->unk_10 |= 4;
+    object->state = 0;
+    object->screen.flags |= 4;
     return 0;
 }
 extern int g_subtitle_entries __attribute__((sda));

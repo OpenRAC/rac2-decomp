@@ -20,13 +20,13 @@ extern float math_approach_target_with_direction_mode(void *out, float f12, floa
    before folding the starter's result against the state's own reading of that float: the
    twin of moby_aim_at_target with fixed turn rates. One `char scratch[0x50]` gives retail's
    frame. */
-float creature_turn_toward_target_pal(Moby *moby, MoveController *state, char *target_position, char *a3)
+float creature_turn_toward_target_pal(Moby *moby, MoveController *state, char *target_position, char *look_target)
 {
     char scratch[0x50];
     float heading_error;
 
     vec_copy(scratch, target_position);
-    heading_error = vec_get_heading_angle(moby, scratch, a3);
+    heading_error = vec_get_heading_angle(moby, scratch, look_target);
     *(int *)(scratch + 0x40) = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, heading_error, PAL_ACCEL(DEG(0.2f)), PAL_ACCEL(DEG(0.2f)),
                   PAL_SPEED(0.29786956f), (char *)&state->turn_velocity, 0);

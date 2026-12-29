@@ -137,7 +137,7 @@ void hero_update_state_machine_l04_pal(void) {
     f32 glide_vertical_speed;
     s32 entry_substate;
     s32 entry_anim;
-    f32 temp_f0;
+    f32 anim_speed;
     f32 side_yaw;
     f32 hand_offset_y;
     f32 flat_swing_speed;
@@ -405,9 +405,9 @@ void hero_update_state_machine_l04_pal(void) {
                     if (g_hero.moby->next_seq != turn_anim) {
                         set_hero_animation_pal(turn_anim, 0, 4.0f);
                     }
-                    temp_f0 = math_fabs(g_hero.motion.yaw_rate) * 12.564863f;
-                    g_hero.anim_speed = temp_f0;
-                    if (temp_f0 < 0.55f) {
+                    anim_speed = math_fabs(g_hero.motion.yaw_rate) * 12.564863f;
+                    g_hero.anim_speed = anim_speed;
+                    if (anim_speed < 0.55f) {
                         g_hero.anim_speed = 0.55f;
                     }
                     if (g_hero.anim_speed > 2.5f) {

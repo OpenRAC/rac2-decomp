@@ -10,7 +10,7 @@ extern float g_draw_frame_time_ratio_alt __attribute__((sda));
 extern double __extendsfdf2(float);
 extern void STUB_printf(char *, ...);
 extern char g_str_spark_burst_debug[];
-extern void part_spawn_glow_fade_effects_pal(char *, void *, int, float, int, void *, float, unsigned int, float, float, int);
+extern void SpawnTintedEffects_pal(char *, void *, int, float, int, void *, float, unsigned int, float, float, int);
 
 /* Sprays sparks from the object's front side, then removes it. */
 void part_emit_spark_burst_remove_pal(Moby *moby) {
@@ -28,7 +28,7 @@ void part_emit_spark_burst_remove_pal(Moby *moby) {
         FastVecAdd(pos, pos, moby->position);
         matrix_mul_vec3(vel, vel, moby->rot_rows);
         STUB_printf(g_str_spark_burst_debug, __extendsfdf2(pos[0]), __extendsfdf2(pos[1]), __extendsfdf2(pos[2]), __extendsfdf2(vel[0]), __extendsfdf2(vel[1]), __extendsfdf2(vel[2]));
-        part_spawn_glow_fade_effects_pal(moby, pos, 1, 0.0f, 1, vel, 3.0f, 0x50808040, 1.0f, 5.5f, 0);
+        SpawnTintedEffects_pal(moby, pos, 1, 0.0f, 1, vel, 3.0f, 0x50808040, 1.0f, 5.5f, 0);
         PlayMobySound(0, 0, moby);
     }
     DeleteMoby(moby);

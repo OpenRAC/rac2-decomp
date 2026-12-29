@@ -22,7 +22,7 @@ extern s32 g_item_ammo_counts[];
 extern s32 g_level_frame_count[] __attribute__((sda));
 extern s32 g_ammo_pickup_time[] __attribute__((sda));
 extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
-extern void value_forward_three_args_pal(s32, s32, s32);
+extern void msg_box_show_localized_pal(s32, s32, s32);
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo (PAL). */
 void ammo_pickup_update_pal(Moby *object)
 {
@@ -84,7 +84,7 @@ void ammo_pickup_update_pal(Moby *object)
                 difference=current-old;
                 if (difference==1) sound=defs[mapping[sound_item]].sound_single;
                 else sound=defs[mapping[sound_item]].sound_multiple;
-                value_forward_three_args_pal(sound,difference,-1);
+                msg_box_show_localized_pal(sound,difference,-1);
             }
             object->state=2;
             object->scale*=1.24f;

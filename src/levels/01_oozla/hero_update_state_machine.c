@@ -115,7 +115,7 @@ void hero_update_state_machine_l01(void) {
     f32 glide_vertical_speed;
     s32 entry_state_counter;
     s32 entry_anim_id;
-    f32 temp_f0;
+    f32 anim_speed;
     f32 target_range;
     f32 probe_y;
     f32 probe_y_right;
@@ -129,7 +129,7 @@ void hero_update_state_machine_l01(void) {
     f32 sink_ratio_override;
     f32 floor_z;
     f32 current_z;
-    f32 temp_f1_16;
+    f32 fall_gravity;
     f32 height_above_floor;
     f32 attack_clock;
     f32 abs_target_angle;
@@ -190,7 +190,7 @@ void hero_update_state_machine_l01(void) {
     s32 frames_state10;
     s32 button_held;
     s32 velocity_addr;
-    s32 var_a0_8;
+    s32 was_looking;
     s32 can_aim;
     s32 i;
     s32 j;
@@ -279,9 +279,9 @@ void hero_update_state_machine_l01(void) {
                     if (g_hero.moby->next_seq != turn_anim_id) {
                         set_hero_animation(turn_anim_id, 0, 5.0f);
                     }
-                    temp_f0 = math_fabs(g_hero.motion.yaw_rate) * 18.093401f;
-                    g_hero.anim_speed = temp_f0;
-                    if (temp_f0 < 0.55f) {
+                    anim_speed = math_fabs(g_hero.motion.yaw_rate) * 18.093401f;
+                    g_hero.anim_speed = anim_speed;
+                    if (anim_speed < 0.55f) {
                         g_hero.anim_speed = 0.55f;
                     }
                     if (g_hero.anim_speed > 2.5f) {
@@ -468,8 +468,8 @@ void hero_update_state_machine_l01(void) {
         if ((g_hero.anim_changing != 0) || (g_hero.anim_frame < (f32) g_hero_state_params_l01[g_hero.attack_record].end_frame)) {
             g_hero.items[0].timer = 2;
         }
-        var_a0_8 = (g_hero.state.prev == HERO_STATE_LOOK) && (g_hero.state.prev_timer >= 0x15);
-        if (var_a0_8 == 0) {
+        was_looking = (g_hero.state.prev == HERO_STATE_LOOK) && (g_hero.state.prev_timer >= 0x15);
+        if (was_looking == 0) {
             if ((g_hero.heading_locked != 0) || (g_hero.melee_target != 0)) {
                 turn_within_limit = 0;
                 if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
@@ -1244,10 +1244,10 @@ void hero_update_state_machine_l01(void) {
             g_hero.smoothed_ground_z = current_z;
         }
         if ((g_hero.takeoff_frame < g_hero.state_timer) && (cam_get_view_space_height(g_hero.motion.velocity) < 0.001f) && ((g_hero.velocity_keys_active == 0) || (g_hero.state_timer > g_hero.velocity_keys_end_frame)) && ((g_hero.state.current != HERO_STATE_DOUBLE_JUMP) || (g_hero.state_timer >= 0x12))) {
-            temp_f1_16 = g_hero.fall_gravity;
+            fall_gravity = g_hero.fall_gravity;
             g_hero.past_jump_apex = 1;
-            if (temp_f1_16 != 0.0f) {
-                g_hero.jump_gravity = temp_f1_16;
+            if (fall_gravity != 0.0f) {
+                g_hero.jump_gravity = fall_gravity;
             }
         }
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {

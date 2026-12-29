@@ -95,8 +95,8 @@ extern void menu_update_pause_jp(void), level_draw_pause_jp(void), ref_JP_L00_00
 extern void menu_update_pause_jp(void), level_draw_pause_jp(void), ref_JP_L00_002A7A08_00(void), gfx_render_frame_extra_layers_jp(void);
 extern void menu_update_pause_jp(void), level_draw_pause_jp(void), UpdateModalState_jp(void), gfx_render_frame_extra_layers_jp(void);
 extern void menu_update_pause_jp(void), level_draw_pause_jp(void), UpdateModalState_jp(void), gfx_render_frame_extra_layers_jp(void);
-extern void shop_update_purchase_menu_and_preview_jp(void), shop_draw_purchase_menu_scene_jp(void);
-extern void shop_update_purchase_menu_and_preview_jp(void), shop_draw_purchase_menu_scene_jp(void);
+extern void UpdatePurchaseMenuAndPreview_jp(void), shop_draw_purchase_menu_scene_jp(void);
+extern void UpdatePurchaseMenuAndPreview_jp(void), shop_draw_purchase_menu_scene_jp(void);
 extern int update_credits_frame(void), draw_credits_frame(void);
 extern void level_decrement_counter_clamped(void), actuator_update(void);
 extern void SetupGifPaging(int);
@@ -231,7 +231,7 @@ void RunLevelLoop_jp(void)
             break;
         case GAME_MODE_VENDOR:
             pad_poll_ports();
-            shop_update_purchase_menu_and_preview_jp();
+            UpdatePurchaseMenuAndPreview_jp();
             shop_draw_purchase_menu_scene_jp();
             break;
         case GAME_MODE_SPACE:

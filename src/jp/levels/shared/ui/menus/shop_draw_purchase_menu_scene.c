@@ -17,12 +17,12 @@ extern void PrepareVendorSelectionPreview_jp(void);
 extern void resident_menus_draw_jp(void);
 extern void DrawVendorPurchasePrompt_jp(void);
 extern void shop_draw_purchase_action_prompts_jp(void);
-extern void shop_draw_vendor_purchase_panel_jp(void);
+extern void DrawVendorPurchasePanel_jp(void);
 extern void shop_draw_vendor_item_select_list_l00_jp(void);
 extern void text_draw_scrolling_help(void);
 extern void shop_draw_price_and_description_jp(void);
-extern void shop_draw_item_purchase_button_labels_jp(void);
-extern void shop_draw_purchase_affordability_prompt_jp(void);
+extern void DrawItemPurchaseButtonLabels_jp(void);
+extern void DrawPurchaseAffordabilityPrompt_jp(void);
 extern void shop_draw_selected_item_purchase_panel_jp(void);
 extern void shop_draw_item_limit_text_box_jp(void);
 extern void shop_draw_selected_item_info_panel_jp(void);
@@ -193,7 +193,7 @@ void shop_draw_purchase_menu_scene_jp(void)
             if (g_vendor_menu_state_l00.mode == 0) {
                 DrawVendorPurchasePrompt_jp();
                 shop_draw_purchase_action_prompts_jp();
-                shop_draw_vendor_purchase_panel_jp();
+                DrawVendorPurchasePanel_jp();
                 shop_draw_vendor_item_select_list_l00_jp();
                 text_draw_scrolling_help();
                 if (g_vendor_menu_state_l00.is_gadgetron)
@@ -206,8 +206,8 @@ void shop_draw_purchase_menu_scene_jp(void)
                 }
             } else if (g_vendor_menu_state_l00.mode == 3) {
                 shop_draw_price_and_description_jp();
-                shop_draw_item_purchase_button_labels_jp();
-                shop_draw_purchase_affordability_prompt_jp();
+                DrawItemPurchaseButtonLabels_jp();
+                DrawPurchaseAffordabilityPrompt_jp();
                 shop_draw_item_icon_strip();
                 text_draw_scrolling_help();
                 if (g_vendor_menu_state_l00.models_ready) {

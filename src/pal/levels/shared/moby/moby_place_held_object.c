@@ -44,7 +44,7 @@ void moby_place_held_object_pal(MobyData *moby) {
         moby_switch(vars->f358, 0);
         vars->f358 = 0;
         moby->f98 = moby->f24->f10;
-        moby_set_state((u8 *)moby, 0x11, 4);
+        moby_set_state(moby, 0x11, 4);
         if (moby->f43 != 0) {
             anim_start_blended_pal(moby, 0, 0, 0x11);
         }

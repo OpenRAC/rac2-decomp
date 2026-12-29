@@ -257,8 +257,8 @@ extern s32 path_puzzle_is_step_target(u8 *, u32);
 /* Copies the six values the record's own row of the shared table holds into the
    record's list, skipping the ones the record does not take, and ends the list
    with 255. */
-void choice_list_build(u8 *a0) {
-    u32 rec = (u32)((Moby *)a0)->pvars;
+void choice_list_build(u8 *moby) {
+    u32 rec = (u32)((Moby *)moby)->pvars;
     u32 v = *(u32 *)((u8 *)&g_path_puzzle_adjacency + ((TimedPathPuzzleVars *)rec)->node * 24);
     s32 count = 0;
     u32 n = 0;
@@ -272,7 +272,7 @@ void choice_list_build(u8 *a0) {
             if (((TimedPathPuzzleVars *)rec)->depth == 0 &&
                 v == *(u8 *)(((TimedPathPuzzleVars *)rec)->cursor + flags + 1)) {
                 ok = 1;
-            } else if (path_puzzle_is_step_target(a0, v)) {
+            } else if (path_puzzle_is_step_target(moby, v)) {
                 ok = 1;
             } else {
                 ok = 0;
@@ -470,11 +470,11 @@ s32 route_check_object_points(Moby *object, u8 *first, u8 *second) {
 }
 
 /* Returns the node of the indexed record's route graph that holds a1, or -1. */
-s32 FindRouteNodeIndex(u32 a0, f32 *a1) {
-    RouteState *state = *(RouteState **)((u8 *)g_moby_pool_start_l03 + (a0 << 8) + 0x68);
+s32 FindRouteNodeIndex(u32 moby_index, f32 *point) {
+    RouteState *state = *(RouteState **)((u8 *)g_moby_pool_start_l03 + (moby_index << 8) + 0x68);
     s32 out = -1;
 
-    path_find_route_node_containing_point(a1, state->nodes, state->count, &out);
+    path_find_route_node_containing_point(point, state->nodes, state->count, &out);
     return out;
 }
 

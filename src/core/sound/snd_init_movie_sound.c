@@ -29,13 +29,13 @@
 
 /* Sets up the movie sound; returns what the IOP answers (the IOP buffer). */
 /* rac1-decomp src/core/sound/989snd.c: snd_init_movie_sound() */
-int snd_init_movie_sound(int block_size, int iop_size, int block_size_2, int unk_3, int unk_4, int unk_5) {
+int snd_init_movie_sound(int block_size, int iop_size, int block_size_2, int word_3, int word_4, int word_5) {
     int local[6];
     local[0] = block_size;
     local[1] = iop_size;
     local[2] = block_size_2;
-    local[3] = unk_3;
-    local[4] = unk_4;
-    local[5] = unk_5;
+    local[3] = word_3;
+    local[4] = word_4;
+    local[5] = word_5;
     return snd_SendCommandSync(SND_CMD_INIT_MOVIE_SOUND, 24, local);
 }

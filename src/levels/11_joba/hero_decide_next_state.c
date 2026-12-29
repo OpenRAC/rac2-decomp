@@ -460,11 +460,11 @@ void hero_decide_next_state(void) {
         s32 frames;
         if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
             s32 frame_count = FloatToInt(hero_solve_fall_collision_time(60.0f, PER_SEC_SQ(130), -1.0f));
-            f32 c00 = g_hero.slam_descending;
+            f32 slam_descending = g_hero.slam_descending;
             s32 top = 0x1A;
-            if (c00 == 0.0f) {
+            if (slam_descending == 0.0f) {
                 g_hero.anim_speed = 0.33f;
-            } else if ((c00 != 0.0f) && (g_hero.air_frames != 0) && (frame_count != 0) && (((f32)top - g_hero.anim_frame) > 1.0f)) {
+            } else if ((slam_descending != 0.0f) && (g_hero.air_frames != 0) && (frame_count != 0) && (((f32)top - g_hero.anim_frame) > 1.0f)) {
                 AdjustHeroAnimationSpeedForTargetFrame((f32)top, (f32)frame_count, 0.5f, -1.0f);
                 if ((g_hero.ground_distance < 0.7f) && (g_hero.anim_speed < 0.75f)) {
                     g_hero.anim_speed = 0.75f;

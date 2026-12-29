@@ -593,7 +593,7 @@ char *feltzin_helper_create(char *owner, int side)
 }
 
 /* Blends the sub-record into the object's transform once three guards clear. */
-void feltzin_helper_check_hit_attach(Moby *object, char *arg1)
+void feltzin_helper_check_hit_attach(Moby *object, char *line_start)
 {
     HomingHelperVars *sub = object->pvars;
     char buf[16];
@@ -605,7 +605,7 @@ void feltzin_helper_check_hit_attach(Moby *object, char *arg1)
     r = moby_get_flight_motion(sub->target_slot);
     moby_transform_joint_to_world(object, 0, buf);
     FastVecSub(buf2, buf, object->position);
-    if (CollLine(arg1, buf, 0, object, 0) == 0)
+    if (CollLine(line_start, buf, 0, object, 0) == 0)
         return;
     base = &g_collision_hit_l05;
     value = base->moby;

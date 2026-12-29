@@ -97,7 +97,7 @@ void snowfall_update_pal(Moby *obj) {
             FastVecAdd(&pos, &tmp, &pos);
             FastVecAdd(&pos, &pos, hero_pos);
             FastVecSub(&pos, &pos, g_turret_target_moby_l07 + 0x10);
-            pos.z -= g_camera_l07.pos[2] - *(float *)(g_turret_target_moby_l07 + 0x18);
+            pos.z -= g_camera_l07.pos[2] - ((Moby *)g_turret_target_moby_l07)->position[2];
             math_random_planar_offset(&vel, 0.050000004f);
             vel.z = data->fall_speed * (math_random_float_range(0.8f, 1.2f) * (-0.010000001f));
             part_spawn_snow_pal(&pos, &vel, 1, 0);

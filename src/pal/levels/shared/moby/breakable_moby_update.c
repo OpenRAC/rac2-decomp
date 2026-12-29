@@ -19,7 +19,7 @@ extern float g_breakable_debris_param_c __attribute__((sda));
 extern float g_breakable_debris_param_d __attribute__((sda));
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern void DrawGadgebotSpawnContainer(void);
-extern void part_spawn_glow_fade_effects_pal(void *, void *, float, float, float, float, int, int, void *, int, int);
+extern void SpawnTintedEffects_pal(void *, void *, float, float, float, float, int, int, void *, int, int);
 extern void part_spawn_masked_debris_pal(void *, int, void *, int, float, float, float, float);
 
 /* Updates a breakable object (moby class 2418). It waits to be hit, then bursts into effects and sound and switches to its broken state. (PAL) */
@@ -47,7 +47,7 @@ void breakable_moby_update_pal(Moby *moby) {
             burst_vel[2] = 0.060000002f;
             burst_pos[2] = 0.5f;
             FastVecAdd(burst_pos, burst_pos, moby->position);
-            part_spawn_glow_fade_effects_pal(moby,burst_pos,0.333f,3.0f,0.5f,1.0f,5,1,burst_vel,0x504040c0,0);
+            SpawnTintedEffects_pal(moby,burst_pos,0.333f,3.0f,0.5f,1.0f,5,1,burst_vel,0x504040c0,0);
             part_spawn_masked_debris_pal(moby,g_breakable_debris_mask,&g_zero_vector_l03,255,g_breakable_debris_param_a,g_breakable_debris_param_b,g_breakable_debris_param_c,g_breakable_debris_param_d);
             PlayMobySound(0,0,moby);
             moby->parts_left = g_breakable_value_b;

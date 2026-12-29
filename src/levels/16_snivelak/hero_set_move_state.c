@@ -26,7 +26,7 @@
  * retail's frame) and 0x2A, the 7-group's 0x28/0x29 arms, 0x38 and 0x66.
  *   - 0x27 loads 0x638 before 0x634 but stores the count first: 0x638 goes through a local set early.
  *   - The 0x29 arm's 0x4A8/0x508 are 2.5f, which CSE takes from the common block's 0x510 store: that lives on,
- *     so 0x510 is stored in the late group (c510).
+ *     so 0x510 is stored in the late group (fall_start_distance).
  *   - In the 0x28 arm 0x4A8 is written first (its register lives on to 0x508) and dir is filled in index order.
  */
 #include "enums/cheat.h"
@@ -430,22 +430,22 @@ s32 hero_set_move_state_l16(s32 action, s32 animate) {
             part_emit_hero_splash(3, 0x10, 0);
         if (g_hero.state.current == HERO_STATE_QUICKSAND_JUMP) hero_play_sound(8, 0);
         {
-        f32 c504, c510, c514, c4A4;
+        f32 jump_decel, fall_start_distance, retime_scale, air_stick_speed;
         g_hero.smoothed_ground_z = g_hero.motion.pos[2];
         g_hero.jump_gravity = 0.00825f;
         g_hero.velocity_key = -1;
         g_hero.air_speed_step_up = PER_SEC_SQ(20);
-        c504 = PER_SEC_SQ(11);
-        c510 = 2.5f;
+        jump_decel = PER_SEC_SQ(11);
+        fall_start_distance = 2.5f;
         g_hero.jump_from_ice = g_hero.on_ice_ground;
-        c514 = 0.5f;
-        c4A4 = PER_SEC_SQ(357);
+        retime_scale = 0.5f;
+        air_stick_speed = PER_SEC_SQ(357);
         g_hero.jump_max_frames = 80; g_hero.air_turn_rate = PER_SEC(DEG(860));
         g_hero.max_fall_speed = PER_SEC(50); g_hero.past_jump_apex = 0; g_hero.frames_since_landing = 0;
         g_hero.jump_push = 0;
-        g_hero.jump_push_total = 0; g_hero.velocity_keys_active = 0; g_hero.jump_decel = c504; g_hero.fall_start_distance = c510; g_hero.jump_blocked_ahead = 0; g_hero.jump_allows_items = 0;
+        g_hero.jump_push_total = 0; g_hero.velocity_keys_active = 0; g_hero.jump_decel = jump_decel; g_hero.fall_start_distance = fall_start_distance; g_hero.jump_blocked_ahead = 0; g_hero.jump_allows_items = 0;
         g_hero.can_chain_high_jump = 0; g_hero.can_double_jump = 0;
-        g_hero.fall_delay_frames = 70; g_hero.glide_min_frames = 0; g_hero.jump_anim_retime_scale = c514; g_hero.air_stick_speed = c4A4;
+        g_hero.fall_delay_frames = 70; g_hero.glide_min_frames = 0; g_hero.jump_anim_retime_scale = retime_scale; g_hero.air_stick_speed = air_stick_speed;
         g_hero.fall_gravity = 0.0f; g_hero.jump_blocks_items = 0;
         g_hero.jump_blocks_grab = 0; g_hero.wall_jump_used = 0;
         }

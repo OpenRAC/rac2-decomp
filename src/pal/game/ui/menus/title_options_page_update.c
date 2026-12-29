@@ -4,7 +4,7 @@
 #include "structs/pad.h"
 
 extern UiState *g_ui;
-extern int resident_list_menu_update(int);
+extern int ui_update_list_menu_pal(int);
 extern char *list_menu_get_selected_record_pal(void *);
 extern void menu_start_action_pal(void *);
 
@@ -21,7 +21,7 @@ int title_options_page_update_pal(void)
     if (flags & 0x900) {
         result = 1;
     } else {
-        resident_list_menu_update(flags);
+        ui_update_list_menu_pal(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui != 0) {
             char *data = list_menu_get_selected_record_pal(&g_ui->list_menu);
             message.key = *(unsigned short *)(data + 8);

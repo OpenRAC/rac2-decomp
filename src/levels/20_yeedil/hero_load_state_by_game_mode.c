@@ -14,17 +14,17 @@
 /* Picks the variant of the shared loader the current game state selects. */
 void hero_load_state_by_game_mode(int flag)
 {
-    int a1 = (flag != 0) ? 2 : 1;
+    int animate = (flag != 0) ? 2 : 1;
 
     switch (g_hero.vehicle_mode) {
     case 0:
-        hero_set_move_state_l20(HERO_STATE_IDLE, a1);
+        hero_set_move_state_l20(HERO_STATE_IDLE, animate);
         break;
     case 1:
-        hero_set_move_state_l20(HERO_STATE_CLANK_IDLE, a1);
+        hero_set_move_state_l20(HERO_STATE_CLANK_IDLE, animate);
         break;
     case 4:
-        hero_set_move_state_l20(HERO_STATE_RECEIVER_BOT_IDLE, a1);
+        hero_set_move_state_l20(HERO_STATE_RECEIVER_BOT_IDLE, animate);
         break;
     }
 }

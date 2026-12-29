@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "pvars/trailing_projectile.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct ProjectileUpdateRedVars {
@@ -24,7 +25,7 @@ extern void moby_explode_damage_nearby_pal(char *);
 /* Move a directed effect, resolve contact and leave paired trail particles. */
 void projectile_update_red_l05_pal(Moby *object) {
     struct { VecQuad previous, point, step, velocity; } local;
-    ProjectileUpdateRedVars *state = object->pvars;
+    TrailingProjectileVars *state = object->pvars;
     Particle *particle;
     unsigned char *textures;
     float size, limit, first, second;
@@ -42,11 +43,11 @@ void projectile_update_red_l05_pal(Moby *object) {
         if (!fast_dec_word_timer((int *)((char *)state + 0x28))) {
             if (GetCollHitMaterial() == 6) goto trail;
             contact = 0;
-            if (coll_test_point(object->position, 16, 1.0f, state->unk_20)) {
+            if (coll_test_point(object->position, 16, 1.0f, (void *)state->target)) {
                 contact = 1;
                 vec_copy(object->position, ((u8 *)&g_collision_hit_l05 + 0x30));
             }
-            if (!contact && !CollLine(&local.previous, object->position, 16, state->unk_20, 0)) goto trail;
+            if (!contact && !CollLine(&local.previous, object->position, 16, state->target, 0)) goto trail;
 
         }
         moby_explode_damage_nearby_pal(object);

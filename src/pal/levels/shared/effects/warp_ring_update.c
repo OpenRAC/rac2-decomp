@@ -25,7 +25,7 @@ extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern int g_arena_state_flag;
 extern int g_current_level_set __attribute__((sda));
 extern int g_level_toggle_flag __attribute__((sda));
-extern void warp_ring_show_message_pal(Moby *);
+extern void warp_ring_show_help_pal(Moby *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 
 /* Updates a warp ring: while the hero stands on it and presses the button, takes the hero
@@ -56,7 +56,7 @@ void warp_ring_update_pal(Moby *object)
             return;
         if (g_hero.ground_moby != object || g_hero.air_frames != 0)
             return;
-        warp_ring_show_message_pal(object);
+        warp_ring_show_help_pal(object);
         if (!(g_pad_state.pressed & PAD_TRIANGLE))
             return;
         if (g_notice_owner_l13 == 11) {

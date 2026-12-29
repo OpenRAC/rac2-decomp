@@ -15,6 +15,7 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "structs/space_mission.h"
+#include "structs/moby.h"
 
 /* DrawHrugisMissionHud_us2 (DrawHrugisMissionHud): the Hrugis Cloud mission HUD. The mission text for the
    current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites. */
@@ -28,7 +29,7 @@ typedef struct {
     s32 blink_on;
 } HudBlinkVars;
 
-extern u8 *g_hud_blink_moby __attribute__((sda));
+extern Moby *g_hud_blink_moby __attribute__((sda));
 extern s32 g_selected_mission_kind __attribute__((sda));
 extern s32 g_hover_turret_is_up __attribute__((sda));
 extern s32 g_turret_destroyed_text_timer __attribute__((sda));
@@ -87,7 +88,7 @@ s32 DrawHrugisMissionHud_us2(void) {
     HrugisMissionHudBlock gradient_first, gradient_second, gradient_third;
     s32 time_part0, time_part1, time_part2, score, idx, newidx, color, text_x;
     void *object;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby + 0x68);
+    HudBlinkVars *data = ((Moby *)(u8 *)g_hud_blink_moby)->pvars;
     f32 x, y, ratio, bar_right, base, end, fill, tween_color;
     void *sprite0, *sprite2;
 

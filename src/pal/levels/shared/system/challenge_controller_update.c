@@ -37,6 +37,7 @@
 #include "structs/hero.h"
 #include "pal_frames.h"
 #include "pal_units.h"
+#include "structs/gameplay/gate_move_along_path.h"
 
 typedef struct { Vec4 row[4]; } Matrix;
 
@@ -387,7 +388,7 @@ void challenge_controller_update_pal(Moby *object)
         Moby *other;
         char *data;
         Moby *actor;
-        char *vars;
+        Gate2Vars *vars;
         int i1, i2, i3, m;
         int status;
         if (g_current_game_mode_l02 == 7) {
@@ -450,11 +451,11 @@ void challenge_controller_update_pal(Moby *object)
                 case 3:
                     vars = ((char **)state->gates[i3]->pvars);
                     actor = &g_moby_pool_start_l02[*(int *)vars];
-                    if (*(int *)(((ChallengeControllerVars2 *)vars)->unk_08 + 8) != 0) {
+                    if (*(int *)(vars->controller + 8) != 0) {
                         qcopy(&position, actor->position);
                         position.f[2] += 1.0f;
                         spawn_opposed_particles_pal(&position, 6, 0x88FF1010, 4, 0x7F6F6FFF);
-                        --*(int *)(((ChallengeControllerVars2 *)vars)->unk_08 + 8);
+                        --*(int *)(vars->controller + 8);
                     }
                     break;
                 case 1:

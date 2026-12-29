@@ -36,7 +36,7 @@ extern unsigned char g_cheat_mirrored_levels[] MACRO_ADDR;
 extern unsigned char g_challenge_mode_count;
 extern int g_turret_target_moby, g_level_frame_count;
 extern int g_nanotech_special_phase __attribute__((sda)), g_nanotech_amount_alt __attribute__((sda));
-extern void level_forward_value_b_us2(int);
+extern void hud_meter_show_us2(int);
 extern float g_nanotech_base_length __attribute__((sda));
 extern float g_nanotech_scale_wobble __attribute__((sda));
 extern unsigned short g_nanotech_duration __attribute__((sda));
@@ -317,7 +317,7 @@ void nanotech_ball_update_us2(Moby *moby) {
                                 int t = g_hero.health.hp + amount;
                                 g_hero.health.hp = (max_health < t) ? max_health : t;
                             }
-                            if (old_health != g_hero.health.hp) level_forward_value_b_us2(0x168);
+                            if (old_health != g_hero.health.hp) hud_meter_show_us2(0x168);
                         }
                         {
                             NanotechBallVars *o = g_nanotech_ball_moby->pvars;

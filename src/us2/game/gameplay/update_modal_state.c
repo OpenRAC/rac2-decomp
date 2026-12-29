@@ -76,7 +76,7 @@ extern void menu_exit_overlay_us2(void);
 extern void weapon_wheel_init(unsigned char *);
 extern void UpdateRadialMenuSelection();
 extern int DrawRadialSelectorPanel();
-extern void level_forward_value_b_us2(int);
+extern void hud_meter_show_us2(int);
 
 /* Run the active modal dialog, camera return, or display-confirmation phase. */
 void UpdateModalState_us2(void)
@@ -528,7 +528,7 @@ acceptReload:
                 hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel, 0, 0);
             }
             menu_start_notice_if_unpaused();
-            level_forward_value_b_us2(360);
+            hud_meter_show_us2(360);
             hud_show_bolts_for(180);
             hud_request_letterbox_bars();
             {
@@ -553,7 +553,7 @@ acceptReload:
                 hud_set_slot_contents(0x23, 0, weapon_wheel_init, UpdateRadialMenuSelection, DrawRadialSelectorPanel, 0, 0);
             }
             menu_start_notice_if_unpaused();
-            level_forward_value_b_us2(360);
+            hud_meter_show_us2(360);
             hud_show_bolts_for(180);
             hud_request_letterbox_bars();
             {

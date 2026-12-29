@@ -1,0 +1,11 @@
+#include "common.h"
+#include "structs/ui_pal.h"
+
+extern UiState *g_ui;
+extern void tab_screen_draw(void *);
+
+/* Draws the tab menu menu panel, if the menu system exists. (PAL address) */
+void ui_draw_tab_screen_pal(void) {
+    if (g_ui != 0)
+        tab_screen_draw(&g_ui->tab_screen);
+}

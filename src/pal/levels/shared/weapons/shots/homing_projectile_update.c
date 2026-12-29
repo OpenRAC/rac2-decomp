@@ -21,7 +21,7 @@ extern float g_homing_speed_alt __attribute__((sda));
 extern float g_homing_speed_normal __attribute__((sda));
 
 extern int CollLine(void *, void *, int, void *, int);
-extern void record_claim_effect_slot_pal(void *, void *, int);
+extern void space_debris_init_spin_pal(void *, void *, int);
 extern void record_animate_owned(char *);
 extern void record_update_owned_effects(char *);
 extern int coll_process_hit(void *, float, int, char *, void *);
@@ -75,7 +75,7 @@ void homing_projectile_update_l05_pal(Moby *moby)
         FastVecAdd(target_point, target_point, moby->position);
         if (CollLine(moby->position, target_point, 0, moby, 0))
             qcopy(target_point, g_collision_hit_l05.point.i);
-        record_claim_effect_slot_pal(moby, target_point, 1);
+        space_debris_init_spin_pal(moby, target_point, 1);
         record_animate_owned(moby);
         gfx_add_draw_callback_third(record_update_owned_effects, moby);
 

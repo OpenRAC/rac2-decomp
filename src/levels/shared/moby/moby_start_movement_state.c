@@ -540,7 +540,7 @@ extern void moby_rotate_toward_vector(void *a0, void *a1, void *a2, void *a3,
 /* Turns a direction vector at a position towards a target moby, aiming at a point offset from
    the target by a direction from gravity_get_up_direction scaled by a value of the target.
    Does nothing without a target or when the target's state is 0xFD or 0xFE. */
-void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby *target, char *spring_state, float f0, float f1, float f2)
+void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby *target, char *spring_state, float spring, float damping, float limit)
 {
     float lead_direction[4];
     float lead_offset[4];
@@ -557,13 +557,13 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, Moby 
     target_values = moby_get_target_info(target);
     FastVecScale(lead_offset, lead_direction, target_values->aim_height);
     FastVecAdd(aim_point, target->position, lead_offset);
-    moby_rotate_toward_vector(position, direction, aim_point, spring_state, f0, f1, f2, lead_direction);
+    moby_rotate_toward_vector(position, direction, aim_point, spring_state, spring, damping, limit, lead_direction);
 }
 
 /* Rotates an object onto a vector: builds the axis vectors, then hands the object a
    quaternion-like value scaled by the angle it makes with the target. */
 void moby_rotate_toward_vector(void *position, void *direction, void *aim_point, void *spring_state,
-                      float f0, float f1, float f2, void *fallback_axis)
+                      float spring, float damping, float limit, void *fallback_axis)
 {
     float to_target[4];
     float axis[4];
@@ -595,7 +595,7 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
         FastVecCross(axis, side, direction);
     }
     vec_scale_to_length(axis, axis, 1.0f);
-    half_angle = math_step_spring_damper_stored(spring_state, 0.0f, angle_error * 0.5f, f0, f1, f2);
+    half_angle = math_step_spring_damper_stored(spring_state, 0.0f, angle_error * 0.5f, spring, damping, limit);
     FastVecScale(axis, axis, FastSin(half_angle));
     axis[3] = FastCos(half_angle);
     vec_rotate_by_quaternion(direction, direction, axis);

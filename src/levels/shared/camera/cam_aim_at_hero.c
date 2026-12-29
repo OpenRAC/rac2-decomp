@@ -11,25 +11,25 @@ extern char g_cam_aim_up_axis[];
 /* Turns the camera smoothly to look at the hero's position, then rebuilds the camera's other two direction vectors. */
 void cam_aim_at_hero(Camera *camera) {
     TargetCameraState *vars = camera->state_buf;
-    float *a30 = &vars->view_turn;
-    TargetCameraFollow *a40 = &vars->follow;
+    float *view_turn = &vars->view_turn;
+    TargetCameraFollow *follow = &vars->follow;
     float aim_point[4] __attribute__((aligned(16)));
     float aim_dir[4] __attribute__((aligned(16)));
     float turn_axis[4] __attribute__((aligned(16)));
     float scale, aim_angle;
 
     qcopy(aim_point, g_hero.motion.pos);
-    aim_point[2] += a40->look_height;
+    aim_point[2] += follow->look_height;
     FastVecSub(aim_dir, aim_point, camera->pos);
     vec_scale_to_length(aim_dir, aim_dir, 1.0f);
     aim_angle = (PI / 2) - FastArcSin(FastVecDot(aim_dir, camera));
     if (g_hero.state.current == HERO_STATE_GRAPPLE_PULL) {
-        *a30 = *a30 + 0.017f;
-        if (1.0f < *a30)
-            *a30 = 1.0f;
-        scale = aim_angle * *a30;
+        *view_turn = *view_turn + 0.017f;
+        if (1.0f < *view_turn)
+            *view_turn = 1.0f;
+        scale = aim_angle * *view_turn;
     } else {
-        scale = math_step_spring_damper_stored(a30, 0.0f, aim_angle, 0.02f, 0.175f, 0.0f);
+        scale = math_step_spring_damper_stored(view_turn, 0.0f, aim_angle, 0.02f, 0.175f, 0.0f);
     }
     FastVecCross(turn_axis, aim_dir, camera->type_data);
     math_apply_axis_rotation_to_quat(camera, camera->type_data, turn_axis, scale);

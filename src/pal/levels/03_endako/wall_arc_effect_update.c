@@ -15,7 +15,7 @@ extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,
 extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern void SpawnParticleBurst_pal(void *,void *,void *,void *,void *,int,int);
 extern u8 *moby_create_configured(void *,void *,int,void *,int,int);
-extern void part_spawn_glow_fade_effects_pal(void *,void *,int,int,float,float,float,float,void *,int,int);
+extern void SpawnTintedEffects_pal(void *,void *,int,int,float,float,float,float,void *,int,int);
 
 /* Wall arc effect: spawns the arcs, waits for the owned effect to finish, then explodes into pieces (PAL). */
 void wall_arc_effect_update_pal(Moby *moby) {
@@ -49,9 +49,9 @@ void wall_arc_effect_update_pal(Moby *moby) {
         moby_compute_local_point(moby,&a,moby->scale*12,moby->scale*-15,moby->scale*20);
         b.f[0]=0; b.f[1]=-0.060000002f; b.f[2]=0;
         matrix_mul_vec3(&b,&b,moby->rot_rows);
-        part_spawn_glow_fade_effects_pal(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
+        SpawnTintedEffects_pal(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
         moby_compute_local_point(moby,&a,moby->scale*-12,moby->scale*-15,moby->scale*20);
-        part_spawn_glow_fade_effects_pal(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
+        SpawnTintedEffects_pal(moby,&a,2,1,0.15f,2,0.5f,1,&b,0x50404040,0);
         burst_offset_min.q=0; burst_offset_max.q=0; burst_velocity_min.q=0; burst_velocity_max.q=0;
         burst_offset_min.f[0]=12; burst_offset_min.f[1]=-12; burst_offset_min.f[2]=20;
         burst_offset_max.f[0]=12; burst_offset_max.f[1]=-12; burst_offset_max.f[2]=20;

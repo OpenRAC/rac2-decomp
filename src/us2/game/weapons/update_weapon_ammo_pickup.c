@@ -32,7 +32,7 @@ extern int g_item_ammo_counts[];
 extern int g_level_frame_count;
 extern int g_pickup_time;
 extern int g_spherical_world;
-extern void value_forward_three_args_us2(int, int, int);
+extern void msg_box_show_localized_us2(int, int, int);
 extern int spheres_intersect(void *, void *);
 
 /* Updates a weapon ammo pickup: awards the ammo when the hero is in reach, then pulls the pickup into the hero (USA v2.00). */
@@ -100,7 +100,7 @@ void UpdateWeaponAmmoPickup_us2(Moby *object)
             stub_empty_7(item, data->amount);
             if (g_item_ammo_counts[item] > previous) {
                 count = g_item_ammo_counts[item] - previous;
-                value_forward_three_args_us2(count == 1 ?
+                msg_box_show_localized_us2(count == 1 ?
                     (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_one :
                     (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_many,
                     count, -1);

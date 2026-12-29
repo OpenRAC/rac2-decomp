@@ -65,7 +65,7 @@ extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,
 extern void part_spawn_scaled_bolts_pal(char *,int,float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void part_spawn_glow_fade_effects_pal(char *,void *,int,float,int,void *,float,unsigned int,float,float,int);
+extern void SpawnTintedEffects_pal(char *,void *,int,float,int,void *,float,unsigned int,float,float,int);
 extern char g_debris_param_b[] SDATA(D_L06_001B1C08);
 extern char g_debris_param_c[] SDATA(D_L06_001B1C00);
 extern char g_debris_param_a[] SDATA(D_L06_001B1C10);
@@ -118,7 +118,7 @@ void breakable_debris_update_l06_pal(Moby *obj)
             vec_b[1] = (i % 2 * 2 - 1) * PAL_SPEED(PER_SEC(1));
             vec_b[2] = PAL_SPEED(PER_SEC(7));
             matrix_mul_vec3(vec_b, vec_b, obj->rot_rows);
-            part_spawn_glow_fade_effects_pal(obj, vec_a, 3, 0, 1, vec_b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
+            SpawnTintedEffects_pal(obj, vec_a, 3, 0, 1, vec_b, 5, 0x7FFF8080, 0.45f, 0.6f, 0);
         }
         DeleteMoby(obj);
         break;

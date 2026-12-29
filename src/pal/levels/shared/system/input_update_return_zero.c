@@ -10,13 +10,13 @@ int input_update_return_zero_l00_pal(void)
 }
 
 extern void SetupGifPaging(long);
-extern void level_menu_draw_with_prompts_l00_pal(void);
+extern void menu_draw_module_prompts_pal(void);
 
 /* Brackets a level module handler call with GIF paging setup and flush, then returns zero. */
 int level_paging_call_handler_2_l00_pal(void)
 {
   SetupGifPaging(0);
-  level_menu_draw_with_prompts_l00_pal();
+  menu_draw_module_prompts_pal();
   DoGifPaging();
   return 0;
 }

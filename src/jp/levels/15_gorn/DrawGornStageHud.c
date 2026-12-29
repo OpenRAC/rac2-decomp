@@ -15,12 +15,13 @@
 #include "game/math.h"
 #include "structs/space_mission.h"
 #include "structs/hud_blink.h"
+#include "structs/moby.h"
 
 extern void text_draw_small_l00_jp(int, int y, u64 style, void *text, int length);
 
 typedef struct { u8 bytes[16]; } GornStageHudBlock;
 
-extern u8 *g_hud_blink_moby_l15 __attribute__((sda));
+extern Moby *g_hud_blink_moby_l15 __attribute__((sda));
 extern s32 g_selected_mission_kind_l15 __attribute__((sda));
 extern s32 g_gorn_hud_text_x __attribute__((sda));
 extern s32 g_gorn_hud_icon_x __attribute__((sda));
@@ -74,7 +75,7 @@ s32 DrawGornStageHud_jp(void) {
     u32 colors[2], colors2[2];
     GornStageHudBlock color_a, color_b, color_c;
     s32 minutes, seconds, hundredths, idx, new_index, color, text_x;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby_l15 + 0x68);
+    HudBlinkVars *data = ((Moby *)(u8 *)g_hud_blink_moby_l15)->pvars;
     f32 x, y, ratio, bar_end, base, end, fill, tween_color;
     void *sprite0, *sprite2;
 

@@ -183,11 +183,11 @@ void UpdateSnivelakAimingAndDebris_pal(Moby *moby)
         moby_transform_joint_to_world(moby, 2, position);
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, 1.0000001f);
-        snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+        snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         moby_transform_joint_to_world(moby, 3, position);
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, 1.0000001f);
-        snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+        snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         break;
     case 6:
         moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -207,19 +207,19 @@ void UpdateSnivelakAimingAndDebris_pal(Moby *moby)
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, PAL_SPEED(PER_SEC(50)));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
                    g_collision_hit_l16.moby->oclass != MOBY_CLASS_ATTACK_COPTER)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         }
         moby_transform_joint_to_world(moby, 3, position);
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, PAL_SPEED(PER_SEC(50)));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
                    g_collision_hit_l16.moby->oclass != MOBY_CLASS_ATTACK_COPTER)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         }
         break;
     case 7:
@@ -240,23 +240,23 @@ void UpdateSnivelakAimingAndDebris_pal(Moby *moby)
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, PAL_SPEED(PER_SEC(50)));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
                    g_collision_hit_l16.moby->oclass != MOBY_CLASS_ATTACK_COPTER)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         }
         moby_transform_joint_to_world(moby, 3, position);
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, PAL_SPEED(PER_SEC(50)));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
                    g_collision_hit_l16.moby->oclass != MOBY_CLASS_ATTACK_COPTER)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         }
         break;
     case 4:
-        math_step_value_toward_target(&moby->position[2], (float *)((u8 *)state + 0x290),
+        math_step_value_toward_target(&moby->position[2], (float *)(&state->rise_velocity),
             state->highest_z, 0.018000001f, 0.004f, 0.080000006f);
         if (!(state->highest_z - moby->position[2] < 0.3f) ||
             state->third_part_lost) break;
@@ -280,19 +280,19 @@ void UpdateSnivelakAimingAndDebris_pal(Moby *moby)
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, PAL_SPEED(PER_SEC(50)));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
                    g_collision_hit_l16.moby->oclass != MOBY_CLASS_ATTACK_COPTER)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         }
         moby_transform_joint_to_world(moby, 3, position);
         FastVecSub(aim, g_hero.motion.body_center, position);
         vec_scale_to_length(aim, aim, PAL_SPEED(PER_SEC(50)));
         if (!CollLine(position, g_hero.motion.body_center, 0, moby, 0)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         } else if ((u8 *)g_collision_hit_l16.moby && ((u8 *)g_collision_hit_l16.moby == g_hero.moby ||
                    g_collision_hit_l16.moby->oclass != MOBY_CLASS_ATTACK_COPTER)) {
-            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)((u8 *)state)[0x34]);
+            snivelak_spawn_aimed_shot_pal(moby, aim, position, 0, (float)state->info.damage);
         }
         break;
     }

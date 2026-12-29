@@ -32,7 +32,7 @@ extern int g_level_frame_count;
 extern int g_pickup_time;
 extern int g_spherical_world;
 extern int cam_moby_update_pal(void *);
-extern void value_forward_three_args_pal(int, int, int);
+extern void msg_box_show_localized_pal(int, int, int);
 extern int spheres_intersect(void *, void *);
 
 /* Award ammo on collection, then move and rotate the pickup into the hero. */
@@ -100,7 +100,7 @@ void UpdateWeaponAmmoPickup_pal(Moby *object)
             stub_empty_7(item, data->amount);
             if (g_item_ammo_counts[item] > previous) {
                 count = g_item_ammo_counts[item] - previous;
-                value_forward_three_args_pal(count == 1 ?
+                msg_box_show_localized_pal(count == 1 ?
                     (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_one :
                     (short)g_weapon_table[g_item_slot_to_record[item]].ammo_text_many,
                     count, -1);

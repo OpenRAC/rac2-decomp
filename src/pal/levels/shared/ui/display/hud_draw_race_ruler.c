@@ -186,7 +186,7 @@ s32 hud_draw_race_ruler_pal(void)
     Moby *player = g_race_controller;
     RaceRulerQuadC C = g_race_ruler_quad_c;
     HoverbikeRacerVars *p;
-    u8 *arrow_icon;
+    float *arrow_icon;
     EnemyHoverbikeVars *racer_vars;
     Moby *racer;
     char lap_text[16];
@@ -462,14 +462,14 @@ s32 hud_draw_race_ruler_pal(void)
                             math_approach_target_with_direction_mode(&racer_vars->marker_angle, t, PAL_ACCEL(DEG_PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(8)), 4.712389f,
                                           &racer_vars->marker_turn_speed, 0);
                         }
-                        v = OM(racer_vars)->unk_1CC;
+                        v = racer_vars->marker_x;
                         if (v == none) {
                             racer_vars->marker_x = screen_x;
                         } else {
                             tmp = (float)v;
                             math_step_value_toward_target(&tmp, &racer_vars->marker_x_speed, (float)screen_x, 0.2f, 0.2f,
                                           PAL_SPEED(PER_SEC(350)));
-                            OM(racer_vars)->unk_1CC = tmp;
+                            racer_vars->marker_x = tmp;
                         }
                         v = racer_vars->marker_y;
                         if (v == none) {
@@ -478,23 +478,23 @@ s32 hud_draw_race_ruler_pal(void)
                             tmp = (float)v;
                             math_step_value_toward_target(&tmp, &racer_vars->marker_y_speed, (float)screen_y, 0.2f, 0.2f,
                                           PAL_SPEED(PER_SEC(350)));
-                            OM(racer_vars)->unk_1D0 = tmp;
+                            racer_vars->marker_y = tmp;
                         }
                         vD0.f[1] = racer_vars->marker_angle;
                         vD0.f[0] = 0.0f;
                         vD0.f[2] = 0.0f;
                         euler_to_matrix(arrow_matrix, &vD0);
-                        FastVecScale(arrow_matrix, arrow_matrix, *(float *)(arrow_icon + 0xC));
-                        FastVecScale(&arrow_matrix[2], &arrow_matrix[2], *(float *)(arrow_icon + 0xC));
-                        DrawNativeQuads(arrow_icon, (float)OM(racer_vars)->unk_1CC, (float)hud_label_y_with(racer_vars, (float)OM(racer_vars)->unk_1D0, g_hud_scale_l04, half, one2),
+                        FastVecScale(arrow_matrix, arrow_matrix, arrow_icon[3]);
+                        FastVecScale(&arrow_matrix[2], &arrow_matrix[2], arrow_icon[3]);
+                        DrawNativeQuads(arrow_icon, (float)racer_vars->marker_x, (float)hud_label_y_with(racer_vars, (float)racer_vars->marker_y, g_hud_scale_l04, half, one2),
                                       mcol, 0.0f, arrow_matrix);
                     } else {
-                        OM(racer_vars)->unk_1D4 = -1.0f;
+                        racer_vars->marker_angle = -1.0f;
                         OM(racer_vars)->unk_1D0 = none;
-                        OM(racer_vars)->unk_1CC = none;
-                        OM(racer_vars)->unk_1E0 = 0;
-                        OM(racer_vars)->unk_1D8 = 0;
-                        OM(racer_vars)->unk_1DC = 0;
+                        racer_vars->marker_x = none;
+                        racer_vars->marker_turn_speed = 0;
+                        racer_vars->marker_x_speed = 0;
+                        racer_vars->marker_y_speed = 0;
                     }
                     GetAnimationPathPoint(psy, psy2, racer_vars->course_path, racer_vars->course_point, &racer_vars->marker_path, &racer_vars->marker_segment,
                                       p);
@@ -522,8 +522,8 @@ s32 hud_draw_race_ruler_pal(void)
         vD0.f[0] = 0.0f;
         vD0.f[2] = 0.0f;
         euler_to_matrix(m, &vD0);
-        FastVecScale(m, m, *(float *)(arrow_icon + 0xC));
-        FastVecScale(m2, m2, *(float *)(arrow_icon + 0xC));
+        FastVecScale(m, m, arrow_icon[3]);
+        FastVecScale(m2, m2, arrow_icon[3]);
         DrawNativeQuads(arrow_icon, (float)p->marker_x, (float)hud_scale_y((float)p->marker_y), 0x8000A6E4, 0.0f, m);
         GetAnimationPathPoint(psy, psy2, p->course_path, p->course_point, pa, pb, p);
         AppendScreenRectPacket(screen_x, HC((float)screen_y), screen_x + 4, HC((float)(screen_y + 4)), 0x8000A6E4, 0);

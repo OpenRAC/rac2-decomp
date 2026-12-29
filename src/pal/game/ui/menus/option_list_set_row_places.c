@@ -50,6 +50,6 @@ char *choice_list_construct_pal(UiChoiceList *menu)
     return menu;
 }
 
-void choice_list_set_second_frame_pal(UiChoiceList *a0, s32 a1) { a0->shows_second_frame = a1; }
+void choice_list_set_second_frame_pal(UiChoiceList *menu, s32 value) { menu->shows_second_frame = value; }
 
-void choice_list_set_mode_pal(UiChoiceList *a0, s32 a1) { a0->mode = a1; }
+void choice_list_set_mode_pal(UiChoiceList *menu, s32 value) { menu->mode = value; }

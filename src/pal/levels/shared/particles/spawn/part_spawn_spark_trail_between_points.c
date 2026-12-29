@@ -15,7 +15,7 @@ extern char *part_spawn_cloud_pal(void *pos, void *vel, int life, int alpha, uns
                            float a, float b, float c, float d, float e);
 extern char *part_spawn_spark_pal(void *pos, void *vel, unsigned int colour, int a, int life, int b, int c,
                            int d, int e, float f);
-extern char g_particle_texture_table_l00[];
+extern u8 *g_particle_texture_table_l00[];
 
 static inline void pickSegmentAlpha(int *alpha)
 {
@@ -74,7 +74,7 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from, Vec4 *to)
         spark = part_spawn_spark_pal(moby->position, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
         if (spark) {
             *(float *)&spark->data[12] = 0.0024f;
-            spark->texture = **(unsigned char **)(g_particle_texture_table_l00 + 0xD4);
+            spark->texture = **(g_particle_texture_table_l00 + PARTICLE_SIZE_ALPHA_TWEEN);
         }
     }
 }

@@ -211,10 +211,10 @@ void shop_draw_purchase_menu_scene_pal(void)
                     pair = g_shop_pair_table[0];
                     mat_transform_array(g_vendor_menu_state_l00.models, 2, &pair, matrices);
                     {
-                        Moby *models = ((char *)g_vendor_menu_state_l00.models);
-                        qcopy((char *)((u8 *)models + 0x210), matrices + 0x30);
-                        qcopy((char *)((u8 *)models + 0x310), matrices + 0x70);
-                        refresh_moby_spatial_bounds((char *)((u8 *)models + 0x200));
+                        char * models = ((char *)g_vendor_menu_state_l00.models);
+                        qcopy(models + 0x210, matrices + 0x30);
+                        qcopy(models + 0x310, matrices + 0x70);
+                        refresh_moby_spatial_bounds(models + 0x200);
                     }
                     copy_matrix3x4(((char *)g_vendor_menu_state_l00.models) + 0x2c0, matrices);
                     copy_matrix3x4(((char *)g_vendor_menu_state_l00.models) + 0x3c0, matrices + 0x40);

@@ -175,8 +175,8 @@ destroy:
                                                          g_hero.motion.body_center[1] - obj->position[1])) < 1.5707965f) {
             if (FastVecLength(g_hero.motion.displacement) > .01f) ((BoltPurchaseMobyVars *)data)->unk_114 = 100;
             else fast_dec_word_timer(data + 0x114);
-        } else if (((BoltPurchaseMobyVars *)data)->unk_114) {
-            ((BoltPurchaseMobyVars *)data)->unk_114 = 0;
+        } else if (((BoltPurchaseVars *)data)->look_frames) {
+            ((BoltPurchaseVars *)data)->look_frames = 0;
             qcopy((void *)(data + 0x100), g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(data + 0x118)) {
@@ -210,7 +210,7 @@ destroy:
         ((BoltPurchaseVars *)data)->neck_turn.goal[2] = yaw * .4f;
     }
 
-    if (g_cheats) ((BoltPurchaseMobyVars *)data)->unk_070 = 2.75f;
+    if (g_cheats) ((BoltPurchaseVars *)data)->head_turn.scale = 2.75f;
     joint_turn_update(obj, data, 0, speed * 1.44f, rate * 1.44f);
     joint_turn_update(obj, data + 0x80, 1, speed * 1.44f, rate * 1.44f);
 }

@@ -369,10 +369,10 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
                         if (CollLine(&v90, &v80, 2, 0, 0) != 0) {
                             if (GetCollHitMaterial() != result) {
                                 CollisionHit *hit = &g_collision_hit_alt;
-                                float f20;
+                                float slope_angle;
                                 x = fast_arc_tan(hit->normal.f[2], vec_length_xy(hit->normal.f));
-                                f20 = FastAddRotations(fast_arc_tan(hit->normal.f[0], hit->normal.f[1]), PI);
-                                FastDiffRots(fast_arc_tan(v80.f[0], v80.f[1]), f20);
+                                slope_angle = FastAddRotations(fast_arc_tan(hit->normal.f[0], hit->normal.f[1]), PI);
+                                FastDiffRots(fast_arc_tan(v80.f[0], v80.f[1]), slope_angle);
                                 if (x > DEG(70)) height_above_ground = 0.0f;
                             }
                         }

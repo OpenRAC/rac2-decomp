@@ -144,8 +144,8 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             if (FastDecTimer((u8 *)motion + 0x16) != 0) {
                 path_done = 1;
             } else if (settings->move_in_fade != 0) {
-                short s16 = motion->timer;
-                if (s16 < PAL_FRAMES(FloatToInt(20.0f))) {
+                short frames_left = motion->timer;
+                if (frames_left < PAL_FRAMES(FloatToInt(20.0f))) {
                     path_done = 1;
                 }
             }

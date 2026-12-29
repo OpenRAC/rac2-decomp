@@ -21,11 +21,11 @@ static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 /* Draws the item description panel on the left side of the radial menu. */
 void quick_select_screen_draw_weapon_grid_kr(UiQuickSelectScreen *menu)
 {
-    QuickScreenWeaponWord q0 = g_radial_info_left_word_pair_a;
-    QuickScreenWeaponWord q1 = g_radial_info_left_word_pair_b;
-    QuickScreenWeaponWord q2 = g_radial_info_left_word_pair_a;
-    QuickScreenWeaponWord q3 = g_radial_info_left_word_pair_c;
-    QuickScreenWeaponWord q4 = g_radial_info_shared_word_pair;
+    QuickScreenWeaponWord left_a = g_radial_info_left_word_pair_a;
+    QuickScreenWeaponWord left_b = g_radial_info_left_word_pair_b;
+    QuickScreenWeaponWord left_a_again = g_radial_info_left_word_pair_a;
+    QuickScreenWeaponWord left_c = g_radial_info_left_word_pair_c;
+    QuickScreenWeaponWord shared = g_radial_info_shared_word_pair;
     int descriptor[23];
     UiSprite *title_widget;
 
@@ -35,7 +35,7 @@ void quick_select_screen_draw_weapon_grid_kr(UiQuickSelectScreen *menu)
     descriptor[3] = menu->column;
     descriptor[4] = menu->row;
     descriptor[16] = (int)menu->name;
-    descriptor[9] = (int)&q4;
+    descriptor[9] = (int)&shared;
     descriptor[1] = 4;
     descriptor[2] = 6;
     descriptor[0] = (int)g_weapons_page_items;
@@ -49,10 +49,10 @@ void quick_select_screen_draw_weapon_grid_kr(UiQuickSelectScreen *menu)
     descriptor[11] = (int)&menu->backdrop;
     descriptor[15] = (int)&menu->icon;
     descriptor[18] = (int)menu->position;
-    descriptor[8] = (int)&q3;
-    descriptor[7] = (int)&q2;
-    descriptor[6] = (int)&q1;
-    descriptor[5] = (int)&q0;
+    descriptor[8] = (int)&left_c;
+    descriptor[7] = (int)&left_a_again;
+    descriptor[6] = (int)&left_b;
+    descriptor[5] = (int)&left_a;
     descriptor[22] = 0;
     DrawItemGrid(descriptor);
 }

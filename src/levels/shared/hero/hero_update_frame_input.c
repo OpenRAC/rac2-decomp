@@ -956,7 +956,7 @@ extern s32 path_apply_entry_to_moby(u8 *a0, s32 a1,
 
 /* Records path_id in the moby's pvars and, unless it is -1, tries to put the moby on that path.
    Returns the short at pvars+0x1C8 on success, else -1. */
-s32 moby_set_path(Moby *moby, s32 path_id, s32 a2) {
+s32 moby_set_path(Moby *moby, s32 path_id, s32 count) {
     ReceiverBotVars *pvars = moby->pvars;
     s32 measure;
     *(s32 *)(&pvars->path) = path_id;
@@ -965,7 +965,7 @@ s32 moby_set_path(Moby *moby, s32 path_id, s32 a2) {
         return -1;
     }
     measure = path_measure_moby_against_entry((u8 *)moby->position, path_id, 0.0f);
-    if (path_apply_entry_to_moby(moby, path_id, a2, measure) != 0) {
+    if (path_apply_entry_to_moby(moby, path_id, count, measure) != 0) {
         return pvars->move.path_point;
     }
     pvars->move.path_point = 0;

@@ -140,8 +140,8 @@ void hero_update_actions_pal(void) {
     s32 spline_index;
     f32 spline_offset;
     void *rail_path;
-    void *sp54;
-    void *sp58;
+    void *rail_segment;
+    void *rail_offset;
     s32 rail_wraps;
     s32 rise_frames_rail_jump;
     s32 rise_frames_flip;
@@ -607,11 +607,11 @@ void hero_update_actions_pal(void) {
         s32 frames;
         if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
             s32 n = FloatToInt(hero_find_collision_time_l00(60.0f, 0.052f, -1.0f));
-            f32 c00 = g_hero.slam_descending;
+            f32 slam_descending = g_hero.slam_descending;
             s32 top = 0x1A;
-            if (c00 == 0.0f) {
+            if (slam_descending == 0.0f) {
                 g_hero.anim_speed = 0.33f;
-            } else if ((c00 != 0.0f) && (g_hero.air_frames != 0) && (n != 0) && (((f32)top - g_hero.anim_frame) > 1.0f)) {
+            } else if ((slam_descending != 0.0f) && (g_hero.air_frames != 0) && (n != 0) && (((f32)top - g_hero.anim_frame) > 1.0f)) {
                 AdjustHeroAnimationSpeedForTargetFrame((f32)top, (f32)n, 0.5f, -1.0f);
                 if ((g_hero.ground_distance < 0.7f) && (g_hero.anim_speed < 0.75f)) {
                     g_hero.anim_speed = 0.75f;
@@ -1364,7 +1364,7 @@ void hero_update_actions_pal(void) {
                         }
                         point[0] += FastCos(ang) * d;
                         point[1] += FastSin(ang) * d;
-                        if (nearest_rail_point((s8 *)point, &rail_path, (VecQuad *)other_point, &sp54, &sp58, &rail_wraps, g_hero.rail_spline, 0, 1) != 0) {
+                        if (nearest_rail_point((s8 *)point, &rail_path, (VecQuad *)other_point, &rail_segment, &rail_offset, &rail_wraps, g_hero.rail_spline, 0, 1) != 0) {
                             g_hero.transfer_from_spline = g_hero.rail_spline;
                             g_hero.prev_rail_segment = g_hero.rail_segment;
                             g_hero.prev_rail_seg_frac = g_hero.rail_seg_frac;

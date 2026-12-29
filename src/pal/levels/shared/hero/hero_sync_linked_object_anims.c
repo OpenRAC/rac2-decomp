@@ -10,7 +10,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 
 /* Switches the hero's two linked objects to the animations picked for anim_id, or back to idle
    (sequence 1) when none is picked. */
-void hero_sync_linked_object_anims_pal(int seq, int frame, float f12)
+void hero_sync_linked_object_anims_pal(int seq, int frame, float anim_rate)
 {
     Moby *upper_obj;
     Moby *lower_obj;
@@ -18,7 +18,7 @@ void hero_sync_linked_object_anims_pal(int seq, int frame, float f12)
     int anim_b;
     int flag;
     int rate;
-    float speed = f12;
+    float speed = anim_rate;
 
     if (g_hero.items[3].state != HERO_ITEM_READY)
         return;

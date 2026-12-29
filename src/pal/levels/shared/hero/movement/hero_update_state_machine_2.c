@@ -160,8 +160,8 @@ void hero_update_state_machine_l13_pal(void) {
     s32 trail_mode;
     s32 turn_hold_frames;
 
-    f32 speed_s33;
-    f32 speed_s67;
+    f32 slide_momentum;
+    f32 drift_momentum;
     f32 solve_root;
     f32 i_stack4;
     f32 clamped_speed;
@@ -851,13 +851,13 @@ block_198:
             }
             vec_build_spherical_offset(g_hero.motion.velocity, swing_speed_s32, g_hero.motion.rot[2], swing_heading);
         } else if (state_s32 == HERO_STATE_SWIM_IDLE) {
-            speed_s33 = FastVecLength(g_hero.motion.momentum);
+            slide_momentum = FastVecLength(g_hero.motion.momentum);
             if (g_hero.state.prev == HERO_STATE_HYDRO_PACK_DASH) {
-                ApproachValue(&speed_s33, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
+                ApproachValue(&slide_momentum, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
             } else {
-                ApproachValue(&speed_s33, 0.0f, PAL_ACCEL(PER_SEC_SQ(4)));
+                ApproachValue(&slide_momentum, 0.0f, PAL_ACCEL(PER_SEC_SQ(4)));
             }
-            vec_scale_to_length(g_hero.motion.momentum, g_hero.motion.momentum, speed_s33);
+            vec_scale_to_length(g_hero.motion.momentum, g_hero.motion.momentum, slide_momentum);
             qcopy(g_hero.motion.velocity, g_hero.motion.momentum);
         }
         DeflectHeroOffSteepSurface_pal(0);
@@ -903,9 +903,9 @@ block_198:
         break;
     case HERO_STATE_DROWN:
     case HERO_STATE_DYING_UNDERWATER:
-        speed_s67 = FastVecLength(g_hero.motion.momentum);
-        ApproachValue(&speed_s67, 0.0f, PAL_ACCEL(PER_SEC_SQ(4)));
-        vec_scale_to_length(g_hero.motion.momentum, g_hero.motion.momentum, speed_s67);
+        drift_momentum = FastVecLength(g_hero.motion.momentum);
+        ApproachValue(&drift_momentum, 0.0f, PAL_ACCEL(PER_SEC_SQ(4)));
+        vec_scale_to_length(g_hero.motion.momentum, g_hero.motion.momentum, drift_momentum);
         qcopy(g_hero.motion.velocity, g_hero.motion.momentum);
         if (fast_dec_word_timer(&g_hero.puff_timer) == 2) {
             hero_s67 = &g_hero;

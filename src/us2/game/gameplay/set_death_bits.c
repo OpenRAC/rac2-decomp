@@ -29,7 +29,7 @@ extern short g_map_two_base_reward;
 extern unsigned char g_mission_flags[] MACRO_ADDR, g_saved_mission_flags[] MACRO_ADDR;
 extern int g_hero_health_percent;
 extern void STUB_printf(char *, int, int, int);
-extern void level_forward_value_b_us2(int);
+extern void hud_meter_show_us2(int);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them (USA v2.00). */
 void SetDeathBits_us2(Moby *moby, int flags, int arg)
@@ -76,7 +76,7 @@ void SetDeathBits_us2(Moby *moby, int flags, int arg)
         }
         g_player_stats.missed_experience -= bonus;
         g_player_stats.experience += reward + bonus;
-        level_forward_value_b_us2(720);
+        hud_meter_show_us2(720);
     }
     extra = 0;
     if (!(flags & 0x1000)) {

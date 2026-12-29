@@ -28,7 +28,7 @@ extern float g_ship_muzzle_left_offset __attribute__((sda)),g_ship_muzzle_right_
    void changes the code: their call_value is what ends the zero register's dependence on the later
    `v0 = 5`, which orders each clear's por after its constant and keeps the upgrade test in v1. */
 extern char *moby_spawn_shot_effect_pal(void *,void *,float,void *,int,int,int,int,int);
-extern char *feltzin_shot_create_pal(void *,void *,int,void *,int),*moby_spawn_directed_effect_pal(void *,void *,int,void *,int),*projectile_spawn_with_target_pal(void *,void *,int,void *,int,int),*projectile_spawn_l05_pal(void *,void *,int,void *,int);
+extern char *space_shot_spawn_by_kind_pal(void *,void *,int,void *,int),*moby_spawn_directed_effect_pal(void *,void *,int,void *,int),*projectile_spawn_with_target_pal(void *,void *,int,void *,int,int),*projectile_spawn_l05_pal(void *,void *,int,void *,int);
 typedef struct {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ f32 unk_10;
@@ -112,7 +112,7 @@ void ship_update_weapons_pal(Moby *moby, Camera *camera)
             matrix_mul_vec3(&base, &aim, moby->rot_rows);
             FastVecAdd(&base, &base, moby->position);
             PlayMobySound(2, 0, moby);
-            feltzin_shot_create_pal(&base, moby->rot_rows, vars->target, moby, g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active);
+            space_shot_spawn_by_kind_pal(&base, moby->rot_rows, vars->target, moby, g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active);
             vars->missile_delay = PAL_FRAMES(g_ship_missile_delay);
             vars->rumble_delay = 4;
         }

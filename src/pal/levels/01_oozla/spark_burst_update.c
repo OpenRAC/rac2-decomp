@@ -14,7 +14,7 @@ extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,s32,
 extern void part_spawn_scaled_bolts_pal(void *,s32,f32);
 extern char *SpawnExplosion_pal(void *,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,f32,f32);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,f32,f32,s32,s32,s32,f32,f32,f32,f32,s32,f32,s32,s32,s32,s32,s32);
-extern void part_spawn_glow_fade_effects_pal(void *,void *,f32,s32,s32,void *,f32,u32,s32,f32,f32);
+extern void SpawnTintedEffects_pal(void *,void *,f32,s32,s32,void *,f32,u32,s32,f32,f32);
 
 /* Spark burst object: shows sparkle effects, then on a hit explodes into pieces, bolts and sparks (PAL copy). */
 void spark_burst_update_l01_pal(void *moby_arg) {
@@ -48,7 +48,7 @@ void spark_burst_update_l01_pal(void *moby_arg) {
             direction[1]=(i%2*2-1)*(0.040000003f);
             direction[2]=0.080000006f;
             matrix_mul_vec3(direction,direction,obj->rot_rows);
-            part_spawn_glow_fade_effects_pal(obj,&tmp,0.25f,3,1,direction,5.0f,0x4080FF00,0,0.75f,1.25f);
+            SpawnTintedEffects_pal(obj,&tmp,0.25f,3,1,direction,5.0f,0x4080FF00,0,0.75f,1.25f);
         }
         if(g_spark_burst_flag_bit>=0) {
             obj->parts_left=(1<<g_spark_burst_flag_bit)|0x8000;

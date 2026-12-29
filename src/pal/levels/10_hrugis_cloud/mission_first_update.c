@@ -24,7 +24,7 @@ extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_feltzin_challenge_data_l10 __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern Moby *g_moby_pool_start_l10;
-extern void *energy_strip_create_pal(void *, void *, int, int, int, int, int, int, float, float, float, float);
+extern void *CreateEnergyStrip_pal(void *, void *, int, int, int, int, int, int, float, float, float, float);
 extern void mission_store_completion_counts(void);
 extern void *g_gate_first __attribute__((sda));
 extern void *g_gate_second __attribute__((sda));
@@ -69,7 +69,7 @@ void mission_first_update_pal(Moby *object)
         av.q = 0; bv.q = 0;
         av.f[0] = 469.63f; av.f[1] = 407.93f; av.f[2] = 502.79f;
         bv.f[0] = 476.13f; bv.f[1] = 415.41f; bv.f[2] = 502.79f;
-        energy_strip_create_pal(&av,&bv,1,2000000,0x7F7F7F,0xFF1010,70,70,0.5f,0.2f,0.402f,1.12225f);
+        CreateEnergyStrip_pal(&av,&bv,1,2000000,0x7F7F7F,0xFF1010,70,70,0.5f,0.2f,0.402f,1.12225f);
         if (g_gate_first) {
             DeleteMoby(g_gate_first);
             g_gate_first = 0;

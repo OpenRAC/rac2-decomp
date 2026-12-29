@@ -20,6 +20,7 @@ extern TargetInfo *moby_get_target_info(struct Moby *moby);
 #include "game/render.h"
 #include "game/particles.h"
 #include "enums/item_id.h"
+#include "structs/blast_effect.h"
 typedef float Vec4BF0[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_table_l00[] __attribute__((nosda));
 extern CameraSystem g_camera_l00;
@@ -27,7 +28,7 @@ extern char *g_blast_pool_2_l00;
 extern int *g_blast_ripple_particles_2_l00[] MACRO_ADDR;
 extern float g_blast_scroll_u __attribute__((sda));
 extern float g_blast_scroll_v __attribute__((sda));
-extern char *g_blast_alloc_base MACRO_ADDR;
+extern BlastRecord *g_blast_alloc_base MACRO_ADDR;
 extern char *g_nearby_mobys_l00[];
 extern void part_spawn_trail_record(void *,int,void *,void *,float);
 extern void blast_spawn_burst_particles_pal(void *,void *);
@@ -66,7 +67,7 @@ void blast_update_l00_pal(Moby *object)
         do { g_blast_ripple_particles_2_l00[0][i]=0; i++; } while(i<144);
         { char *p = g_blast_pool_2_l00+319*128+124;
         for(i=319;i>=0;i--,p-=128) *(int *)p=0; }
-        *(int *)(g_blast_alloc_base+0x30)=0;
+        g_blast_alloc_base->owner=0;
         qcopy(center,object->position);
         center[2]+=1.0f;
         part_spawn_trail_record(object,17,object->position,data,0.20000002f);
@@ -119,7 +120,7 @@ void blast_update_l00_pal(Moby *object)
         break;
     case 6:
         data->scale+=data->growth;
-        if(!*(int *)(g_blast_alloc_base+0x38)) {
+        if(!g_blast_alloc_base->piece_count) {
 destroy:
             blast_reset();
             DeleteMoby(object); return;

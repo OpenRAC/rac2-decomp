@@ -45,7 +45,7 @@ extern struct { u8 pad[0x18]; void *object; s32 count; VecQuad position; } g_hom
  * swept path. A collision starts its impact effects; expiry or negative world
  * coordinates remove the projectile.
  */
-void homing_projectile_update_pal(HomingFallbackTarget *obj)
+void homing_projectile_update_pal(Moby *obj)
 {
     struct {
         VecQuad offset, velocity, matrix[3], rotation, turn, previous, position;
@@ -61,7 +61,7 @@ void homing_projectile_update_pal(HomingFallbackTarget *obj)
             } hit;
         } collision;
     } local;
-    ProjectileData *data = obj->unk_068;
+    ProjectileData *data = obj->pvars;
     VecQuad *basis = obj->rot_rows;
     f32 scale, size;
     s32 color;
@@ -128,15 +128,15 @@ void homing_projectile_update_pal(HomingFallbackTarget *obj)
         ((f32 *)&local.position)[3] = HIT_PUSH_MARK;
         local.collision.hit.kind = 3;
         local.collision.hit.mode = 3;
-        local.collision.hit.objectClass = *(u16 *)(&obj->unk_6_C[62]);
-        if (!obj->unk_BC && CollLine(&local.previous, &obj->position, 0, data->owner, &local.position)) {
+        local.collision.hit.objectClass = obj->oclass;
+        if (!obj->command && CollLine(&local.previous, obj->position, 0, data->owner, &local.position)) {
             if (g_homing_projectile_coll_result.object) {
-                if (g_homing_projectile_coll_result.object != *(void **)(&obj->unk_6_C[76])) {
-                    obj->unk_BC = 2;
+                if (g_homing_projectile_coll_result.object != obj->parent) {
+                    obj->command = 2;
                     qcopy(&obj->position, &g_homing_projectile_coll_result.position);
                 }
             } else if (g_homing_projectile_coll_result.count > 0) {
-                obj->unk_BC = 1;
+                obj->command = 1;
                 qcopy(&obj->position, &g_homing_projectile_coll_result.position);
             }
             PlayMobySound(0, 0, obj);
@@ -145,7 +145,7 @@ void homing_projectile_update_pal(HomingFallbackTarget *obj)
             return;
         }
     }
-    if (obj->unk_BC) {
+    if (obj->command) {
         SpawnExplosionEffects_pal(obj, g_homing_projectile_effect_params, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
             0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
         coll_process_hit(&obj->position, 0, data->owner, &local.position, 2.0f);

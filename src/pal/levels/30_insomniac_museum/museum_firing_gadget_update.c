@@ -21,7 +21,7 @@ extern int g_museum_gadget_fx_count __attribute__((sda));
 extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
 extern int cam_moby_update_pal(void *);
-extern void part_spawn_glow_fade_effects_pal(void *,void *,float,int,int,void *,unsigned,int,float,float,float);
+extern void SpawnTintedEffects_pal(void *,void *,float,int,int,void *,unsigned,int,float,float,float);
 extern void cam_moby_init_tracking_pal(void *,int,int,void *,void *,int,float);
 
 /* Updates a museum gadget. When triggered it fires an effect from a fixed spot, waits for it to end, then fades and returns to its home place (PAL version). */
@@ -48,7 +48,7 @@ void museum_firing_gadget_update_pal(Moby *obj) {
             fx.axis[3]=FastCos(g_museum_gadget_angle_scale*angleScale);
             matrix_mul_vec3(fx.pos,g_museum_gadget_muzzle_offset,obj->rot_rows);
             FastVecAdd(fx.pos,fx.pos,obj->position);
-            part_spawn_glow_fade_effects_pal(obj,fx.pos,g_museum_gadget_fx_scale,g_museum_gadget_fx_count,g_museum_gadget_fx_life,g_museum_gadget_effect_vec,0x50404040,0,g_museum_gadget_fx_speed,g_museum_gadget_fx_spread,g_museum_gadget_fx_fade);
+            SpawnTintedEffects_pal(obj,fx.pos,g_museum_gadget_fx_scale,g_museum_gadget_fx_count,g_museum_gadget_fx_life,g_museum_gadget_effect_vec,0x50404040,0,g_museum_gadget_fx_speed,g_museum_gadget_fx_spread,g_museum_gadget_fx_fade);
             cam_moby_init_tracking_pal(obj,0,-1,fx.v,fx.axis,255,15.0f);
             obj->collision=0; moby_set_state(obj,2,-1);
         }

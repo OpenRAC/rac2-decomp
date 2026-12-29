@@ -98925,7 +98925,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/gameplay/level_forward_value_b.c",
+    "source_path": "src/us2/game/gameplay/hud_meter_show.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99357,7 +99357,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/menus/selection_menu_update_layout_call.c",
+    "source_path": "src/us2/game/ui/menus/ui_update_gadget_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99419,7 +99419,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/gameplay/mission_screen_draw_parts_call.c",
+    "source_path": "src/us2/game/gameplay/ui_draw_mission_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99463,7 +99463,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/map_screen_update_layout_call.c",
+    "source_path": "src/us2/game/ui/display/ui_update_map_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99498,7 +99498,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/info_panel_update_call.c",
+    "source_path": "src/us2/game/ui/display/ui_update_planet_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99542,7 +99542,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/menu_screen_draw_parts_call.c",
+    "source_path": "src/us2/game/ui/display/ui_draw_item_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99604,7 +99604,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/menus/tab_screen_draw_call.c",
+    "source_path": "src/us2/game/ui/menus/ui_draw_tab_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99648,7 +99648,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/gameplay/item_menu_panel_draw.c",
+    "source_path": "src/us2/game/gameplay/ui_draw_item_list_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99683,7 +99683,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/menu_frame_panel_draw.c",
+    "source_path": "src/us2/game/ui/display/ui_draw_help_log_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99736,7 +99736,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/simple_page_panel_update.c",
+    "source_path": "src/us2/game/ui/display/ui_update_help_log_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99852,7 +99852,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/camera_screen_panel_update.c",
+    "source_path": "src/us2/game/ui/display/ui_update_camera_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99896,7 +99896,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/list_page_panel_update.c",
+    "source_path": "src/us2/game/ui/display/ui_update_list_page.c",
     "progress_categories": [
      "executable",
      "game"
@@ -99940,7 +99940,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/audio/audio_panel_update.c",
+    "source_path": "src/us2/game/audio/ui_update_sound_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -100011,7 +100011,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/vibration_screen_panel_update.c",
+    "source_path": "src/us2/game/ui/display/ui_update_vibration_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -100046,7 +100046,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/small_list_menu_panel_draw_rows.c",
+    "source_path": "src/us2/game/ui/display/ui_draw_small_list_menu.c",
     "progress_categories": [
      "executable",
      "game"
@@ -100081,7 +100081,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/gameplay/bolt_counter_update_if_menu.c",
+    "source_path": "src/us2/game/gameplay/resident_update_bolt_counter.c",
     "progress_categories": [
      "executable",
      "game"
@@ -100116,7 +100116,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/radial_menu_panel_update.c",
+    "source_path": "src/us2/game/ui/display/ui_update_quick_select_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -100169,7 +100169,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/radial_menu_panel_draw.c",
+    "source_path": "src/us2/game/ui/display/ui_draw_quick_select_screen.c",
     "progress_categories": [
      "executable",
      "game"
@@ -100248,7 +100248,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/display/prompt_menu_panel_draw.c",
+    "source_path": "src/us2/game/ui/display/ui_draw_popup.c",
     "progress_categories": [
      "executable",
      "game"
@@ -101860,7 +101860,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/menus/menu_draw_five_row_progress.c",
+    "source_path": "src/us2/game/ui/menus/skill_points_page_draw.c",
     "progress_categories": [
      "executable",
      "game"
@@ -102852,7 +102852,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/render/model_preview_menu_init.c",
+    "source_path": "src/us2/game/render/ship_page_enter.c",
     "progress_categories": [
      "executable",
      "game"
@@ -108859,7 +108859,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/us2/game/ui/menus/list_menu_selected_row_address.c",
+    "source_path": "src/us2/game/ui/menus/small_list_menu_get_selected_record.c",
     "progress_categories": [
      "executable",
      "game"

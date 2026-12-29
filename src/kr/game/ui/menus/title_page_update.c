@@ -6,7 +6,7 @@
 #include "game/ui.h"
 
 extern int ui_update_small_list_menu_kr(int value);
-extern int list_menu_selected_row_address_kr(struct UiSmallListMenu *menu);
+extern int small_list_menu_get_selected_record_kr(struct UiSmallListMenu *menu);
 extern void menu_start_action_kr(void *args);
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
@@ -34,7 +34,7 @@ int title_page_update_kr(void)
     else {
         ui_update_small_list_menu_kr(flags);
         if (((int)state->pressed_unmasked & 0x60) && g_ui) {
-            TitlePageUpdateEntry *entry = (char *)list_menu_selected_row_address_kr(g_ui + 0x3E9C8);
+            TitlePageUpdateEntry *entry = (char *)small_list_menu_get_selected_record_kr(g_ui + 0x3E9C8);
             struct { short unused; short id; int value; } request;
             request.id = entry->unk_08;
             request.value = entry->unk_0C;

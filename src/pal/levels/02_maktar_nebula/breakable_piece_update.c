@@ -15,7 +15,7 @@ extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 extern Moby *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
-extern void part_spawn_glow_fade_effects_pal(char *, char *, float, int, int, char *, float, int, int, float, float);
+extern void SpawnTintedEffects_pal(char *, char *, float, int, int, char *, float, int, int, float, float);
 extern void part_throw_spark_burst_pal(u8 *, float, float);
 
 /* Updates a breakable piece: when it breaks it throws pieces, bolts and a spark burst, then goes to its final state. */
@@ -64,7 +64,7 @@ void breakable_piece_update_pal(Moby *moby) {
         matrix_mul_vec3(velocity, velocity, moby->rot_rows);
         FastVecAdd(velocity, velocity, moby->position);
         vec_scale_to_length(backDir, moby->rot_rows, -PAL_SPEED(PER_SEC(5)));
-        part_spawn_glow_fade_effects_pal((char *)moby, (char *)velocity, 0.25f, 4, 1, (char *)backDir, 5.0f, 0x50404040, 0, 0.5f, 1.0f);
+        SpawnTintedEffects_pal((char *)moby, (char *)velocity, 0.25f, 4, 1, (char *)backDir, 5.0f, 0x50404040, 0, 0.5f, 1.0f);
         part_throw_spark_burst_pal(moby, -PAL_SPEED(PER_SEC(5)), -PAL_SPEED(0.25f));
         moby_set_state(moby, 3, -1);
         break;

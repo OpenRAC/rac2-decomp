@@ -1,0 +1,317 @@
+#include "common.h"
+#include "enums/text_id_us2.h"
+#include "enums/item_id.h"
+#include "missions.h"
+#include "enums/progress_flag.h"
+#include "globals/request_queue.h"
+#include "enums/game_mode.h"
+#include "game/gameplay.h"
+#include "game/moby.h"
+#include "vector_math.h"
+#include "game/hero.h"
+#include "game/math.h"
+#include "game/ui.h"
+#include "game/save.h"
+#include "game/audio.h"
+
+#include "structs/moby.h"
+#include "pvars/damosel_group_trigger.h"
+#include "structs/hero.h"
+#include "game/particles.h"
+#include "game/render.h"
+#include "enums/skill_point.h"
+extern u16 *g_moby_group_lists_l19[];
+extern Moby *g_moby_pool_start_l19[] __attribute__((sda));
+extern s32 g_moby_group_count_l19[] __attribute__((sda));
+extern s32 g_state_random_range_l19 __attribute__((sda));
+extern s32 g_warp_sequence_state __attribute__((sda));
+extern u8 g_hero_reset_position_l19[] SDATA(D_L19_001B0A70);
+extern u8 g_hero_reset_direction_l19[] SDATA(D_L19_001B0A80);
+extern s32 g_level_frame_count_l19[] __attribute__((sda));
+extern s32 g_weapon_wheel_slot_seven_l19[] __attribute__((sda));
+extern s32 g_current_game_mode_l19[] __attribute__((sda));
+extern s32 g_scene_trigger_flag_l19[] __attribute__((sda));
+extern s32 g_current_map_index[] __attribute__((sda));
+extern u8 g_saved_mission_flags[];
+extern u8 g_game_flag_table[];
+extern RequestQueue g_request_queue_l19;
+extern u8 g_has_mapper[] __attribute__((sda));
+extern u8 g_skill_points_from_24[] __attribute__((sda));
+extern void msg_box_show_short_text_id_us2(int, int);
+static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
+{
+    int off = i << 1;
+    s16 *flags = state->group_flags;
+    return (s16 *)((u8 *)flags + off);
+}
+static __inline__ s32 *StateSlot(u8 *state, int i, int base)
+{
+    int off = i << 2;
+    s32 *slots = (s32 *)(state + base);
+    return (s32 *)((u8 *)slots + off);
+}
+static __inline__ int StreamGroup(u8 *state, int i, int base)
+{
+    int off = i << 2;
+    int *ids = (int *)(state + base);
+    return *(int *)((u8 *)ids + off);
+}
+
+/* The same instructions as UpdateDamoselGroupTriggerController. The group id and g_skill_point_safety_deposit are read
+ * again where the logic needs them: GCSE reduces the rereads to one load and a copy.
+ * g_cinematic_phase_flag_l19 and g_skill_point_safety_deposit are written as a base plus offset, which keeps those
+ * stores out of delay slots.
+ */
+void UpdateGroupEncounterController_us2(Moby *object)
+{
+    DamoselGroupTriggerVars *state = object->pvars;
+    int mode;
+    int i;
+
+    if (!object->state) {
+        int i;
+        u16 *entry;
+        Moby *entity;
+        object->draw_dist = 0;
+        object->update_dist = 255;
+        for (i = 0; i < 4; i++) {
+            *StreamFlag(state, i) = 0;
+            for (entry = g_moby_group_lists_l19[StreamGroup(state, i, 0)];
+                 (StreamGroup(state, i, 0) & 255) != 255 &&
+                 StreamGroup(state, i, 0) <= g_moby_group_count_l19[0] && entry &&
+                 ((s16)entry[-1] >= 0 || entry == g_moby_group_lists_l19[StreamGroup(state, i, 0)]);
+                 entry++) {
+                entity = &g_moby_pool_start_l19[0][*entry & 0x7FFF];
+                if (!entity) break;
+                option_list_set_marks_selected_l00(entity, object);
+            }
+        }
+        state->is_started = 1;
+        object->state = 1;
+        state->mode = -1;
+        state->random_delay = math_random_int_below(g_state_random_range_l19);
+        state->chosen = -1;
+        state->is_active = 0;
+        protopet_reset_group_members(object);
+        if (state->first_actor != -1) {
+            Moby *base = g_moby_pool_start_l19[0];
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->first_actor)->collision = 0;
+        }
+        if (state->second_actor != -1) {
+            Moby *base = g_moby_pool_start_l19[0];
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->second_actor)->collision = 0;
+        }
+        if (MISSION_IS_DONE_ON(g_current_map_index[0], state->done_mission) && !MISSION_IS_DONE_ON(g_current_map_index[0], state->group_flag)) {
+            state_set_flag_one();
+            hero_reset_position_and_direction(g_moby_pool_start_l19[0][state->placed_moby].position, g_moby_pool_start_l19[0][state->placed_moby].rot, 0, 1);
+        }
+        if (g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT]) {
+            state_set_flag_one();
+            hero_reset_position_and_direction(g_hero_reset_position_l19, g_hero_reset_direction_l19, 0, 1);
+            g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT] = 0;
+            g_warp_sequence_state = 1;
+        }
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_84))
+            state->mode = 5;
+    } else {
+        if (g_level_frame_count_l19[0] < 10 && g_warp_sequence_state == 1) {
+            if (req_push_queue(&g_request_queue_l19, 0x95)) {
+                req_launch_queued(&g_request_queue_l19);
+                game_set_slowdown_factor();
+                g_warp_sequence_state = 2;
+            }
+        } else if (g_warp_sequence_state == 2) {
+            if (game_is_either_mode_two()) {
+                g_weapon_wheel_slot_seven_l19[1] = 1;
+                if (g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
+                    object->in_view = 0;
+                    object->flags |= MOBY_HIDDEN;
+                }
+            } else {
+                g_weapon_wheel_slot_seven_l19[1] = 0;
+                snd_start_mode_sound(0);
+                g_warp_sequence_state = 0;
+                if (!g_has_mapper[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
+                    give_item(ITEM_MAPPER);
+                    hero_equip_item(ITEM_MAPPER);
+                    msg_box_show_short_text_id_us2(TEXT_YOU_GOT_THE_MAPPER, -1);
+                }
+                level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
+                MemcardSave(0, -1);
+            }
+        }
+        if (g_hero.state.current != HERO_STATE_STAND_STILL) {
+            for (i = 0; i < 4; i++) {
+                if (!*StreamFlag(state, i)) {
+                    if (IsPointInCuboid(g_hero.motion.pos, *StateSlot(state, i, 0x30)))
+                        *StreamFlag(state, i) = 1;
+                } else if (*StreamFlag(state, i) > 0) {
+                    if (FastDecTimer((s16 *)(&state->random_delay)) &&
+                        SelectGroupMembersAndTarget(object, i))
+                        state->random_delay = math_random_int_below(g_state_random_range_l19);
+                }
+            }
+        }
+        if (IsPointInCuboid(g_hero.motion.pos, *StateSlot(state, state->mode + 1, 0x40))) {
+            state->mode++;
+            if (state->mode == 6) {
+                protopet_wake_group_members(object);
+                script_queue_keyed_request(state->request_key, -1);
+            } else {
+                if (!state->mode)
+                    script_queue_keyed_request(state->reach, -1);
+                L18_DisableModeGroups(object, state->mode);
+            }
+        }
+        if (state->mode == 5 && IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_44)) {
+            protopet_wake_group_members(object);
+            state->mode = 1;
+            L18_DisableModeGroups(object, 1);
+        }
+        mode = 0;
+        switch (state->mode) {
+        case 2:
+            mode = 2;
+            break;
+        case 0: case 1: case 3: case 4:
+            mode = 1;
+            break;
+        }
+        damosel_trigger_set_camera(object, mode);
+        if (state->is_active) {
+            part_update_timed_sequence(object);
+        } else {
+            int i;
+            for (i = 0; i < 4; i++) {
+                if (*StateSlot(state, i, 0x90) != -1 &&
+                    ((u32)i >= 8 || (((g_game_flag_table[PROGRESS_AREA_SCENES_SEEN] >> i) ^ 1) & 1)) &&
+                    IsPointInCuboid(g_hero.motion.pos, *StateSlot(state, i, 0x90))) {
+                    *StateSlot(state, i, 0x90) = -1;
+                    state->chosen = i;
+                    part_start_timed_sequence(object);
+                    if ((u32)i < 8) g_game_flag_table[PROGRESS_AREA_SCENES_SEEN] |= 1 << i;
+                }
+            }
+        }
+    }
+    gfx_register_overlay_draw_callback(DrawSegmentedBeams, object);
+    if (MISSION_IS_DONE_ON(g_current_map_index[0], state->start_mission) || (MISSION_IS_DONE_ON(g_current_map_index[0], state->mission) && !MISSION_IS_DONE_ON(g_current_map_index[0], state->done_mission))) {
+        if (state->second_actor != -1 && state->third_actor != -1) {
+            Moby *base = g_moby_pool_start_l19[0];
+            if ((MOBY_AT(base, state->second_actor)->flags & MOBY_HIDDEN) && ((MOBY_AT(base, state->third_actor)->flags ^ MOBY_HIDDEN) & MOBY_HIDDEN)) {
+                MOBY_AT(base, state->second_actor)->flags &= ~MOBY_NO_UPDATE;
+                MOBY_AT(base, state->second_actor)->flags &= ~MOBY_HIDDEN;
+                MOBY_AT(base, state->second_actor)->collision = MOBY_AT(base, state->second_actor)->pclass->collision;
+                if (state->third_actor != -1) MOBY_AT(base, state->third_actor)->flags |= MOBY_NO_UPDATE;
+                {
+                    Moby *next_base = g_moby_pool_start_l19[0];
+                    (*(u16 *)((u8 *)next_base + 0x34 + (state->third_actor) * 256)) |= MOBY_HIDDEN;
+                    (*(s32 *)((u8 *)next_base + 0x98 + (state->third_actor) * 256)) = 0;
+                }
+            }
+        }
+    }
+    if (MISSION_IS_DONE_ON(g_current_map_index[0], state->done_mission) && !MISSION_IS_DONE_ON(g_current_map_index[0], state->group_flag)) {
+        Moby *base = g_moby_pool_start_l19[0];
+        if (state->second_actor != -1) {
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->second_actor)->collision = 0;
+            protopet_clear_link_minus_one((u8 *)base + (state->protopet << 8));
+            protopet_clear_link_minus_one(&g_moby_pool_start_l19[0][state->linked_moby]);
+        }
+    }
+    if (!MISSION_IS_DONE_ON(g_current_map_index[0], state->group_flag) && moby_is_switched_on(object)) {
+        object->command = 1;
+        object->state_flags &= ~MOBY_SWITCHED_ON;
+        mission_set_done(state->group_flag);
+        hero_detach_from_object(0);
+        if (state->first_actor != -1) {
+            Moby *base = g_moby_pool_start_l19[0];
+            MOBY_AT(base, state->first_actor)->flags &= ~MOBY_NO_UPDATE;
+            MOBY_AT(base, state->first_actor)->flags &= ~MOBY_HIDDEN;
+            MOBY_AT(base, state->first_actor)->collision = MOBY_AT(base, state->first_actor)->pclass->collision;
+        }
+        if (state->moby_to_switch_on != -1) {
+            if (state->first_flagged != -1) moby_switch(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+            if (state->second_flagged != -1) moby_switch(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+            g_moby_pool_start_l19[0][state->moby_to_switch_on].command = 1;
+        }
+    }
+    if (object->command && MISSION_IS_DONE_ON(g_current_map_index[0], state->start_mission)) {
+        object->command = 0;
+        if (state->second_actor != -1) {
+            Moby *base = g_moby_pool_start_l19[0];
+            MOBY_AT(base, state->second_actor)->flags &= ~MOBY_NO_UPDATE;
+            MOBY_AT(base, state->second_actor)->flags &= ~MOBY_HIDDEN;
+            MOBY_AT(base, state->second_actor)->collision = MOBY_AT(base, state->second_actor)->pclass->collision;
+        }
+        if (state->first_actor != -1) {
+            Moby *base = g_moby_pool_start_l19[0];
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->first_actor)->collision = 0;
+        }
+        if (state->first_flagged != -1) moby_switch(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+        if (state->second_flagged != -1) moby_switch(&g_moby_pool_start_l19[0][state->first_flagged], 1);
+        protopet_clear_link_zero(&g_moby_pool_start_l19[0][state->protopet]);
+        protopet_clear_link_zero(&g_moby_pool_start_l19[0][state->linked_moby]);
+    }
+    {
+        if (!g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24]) {
+            int ready;
+            u16 *entry;
+            Moby *entity;
+            ready = 1;
+            for (entry = g_moby_group_lists_l19[state->condition_list];
+            (state->condition_list & 255) != 255 && state->condition_list <= g_moby_group_count_l19[0] && entry &&
+            ((entry && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l19[state->condition_list]); entry++) {
+                entity = &g_moby_pool_start_l19[0][*entry & 0x7FFF];
+                if (!entity) break;
+                if (entity->state != MOBY_FREE) {
+                    if (entity->state != MOBY_DELETED) {
+                        if (!(entity->flags & MOBY_HIDDEN)) continue;
+                    }
+                }
+                ready = 0;
+                break;
+            }
+            if (ready) {
+                int all_ready = 1;
+                u16 *entry;
+                Moby *entity;
+                for (i = 0; i < 4 && all_ready; i++) {
+                    for (entry = g_moby_group_lists_l19[StreamGroup(state, i, 0xF0)];
+                    (StreamGroup(state, i, 0xF0) & 255) != 255 &&
+                    StreamGroup(state, i, 0xF0) <= g_moby_group_count_l19[0] && entry &&
+                    ((s16)entry[-1] >= 0 || entry == g_moby_group_lists_l19[StreamGroup(state, i, 0xF0)]);
+                    entry++) {
+                        entity = &g_moby_pool_start_l19[0][*entry & 0x7FFF];
+                        if (!entity) break;
+                        if (entity->state != MOBY_FREE) {
+                            if (entity->state != MOBY_DELETED) {
+                                if ((entity->flags ^ 1) & 1) {
+                                    all_ready = 0;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (all_ready) {
+                    if (!g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24]) {
+                        g_skill_points_from_24[SKILL_POINT_SAFETY_DEPOSIT - 24] = 1;
+                        snd_play_from_global_bank(1, 0, 0);
+                        msg_box_show_short_text_id_us2(TEXT_YOU_GOT_A_SKILL_POINT, -1);
+                        g_scene_trigger_flag_l19[0] = 1;
+                    }
+                    mission_set_done(state->flag_to_mark);
+                }
+            }
+        }
+    }
+}

@@ -410,22 +410,22 @@ s32 hero_set_move_state_l03_kr(s32 action, s32 animate) {
         if (g_hero.state.current != HERO_STATE_WATER_JUMP && g_hero.in_water && g_hero.motion.pos[2] < g_hero.water_surface_z + 0.5f)
             part_emit_hero_splash(3, 0x10, 0);
         {
-        f32 c504, c510, c514, c4A4;
+        f32 jump_decel, fall_start_distance, retime_scale, air_stick_speed;
         g_hero.smoothed_ground_z = g_hero.motion.pos[2];
         g_hero.jump_gravity = 0.00825f;
         g_hero.velocity_key = -1;
         g_hero.air_speed_step_up = PER_SEC_SQ(20);
-        c504 = PER_SEC_SQ(11);
-        c510 = 2.5f;
+        jump_decel = PER_SEC_SQ(11);
+        fall_start_distance = 2.5f;
         g_hero.jump_from_ice = g_hero.on_ice_ground;
-        c514 = 0.5f;
-        c4A4 = PER_SEC_SQ(357);
+        retime_scale = 0.5f;
+        air_stick_speed = PER_SEC_SQ(357);
         g_hero.jump_max_frames = 80; g_hero.air_turn_rate = PER_SEC(DEG(860));
         g_hero.max_fall_speed = PER_SEC(50); g_hero.past_jump_apex = 0; g_hero.frames_since_landing = 0;
         g_hero.jump_push = 0;
-        g_hero.jump_push_total = 0; g_hero.velocity_keys_active = 0; g_hero.jump_decel = c504; g_hero.fall_start_distance = c510; g_hero.jump_blocked_ahead = 0; g_hero.jump_allows_items = 0;
+        g_hero.jump_push_total = 0; g_hero.velocity_keys_active = 0; g_hero.jump_decel = jump_decel; g_hero.fall_start_distance = fall_start_distance; g_hero.jump_blocked_ahead = 0; g_hero.jump_allows_items = 0;
         g_hero.can_chain_high_jump = 0; g_hero.can_double_jump = 0;
-        g_hero.fall_delay_frames = 70; g_hero.glide_min_frames = 0; g_hero.jump_anim_retime_scale = c514; g_hero.air_stick_speed = c4A4;
+        g_hero.fall_delay_frames = 70; g_hero.glide_min_frames = 0; g_hero.jump_anim_retime_scale = retime_scale; g_hero.air_stick_speed = air_stick_speed;
         g_hero.fall_gravity = 0.0f; g_hero.jump_blocks_items = 0;
         g_hero.jump_blocks_grab = 0; g_hero.wall_jump_used = 0;
         }

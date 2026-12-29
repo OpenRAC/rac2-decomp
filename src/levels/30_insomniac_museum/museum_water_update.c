@@ -121,10 +121,10 @@ void museum_random_look_update(Moby *object) {
         object->parts_left = 1 << state->look;
         moby_set_state(object, 1, -1);
     } else {
-        float f0 = g_museum_look_param;
+        float look_speed = g_museum_look_param;
 
         moby_bob(object, &state->bob_phase, &state->bob_offset, g_museum_look_angle_rate,
-                      f0 * DEG_PER_SEC(1), state->height);
+                      look_speed * DEG_PER_SEC(1), state->height);
         object->rot[2] =
             FastAddRotations(object->rot[2], DEG(1));
         object->state_time = 0;

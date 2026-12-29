@@ -28,7 +28,7 @@ extern float g_ship_beam_step_distance __attribute__((sda));
 extern float g_ship_up_offset __attribute__((sda));
 extern int g_ship_hit_delay __attribute__((sda));
 extern void hero_apply_damage_pal(float);
-extern void ship_start_record_playback_pal(void *);
+extern void ship_start_crash_recovery_pal(void *);
 
 /* Sweeps the linked moby's movement in short steps, resolving contacts and
  * producing impact damage, recoil and a deferred collision trail. */
@@ -56,7 +56,7 @@ void ResolveLinkedMobyMovementCollisions_pal(Camera *obj, void *target)
         (char *)g_collision_hit_l05.moby &&
         ((Moby *)g_collision_hit_l05.moby)->oclass == MOBY_CLASS_HANGING_OBJECT) {
         hero_apply_damage_pal(1000);
-        ship_start_record_playback_pal(obj);
+        ship_start_crash_recovery_pal(obj);
         return;
     }
     FastVecSub(delta, moby->position, target);
@@ -145,7 +145,7 @@ void ResolveLinkedMobyMovementCollisions_pal(Camera *obj, void *target)
         direction = dir;
 impact:
         if (math_fabs(FastVecDot(direction, moby->rot_rows[0])) > 0.75f) {
-            ship_start_record_playback_pal(obj);
+            ship_start_crash_recovery_pal(obj);
             continue;
         }
         FastVecScale(g_collision_hit_l05.pushed.f, direction, g_ship_beam_step_distance);
@@ -170,6 +170,6 @@ impact:
         }
         gfx_add_draw_callback_third(part_spawn_impact_trail, moby);
         if (fast_vec_dist(target, moby->position) < 0.1f)
-            ship_start_record_playback_pal(obj);
+            ship_start_crash_recovery_pal(obj);
     }
 }

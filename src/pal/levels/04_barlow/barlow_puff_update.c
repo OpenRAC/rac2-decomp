@@ -5,7 +5,7 @@
 #include "game/audio.h"
 
 #include "structs/moby.h"
-extern void part_spawn_glow_fade_effects_pal(unsigned char *moby, float *position, int a2, int a3, float *velocity, float f12, float f13, float f14, float f15, int color, int t2);
+extern void SpawnTintedEffects_pal(unsigned char *moby, float *position, int a2, int a3, float *velocity, float f12, float f13, float f14, float f15, int color, int t2);
 
 /* Throws two puffs of the effect at the object's position, lifted by 0.75, then flags the object and updates it twice. */
 void barlow_puff_update_pal(Moby *obj)
@@ -19,10 +19,10 @@ void barlow_puff_update_pal(Moby *obj)
         pos[2] += 0.75f;
         vec_random_direction(vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
         vel[2] = math_fabs(vel[2]) * 1.5f;
-        part_spawn_glow_fade_effects_pal(obj, pos, 15, 1, vel, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
+        SpawnTintedEffects_pal(obj, pos, 15, 1, vel, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
         vec_random_direction(vel, PAL_SPEED(PER_SEC(4)), 0.120000005f);
         vel[2] = math_fabs(vel[2]) * 1.5f;
-        part_spawn_glow_fade_effects_pal(obj, pos, 15, 1, vel, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
+        SpawnTintedEffects_pal(obj, pos, 15, 1, vel, 0.5f, 3.0f, 0.75f, 1.25f, 0x50404040, 0);
         obj->hit_slot = MOBY_NO_HIT;
         DeleteMoby(obj);
         DeleteMoby(obj);

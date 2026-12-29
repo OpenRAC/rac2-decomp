@@ -13,9 +13,9 @@ extern int hero_slot_item_id(int);
 
 /* Returns the animation id from the held item's weapon table entry when a0 is non-null and two
    hero fields allow it. Otherwise returns 0x51 if the hero word at 0x24CC is 1, and 0 if not. */
-int hero_get_weapon_anim_id(char *a0)
+int hero_get_weapon_anim_id(char *weapon)
 {
-    if (a0 != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
+    if (weapon != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
         int item_id = hero_slot_item_id(0);
         return (g_weapon_table_l01 + g_item_slot_to_record[item_id])->fire_anim;
     }

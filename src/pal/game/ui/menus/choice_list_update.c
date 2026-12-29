@@ -38,11 +38,11 @@ static inline void WrapLow(int *index, int last)
 /* Shows the right parts of the choice list for the mode, places the rows and moves the selection up or down past disabled rows. */
 int choice_list_update_pal(UiChoiceList *m, int pad)
 {
-    UiSprite *w98 = (UiSprite *)&m->lines;
-    UiSprite *w4C = (UiSprite *)&m->frame;
-    UiSprite *w130 = (UiSprite *)&m->border;
-    UiSprite *w17C = (UiSprite *)&m->row_back;
-    UiSprite *w1C8 = (UiSprite *)&m->row_frame;
+    UiSprite *lines = (UiSprite *)&m->lines;
+    UiSprite *frame = (UiSprite *)&m->frame;
+    UiSprite *border = (UiSprite *)&m->border;
+    UiSprite *row_back = (UiSprite *)&m->row_back;
+    UiSprite *row_frame = (UiSprite *)&m->row_frame;
     UiSprite *widget_130;
     UiSprite *widget_4c;
     UiSprite *widget_98;
@@ -51,14 +51,14 @@ int choice_list_update_pal(UiChoiceList *m, int pad)
     int step, i = 0, next_index = 0, start_index = 0, last_index = 0;
 
     widget_set_visible(m, m->mode == 0);
-    widget_set_visible(w98, m->mode == 0);
-    widget_set_visible(w4C, m->mode == 0);
+    widget_set_visible(lines, m->mode == 0);
+    widget_set_visible(frame, m->mode == 0);
     widget_set_visible(&m->highlight, m->mode == 0);
-    widget_set_visible(w130, m->mode == 0);
-    widget_set_visible(w17C, m->mode == 1);
-    widget_set_visible(w1C8, m->mode == 1);
-    sprite_set_frame(w17C, g_list_menu_value_float);
-    sprite_set_frame(w1C8, g_list_menu_value_float);
+    widget_set_visible(border, m->mode == 0);
+    widget_set_visible(row_back, m->mode == 1);
+    widget_set_visible(row_frame, m->mode == 1);
+    sprite_set_frame(row_back, g_list_menu_value_float);
+    sprite_set_frame(row_frame, g_list_menu_value_float);
 
     if (m->mode == 0 && m->shows_second_frame != 0) {
         sprite_set_frame(m, 1.0f);

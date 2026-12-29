@@ -524,8 +524,8 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
         else g_hero.puff_timer=math_random_int_range(33,75);
     }
     if (g_hero.state.current==HERO_STATE_HYDRO_PACK_DASH) {
-        u8 *attachment;
-        if (FastDecTimer(((void *)&g_hero.pack_particle_timer)) && (attachment=g_hero.items[3].moby) && *(s16*)(attachment+0xAA)==0x261) {
+        Moby *attachment;
+        if (FastDecTimer(&g_hero.pack_particle_timer) && (attachment=g_hero.items[3].moby) && attachment->oclass == MOBY_CLASS_HYDRO_PACK) {
             int i;
             for(i=0;i<4;++i) {
 
@@ -1061,7 +1061,7 @@ case HERO_STATE_WRENCH_THROW: case HERO_STATE_AIMED_ATTACK:
             }
         }
     }
-    if (!g_hero.anim_changing && (((u8 *)g_hero.moby))[0x43] == 26 && math_is_below_plane_within_depth(33.0f)) {
+    if (!g_hero.anim_changing && g_hero.moby->next_seq == HERO_ANIM_WRENCH_THROW && math_is_below_plane_within_depth(33.0f)) {
         if (g_hero.on_ice_ground && g_hero.motion.full_speed < 0.040000003f) {
             g_hero.motion.velocity[0] += FastCos(g_hero.motion.rot[2]) * 0.026f;
             g_hero.motion.velocity[1] += FastSin(g_hero.motion.rot[2]) * 0.026f;
@@ -1215,7 +1215,7 @@ case HERO_STATE_WALLOPER_ATTACK:
             workspace.state_1f.query[25]=3;
             workspace.state_1f.query[24]=0;
             angle=g_hero.motion.rot[2];
-            *(u16*)(workspace.state_1f.query+26)=*(u16*)(target+0xAA);
+            *(u16*)(workspace.state_1f.query+26)=((Moby *)target)->oclass;
             workspace.state_1f.point.x=FastCos(angle)*0.8f;
             workspace.state_1f.point.y=FastSin(angle)*0.8f;
             workspace.state_1f.point.z=0.55f;
@@ -1567,7 +1567,7 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
             g_hero_joint_eases_l22[HERO_JOINT_BASE].rot_target.f[0]=fast_arc_tan(horizontal,g_hero.motion.displacement[2]);
         }
         if (type_allows_pose) {
-            u8 *pose_hero=&g_hero;
+            Hero *pose_hero = &g_hero;
             float pose_scale=0.43200004f;
             hero_set_head_joint_limits(0.024480002f,0.43200004f);
             hero_set_neck_joint_limits(0.03888f,pose_scale);
@@ -1577,7 +1577,7 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
                 FastVecSub(&workspace.state_27.u.d.displacement,g_hero.grind_look_moby->position,g_hero.motion.pos);
                 matrix_mul_vec3(&workspace.state_27.u.d.displacement,&workspace.state_27.u.d.displacement,g_hero.inv_rot_matrix);
                 angle=fast_arc_tan(workspace.state_27.u.d.displacement.x,workspace.state_27.u.d.displacement.y);
-                if (((u8 *)g_hero.moby)[0x42]==0x31) {
+                if (pose_hero->moby->seq==0x31) {
                     angle=fast_subtract_rotations(angle,1.5707965f);
                     g_hero_joint_eases_l22[HERO_JOINT_HEAD].rot_target.f[2]=angle*0.3f;
                     g_hero_joint_eases_l22[HERO_JOINT_HEAD_BASE].rot_target.f[2]=angle*0.2f;
@@ -1587,9 +1587,9 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
                     g_hero_joint_eases_l22[HERO_JOINT_HEAD_BASE].rot_target.f[2]=angle*0.5f;
                 }
             } else {
-                u8 action=((u8 *)g_hero.moby)[0x43];
+                u8 action=pose_hero->moby->next_seq;
                 float angular_base,pose,body_scale;
-                if (action!=0x31 && ((u8 *)g_hero.moby)[0x43]==0x48) {
+                if (action!=0x31 && pose_hero->moby->next_seq==0x48) {
 
                     body_scale=0.5f;
                     pose=FastAddRotations(0.13962635f,g_hero.rail_lean);
@@ -1750,7 +1750,7 @@ case HERO_STATE_ZIPLINE:
     Spline_AdvanceByDistance(g_hero.zipline_spline, &workspace.state_71.particle_position, &g_hero.zipline_segment,
                        &g_hero.zipline_seg_frac, g_hero.zipline_speed, g_hero.zipline_loops);
     next_index = path_advance_index(g_hero.zipline_spline, g_hero.zipline_segment, 1, g_hero.zipline_loops);
-    FastVecSub(&workspace.state_71.particle_velocity, ((u8 *)g_hero.zipline_spline) + 0x10 + next_index * 0x10, &workspace.state_71.particle_position);
+    FastVecSub(&workspace.state_71.particle_velocity, g_hero.zipline_spline + 0x10 + next_index * 0x10, &workspace.state_71.particle_position);
     if (FastVecLength(&workspace.state_71.particle_velocity) < 0.001f) {
         if (g_hero.zipline_segment == next_index) {
             g_hero.zipline_end_frames = 1;

@@ -24,8 +24,8 @@ extern void follower_update_l05_pal(void *);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, float, int, int, int, int, int, int, int, int);
 extern void gorn_ship_aim_parts(char *);
 extern void gorn_ship_fire_double_shot_pal(char *);
-extern void gorn_ship_spawn_exhaust_particles_pal(void *);
-extern void gorn_spawn_linked_part_pal(void *, int);
+extern void part_spawn_exhaust_l15_pal(void *);
+extern void SpawnLinkedPart_pal(void *, int);
 extern void gorn_ship_spawn_damage_effects(void *);
 
 /* Updates the Gorn enemy ship while it flies its route: fires shots, reacts to hits and shows damage as it loses parts. (PAL: 50 Hz timings) */
@@ -90,7 +90,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
         (char *)g_collision_hit_l15.moby && g_collision_hit_l15.moby->oclass == owner->target->oclass)
         gorn_ship_fire_double_shot_pal(object);
     if (fast_bsphere_check(point, 192.0f) != -1 && (unsigned char)(s8)object->state != 2)
-        gorn_ship_spawn_exhaust_particles_pal(object);
+        part_spawn_exhaust_l15_pal(object);
     if (!flag && moby_process_collision_hit(object, 1, 1, 1)) {
         object->state = 6;
         PlayMobySound(1, 0, object);
@@ -117,7 +117,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
                 moby_spawn_large_explosion_pal(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-damage_level], matrix);
                 moby_spawn_large_explosion_pal(matrix, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
-                gorn_spawn_linked_part_pal(object, damage_level-1);
+                SpawnLinkedPart_pal(object, damage_level-1);
             }
             gorn_ship_spawn_damage_effects(object);
             vars->parts_left = damage_level;
@@ -137,7 +137,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
                 moby_spawn_large_explosion_pal(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-damage_level], matrix);
                 moby_spawn_large_explosion_pal(matrix, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
-                gorn_spawn_linked_part_pal(object, damage_level-1);
+                SpawnLinkedPart_pal(object, damage_level-1);
             }
             gorn_ship_spawn_damage_effects(object);
             vars->parts_left = damage_level;

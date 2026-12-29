@@ -11,7 +11,7 @@ void tab_screen_update_cursor_pal(UiTabScreen *self)
 {
     int index = self->tab;
     float *position = self->position;
-    int *base = (int *)((u8 *)self + (index) * 4);
+    int *base = (int *)((char *)self + (index << 2));
 
     widget_set_position(&self->cursor.base.position, g_tab_screen_cursor_offset_x + position[0],
             (g_tab_screen_cursor_base_y + g_tab_screen_cursor_step_y * (float)base[0x6E]) + position[1],

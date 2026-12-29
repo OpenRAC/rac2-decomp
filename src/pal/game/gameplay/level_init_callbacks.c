@@ -11,8 +11,8 @@ extern int g_is_pal_video[] __attribute__((sda));
 extern UiState *g_ui __attribute__((sda));
 extern void menu_apply_pal_scale_mode(int);
 extern char *ui_init_pal(int *, int);
-extern void menu_draw_hud_bolt_pal(void);
-extern void menu_draw_hud_subsystems_pal(void);
+extern void ui_draw_hud_pal(void);
+extern void ui_update_hud_pal(void);
 typedef struct { char pad[0x7A84]; void *cb1; void *cb2; } SubBf;
 
 /* Sets up the level object: clears its memory block and global table, then picks which pair of callbacks it uses for this level (PAL). */
@@ -41,7 +41,7 @@ void level_init_callbacks_pal(void)
         ((SubBf *)(obj + 0x38000))->cb1 = menu_no_op_a;
         ((SubBf *)(obj + 0x38000))->cb2 = menu_no_op_b;
     } else {
-        ((SubBf *)(obj + 0x38000))->cb1 = menu_draw_hud_bolt_pal;
-        ((SubBf *)(obj + 0x38000))->cb2 = menu_draw_hud_subsystems_pal;
+        ((SubBf *)(obj + 0x38000))->cb1 = ui_draw_hud_pal;
+        ((SubBf *)(obj + 0x38000))->cb2 = ui_update_hud_pal;
     }
 }

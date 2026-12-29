@@ -62,7 +62,7 @@ void particle_emitter_update_l04_pal(Moby *moby)
         ((EmitterView *)emitter)->radius=FastVecLength(g_cuboids_l04[((EmitterView *)emitter)->matrix].axes[1]);
         link_radius=FastVecLength(&g_cuboids_l04[((EmitterView *)emitter)->matrix]);
         if (((EmitterView *)emitter)->radius<link_radius) ((EmitterView *)emitter)->radius=link_radius;
-        *(float *)(((u8 *)emitter) + 0x44)=emitter->simple_count ? ((EmitterView *)emitter)->radius : 3.0f;
+        *(f32 *)((char *)emitter + 0x44) = emitter->simple_count ? emitter->link_radius : 3.0f;
         emitter->unk_50=FastVecLength(g_cuboids_l04[((EmitterView *)emitter)->matrix].axes[2])*0.5f;
         emitter->first=math_add_to_running_total(emitter->count+emitter->simple_count);
         end=emitter->first+emitter->count;

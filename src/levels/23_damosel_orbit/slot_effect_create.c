@@ -23,8 +23,8 @@ typedef struct {
 
 /* Creates an effect object in one of five free slots, if any is free. It also shakes the
    camera when the hero is close. */
-void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s32 a3, s32 a4, s32 a5,
-                        s32 a6, s32 a7, s32 aim_check, s32 a9, s32 a10, s32 a11, s32 a12) {
+void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s32 moon_rocks, s32 silvers, s32 molten_rocks,
+                        s32 clouds, s32 lines, s32 aim_check, s32 has_shell, s32 has_flash, s32 extra, s32 texture) {
     VecQuad sphere;
     VecQuad from_hero;
     s32 i;
@@ -61,20 +61,20 @@ void *slot_effect_create(u8 *pos, Moby *parent, s32 shake_camera, float scale, s
         qcopy(moby->rot_rows[1], parent->rot_rows[1]);
         qcopy(moby->rot_rows[2], parent->rot_rows[2]);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
-        pvars->moon_rocks = a3;
-        pvars->silvers = a4;
-        pvars->molten_rocks = a5;
-        pvars->clouds = a6;
+        pvars->moon_rocks = moon_rocks;
+        pvars->silvers = silvers;
+        pvars->molten_rocks = molten_rocks;
+        pvars->clouds = clouds;
         pvars->scale = scale;
-        pvars->lines = a7;
-        pvars->has_shell = a9;
-        pvars->texture = a12;
+        pvars->lines = lines;
+        pvars->has_shell = has_shell;
+        pvars->texture = texture;
         pvars->life = 0x3C;
         pvars->timer = 0x3C;
         pvars->double_scale = scale + scale;
         pvars->quadruple_scale = scale * 4.0f;
-        pvars->has_flash = a10;
-        pvars->extra = a11;
+        pvars->has_flash = has_flash;
+        pvars->extra = extra;
         pvars->has_distortion = aim_check;
         pvars->roll_degrees = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby->position);

@@ -139,7 +139,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
             vars->target[1] = FastSin(angle) * speed;
             vars->target[2] = 0.0f;
             FastVecAdd(vars->target, vars->target, vars->path_pos);
-            if (*(int *)((char *)vars + 0x218) != -1) {
+            if (*(int *)&vars->path != -1) {
                 temp = *(VecQuad *)vars->path_pos;
                 path_clamp_move_to_area(&temp, vars->target, vars->target, *(int *)((char *)vars + 0x218), 1.5f);
             }

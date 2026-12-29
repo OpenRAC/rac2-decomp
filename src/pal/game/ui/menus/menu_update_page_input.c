@@ -12,10 +12,10 @@ extern char g_pause_page_third[];
 extern char g_pause_page_options[];
 extern volatile int g_pause_menu_busy_flag __attribute__((sda));
 extern int (*g_pad_poll_funcs[])(int);
-extern void resident_notice_timers_update(void);
-extern int menu_update_mission_screen_pal(int);
+extern void menu_start_notice_if_unpaused_pal(void);
+extern int ui_update_mission_screen_pal(int);
 extern int map_page_update_pal(int);
-extern int menu_update_list_screen_pal(int);
+extern int ui_update_list_screen_pal(int);
 
 int menu_update_page_input_pal(void)
 {
@@ -29,13 +29,13 @@ int menu_update_page_input_pal(void)
             result = 1;
         }
     } else if (g_menu_system.current == g_pause_page_sixth) {
-        resident_notice_timers_update();
+        menu_start_notice_if_unpaused_pal();
     } else if (g_menu_system.current == g_pause_page_fifth && !g_pause_menu_busy_flag) {
-        menu_update_mission_screen_pal(0);
+        ui_update_mission_screen_pal(0);
     } else if (g_menu_system.current == g_pause_page_fourth && !g_pause_menu_busy_flag) {
         if (map_page_update_pal(0))
             g_menu_system.close_request = g_menu_system.opened_as == MENU_PLANETS ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
-        menu_update_list_screen_pal(g_pause_pad_input.pressed_unmasked);
+        ui_update_list_screen_pal(g_pause_pad_input.pressed_unmasked);
         result = g_menu_system.next != g_pause_page_fifth;
     } else if ((g_menu_system.current == g_pause_page_third && !g_pause_menu_busy_flag)
                || (g_menu_system.current == g_pause_page_options && !g_pause_menu_busy_flag)) {

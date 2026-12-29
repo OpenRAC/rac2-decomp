@@ -259,7 +259,7 @@ void yeedil_boss_update_jp(Moby *self) {
                 if (enemy_is_valid_target(self, vars->prey) == 0) {
                     moby_set_state(self, YEEDIL_BOSS_STANDS, -1);
                 }
-            } else if (moby_anim_passes_jp((u8 *)self, 32.0f) != 0) {
+            } else if (moby_anim_passes_jp(self, 32.0f) != 0) {
                 thrown_moby = vars->prey;
                 FastVecScale(vecs, g_yeedil_boss_vec, g_yeedil_boss_scale);
                 matrix_mul_vec3(vecs, vecs, self->rot_rows);
@@ -268,7 +268,7 @@ void yeedil_boss_update_jp(Moby *self) {
                 vars->target_class = thrown_moby->oclass;
                 moby_run_type_update(thrown_moby);
                 self->anim_speed = g_yeedil_boss_anim_value;
-            } else if (moby_anim_passes_jp((u8 *)self, 50.0f) != 0) {
+            } else if (moby_anim_passes_jp(self, 50.0f) != 0) {
                 self->anim_speed = 1.0f;
             }
             if (moby_get_anim_value(self) >= 60.0f) {
@@ -480,12 +480,12 @@ void yeedil_boss_update_jp(Moby *self) {
                     }
                 }
             }
-            if (self->seq == 8 && moby_anim_passes_jp((u8 *)self, 6.0f) != 0) {
+            if (self->seq == 8 && moby_anim_passes_jp(self, 6.0f) != 0) {
                 g_camera_l20.shake[0].frames_max = 0;
                 g_camera_l20.shake[2].frames = 0x2D;
                 g_camera_l20.shake[2].amplitude = 0.05f;
             }
-            if (self->seq == 9 && moby_anim_passes_jp((u8 *)self, 30.0f) != 0) {
+            if (self->seq == 9 && moby_anim_passes_jp(self, 30.0f) != 0) {
                 if (vars->hit_count >= 2 || g_hero.state.current == HERO_STATE_SURFACE_HURT) {
                     yeedil_boss_explode_death(self);
                     moby_set_state(self, YEEDIL_BOSS_JUMPS, -1);

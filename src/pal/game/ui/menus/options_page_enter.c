@@ -30,12 +30,12 @@ int options_page_enter_pal(void)
     return 0;
 }
 
-/* planets_map_update_pal, the PAL copy of input_update_return_zero_l00: the same C, calling PAL's resident_popup_update_position. */
-extern int resident_popup_update_position(int);
+/* planets_map_update_pal, the PAL copy of input_update_return_zero_l00: the same C, calling PAL's ui_update_popup_pal. */
+extern int ui_update_popup_pal(int);
 
 int planets_map_update_pal(void)
 {
-    resident_popup_update_position(g_pad_state.pressed_unmasked);
+    ui_update_popup_pal(g_pad_state.pressed_unmasked);
     return 0;
 }
 
@@ -45,24 +45,24 @@ int load_prompts_update_pal(void) {
     return 0;
 }
 
-extern void resident_popup_draw(void);
+extern void ui_draw_popup_pal(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
 int planets_map_draw_pal(void)
 {
   SetupGifPaging(0);
-  resident_popup_draw();
+  ui_draw_popup_pal();
   DoGifPaging();
   return 0;
 }
 
-extern void resident_small_list_menu_draw_rows(void);
+extern void ui_draw_small_list_menu_pal(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
 int menu_page_draw_list_pal(void)
 {
   SetupGifPaging(0);
-  resident_small_list_menu_draw_rows();
+  ui_draw_small_list_menu_pal();
   DoGifPaging();
   return 0;
 }
@@ -81,13 +81,13 @@ int title_page_enter_pal(void)
     return 0;
 }
 
-extern void resident_menu_draw_if_active(void);
+extern void ui_draw_list_menu_pal(void);
 
 /* Draws a menu page between the start and end of screen drawing (PAL). */
 int menu_page_draw_list_second_pal(void)
 {
   SetupGifPaging(0);
-  resident_menu_draw_if_active();
+  ui_draw_list_menu_pal();
   DoGifPaging();
   return 0;
 }
@@ -134,7 +134,7 @@ extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
 extern MapOverlay g_map_overlay_state;
-extern int menu_update_info_panel_pal(int);
+extern int ui_update_planet_screen_pal(int);
 
 /* Handles input on the map page: close, select or move the map target, starting the level load or message when a new target is chosen (PAL). */
 int planet_info_update_pal(void)
@@ -166,7 +166,7 @@ int planet_info_update_pal(void)
             FadeToBlack(4);
         }
     } else {
-        menu_update_info_panel_pal(flags);
+        ui_update_planet_screen_pal(flags);
     }
 finish:
     return result;
@@ -298,7 +298,7 @@ int menu_process_selected_row_request_pal(MenuList *object, int arg, int *result
     typedef struct { int first, value, third; } Row;
     Row *rows = object->items;
     int index = object->selected;
-    return menu_process_request_pal(arg, *(int *)((u8 *)rows + 0x4 + (index) * 12), result);
+    return menu_process_request_pal(arg, rows[index].value, result);
 }
 
 /* Processes the request stored in a menu entry (PAL). */

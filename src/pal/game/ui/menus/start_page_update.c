@@ -44,7 +44,7 @@ typedef struct {
 
 /* ---- Pause menu: input ---- */
 
-extern int menu_update_choice_list_pal(int pressed);
+extern int ui_update_choice_list_pal(int pressed);
 /* The stubs are empty in this build. */
 extern unsigned int stub_empty_25(void);
 extern unsigned int stub_empty_26(void);
@@ -63,7 +63,7 @@ int start_page_update_pal(void)
     if (pressed & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
         handled = 1;
     } else if (pressed & PAD_CROSS) {
-        handled = menu_update_choice_list_pal(pressed);
+        handled = ui_update_choice_list_pal(pressed);
         if (stub_empty_23() && stub_empty_24()) {
             handled = menu_handle_command_pal(handled);
         } else if (stub_empty_26()) {
@@ -80,7 +80,7 @@ int start_page_update_pal(void)
             handled = menu_run_action_by_index(handled);
         }
     } else {
-        menu_update_choice_list_pal(pressed);
+        ui_update_choice_list_pal(pressed);
     }
 
     if (handled) {

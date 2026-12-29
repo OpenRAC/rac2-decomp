@@ -664,7 +664,7 @@ f32 moby_update_aim_target_strength(void *id, SourceView *src) {
 /* Queues a hit on every moby in a list except skip_moby, with a knockback vector pointing away
    from center: push_speed horizontally and lift_speed upward. */
 void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets, int count,
-                                        int skip_moby, int hit_flags, int t2, int t3,
+                                        int skip_moby, int hit_flags, int hit_b24, int hit_b25,
                                         float damage, float push_speed, float lift_speed)
 {
     Vec4f center_copy;
@@ -684,8 +684,8 @@ void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets,
         hit.i20 = hit_flags;
         hit.f28 = damage;
         hit.i32 = hit_flags;
-        hit.b24 = t2;
-        hit.b25 = t3;
+        hit.b24 = hit_b24;
+        hit.b25 = hit_b25;
         angle = fast_arc_tan(target->position[0] - center_ptr->x, target->position[1] - center_ptr->y);
         hit.f0 = FastCos(angle) * push_speed;
         hit.f4 = FastSin(angle) * push_speed;

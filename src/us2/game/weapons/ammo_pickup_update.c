@@ -26,7 +26,7 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
  * Both declarations bind to the same word in each program.
  */
 extern s32 g_ammo_pickup_time_gp SDATA(D_001B24A8);
-extern void value_forward_three_args_us2(s32, s32, s32);
+extern void msg_box_show_localized_us2(s32, s32, s32);
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo. */
 void ammo_pickup_update_us2(Moby *object)
 {
@@ -88,7 +88,7 @@ void ammo_pickup_update_us2(Moby *object)
                 difference=current-old;
                 if (difference==1) sound=defs[mapping[sound_item]].sound_single;
                 else sound=defs[mapping[sound_item]].sound_multiple;
-                value_forward_three_args_us2(sound,difference,-1);
+                msg_box_show_localized_us2(sound,difference,-1);
             }
             object->state=2;
             object->scale*=1.2f;

@@ -3,6 +3,7 @@
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/collision.h"
+#include "pvars/decoy.h"
 
 
 /* The private data of the object, as far as this file uses it. */
@@ -22,7 +23,7 @@ extern int moby_move_and_collide(char *, float *, float, float, float, int);
 /* Pushes a springy object down when the player stands on it and lets it bounce back up. Keeps it above the floor (PAL copy). */
 void moby_spring_away_from_player_game_pal(Moby *obj)
 {
-    MobySpringAwayFromPlayerGameVars *vars = obj->pvars;
+    DecoyVars *vars = obj->pvars;
     short flag = g_hero.still_frames;
     float facing[4] __attribute__((aligned(16)));
     float to_object[4] __attribute__((aligned(16)));
@@ -39,7 +40,7 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
     int mode;
     float height_along, side_distance, step, ground_gap, new_speed;
 
-    if (vars->unk_44 == 0 && flag == 0)
+    if (vars->is_dying == 0 && flag == 0)
         return;
     moby_get_facing_direction(obj->position, facing);
     ground_gap = 0.0f;
@@ -65,12 +66,12 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
         FastVecScale(ground_along, facing, projection);
         ground_gap = FastVecLength(ground_along);
     }
-    if (vars->unk_44 == 0) {
+    if (vars->is_dying == 0) {
         if (!(side_distance < 1.0f))
             return;
         if (!(height_along < 1.3f))
             return;
-        vars->unk_44 = 1;
+        vars->is_dying = 1;
     }
     qcopy(push, side_offset);
     push_amount = side_distance - 1.4f;
@@ -80,7 +81,7 @@ void moby_spring_away_from_player_game_pal(Moby *obj)
         push_amount = 0.0f;
     math_spring_float_to_goal(&push_amount, 0.0f, &vars->side_distance, 0.028800001f, 0.43200004f, 0.080000006f);
     if (push_amount == 0.0f && vars->side_distance == 0.0f && ground_gap < 0.02f)
-        vars->unk_44 = 0;
+        vars->is_dying = 0;
     if (side_distance < vars->side_distance)
         vars->side_distance = side_distance;
     if (vars->side_distance < side_distance)

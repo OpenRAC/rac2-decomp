@@ -75,7 +75,7 @@ void update_tabora_chase_enemy_ai_pal(Moby *object)
         if(object->command&2) ready=1;
         if(ready) {
             state->move.area_path=state->shape_index; object->collision=object->pclass->collision;
-            object->update_dist=*(u8 *)((u8 *)state + 0x408); qzero_nc(state->move.velocity);
+            object->update_dist=state->near_range; qzero_nc(state->move.velocity);
             state->delay=math_random_int_range(0,180); moby_set_state(object,CRAWLER_WAITS_TO_RISE,-1);
         }
         break;

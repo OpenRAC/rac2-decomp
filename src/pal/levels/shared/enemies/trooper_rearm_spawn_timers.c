@@ -28,7 +28,7 @@ void trooper_rearm_spawn_timers_pal(Moby *moby) {
         vars->look_timer = PAL_FRAMES(g_trooper_rearm_timer_init);
     FastDecTimer(&vars->attack_delay);
     FastDecTimer(&vars->rest_timer);
-    FastDecTimer((u16 *)&vars->look_timer);
+    FastDecTimer(&vars->look_timer);
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
     joint_turn_set_cheat_scale(vars->torso, &vars->more.torso_joint.manip.joint, 4, 1, 1.9f);

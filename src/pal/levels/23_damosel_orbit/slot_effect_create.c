@@ -23,8 +23,8 @@ typedef struct {
 /* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
    point at g_camera_l23 + 0x140 */
-void *slot_effect_create_pal(u8 *pos, Moby *parent, s32 shake_camera, float scale, s32 a3, s32 a4, s32 a5,
-                        s32 a6, s32 a7, s32 value8, s32 a9, s32 a10, s32 a11, s32 a12) {
+void *slot_effect_create_pal(u8 *pos, Moby *parent, s32 shake_camera, float scale, s32 moon_rocks, s32 silvers, s32 molten_rocks,
+                        s32 clouds, s32 lines, s32 value8, s32 has_shell, s32 has_flash, s32 extra, s32 texture) {
     VecQuad sphere;
     VecQuad from_hero;
     s32 i;
@@ -61,20 +61,20 @@ void *slot_effect_create_pal(u8 *pos, Moby *parent, s32 shake_camera, float scal
         qcopy(moby->rot_rows[1], parent->rot_rows[1]);
         qcopy(moby->rot_rows[2], parent->rot_rows[2]);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
-        vars->moon_rocks = a3;
-        vars->silvers = a4;
-        vars->molten_rocks = a5;
-        vars->clouds = a6;
+        vars->moon_rocks = moon_rocks;
+        vars->silvers = silvers;
+        vars->molten_rocks = molten_rocks;
+        vars->clouds = clouds;
         vars->scale = scale;
-        vars->lines = a7;
-        vars->has_shell = a9;
-        vars->texture = a12;
+        vars->lines = lines;
+        vars->has_shell = has_shell;
+        vars->texture = texture;
         vars->life = 0x32;
         vars->timer = 0x32;
         vars->double_scale = scale + scale;
         vars->quadruple_scale = scale * 4.0f;
-        vars->has_flash = a10;
-        vars->extra = a11;
+        vars->has_flash = has_flash;
+        vars->extra = extra;
         vars->has_distortion = value8;
         vars->roll_degrees = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby->position);

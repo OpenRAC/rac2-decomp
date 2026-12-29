@@ -8,7 +8,7 @@
 
 extern CheckpointState g_level_checkpoint;
 extern CheckpointState g_level_state;
-/* SetDeathBits_pal, the PAL copy of SetDeathBits: the same C, where rename moby_count_kill_or_event becomes moby_count_kill_or_event_pal; rename hud_meter_show becomes level_forward_value_b_pal; rename moby_spawn_bolt_pickups becomes moby_spawn_bolt_pickups_pal. */
+/* SetDeathBits_pal, the PAL copy of SetDeathBits: the same C, where rename moby_count_kill_or_event becomes moby_count_kill_or_event_pal; rename hud_meter_show becomes hud_meter_show_pal; rename moby_spawn_bolt_pickups becomes moby_spawn_bolt_pickups_pal. */
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -45,7 +45,7 @@ extern unsigned char g_mission_flags[] MACRO_ADDR, g_saved_mission_flags[] MACRO
 extern int g_hero_health_percent;
 extern void moby_count_kill_or_event_pal(Moby *, int);
 extern void STUB_printf(char *, int, int, int);
-extern void level_forward_value_b_pal(int);
+extern void hud_meter_show_pal(int);
 extern void moby_spawn_bolt_pickups_pal(Moby *, int, int, int, int, int, float);
 
 /* Gives out the reward when an enemy or crate is destroyed: counts the kill, works out the bolts and scatters them (PAL). */
@@ -93,7 +93,7 @@ void SetDeathBits_pal(Moby *moby, int flags, int arg)
         }
         g_player_stats.missed_experience -= bonus;
         g_player_stats.experience += reward + bonus;
-        level_forward_value_b_pal(600);
+        hud_meter_show_pal(600);
     }
     extra = (g_player_stats.missed_bolts + 49) / 50;
     g_player_stats.missed_bolts -= extra;

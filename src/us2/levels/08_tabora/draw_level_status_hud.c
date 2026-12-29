@@ -159,7 +159,7 @@ int draw_level_status_hud_l08_us2(void)
     struct Palette { unsigned int a,b; } palette;
     char text[64];
     int hero = (int)((u8 *)&g_hero);
-    Moby *hero_moby = *(unsigned char **)(hero + 0x1830);
+    Moby *hero_moby = ((Hero *)hero)->ship_moby;
     HudState *s = hero_moby->pvars;
     int mask = -1;
 

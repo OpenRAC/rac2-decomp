@@ -40,7 +40,7 @@ extern Moby *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, 
 extern void glow_fade_update_pal(char *);
 
 /* Spawn count effects around origin, tinted by color (0xAABBGGRR). */
-void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int mode,
+void SpawnTintedEffects_pal(char *owner, void *origin, int count, int mode,
                        void *velocity_origin, int color, Vec4 *fixed_rotation,
                        float radius, float speed, float low_scale, float high_scale)
 {

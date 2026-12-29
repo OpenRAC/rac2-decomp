@@ -24,18 +24,18 @@ void gfx_load_texture_upload_params_us2(int *records, int count) {
     for (g_gfx_entry_count = 0; g_gfx_entry_count < count; g_gfx_entry_count++) {
         int first_offset = *records++;
         int second_offset = *records++;
-        int w2 = *records++;
-        int w3 = *records++;
+        int width = *records++;
+        int height = *records++;
         g_texture_upload_params[g_gfx_entry_count].palette = first_offset >> 4;
         g_texture_upload_params[g_gfx_entry_count].image = second_offset >> 4;
         g_texture_upload_params[g_gfx_entry_count].format = 0x13;
-        if (w2 < 0) {
+        if (width < 0) {
             g_texture_upload_params[g_gfx_entry_count].format = 0x14;
-            w2 = subtract_integer_with_clamp(w2);
-            w3 = subtract_integer_with_clamp(w3);
+            width = subtract_integer_with_clamp(width);
+            height = subtract_integer_with_clamp(height);
         }
-        g_texture_upload_params[g_gfx_entry_count].width = log2dim(w2);
-        g_texture_upload_params[g_gfx_entry_count].height = log2dim(w3);
+        g_texture_upload_params[g_gfx_entry_count].width = log2dim(width);
+        g_texture_upload_params[g_gfx_entry_count].height = log2dim(height);
         g_texture_upload_params[g_gfx_entry_count].head.clear = 0;
     }
 }

@@ -5,14 +5,14 @@
 
 
 /* Works out how far a point is from a line between two other points. */
-float math_distance_to_line(char *object, float *a1, float *a2) {
-    float base_len = vec_distance_xy(object, a1);
+float math_distance_to_line(char *object, float *line_start, float *line_end) {
+    float base_len = vec_distance_xy(object, line_start);
     float cross;
 
     if (base_len == 0.0f)
-        return vec_distance_xy(object, a2);
-    cross = (a2[1] - ((Moby *)object)->bsphere[1]) * (a1[0] - *(float *)object) -
-           (a2[0] - *(float *)object) * (a1[1] - ((Moby *)object)->bsphere[1]);
+        return vec_distance_xy(object, line_end);
+    cross = (line_end[1] - ((Moby *)object)->bsphere[1]) * (line_start[0] - *(float *)object) -
+           (line_end[0] - *(float *)object) * (line_start[1] - ((Moby *)object)->bsphere[1]);
     cross *= cross;
     cross /= base_len * base_len;
     return square_root(cross);

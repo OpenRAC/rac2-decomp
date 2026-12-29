@@ -153,7 +153,7 @@ void hero_update_state_machine_l07(void) {
     f32 sink_factor_override;
     f32 ground_z;
     f32 hero_z;
-    f32 temp_f1_16;
+    f32 fall_gravity;
     f32 ground_height_s14;
     f32 anim_frame_s13;
     f32 turn_amount_s13;
@@ -1594,10 +1594,10 @@ void hero_update_state_machine_l07(void) {
             g_hero.smoothed_ground_z = hero_z;
         }
         if ((g_hero.takeoff_frame < g_hero.state_timer) && (cam_get_view_space_height(g_hero.motion.velocity) < 0.001f) && ((g_hero.velocity_keys_active == 0) || (g_hero.state_timer > g_hero.velocity_keys_end_frame)) && ((g_hero.state.current != HERO_STATE_DOUBLE_JUMP) || (g_hero.state_timer >= 0x12))) {
-            temp_f1_16 = g_hero.fall_gravity;
+            fall_gravity = g_hero.fall_gravity;
             g_hero.past_jump_apex = 1;
-            if (temp_f1_16 != 0.0f) {
-                g_hero.jump_gravity = temp_f1_16;
+            if (fall_gravity != 0.0f) {
+                g_hero.jump_gravity = fall_gravity;
             }
         }
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {

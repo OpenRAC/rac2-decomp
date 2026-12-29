@@ -48,7 +48,7 @@ extern float g_cutscene_rotation_speed_y, g_cutscene_rotation_speed_z, g_cutscen
 extern void ship_update_parts_pal(void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern TaboraParticle *SpawnSpinningSparkParticle_pal(void *, float, float, float, int, void *, int, float, int);
-extern void part_spawn_glow_fade_effects_pal(int, void *, int, int, void *, int, int, float, float, float, float);
+extern void SpawnTintedEffects_pal(int, void *, int, int, void *, int, int, float, float, float, float);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, int, float, float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, float);
@@ -158,7 +158,7 @@ void tabora_cutscene_update_effects_pal(void) {
         FastVecSub(vec_b,first->position,second->position);
         vec_scale_to_length(vec_b,vec_b,0.042f);
         vec_b[2]=PAL_SPEED(PER_SEC(2.5f));
-        part_spawn_glow_fade_effects_pal(0,vec_a,40,0,vec_b,0x39969696,0,0.75f,1.3f,0.2f,0.37f);
+        SpawnTintedEffects_pal(0,vec_a,40,0,vec_b,0x39969696,0,0.75f,1.3f,0.2f,0.37f);
         g_camera_l08.shake[2].amplitude=0.047f;
         g_camera_l08.shake[2].frames=29;
         g_camera_l08.shake[0].amplitude=0.037f;

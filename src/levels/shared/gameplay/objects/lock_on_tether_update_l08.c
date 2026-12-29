@@ -78,7 +78,7 @@ void lock_on_tether_update_l08(Moby *moby)
     float vb[4] __attribute__((aligned(16)));
     HitInfo hit1 __attribute__((aligned(16)));
     float rope_dir[4] __attribute__((aligned(16)));
-    float v70[4] __attribute__((aligned(16)));
+    float link_offset[4] __attribute__((aligned(16)));
     float link[4] __attribute__((aligned(16)));
     float link_step[4] __attribute__((aligned(16)));
     float wave_offset[4] __attribute__((aligned(16)));
@@ -246,8 +246,8 @@ void lock_on_tether_update_l08(Moby *moby)
     FastVecSub(rope_dir, tether->end, tether);
     vec_scale_to_length(rope_dir, rope_dir, 1.0f);
     if (tether->first_target != 0 || tether->second_target != 0) {
-        FastVecCross(v70, rope_dir, g_hero.gravity_dir);
-        math_apply_axis_rotation_to_quat(rope_dir, rope_dir, v70, DEG(10));
+        FastVecCross(link_offset, rope_dir, g_hero.gravity_dir);
+        math_apply_axis_rotation_to_quat(rope_dir, rope_dir, link_offset, DEG(10));
     }
     blocked = 0;
     FastVecScale(link_step, rope_dir, reach);
@@ -274,8 +274,8 @@ void lock_on_tether_update_l08(Moby *moby)
         g_tether_chain_heights_l08[i] = height;
         g_tether_chain_positions_l08[0][i].f[2] = g_tether_chain_positions_l08[0][i].f[2] - old_height;
         vec_transform_or_copy(&g_tether_chain_positions_l08[0][i], &g_tether_chain_positions_l08[0][i]);
-        FastVecSub(v70, &g_tether_chain_positions_l08[0][i], g_tether_chain_steps_l08[i]);
-        lerp_vector(link, v70, link_step, 0.85f);
+        FastVecSub(link_offset, &g_tether_chain_positions_l08[0][i], g_tether_chain_steps_l08[i]);
+        lerp_vector(link, link_offset, link_step, 0.85f);
         {
             float cm = FastVecLength(link);
             if (cm == 0.0f) {
@@ -288,7 +288,7 @@ void lock_on_tether_update_l08(Moby *moby)
             }
         }
         g_tether_chain_positions_l08[0][i].f[2] = g_tether_chain_positions_l08[0][i].f[2] + height;
-        FastVecSub(v70, &g_tether_chain_positions_l08[0][i], g_tether_chain_steps_l08[i]);
+        FastVecSub(link_offset, &g_tether_chain_positions_l08[0][i], g_tether_chain_steps_l08[i]);
         if (tether->first_target != 0) {
             if (!locked || tether->second_target == 0) {
                 FastVecSub(s2B0, to_target, &g_tether_chain_positions_l08[0][i]);
@@ -341,7 +341,7 @@ void lock_on_tether_update_l08(Moby *moby)
             g_tether_chain_mirror_heights_l08[i] = height;
             g_tether_chain_positions_l08[1][i].f[2] = g_tether_chain_positions_l08[1][i].f[2] + height;
             {
-                float bearing = FastAddRotations(fast_arc_tan(v70[0], v70[1]), DEG(90));
+                float bearing = FastAddRotations(fast_arc_tan(link_offset[0], link_offset[1]), DEG(90));
                 {
                     float radial = g_tether_rope_radial_scale * FastCos(angle);
                     wave_offset[0] = FastCos(bearing) * radial;

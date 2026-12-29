@@ -79,7 +79,7 @@ extern void update_weapon_upgrade_frame_us2(void), draw_weapon_upgrade_frame_us2
 extern void update_puzzle_frame(void), draw_puzzle_frame_us2(void);
 extern void mpeg_play_movie_us2(void), cutscene_update_frame(void), gfx_render_frame_all_layers_us2(void), DrawLetterboxBars(void);
 extern void menu_update_pause_us2(void), level_draw_pause_us2(void), UpdateModalState_us2(void), gfx_render_frame_extra_layers_us2(void);
-extern void shop_update_purchase_menu_and_preview_us2(void), shop_draw_purchase_menu_scene_us2(void), transition_draw_background_us2(void);
+extern void UpdatePurchaseMenuAndPreview_us2(void), shop_draw_purchase_menu_scene_us2(void), transition_draw_background_us2(void);
 extern int UpdatePlaybackScene_us2(void);
 extern int update_credits_frame(void), draw_credits_frame(void);
 extern void level_decrement_counter_clamped(void), actuator_update(void);
@@ -214,7 +214,7 @@ void RunLevelLoop_us2(void)
             break;
         case GAME_MODE_VENDOR:
             pad_poll_ports();
-            shop_update_purchase_menu_and_preview_us2();
+            UpdatePurchaseMenuAndPreview_us2();
             shop_draw_purchase_menu_scene_us2();
             break;
         case GAME_MODE_SPACE:

@@ -504,19 +504,19 @@ done:
 }
 
 /* Plays the same animation on the object and its two linked parts unless they already show it. */
-void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 a2, s32 a3) {
+void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 frame, s32 rate) {
     ExtermibotVars *vars = moby->pvars;
     if (moby->next_seq != animId) {
-        anim_start_blended(moby, animId, a2, a3);
+        anim_start_blended(moby, animId, frame, rate);
     }
     if ((void *)vars->target_7C0 != 0) {
         if (vars->target_7C0->next_seq != animId) {
-            anim_start_blended(vars->target_7C0, animId, a2, a3);
+            anim_start_blended(vars->target_7C0, animId, frame, rate);
         }
     }
     if ((void *)vars->child_7C4 != 0) {
         if (vars->child_7C4->next_seq != animId) {
-            anim_start_blended(vars->child_7C4, animId, a2, a3);
+            anim_start_blended(vars->child_7C4, animId, frame, rate);
         }
     }
 }

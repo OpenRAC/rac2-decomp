@@ -3,7 +3,7 @@
 #include "game/text.h"
 #include "game/gameplay.h"
 /* menu_draw_centered_prompt_low_l00_us2, the level copy of special_page_draw_us2 (the v2.00 relative of
- * special_page_draw): the same C, where tab_screen_draw_2_call_us2 becomes the level's ui_draw_tab_screen_2_l00_us2. */
+ * special_page_draw): the same C, where ui_draw_tab_screen_2_us2 becomes the level's ui_draw_tab_screen_2_l00_us2. */
 
 extern void SetupGifPaging(int);
 extern void ui_draw_tab_screen_2_l00_us2(void);

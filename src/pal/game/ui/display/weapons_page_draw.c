@@ -8,7 +8,7 @@
 #include "game/ui.h"
 
 extern void SetupGifPaging(int);
-extern void menu_draw_item_grid_pal(void);
+extern void ui_draw_weapon_screen_pal(void);
 extern UiState *g_ui[] __attribute__((sda));
 extern int g_text_right_x_a __attribute__((sda));
 extern int g_text_right_y_a[] __attribute__((sda));
@@ -23,7 +23,7 @@ extern void menu_attach_slot_packets_pal(char *);
 int weapons_page_draw_pal(void)
 {
     SetupGifPaging(0);
-    menu_draw_item_grid_pal();
+    ui_draw_weapon_screen_pal();
     text_draw_right_aligned_small(g_text_right_x_a, g_text_right_y_a[0], 0x80F0F0F0ULL, (char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     if (g_ui[0] != 0) {

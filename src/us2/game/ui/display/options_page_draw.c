@@ -12,7 +12,7 @@
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_hud_mode[] __attribute__((sda));
 extern void SetupGifPaging(long);
-extern void tab_screen_draw_2_call_us2(void);
+extern void ui_draw_tab_screen_2_us2(void);
 
 static __inline__ int scaled_screen_coord(float value, float offset)
 {
@@ -27,7 +27,7 @@ int options_page_draw_us2(void)
     int y;
 
     SetupGifPaging(0);
-    tab_screen_draw_2_call_us2();
+    ui_draw_tab_screen_2_us2();
     y = scaled_screen_coord(329.0f, -36.0f);
     text_draw_right_aligned_small(0x1C7, y, 0x80F0F0F0ULL, (u8 *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
@@ -53,30 +53,30 @@ int options_page_enter_us2(void)
 }
 
 
-extern int popup_panel_update_position_us2(int);
+extern int ui_update_popup_us2(int);
 
 /* Runs the common menu button handling with the current pressed buttons. (USA v2.00) */
 int load_prompts_update_us2(void) {
-    popup_panel_update_position_us2(g_pad_state.pressed_unmasked);
+    ui_update_popup_us2(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 
 /* Runs the common menu button handling with the current pressed buttons. (USA v2.00) */
 int save_prompts_update_us2(void) {
-    popup_panel_update_position_us2(g_pad_state.pressed_unmasked);
+    ui_update_popup_us2(g_pad_state.pressed_unmasked);
     return 0;
 }
 
 
 extern void SetupGifPaging(long);
-extern void prompt_menu_panel_draw_us2(void);
+extern void ui_draw_popup_us2(void);
 
 /* Draws a menu page between the start and end of screen drawing. (USA v2.00) */
 int card_prompts_draw_us2(void)
 {
   SetupGifPaging(0);
-  prompt_menu_panel_draw_us2();
+  ui_draw_popup_us2();
   DoGifPaging();
   return 0;
 }

@@ -88,7 +88,7 @@ void part_update_fading_texture_pal(Particle *particle)
 {
     int alpha = particle->timer * *(int *)(particle->data) / 22;
     particle->color = (particle->color & 0xFFFFFF) | (alpha << 24);
-    if (FastDecTimer((u8 *)particle + 0xA)) {
+    if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
     } else {
         particle->texture = g_fading_texture_indices[(22 - particle->timer) * 9 / 22];

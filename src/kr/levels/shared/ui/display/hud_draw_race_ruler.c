@@ -154,7 +154,7 @@ s32 hud_draw_race_ruler_kr(void)
     Moby *player = g_race_controller;
     RaceRulerQuadC meter_maxima = g_race_ruler_quad_c;
     HoverbikeRacerVars *vars;
-    u8 *arrow_icon;
+    float *arrow_icon;
     EnemyHoverbikeVars *racer_vars;
     Moby *racer;
     char lap_text[16];
@@ -459,8 +459,8 @@ s32 hud_draw_race_ruler_kr(void)
                         vD0.f[0] = 0.0f;
                         vD0.f[2] = 0.0f;
                         euler_to_matrix(arrow_matrix, &vD0);
-                        FastVecScale(arrow_matrix, arrow_matrix, *(float *)(arrow_icon + 0xC));
-                        FastVecScale(&arrow_matrix[2], &arrow_matrix[2], *(float *)(arrow_icon + 0xC));
+                        FastVecScale(arrow_matrix, arrow_matrix, arrow_icon[3]);
+                        FastVecScale(&arrow_matrix[2], &arrow_matrix[2], arrow_icon[3]);
                         DrawNativeQuads(arrow_icon, (float)OM(racer_vars)->m1CC, (float)hud_label_y_with(racer_vars, (float)OM(racer_vars)->m1D0, g_hud_scale_l04, half, one2),
                                       mcol, 0.0f, arrow_matrix);
                     } else {
@@ -497,8 +497,8 @@ s32 hud_draw_race_ruler_kr(void)
         vD0.f[0] = 0.0f;
         vD0.f[2] = 0.0f;
         euler_to_matrix(m, &vD0);
-        FastVecScale(m, m, *(float *)(arrow_icon + 0xC));
-        FastVecScale(m2, m2, *(float *)(arrow_icon + 0xC));
+        FastVecScale(m, m, arrow_icon[3]);
+        FastVecScale(m2, m2, arrow_icon[3]);
         DrawNativeQuads(arrow_icon, (float)*(s32 *)(&vars->marker_x), (float)hud_scale_y((float)*(s32 *)(&vars->marker_y)), 0x8000A6E4, 0.0f, m);
         GetAnimationPathPoint(psy, psy2, vars->course_path, vars->course_point, player_path, player_segment, vars);
         AppendScreenRectPacket(screen_x, HC((float)screen_y), screen_x + 4, HC((float)(screen_y + 4)), 0x8000A6E4, 0);

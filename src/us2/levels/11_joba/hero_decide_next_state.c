@@ -93,7 +93,7 @@ void hero_start_loader_state(s32 a0);
 s32 hero_try_start_transition(void);
 s32 hero_try_start_ledge_move(void);
 s32 hero_check_fall_transition(void);
-s32 hero_select_context_action_us2(void);
+s32 ProcessHeroEquippedItemInput_us2(void);
 s32 hero_try_start_move_from_buffer(s32 arg0, s32 arg1);
 void hero_update_walk_anim_speed(void);
 void hero_end_fidget(void);
@@ -163,7 +163,7 @@ void hero_decide_next_state_us2(void) {
             goto end;
         }
     }
-    if (hero_select_context_action_us2() != 0 || hero_try_start_transition() != 0) goto end;
+    if (ProcessHeroEquippedItemInput_us2() != 0 || hero_try_start_transition() != 0) goto end;
     if (((g_pad_state.pressed & PAD_TRIANGLE) || (g_pad_state.pressed_unmasked & PAD_TRIANGLE)) && (g_hero.items[0].switch_lock != 2) && (g_notice_owner_l00 == 0) && (g_vibration_option[1] == 0) && (g_level_loop_count_l00 >= 8)) {
         if (((g_hero.item_use_locked == 0) || (g_hero.vehicle_mode == HERO_AS_CLANK) || (g_hero.item_select_unlock_timer != 0))
             && ((g_hero.item_select_blocked == 0) || (g_hero.vehicle_mode == HERO_AS_CLANK) || (FLD(&g_hero, s16, 0x1D2) != 0))) {
@@ -459,11 +459,11 @@ void hero_decide_next_state_us2(void) {
         s32 frames;
         if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
             s32 frame_count = FloatToInt(hero_solve_fall_collision_time(60.0f, PER_SEC_SQ(130), -1.0f));
-            f32 c00 = g_hero.slam_descending;
+            f32 slam_descending = g_hero.slam_descending;
             s32 top = 0x1A;
-            if (c00 == 0.0f) {
+            if (slam_descending == 0.0f) {
                 g_hero.anim_speed = 0.33f;
-            } else if ((c00 != 0.0f) && (g_hero.air_frames != 0) && (frame_count != 0) && (((f32)top - g_hero.anim_frame) > 1.0f)) {
+            } else if ((slam_descending != 0.0f) && (g_hero.air_frames != 0) && (frame_count != 0) && (((f32)top - g_hero.anim_frame) > 1.0f)) {
                 AdjustHeroAnimationSpeedForTargetFrame((f32)top, (f32)frame_count, 0.5f, -1.0f);
                 if ((g_hero.ground_distance < 0.7f) && (g_hero.anim_speed < 0.75f)) {
                     g_hero.anim_speed = 0.75f;

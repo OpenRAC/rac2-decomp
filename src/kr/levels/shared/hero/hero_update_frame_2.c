@@ -15,8 +15,8 @@ extern void hero_update(void);
 
 extern int g_current_game_mode_l00 MACRO_ADDR;
 
-extern void hero_action_state_update_kr(void);
-extern void hero_update_zapper_kr(void);
+extern void hero_update_actions_kr(void);
+extern void hero_update_lock_on_weapon_fire_kr(void);
 extern void hero_play_voice_line_for_progress_kr(void);
 extern void hero_update_stat_trackers_kr(void);
 extern void hero_update_collection_progress_kr(void);
@@ -59,7 +59,7 @@ void hero_update_frame_2_l00_kr(void) {
     hero_find_ledge_grab(&g_hero.motion, g_hero.motion.rot, g_hero.ledge_pull_pos);
     FindGrindRail();
     hero_find_ledge_candidate();
-    hero_action_state_update_kr();
+    hero_update_actions_kr();
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         if (g_hero.hide_hero != 0)
             hero_hide_mobys();
@@ -91,7 +91,7 @@ void hero_update_frame_2_l00_kr(void) {
     update_hero_moby();
     part_spawn_effect_from_record(0);
     hero_update_items_and_flags();
-    hero_update_zapper_kr();
+    hero_update_lock_on_weapon_fire_kr();
     hero_play_voice_line_for_progress_kr();
     hero_update_items_frame();
     {

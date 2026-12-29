@@ -61,7 +61,7 @@ void menu_close_and_save_choices_us2(void)
     if (g_hud_group_size_table->bank_address[4]) {
         hud_unlink_bank_group(4);
     }
-    level_forward_value_b_us2(360);
+    hud_meter_show_us2(360);
     hud_show_bolts_for(180);
     g_menu_system.state = MENU_IS_CLOSING;
     g_menu_system.page_frames = 0;

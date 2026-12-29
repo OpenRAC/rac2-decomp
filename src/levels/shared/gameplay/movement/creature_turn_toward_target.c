@@ -28,13 +28,13 @@ typedef struct {
    twin of moby_aim_at_target with fixed turn rates. One `char scratch[0x50]` gives retail's
    frame. */
 /* Turns a creature toward a wanted direction and returns how much it turned. */
-float creature_turn_toward_target(Moby *moby, MoveController *state, char *target_position, char *a3)
+float creature_turn_toward_target(Moby *moby, MoveController *state, char *target_position, char *look_target)
 {
     char scratch[0x50];
     float heading_error;
 
     vec_copy(scratch, target_position);
-    heading_error = vec_get_heading_angle(moby, scratch, a3);
+    heading_error = vec_get_heading_angle(moby, scratch, look_target);
     ((CreatureTurnTowardTargetScratch *)scratch)->unk_40 = 0;
     math_approach_target_with_direction_mode(scratch + 0x40, heading_error, &state->turn_velocity, DEG(0.2f), DEG(0.2f), 0.29786956f, 0);
     *(VecQuad *)scratch = 0;

@@ -32,7 +32,7 @@ extern s8 *g_todano_moby_group_lists[];
 extern Moby *g_todano_moby_pool_base;
 
 /* Marks every guard in the given group as having been alerted. */
-void guard_alert_group(void *arg0, s32 group) {
+void guard_alert_group(void *unused, s32 group) {
     s8 *table ;
     s8 *entry ;
     Moby *record;

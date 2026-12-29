@@ -22,7 +22,7 @@ extern void part_spawn_smoke_puff_pal(u8 *,s32,f32);
 extern void part_spawn_dark_smoke_radius_pal(u8 *,s32,f32);
 extern char *moby_spawn_large_explosion_pal(void *,s32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
 extern void hrugis_launch_child_on_curve_pal(u8 *);
-extern void *energy_strip_create_pal(void *,void *,s32,s32,u32,u32,f32,s32,s32,f32,f32,f32);
+extern void *CreateEnergyStrip_pal(void *,void *,s32,s32,u32,u32,f32,s32,s32,f32,f32,f32);
 extern Moby *g_moby_pool_start_l10 MACRO_ADDR;
 extern f32 g_boss_time_limit __attribute__((sda));
 extern s32 g_hover_turret_destroyed __attribute__((sda));
@@ -159,8 +159,8 @@ void hrugis_boss_update_pal(Moby *moby) {
                 vec_scale_to_length(&beam_end_b, &beam_end_b, 4.0f);
                 FastVecAdd(&beam_end_a, &beam_start_a, &beam_end_a);
                 FastVecAdd(&beam_end_b, &beam_start_b, &beam_end_b);
-                energy_strip_create_pal(&beam_start_a, &beam_end_a, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
-                energy_strip_create_pal(&beam_start_b, &beam_end_b, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
+                CreateEnergyStrip_pal(&beam_start_a, &beam_end_a, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
+                CreateEnergyStrip_pal(&beam_start_b, &beam_end_b, 2, 0, 0x7F7F7F, 0xFF1010, 0.5f, 70, 70, 0.2f, 0.402f, 1.12225f);
             }
             for (i = 0; i < 16; i++) {
                 math_interpolate_cubic_vector_l00(&tail_a, vars->segment_start, vars->segment_end, vars->previous, vars->point, IntToFloat(i) * 0.0625f);

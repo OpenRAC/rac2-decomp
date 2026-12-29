@@ -124,15 +124,15 @@ void proximity_loop_sound_update(Moby *moby)
 }
 
 /* Switches the object, and its linked object if it has one, to new states. */
-void barlow_creature_start_paired_anims(Moby *moby, int stateA, int stateB, int arg3, int arg4)
+void barlow_creature_start_paired_anims(Moby *moby, int stateA, int stateB, int frame, int rate)
 {
     BarlowCreatureVars *vars = moby->pvars;
 
     if (vars->target_moby != 0) {
-        anim_start_blended(moby, stateA, arg3, arg4);
-        anim_start_blended(vars->target_moby, stateB, arg3, arg4);
+        anim_start_blended(moby, stateA, frame, rate);
+        anim_start_blended(vars->target_moby, stateB, frame, rate);
     } else if (moby->next_seq != stateA) {
-        anim_start_blended(moby, stateA, arg3, arg4);
+        anim_start_blended(moby, stateA, frame, rate);
     }
 }
 

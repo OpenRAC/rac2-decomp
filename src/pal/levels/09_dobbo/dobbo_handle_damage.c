@@ -17,16 +17,16 @@ void dobbo_handle_damage_pal(Moby *moby) {
     s32 hit_damage;
     s32 hit_result;
     s32 can_take_hit ;
-    void *vars70;
+    void *color_fade;
     f32 new_health;
     f32 damage;
 
     vars = moby->pvars;
     if (moby->behavior == 0) {
-        vars70 = (u8 *)vars + 0x70;
+        color_fade = (u8 *)vars + 0x70;
         sub_object_arm_defaults();
     } else {
-        vars70 = (u8 *)vars + 0x70;
+        color_fade = (u8 *)vars + 0x70;
         hit_damage = 0;
         hit_result = moby_get_hit(moby, 0x10000, 0);
         can_take_hit = vars->info.hit_timer < 1;
@@ -40,7 +40,7 @@ void dobbo_handle_damage_pal(Moby *moby) {
                     moby_set_state(moby, BEAM_EMITTER_EXPLODES, 4);
                 } else {
                     vars->unk_77 = (s8)(FloatToInt(damage * 20.0f) + 0x64);
-                    gfx_start_color_fade_pal(moby, vars70);
+                    gfx_start_color_fade_pal(moby, color_fade);
                     if (moby->next_seq != 4) {
                         anim_start_blended_pal(moby, 4, 0, 1);
                     }
@@ -50,6 +50,6 @@ void dobbo_handle_damage_pal(Moby *moby) {
         }
         moby->hit_slot = MOBY_NO_HIT;
     }
-    gfx_update_color_fade_pal(moby, vars70);
+    gfx_update_color_fade_pal(moby, color_fade);
     weapon_select_aim_target(moby, vars->color, 0, 0, 0.0f, 0.0f);
 }

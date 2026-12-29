@@ -39,7 +39,7 @@ extern f32 g_hero_walk_speed_ranges_l07[][4] MACRO_ADDR;
 extern s32 g_spherical_world_l07 MACRO_ADDR;
 extern u8 g_hero_state_bytes[];
 extern CameraSystem g_camera_l07;
-extern u8 g_nearby_mobys_l07[];
+extern Moby *g_nearby_mobys_l07[];
 extern HeroEase g_hero_joint_eases_l07[];
 extern HeroAttack g_hero_state_params_l07[];
 extern s32 coll_process_hit(f32, void *, s32, Moby *, void *);
@@ -149,7 +149,7 @@ void hero_update_state_machine_l07_us2(void) {
     f32 sink_factor_override;
     f32 float_55;
     f32 hero_z;
-    f32 temp_f1_16;
+    f32 fall_gravity;
     f32 ground_height_s14;
     f32 anim_frame_s13;
     f32 turn_amount_s13;
@@ -1241,8 +1241,8 @@ void hero_update_state_machine_l07_us2(void) {
         if (hit_count != 0) {
             FastVecScale(v20, g_hero.motion.displacement, 7.0f);
             for (hit_index = 0; hit_index < hit_count; hit_index++) {
-                if (moby_is_in_special_class_range(((s32 *)g_nearby_mobys_l07)[hit_index]) != 0) {
-                    moby_queue_hit(((s32 *)g_nearby_mobys_l07)[hit_index], g_hero.moby, 0x10000, g_hero.motion.pos, v20, 1.0f);
+                if (moby_is_in_special_class_range(g_nearby_mobys_l07[hit_index]) != 0) {
+                    moby_queue_hit(g_nearby_mobys_l07[hit_index], g_hero.moby, 0x10000, g_hero.motion.pos, v20, 1.0f);
                 }
             }
         }
@@ -1585,10 +1585,10 @@ void hero_update_state_machine_l07_us2(void) {
             g_hero.smoothed_ground_z = hero_z;
         }
         if ((g_hero.takeoff_frame < g_hero.state_timer) && (cam_get_view_space_height(g_hero.motion.velocity) < 0.001f) && ((g_hero.velocity_keys_active == 0) || (g_hero.state_timer > g_hero.velocity_keys_end_frame)) && ((g_hero.state.current != HERO_STATE_DOUBLE_JUMP) || (g_hero.state_timer >= 0x12))) {
-            temp_f1_16 = g_hero.fall_gravity;
+            fall_gravity = g_hero.fall_gravity;
             g_hero.past_jump_apex = 1;
-            if (temp_f1_16 != 0.0f) {
-                g_hero.jump_gravity = temp_f1_16;
+            if (fall_gravity != 0.0f) {
+                g_hero.jump_gravity = fall_gravity;
             }
         }
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
@@ -1609,8 +1609,8 @@ void hero_update_state_machine_l07_us2(void) {
                     if (hit_count_s10 != 0) {
                         FastVecScale(v10, g_hero.motion.displacement, 7.0f);
                         for (hit_index_s10 = 0; hit_index_s10 < hit_count_s10; hit_index_s10++) {
-                            if (moby_is_in_special_class_range(((s32 *)g_nearby_mobys_l07)[hit_index_s10]) != 0) {
-                                moby_queue_hit(((s32 *)g_nearby_mobys_l07)[hit_index_s10], g_hero.moby, 0x10000, g_hero.motion.pos, v10, 1.0f);
+                            if (moby_is_in_special_class_range(g_nearby_mobys_l07[hit_index_s10]) != 0) {
+                                moby_queue_hit(g_nearby_mobys_l07[hit_index_s10], g_hero.moby, 0x10000, g_hero.motion.pos, v10, 1.0f);
                             }
                         }
                     }

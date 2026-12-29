@@ -49,7 +49,7 @@ void part_update_bubble_pal(Particle *particle)
     float step[3];
     float f0;
     float f1;
-    float f2;
+    float sway;
     float f3;
     float side;
     unsigned int color;
@@ -97,10 +97,10 @@ void part_update_bubble_pal(Particle *particle)
     state->unk_14 = f0;
     side = FastAddRotations(g_camera.rot[2], DEG(90));
     f3 = FastSin(state->unk_14);
-    f2 = f3 * state->unk_1C;
+    sway = f3 * state->unk_1C;
     f0 = FastCos(side);
-    step[0] = f0 * f2;
-    step[1] = FastSin(side) * f2;
+    step[0] = f0 * sway;
+    step[1] = FastSin(side) * sway;
     step[2] = 0.0f;
     FastVecAdd(particle->position, particle->position, step);
 }

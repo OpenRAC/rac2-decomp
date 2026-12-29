@@ -43,7 +43,7 @@ extern void *ribbon_trail_create(char *, char *, char *, unsigned char, unsigned
 void mothership_fire_gun_at_target(Moby *moby) {
     MothershipVars *state = moby->pvars;
     Moby *obj = g_mothership_crowd_mobys[g_boss_part_index];
-    char *p16;
+    char *ship_pos;
     float backOffset[4];
     float jointPos[4];
     float jointMatrix[16];
@@ -64,7 +64,7 @@ void mothership_fire_gun_at_target(Moby *moby) {
     FastVecScale(backOffset, (char *)(jointMatrix + 8), -16.0f);
     vec_copy(flatPos, jointPos);
     mothership_project_point_onto_surface((char *)flatPos, 0.0f);
-    p16 = obj->position;
+    ship_pos = obj->position;
     FastVecSub(dirVec, flatPos, state->aim_start);
     FastVecScale(dirVec, dirVec, 2.2f);
     FastVecAdd(backOffset, backOffset, dirVec);
@@ -73,10 +73,10 @@ void mothership_fire_gun_at_target(Moby *moby) {
         vec_copy(obj->rot_rows, moby->rot_rows);
         vec_copy(obj->rot_rows[1], moby->rot_rows[1]);
         vec_copy(obj->rot_rows[2], moby->rot_rows[2]);
-        vec_copy(p16, jointPos);
+        vec_copy(ship_pos, jointPos);
     }
     FastVecScale(g_gun_aim_offset, moby->rot_rows[2], g_gun_direction_scale);
-    FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, p16);
+    FastVecAdd(g_gun_aim_offset, g_gun_aim_offset, ship_pos);
     if (g_gun_trail_effect_a == 0)
         g_gun_trail_effect_a = (int)ribbon_trail_create((char *)&g_gun_joint_position, moby, g_gun_aim_offset, 0x32, 0x46, g_gun_shot_param_short_a, g_gun_shot_param_short_b, 1.7f, 1.9f, 0.5f, g_gun_shot_param_float, 0xF7F0F, 0x2F00, 1, -1, 1);
     moby_set_state(obj, 1, 0);

@@ -292,7 +292,7 @@ void mutant_firefly_update_pal(Moby *moby)
             }
         } else if (*(s32 *)vars->group_count < 3 && vars->call_delay == 0) {
             position = moby->position;
-            target = ((u8 *)vars->aim.position);
+            target = vars->aim.position;
             if (vec_distance_xy(position, target) < 12.0f &&
                 coll_test_point_against_shapes(position, vars->shape_index, vars->shape_b, vars->shape_c, -1) != 0) {
                 vars->unk_254 = 1;

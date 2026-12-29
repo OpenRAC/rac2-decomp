@@ -181,7 +181,7 @@ void hero_update_state_machine_l20_pal(void) {
     s32 entry_substate;
     s32 entry_anim;
     s32 rail_steer_enabled;
-    f32 temp_f0;
+    f32 anim_speed;
     f32 side_yaw;
     f32 hand_offset_y;
     f32 flat_swing_speed;
@@ -192,7 +192,7 @@ void hero_update_state_machine_l20_pal(void) {
     f32 hit_y_left;
     f32 half_lean;
     f32 lean_forward;
-    f32 temp_f0_22;
+    f32 drop_speed;
     f32 spark_velocity_y;
     f32 rail_slope;
     f32 rail_speed;
@@ -234,8 +234,8 @@ void hero_update_state_machine_l20_pal(void) {
     f32 pushed_speed;
     f32 old_pitch;
     f32 lean_side;
-    f32 temp_f20_11;
-    f32 temp_f20_12;
+    f32 old_yaw;
+    f32 bank;
     f32 spark_yaw;
     f32 look_ahead_distance;
     f32 prev_switch_fraction;
@@ -312,7 +312,7 @@ void hero_update_state_machine_l20_pal(void) {
     f32 range_window;
     f32 turn_step;
     f32 lean_amount;
-    f32 var_f21_6;
+    f32 yaw_step;
     f32 arm_lean_gain;
     f32 max_lunge_scale;
     f32 glide_speed;
@@ -360,7 +360,7 @@ void hero_update_state_machine_l20_pal(void) {
     s32 strike_time;
     s32 air_strike_time;
     s32 hit_time;
-    s32 temp_v1_26;
+    s32 start_map;
     s32 flip_time;
     s32 long_jump_time;
     Moby *spawned_moby;
@@ -383,7 +383,7 @@ void hero_update_state_machine_l20_pal(void) {
     s32 below_anchor;
     s32 bubble_delay;
     s32 swinging_forward;
-    s32 var_v0_6;
+    s32 map_now;
     s32 table_offset;
     s32 force_lunge;
     s32 may_aim_combo;
@@ -517,9 +517,9 @@ void hero_update_state_machine_l20_pal(void) {
                     if (g_hero.moby->next_seq != turn_anim) {
                         set_hero_animation_pal(turn_anim, 0, 4.0f);
                     }
-                    temp_f0 = math_fabs(g_hero.motion.yaw_rate) * 12.564863f;
-                    g_hero.anim_speed = temp_f0;
-                    if (temp_f0 < 0.55f) {
+                    anim_speed = math_fabs(g_hero.motion.yaw_rate) * 12.564863f;
+                    g_hero.anim_speed = anim_speed;
+                    if (anim_speed < 0.55f) {
                         g_hero.anim_speed = 0.55f;
                     }
                     if (g_hero.anim_speed > 2.5f) {
@@ -1953,12 +1953,12 @@ block_224:
         }
         break;
     case HERO_STATE_SLIDE:
-        temp_v1_26 = g_current_map_index;
-        if (temp_v1_26 == LEVEL_ARANOS_TUTORIAL || (temp_v1_26 == LEVEL_OOZLA && g_hero_sound_flag_4 == 0)) {
+        start_map = g_current_map_index;
+        if (start_map == LEVEL_ARANOS_TUTORIAL || (start_map == LEVEL_OOZLA && g_hero_sound_flag_4 == 0)) {
             snd_update_slot_object(2, g_hero.moby, 0x13);
         }
-        var_v0_6 = g_current_map_index;
-        if ((u32) var_v0_6 < 2) {
+        map_now = g_current_map_index;
+        if ((u32) map_now < 2) {
             EmitHeroRandomizedMotionEffects_pal(4, 2, 1);
         } else {
             EmitHeroRandomizedMotionEffects_pal(4, 2, 0);
@@ -1972,27 +1972,27 @@ block_224:
             part_spawn_two_point_effect(v0, v10, math_random_float_range(37800.0f, 75600.0f));
         }
         g_hero.motion.move_yaw = (f32) g_hero.slide_yaw;
-        temp_f20_11 = g_hero.motion.rot[2];
+        old_yaw = g_hero.motion.rot[2];
         hero_steer_heading(0, PAL_ACCEL(0.033f), PAL_ACCEL(0.3f), 0.08377582f);
-        var_f21_6 = FastDiffRots(g_hero.motion.rot[2], temp_f20_11);
+        yaw_step = FastDiffRots(g_hero.motion.rot[2], old_yaw);
         vec_clear_128(g_hero.motion.velocity);
         hero_shrink_vector_by_amount(PAL_ACCEL(PER_SEC_SQ(7)));
-        temp_f0_22 = g_hero.motion.displacement[2] - PAL_SPEED(PER_SEC(1));
-        g_hero.motion.velocity[2] = temp_f0_22;
-        if (temp_f0_22 > -0.016f) {
+        drop_speed = g_hero.motion.displacement[2] - PAL_SPEED(PER_SEC(1));
+        g_hero.motion.velocity[2] = drop_speed;
+        if (drop_speed > -0.016f) {
             g_hero.motion.velocity[2] = -PAL_ACCEL(PER_SEC_SQ(40));
         }
-        if (var_f21_6 > 0.027925273f) {
-            var_f21_6 = 0.027925273f;
+        if (yaw_step > 0.027925273f) {
+            yaw_step = 0.027925273f;
         }
-        temp_f20_12 = var_f21_6 * 9.0f;
-        math_approach_with_velocity(g_hero.motion.rot, temp_f20_12 * 0.5f, &g_hero.roll_spring_velocity, 0.007f, 0.17f, 0.024434613f, 0);
+        bank = yaw_step * 9.0f;
+        math_approach_with_velocity(g_hero.motion.rot, bank * 0.5f, &g_hero.roll_spring_velocity, 0.007f, 0.17f, 0.024434613f, 0);
         math_approach_with_velocity(&g_hero.motion.rot[1], -g_hero.slide_pitch, &g_hero.slide_pitch_vel, PAL_ACCEL(0.035f), PAL_ACCEL(0.3f), PAL_SPEED(DEG_PER_SEC(110)), 0);
         hero_set_neck_joint_limits(0.009f, 0.22f);
         hero_set_head_base_joint_limits(0.04f, 0.2f);
         hero_set_head_joint_limits(0.02f, 0.2f);
-        g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[2] = (f32) (temp_f20_12 * 2.1f);
-        g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[0] = (f32) (temp_f20_12 * 3.5f);
+        g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[2] = (f32) (bank * 2.1f);
+        g_hero_joint_eases_l20[HERO_JOINT_NECK].rot_target.f[0] = (f32) (bank * 3.5f);
         break;
     case HERO_STATE_GRIND:
     case HERO_STATE_GRIND_JUMP:

@@ -24,8 +24,8 @@ void decaying_enemy_update_pal(char *a0)
     Impact *child;
     Moby *obj;
     f32 vec[4];
-    f32 tmp1[4];
-    f32 tmp2[4];
+    f32 side_offset[4];
+    f32 back_offset[4];
     f32 scale;
 
     ctl = self->pvars;
@@ -68,10 +68,10 @@ void decaying_enemy_update_pal(char *a0)
             f32 *v = vec;
             vec_copy(v, self->position);
             }
-            vec_scale_to_length(tmp2, self->rot_rows[1], -2.0f);
-            FastVecAdd(vec, tmp2, vec);
-            vec_scale_to_length(tmp1, self->rot_rows, 1.5f);
-            FastVecAdd(vec, tmp1, vec);
+            vec_scale_to_length(back_offset, self->rot_rows[1], -2.0f);
+            FastVecAdd(vec, back_offset, vec);
+            vec_scale_to_length(side_offset, self->rot_rows, 1.5f);
+            FastVecAdd(vec, side_offset, vec);
             SpawnExplosion_pal(vec, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0,
                           0.75f, 20.0f);
             DeleteMoby(self);

@@ -1,0 +1,117 @@
+#include "common.h"
+#include "structs/flight_motion.h"
+#include "vector_math.h"
+#include "game/moby.h"
+#include "game/audio.h"
+#include "game/math.h"
+
+#include "pvars/space_enemy.h"
+#include "structs/voice.h"
+#include "structs/moby.h"
+#include "game/particles.h"
+
+extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
+extern void *state_get_stored_pointer_value(char *);
+extern void moby_init_state_and_position_pal(char *);
+extern void space_add_enemy_kind(char *, void *, int, int);
+extern void follower_update_l05_pal(char *);
+extern void moby_spawn_effect_after_guards_pal(Moby *);
+extern int list_count_objects_matching_value(char *, int);
+extern void moby_set_state_value_l05(char *, int);
+extern void follower_start_wander_pal(char *);
+extern void space_draw_exhaust_trails_pal(char *);
+
+/* The object's update: on its first frame it sets itself up; afterwards, while its record is
+   active, it aims at the object its state names (with a chance of a sound when close), turns
+   its two vectors, may take its next step, and keeps its looping sound playing. */
+void space_enemy_aim_and_fire_pal(Moby *obj)
+{
+    SpaceEnemyVars *state = obj->pvars;
+    FlightMotion *sub;
+    float scratch_vec[4];
+    int one, mode;
+
+    if (!obj->state) {
+        obj->update_dist = 0xff;
+        if (!state_get_stored_pointer_value(obj))
+            return;
+        moby_init_state_and_position_pal(obj);
+        vec_clear_128(scratch_vec);
+        if (state->can_fire)
+            space_add_enemy_kind(obj, moby_update_empty_3_l00, 0, 0);
+        AttachManipulator(obj, 2, &state->joint2_part);
+        AttachManipulator(obj, 3, &state->joint3_part);
+        return;
+    }
+    sub = moby_get_flight_motion(obj);
+    if (!sub->is_active)
+        return;
+    one = 1;
+    follower_update_l05_pal(obj);
+    moby_process_collision_hit(obj, 0, 0, 0);
+    moby_check_player_in_view_and_range(obj, 1, 32.0f);
+    mode = sub->is_active;
+    if (mode == one) {
+        if (state->target_index != -1) {
+            sub->wants_side_offset = mode;
+            sub->target = &g_moby_pool_start_l05[state->target_index];
+            if (fast_vec_dist(sub->target->position, obj->position) < 10.0f) {
+                VoicePoolRow *sound1 = VOICE_ROW(state->sound_2F4);
+
+                if (((char *)sound1->voice.moby != obj || !sound1->voice.state)
+                    && !math_random_int_below(750))
+                    state->sound_2F4 = snd_play_from_class_bank(14, 0, obj, 0xfbf);
+            }
+        }
+        vec_clear_128(state->joint2_part.quat.f);
+        vec_clear_128(state->joint3_part.quat.f);
+        if (follower_get_state(obj) == 8) {
+            state->joint2_part.quat.f[1] = FastSin(0.78539824f);
+            state->joint2_part.quat.f[3] = FastCos(0.78539824f);
+            state->joint3_part.quat.f[1] = FastSin(0.78539824f);
+            state->joint3_part.quat.f[3] = FastCos(0.78539824f);
+            if (sub->is_on_screen)
+                moby_spawn_effect_after_guards_pal(obj);
+        } else {
+            state->joint3_part.quat.f[3] = state->joint2_part.quat.f[3] = 1.0f;
+            if (sub->is_on_screen && sub->sees_target)
+                moby_spawn_effect_after_guards_pal(obj);
+        }
+        if (space_enemy_can_attack(obj)) {
+            if (list_count_objects_matching_value(obj, 5) <= 0)
+                moby_set_state_value_l05(obj, 5);
+            else
+                moby_set_state_value_l05(obj, 1);
+            follower_start_wander_pal(obj);
+        }
+        fast_dec_word_timer(&state->timer);
+        space_draw_exhaust_trails_pal(obj);
+    }
+    {
+        VoicePoolRow *sound2 = VOICE_ROW(state->sound_2F0);
+
+        if ((char *)sound2->voice.moby != obj || !sound2->voice.state)
+            state->sound_2F0 = snd_play_from_class_bank(1, 6, obj, 0x97c);
+    }
+}
+
+extern void SpawnSpaceProjectile(char *, int, int, int, float, float, float, float, int, int, int);
+
+/* Spawns the object's effect after three guards, then runs the timer. */
+void moby_spawn_effect_after_guards_pal(Moby *moby)
+{
+    SpaceEnemyVars *s1 = moby->pvars;
+    FlightMotion *motion;
+
+    motion = moby_get_flight_motion(moby);
+    if (motion == 0)
+        return;
+    if (motion->target == 0)
+        return;
+    if (s1->timer != 0)
+        return;
+    SpawnSpaceProjectile(moby, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
+    if (math_random_int_below(3) == 0)
+        snd_play_from_class_bank(0, 0, moby, 0x97C);
+    s1->timer = 0x32;
+}

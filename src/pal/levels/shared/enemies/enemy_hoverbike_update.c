@@ -60,7 +60,7 @@ void enemy_hoverbike_update_pal(Moby *bike)
         moby_update_ground_check(bike);
         bike->shadow_range = 8;
     }
-    if ((u8 *)vars->target != 0) {
+    if ((void *)vars->target != 0) {
         if (vars->target->state == 1 || vars->target->state == 4 || vars->target->state == 0)
             return;
         if (vars->target->state == 2 && (u8)(((u8 *)vars->target)[0xBC] - 5) < 2)
@@ -124,7 +124,7 @@ void enemy_hoverbike_update_pal(Moby *bike)
             if (fast_bsphere_check(pos, 60.0f) == -1 && FastVecDot(u.d, u.d) > 25.0f) {
                 bike->collision = bike->pclass->collision;
                 bike->flags = (bike->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400;
-                if ((u8 *)vars->rider != 0)
+                if ((void *)vars->rider != 0)
                     vars->rider->flags &= 0xFFBE;
                 FindNearestRoutePoint(bike, leader_vars, &vars->course_path, &vars->course_point, &vars->race_distance, (void *)vars->lap);
                 bike->state = 2;
@@ -134,7 +134,7 @@ void enemy_hoverbike_update_pal(Moby *bike)
         break;
     case 4:
         bike->anim_speed = 0;
-        if ((u8 *)vars->rider != 0)
+        if ((void *)vars->rider != 0)
             *(s32 *)((u8 *)vars->rider + 0x48) = 0;
         bike->state = 1;
         break;

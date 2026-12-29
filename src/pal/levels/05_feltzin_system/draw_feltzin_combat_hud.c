@@ -10,6 +10,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "structs/space_mission.h"
+#include "structs/moby.h"
 
 /* draw_feltzin_combat_hud_pal: the PAL copy of v2.00's DrawFeltzinCombatHud_us2
  * (src/us2/levels/05_feltzin_system/draw_feltzin_combat_hud.c), itself the v2.00 copy of DrawFeltzinCombatHud, the
@@ -87,7 +88,7 @@ s32 draw_feltzin_combat_hud_pal(void) {
     u32 colors[2], colors2[2];
     FeltzinCombatHudBlock block_a, block_b, block_c;
     s32 minutes, seconds, hundredths, slot_index, new_index, color, text_x;
-    HudBlinkVars *data = *(HudBlinkVars **)(g_feltzin_controller_moby + 0x68);
+    HudBlinkVars *data = ((Moby *)g_feltzin_controller_moby)->pvars;
     f32 x, y, ratio, bar_end, base, end, fill, tween_color;
     void *sprite_a, *sprite_c;
 

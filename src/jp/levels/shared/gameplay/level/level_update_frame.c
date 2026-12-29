@@ -19,7 +19,7 @@ extern void hero_process_action_command_any(void);
 extern void hero_find_ledge_grab_any(char *a0, char *a1, char *a2);
 extern void FindGrindRail_any(void);
 extern void hero_decide_state_any(void);
-extern void hero_update_zapper_jp(void);
+extern void hero_update_lock_on_weapon_fire_jp(void);
 extern void hero_play_voice_line_for_progress_jp(void);
 extern void hero_update_stat_trackers_jp(void);
 extern void hero_update_collection_progress_jp(void);
@@ -94,7 +94,7 @@ void level_update_frame_jp(void) {
     update_hero_moby();
     part_spawn_effect_from_record(0);
     hero_update_items_and_flags();
-    hero_update_zapper_jp();
+    hero_update_lock_on_weapon_fire_jp();
     hero_play_voice_line_for_progress_jp();
     hero_update_items_frame();
     {

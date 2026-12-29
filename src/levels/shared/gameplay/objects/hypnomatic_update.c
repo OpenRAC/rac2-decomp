@@ -332,8 +332,8 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
     float *out;
     MovingEffectVars *ctx;
     int i;
-    float r1;
-    float r2;
+    float yaw;
+    float pitch;
 
     ctx = moby->pvars;
     for (i = 0; i < 16; i++) {
@@ -365,9 +365,9 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
         vec_clear_128(&slot->prefix_00[16]);
         slot->w_9C = linked_value;
         slot->w_98 = linked_value;
-        r1 = math_random_angle();
-        r2 = math_random_angle();
-        vec_build_spherical_offset(out, ctx->radius, r1, r2);
+        yaw = math_random_angle();
+        pitch = math_random_angle();
+        vec_build_spherical_offset(out, ctx->radius, yaw, pitch);
         break;
     }
 }

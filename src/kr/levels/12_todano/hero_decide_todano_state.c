@@ -90,7 +90,7 @@ void hero_start_loader_state(s32 a0);
 s32 hero_try_start_transition(void);
 s32 hero_try_start_ledge_move(void);
 s32 hero_check_fall_transition(void);
-s32 hero_select_context_action_kr(void);
+s32 ProcessHeroEquippedItemInput_kr(void);
 s32 hero_try_start_move_from_buffer(s32 arg0, s32 arg1);
 void hero_update_walk_anim_speed(void);
 void hero_end_fidget(void);
@@ -153,7 +153,7 @@ void hero_decide_todano_state_kr(void) {
             goto end;
         }
     }
-    if (hero_select_context_action_kr() != 0) {
+    if (ProcessHeroEquippedItemInput_kr() != 0) {
         goto end;
     }
     if ((hero_check_fall_transition() != 0) || (hero_try_start_ledge_move() != 0) || (hero_try_start_transition() != 0)) {
@@ -589,11 +589,11 @@ void hero_decide_todano_state_kr(void) {
         s32 frames;
         if (g_hero.state.current == HERO_STATE_WRENCH_SLAM) {
             s32 n = FloatToInt(hero_find_collision_time_l00(60.0f, PER_SEC_SQ(130), -1.0f));
-            f32 c00 = g_hero.slam_descending;
+            f32 slam_descending = g_hero.slam_descending;
             s32 peak_frame = 0x1A;
-            if (c00 == 0.0f) {
+            if (slam_descending == 0.0f) {
                 g_hero.anim_speed = 0.33f;
-            } else if ((c00 != 0.0f) && (g_hero.air_frames != 0) && (n != 0) && (((f32)peak_frame - g_hero.anim_frame) > 1.0f)) {
+            } else if ((slam_descending != 0.0f) && (g_hero.air_frames != 0) && (n != 0) && (((f32)peak_frame - g_hero.anim_frame) > 1.0f)) {
                 AdjustHeroAnimationSpeedForTargetFrame((f32)peak_frame, (f32)n, 0.5f, -1.0f);
                 if ((g_hero.ground_distance < 0.7f) && (g_hero.anim_speed < 0.75f)) {
                     g_hero.anim_speed = 0.75f;

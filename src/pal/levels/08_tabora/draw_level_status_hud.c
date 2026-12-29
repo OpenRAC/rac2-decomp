@@ -161,11 +161,11 @@ int draw_level_status_hud_l08_pal(void)
     struct Palette { unsigned int a,b; } palette;
     char text[64];
     int hero = (int)((u8 *)&g_hero);
-    Moby *hero_moby = *(unsigned char **)(hero + 0x1830);
+    Moby *hero_moby = ((Hero *)hero)->ship_moby;
     HudState *state = hero_moby->pvars;
     int mask = -1;
 
-    if (*(float *)(hero + 0x183C) < *(float *)(hero + 0x1840) * 0.25f)
+    if (((Hero *)hero)->ship_hp < ((Hero *)hero)->ship_hp_max * 0.25f)
         if ((g_level_frame_count_l19 / 90) & 1) mask = 0xFF0F0FFF;
     {
         unsigned long test, alpha;

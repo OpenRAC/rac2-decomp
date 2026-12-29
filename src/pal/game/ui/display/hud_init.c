@@ -77,8 +77,8 @@ static inline void hud_fade_range_34B2C8(char *o, f32 lo, f32 hi)
 /* Two float fields of a fade/blend object (+0x0, +0x4). */
 static inline void hud_fade_start_34B2C8(char *o, f32 lo, f32 hi)
 {
-    *(f32 *)(o + 0x0) = lo;
-    *(f32 *)(o + 0x4) = hi;
+    o[0] = lo;
+    o[1] = hi;
 }
 
 /* An int field at +0xC. */

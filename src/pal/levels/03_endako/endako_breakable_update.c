@@ -11,7 +11,7 @@ extern void part_explode_object_into_pieces_pal(void *, float *, float *, float 
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 extern void *SpawnExplosion_pal(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, int, int, int, int, int, int, float, float, float);
-extern void part_spawn_glow_fade_effects_pal(float, void *, void *, int, int, void *, u32, int, float, float, float);
+extern void SpawnTintedEffects_pal(float, void *, void *, int, int, void *, u32, int, float, float, float);
 extern int g_arc_effect_count __attribute__((sda));
 extern int g_breakable_flag_bit SDATA(D_L03_001B1AD0) __attribute__((sda));
 extern float g_breakable_piece_lifetimes[2] SDATA(D_L03_001B1AB0) __attribute__((sda));
@@ -56,7 +56,7 @@ void endako_breakable_update_pal(Moby *moby) {
             velocity[1] = (i % 2 * 2 - 1) * PAL_SPEED(PER_SEC(2));
             velocity[2] = PAL_SPEED(PER_SEC(4));
             matrix_mul_vec3(velocity, velocity, moby->rot_rows);
-            part_spawn_glow_fade_effects_pal(0.25f, moby, center, 6, 1, velocity, 0x50404040, 0, 5, 0.75f, 1.25f);
+            SpawnTintedEffects_pal(0.25f, moby, center, 6, 1, velocity, 0x50404040, 0, 5, 0.75f, 1.25f);
         }
         if (g_breakable_flag_bit >= 0) {
             moby->parts_left=(1<<g_breakable_flag_bit)|0x8000;

@@ -5,7 +5,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 
-extern void part_spawn_glow_fade_effects_pal(void *, void *, int, int, void *, unsigned int, void *, float, float, float, float);
+extern void SpawnTintedEffects_pal(void *, void *, int, int, void *, unsigned int, void *, float, float, float, float);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 
 /* Idle, active, and terminal states of an effect emitter. */
@@ -25,7 +25,7 @@ void particle_burst_update_pal(Moby *object)
     case 2:
         velocity.q = 0;
         velocity.f[2] = -0.060000002f;
-        part_spawn_glow_fade_effects_pal(object, object->position, 0x12, 1, &velocity, 0x80404040, 0,
+        SpawnTintedEffects_pal(object, object->position, 0x12, 1, &velocity, 0x80404040, 0,
                           1.5f, 3.0f, 0.75f, 1.5f);
         part_spawn_scaled_bolts_pal(object, 1, 0.0f);
         PlayMobySound(0, 0, object);

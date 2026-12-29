@@ -18,7 +18,7 @@ extern int g_current_game_mode_l01 MACRO_ADDR;
 
 extern void hero_read_input_command_flags(void);
 extern void hero_update_state_transitions_l01_kr(void);
-extern void hero_update_zapper_kr(void);
+extern void hero_update_lock_on_weapon_fire_kr(void);
 extern void hero_play_voice_line_for_progress_kr(void);
 extern void hero_update_stat_trackers_kr(void);
 extern void hero_update_collection_progress_kr(void);
@@ -91,7 +91,7 @@ void game_update_frame_kr(void) {
     update_hero_moby();
     part_spawn_effect_from_record(0);
     hero_update_items_and_flags();
-    hero_update_zapper_kr();
+    hero_update_lock_on_weapon_fire_kr();
     hero_play_voice_line_for_progress_kr();
     hero_update_items_frame();
     {

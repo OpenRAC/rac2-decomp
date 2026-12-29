@@ -114,7 +114,7 @@ void shop_draw_selected_item_purchase_panel_us2(void) {
 }
 
 /* Draws the selected purchase prompt, quantity, total price and bolt icon. */
-void shop_draw_vendor_purchase_panel_us2(void) {
+void DrawVendorPurchasePanel_us2(void) {
     FontWindow copy;
     /* This 24-byte workspace becomes the four-color array after drawing text. */
     union { FontWindow layout; unsigned int colors[4]; } seed;
@@ -173,7 +173,7 @@ no_money:
 }
 
 /* Draws the confirmation prompt, with another message and layout when the price is affordable. */
-void shop_draw_purchase_affordability_prompt_us2(void) {
+void DrawPurchaseAffordabilityPrompt_us2(void) {
     FontWindow copy;
     FontWindow layout;
     VendorState *model = &g_vendor_menu_state_l00;

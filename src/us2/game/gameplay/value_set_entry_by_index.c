@@ -9,6 +9,6 @@ void msg_box_show_short_text_id_us2(int first, int second)
 }
 
 /* Passes three values on to another routine. */
-void value_forward_three_args_us2(int string_id, int value, int extra) {
+void msg_box_show_localized_us2(int string_id, int value, int extra) {
     msg_box_show_text_id(string_id, value, extra);
 }

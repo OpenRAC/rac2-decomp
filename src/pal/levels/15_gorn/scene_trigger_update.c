@@ -20,7 +20,7 @@ extern void space_spawn_enemy_group_pal(void *object, int handler);
 extern void *space_spawn_enemy_pal(int, int);
 extern int CountActiveLinkedListObjects(int);
 extern void gorn_finish_challenge_stage_pal(void *, int);
-extern void gorn_ships_reset_pal(void *);
+extern void ResetGroupToPathStart_pal(void *);
 extern void gorn_path_mover_wait_init_pal(void *);
 
 /* Gorn scene trigger: sets the stage up once, spawns its objects, and finishes the stage when none are left. */
@@ -47,7 +47,7 @@ void scene_trigger_update_pal(void *self) {
         }
         obj = space_spawn_enemy_pal(MOBY_CLASS_GORN_SHIP, 1);
         if (obj != 0) {
-            gorn_ships_reset_pal(obj);
+            ResetGroupToPathStart_pal(obj);
             gorn_path_mover_wait_init_pal(obj);
         }
         if (g_gate_first_l15 != 0) {

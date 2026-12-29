@@ -39,8 +39,8 @@ void table_decrement_timer(void) {
 }
 
 /* Forwards two values, with a fixed zero, to a helper on the stored object. */
-void stored_object_forward(float *position, int a1) {
-    pickup_spawn_in_free_slot_any(g_space_ship_owner_moby, position, a1, 0);
+void stored_object_forward(float *position, int pickup_kind) {
+    pickup_spawn_in_free_slot_any(g_space_ship_owner_moby, position, pickup_kind, 0);
 }
 
 /* ---- 0x003A48F8 / 0x003A4C68: the same scan of the small-data table at

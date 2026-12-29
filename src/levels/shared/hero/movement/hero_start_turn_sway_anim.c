@@ -1293,13 +1293,13 @@ extern s32 g_particle_life_step;
 extern u16 g_particle_life_reload;
 
 /* Sets up one particle with a random direction, speed, size and lifetime. */
-void part_init_simple(Moby *particle_emitter, u32 a1) {
+void part_init_simple(Moby *particle_emitter, u32 slot) {
     ParticleEmitterVars *params = particle_emitter->pvars;
     Vec4f *rec;
     f32 rand_x;
 
     rand_x = math_random_signed_float_range(0.0f, 1.0f);
-    rec = &g_particle_positions[a1];
+    rec = &g_particle_positions[slot];
     rec->x = rand_x;
     rec->y = math_random_signed_float_range(0.0f, 1.0f);
     rec->z = math_random_signed_float_range(0.0f, 1.0f);
@@ -1307,12 +1307,12 @@ void part_init_simple(Moby *particle_emitter, u32 a1) {
         f32 speedMin = params->speed_min;
         f32 sizeMin = params->size_min;
 
-        g_particle_speeds[a1] = math_random_float_range(speedMin, speedMin + 2.0f);
-        g_particle_sizes[a1] = math_random_float_range(sizeMin, sizeMin + 4.0f);
+        g_particle_speeds[slot] = math_random_float_range(speedMin, speedMin + 2.0f);
+        g_particle_sizes[slot] = math_random_float_range(sizeMin, sizeMin + 4.0f);
     }
-    g_particle_uv_offsets[a1] = 0.0f;
-    g_particle_life_rates[a1] = math_random_float_range(0.003f, 0.005f);
-    g_particle_sprite_flags[a1] = 1;
+    g_particle_uv_offsets[slot] = 0.0f;
+    g_particle_life_rates[slot] = math_random_float_range(0.003f, 0.005f);
+    g_particle_sprite_flags[slot] = 1;
 }
 
 extern u32 g_running_total __attribute__((sda));

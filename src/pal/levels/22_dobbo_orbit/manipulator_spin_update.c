@@ -32,7 +32,7 @@ void ship_fire_trail_effects_pal(u8 *ship, f32 *target_pos, f32 scale_arg) {
     f32 dir[4] __attribute__((aligned(16)));
     f32 scale = scale_arg;
 
-    if (g_space_ship_owner_moby[0] != 0 && *(f32 *)(*(u8 **)(g_space_ship_owner_moby[0] + 0x68) + 0x20) <= 0.0f) {
+    if (g_space_ship_owner_moby[0] != 0 && ((FlyingEnemyVars *)((Moby *)g_space_ship_owner_moby[0])->pvars)->info.health <= 0.0f) {
         return;
     }
     moby_transform_joint_to_world(ship, 2, joint_pos);

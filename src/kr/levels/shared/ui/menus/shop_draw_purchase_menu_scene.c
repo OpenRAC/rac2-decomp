@@ -17,18 +17,18 @@ extern void PrepareVendorSelectionPreview_kr(void);
 extern void resident_menus_draw_kr(void);
 extern void DrawVendorPurchasePrompt_kr(void);
 extern void shop_draw_purchase_action_prompts_kr(void);
-extern void shop_draw_vendor_purchase_panel_kr(void);
+extern void DrawVendorPurchasePanel_kr(void);
 extern void shop_draw_vendor_item_select_list_l00_kr(void);
 extern void text_draw_scrolling_help_kr(void);
 extern void shop_draw_price_and_description_kr(void);
-extern void shop_draw_item_purchase_button_labels_kr(void);
-extern void shop_draw_purchase_affordability_prompt_kr(void);
+extern void DrawItemPurchaseButtonLabels_kr(void);
+extern void DrawPurchaseAffordabilityPrompt_kr(void);
 extern void shop_draw_selected_item_purchase_panel_kr(void);
 extern void shop_draw_item_limit_text_box_kr(void);
 extern void shop_draw_selected_item_info_panel_kr(void);
 extern void shop_draw_upgrade_price_lines_kr(void);
 extern void shop_draw_buy_back_labels_kr(void);
-extern void shop_draw_selected_item_limit_status_kr(void);
+extern void DrawSelectedItemLimitStatus_kr(void);
 
 /* Partial layouts measured from this renderer and its neighboring menu functions. */
 extern VendorState g_vendor_menu_state_l00;
@@ -193,7 +193,7 @@ void shop_draw_purchase_menu_scene_kr(void)
             if (g_vendor_menu_state_l00.mode == 0) {
                 DrawVendorPurchasePrompt_kr();
                 shop_draw_purchase_action_prompts_kr();
-                shop_draw_vendor_purchase_panel_kr();
+                DrawVendorPurchasePanel_kr();
                 shop_draw_vendor_item_select_list_l00_kr();
                 text_draw_scrolling_help_kr();
                 if (g_vendor_menu_state_l00.is_gadgetron)
@@ -206,8 +206,8 @@ void shop_draw_purchase_menu_scene_kr(void)
                 }
             } else if (g_vendor_menu_state_l00.mode == 3) {
                 shop_draw_price_and_description_kr();
-                shop_draw_item_purchase_button_labels_kr();
-                shop_draw_purchase_affordability_prompt_kr();
+                DrawItemPurchaseButtonLabels_kr();
+                DrawPurchaseAffordabilityPrompt_kr();
                 shop_draw_item_icon_strip();
                 text_draw_scrolling_help_kr();
                 if (g_vendor_menu_state_l00.models_ready) {
@@ -250,7 +250,7 @@ void shop_draw_purchase_menu_scene_kr(void)
             } else if (g_vendor_menu_state_l00.mode == 1) {
                 shop_draw_upgrade_price_lines_kr();
                 shop_draw_buy_back_labels_kr();
-                shop_draw_selected_item_limit_status_kr();
+                DrawSelectedItemLimitStatus_kr();
                 DrawAmmoSelectList();
                 text_draw_scrolling_help_kr();
                 if (g_vendor_menu_state_l00.models_ready) {

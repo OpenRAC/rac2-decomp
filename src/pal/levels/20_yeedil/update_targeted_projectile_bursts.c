@@ -51,7 +51,7 @@ void UpdateTargetedProjectileBursts_pal(Moby *moby)
     case 4:
         if (moby_enters_state(moby)) {
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 12);
-            selected = FindLastGroupMemberInRange((u8 *)moby->parent, moby);
+            selected = FindLastGroupMemberInRange(moby->parent, moby);
             state->selected = selected;
             if (math_random_int_below(2)) state->selected = 0;
             selected = state->selected;

@@ -1,0 +1,20 @@
+#include "common.h"
+#include "structs/ui_pal.h"
+#include "game/hero.h"
+
+extern UiState *g_ui;
+extern void item_screen_draw(void *);
+
+/* Draws the parts screen menu panel, if the menu system exists. */
+void ui_draw_item_screen_pal(void) {
+    if (g_ui != 0)
+        item_screen_draw(&g_ui->item_screen);
+}
+
+
+/* Updates the grid menu menu panel and returns its answer; returns 0 if the menu system does not exist. */
+int ui_update_item_screen_pal(int value) {
+    if (g_ui != 0)
+        return item_screen_update(&g_ui->item_screen, value);
+    return 0;
+}

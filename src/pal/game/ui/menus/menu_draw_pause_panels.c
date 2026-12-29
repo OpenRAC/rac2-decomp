@@ -47,7 +47,7 @@ extern char g_str_pause_debug_a[], g_str_pause_debug_b[];
 extern PadState g_pad_combo_state;
 extern void (*g_gif_paging_callback)(void) __attribute__((nosda));
 extern void SetupGifPaging(int);
-extern void hud_update_record_handlers_pal(void), level_run_callbacks_and_draw_pal(void), menu_draw_mission_screen_pal(void), menu_draw_list_screen_pal(void);
+extern void hud_update_record_handlers_pal(void), level_run_callbacks_and_draw_pal(void), ui_draw_mission_screen_pal(void), ui_draw_list_screen_pal(void);
 extern void STUB_printf(void *);
 extern int menu_set_clip_rect(PanelCBC58 *), menu_faded_picture_draw(PanelCBC58 *);
 extern int menu_list_draw_pal(PanelCBC58 *), menu_picture_draw_pal(PanelCBC58 *);
@@ -76,9 +76,9 @@ void menu_draw_pause_panels_pal(int mode)
             SetupGifPaging(0); hud_update_record_handlers_pal(); level_run_callbacks_and_draw_pal(); DoGifPaging(); return;
         }
         if ((void *)page == g_pause_page_fifth && !g_pause_menu_busy_flag) {
-            SetupGifPaging(0); menu_draw_mission_screen_pal(); DoGifPaging();
+            SetupGifPaging(0); ui_draw_mission_screen_pal(); DoGifPaging();
         } else if ((PauseMenuPage *)g_menu_system.current == (void *)g_pause_page_fourth && !g_pause_menu_busy_flag) {
-            SetupGifPaging(0); menu_draw_list_screen_pal(); DoGifPaging(); return;
+            SetupGifPaging(0); ui_draw_list_screen_pal(); DoGifPaging(); return;
         } else if ((PauseMenuPage *)g_menu_system.current == (void *)g_pause_page_third && !g_pause_menu_busy_flag) {
             ;
         }

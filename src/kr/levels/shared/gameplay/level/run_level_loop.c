@@ -95,8 +95,8 @@ extern void menu_update_pause_kr(void), level_draw_pause_kr(void), UpdateModalSt
 extern void menu_update_pause_kr(void), level_draw_pause_kr(void), UpdateModalState(void), func_KR_002803D8(void);
 extern void menu_update_pause_kr(void), level_draw_pause_kr(void), UpdateModalState_kr(void), gfx_render_frame_extra_layers(void);
 extern void menu_update_pause_kr(void), level_draw_pause_kr(void), UpdateModalState_kr(void), func_KR_002803D8(void);
-extern void shop_update_purchase_menu_and_preview_kr(void), shop_draw_purchase_menu_scene(void);
-extern void shop_update_purchase_menu_and_preview_kr(void), shop_draw_purchase_menu_scene_kr(void);
+extern void UpdatePurchaseMenuAndPreview_kr(void), shop_draw_purchase_menu_scene(void);
+extern void UpdatePurchaseMenuAndPreview_kr(void), shop_draw_purchase_menu_scene_kr(void);
 extern int update_credits_frame(void), draw_credits_frame(void);
 extern void level_decrement_counter_clamped(void), actuator_update(void);
 extern void SetupGifPaging(int);
@@ -231,7 +231,7 @@ void RunLevelLoop_kr(void)
             break;
         case GAME_MODE_VENDOR:
             pad_poll_ports();
-            shop_update_purchase_menu_and_preview_kr();
+            UpdatePurchaseMenuAndPreview_kr();
             shop_draw_purchase_menu_scene_kr();
             break;
         case GAME_MODE_SPACE:

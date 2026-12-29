@@ -10,7 +10,7 @@ extern int g_player_bolts __attribute__((sda));
 
 /* Draws the buy and back prompts of the selected item, using the red text when the player
    cannot pay. */
-void shop_draw_item_purchase_button_labels_jp(void)
+void DrawItemPurchaseButtonLabels_jp(void)
 {
     if (g_vendor_menu_state_l00.buy_step != 0) {
         if (g_player_bolts >= g_vendor_menu_state_l00.rows.armor[g_vendor_menu_state_l00.selected].price) {

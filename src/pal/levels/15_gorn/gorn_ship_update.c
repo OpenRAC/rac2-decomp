@@ -10,7 +10,7 @@
 #include "pvars/gorn_ship.h"
 extern void gorn_ship_init_pal(char *);
 extern void gorn_ship_update_flight_pal(void *, int);
-extern void gorn_ships_reset_pal(void);
+extern void ResetGroupToPathStart_pal(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, int, int, int, int, int, float, int, int, int);
 extern s32 g_gorn_ship_damage_joints[] SDATA(g_gorn_ship_damage_joints);
@@ -27,7 +27,7 @@ void gorn_ship_update_pal(Moby *moby) {
         if (!state_get_stored_pointer_value()) return;
         gorn_ship_init_pal((char *)moby);
         if (vars->is_leaving)
-            space_add_enemy_kind(moby, gorn_ships_reset_pal, 0, 0);
+            space_add_enemy_kind(moby, ResetGroupToPathStart_pal, 0, 0);
         qcopy(vars->last_position, moby->position);
         break;
     case 1:

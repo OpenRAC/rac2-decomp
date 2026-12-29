@@ -10,7 +10,7 @@
 extern ShipItem g_ship_items_l05[];
 extern SpaceMissionState g_space_mission_state_l05;
 extern CameraSystem g_camera_l05;
-extern void ship_start_record_playback_pal(void *);
+extern void ship_start_crash_recovery_pal(void *);
 extern void hero_record_death_pal(void);
 
 /* Applies damage to the hero: absorbed by the armor slot first, the rest taken from health (PAL). */
@@ -40,7 +40,7 @@ void hero_apply_damage_pal(float amount)
         if (state->health <= 0) {
             state->crashes++;
             state->health = 0;
-            if (g_camera_l05.current->id == CAMERA_ID_SHIP) ship_start_record_playback_pal(g_camera_l05.current);
+            if (g_camera_l05.current->id == CAMERA_ID_SHIP) ship_start_crash_recovery_pal(g_camera_l05.current);
             else hero_record_death_pal();
         }
     }

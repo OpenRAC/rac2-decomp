@@ -222,18 +222,18 @@ void DrawHudSpriteSubpixel(int texture, int x, int y, int width, int height, int
     g_dma_five_quadword_cursor.addr += 0x50;
 }
 
-/* alpha is copied before a9 is reused for the texture height: retail loads the
+/* alpha is copied before alpha_or_height is reused for the texture height: retail loads the
    stack argument at the top and sign-extends it in place for the colour word.
-   With a9 used only there, combine folds the load into the extension behind the
+   With alpha_or_height used only there, combine folds the load into the extension behind the
    header stores, and the colour loses $v1 to the cursor reloads. */
 /* Draws part of a picture on the screen, choosing which piece of the picture to show. */
-void hud_draw_sprite_region(long long texture_word, int x, int y, int u_width_log2, int v_height_log2, int width, int height, int u, int v, int a9)
+void hud_draw_sprite_region(long long texture_word, int x, int y, int u_width_log2, int v_height_log2, int width, int height, int u, int v, int alpha_or_height)
 {
     int *old_cursor;
     char *packet;
-    int alpha = a9;
+    int alpha = alpha_or_height;
 
-    a9 = 1 << (v_height_log2 + 4);
+    alpha_or_height = 1 << (v_height_log2 + 4);
     g_dma_five_quadword_cursor.tag->tag = DMA_CNT(5);
     g_dma_five_quadword_cursor.tag->addr = 0;
     g_dma_five_quadword_cursor.tag->vif0 = 0;
@@ -248,7 +248,7 @@ void hud_draw_sprite_region(long long texture_word, int x, int y, int u_width_lo
     GS_VALUE(packet, 4) = GS_GREY_WITH_ALPHA(alpha);
     GS_VALUE(packet, 5) = u | ((long long)v << 16);
     GS_VALUE(packet, 6) = GS_XYZ(x + g_screen_offset_x - 8, y + g_screen_offset_y - 8, g_hud_sprite_depth);
-    GS_VALUE(packet, 7) = (u + (1 << (u_width_log2 + 4))) | ((long long)(v + a9) << 16);
+    GS_VALUE(packet, 7) = (u + (1 << (u_width_log2 + 4))) | ((long long)(v + alpha_or_height) << 16);
     GS_VALUE(packet, 8) = GS_XYZ(x + width + g_screen_offset_x - 8, y + height + g_screen_offset_y - 8, g_hud_sprite_depth);
     GS_VALUE(packet, 9) = 0;
     g_dma_five_quadword_cursor.addr += 0x50;

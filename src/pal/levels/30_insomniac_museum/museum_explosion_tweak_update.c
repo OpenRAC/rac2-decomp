@@ -110,7 +110,7 @@ extern struct Player153 {
     float forward[4];
 } D_L30_001B9C80;
 
-char *museum_explosion_spawn_pal(void *pos, float scale, int shake_camera, int moon_rocks, int silvers, int molten_rocks, int clouds, int lines, int has_distortion, int has_shell, int a9, int color) {
+char *museum_explosion_spawn_pal(void *pos, float scale, int shake_camera, int moon_rocks, int silvers, int molten_rocks, int clouds, int lines, int has_distortion, int has_shell, int flash, int color) {
     float direction[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     float sphere[4] __attribute__((aligned(16)));
@@ -141,7 +141,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake_camera, int m
         state->clouds = clouds;
         state->lines = lines;
         state->has_shell = has_shell;
-        state->has_flash = a9;
+        state->has_flash = flash;
         state->has_distortion = has_distortion;
         state->extra = color;
         state->scale = scale;

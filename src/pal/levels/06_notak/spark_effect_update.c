@@ -9,7 +9,7 @@
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, float, float, int);
 extern void part_explode_object_into_pieces_pal(char *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void part_spawn_glow_fade_effects_pal(char *, void *, int, float, int, void *, float, unsigned int, float, float, int);
+extern void SpawnTintedEffects_pal(char *, void *, int, float, int, void *, float, unsigned int, float, float, int);
 extern float g_spark_effect_param_b __attribute__((sda));
 extern float g_spark_effect_param_c __attribute__((sda));
 extern float g_spark_effect_param_a __attribute__((sda));
@@ -47,7 +47,7 @@ void spark_effect_update_l06_pal(Moby *moby) {
             vel[1] = (i % 2 * 2 - 1) * 0.060000002f;
             vel[2] = PAL_SPEED(PER_SEC(7));
             matrix_mul_vec3(vel, vel, moby->rot_rows);
-            part_spawn_glow_fade_effects_pal(moby, pos, 3, 0.2f, 1, vel, 5.0f, 0x7F40FFFF, 1.45f, 2.2f, 0);
+            SpawnTintedEffects_pal(moby, pos, 3, 0.2f, 1, vel, 5.0f, 0x7F40FFFF, 1.45f, 2.2f, 0);
         }
         DeleteMoby(moby);
         break;

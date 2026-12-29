@@ -12,7 +12,7 @@ extern void *part_spawn_object_following_effect(void *, void *, int, int, int, i
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, int, int, int, int, float, float, float, float, int, int, int, int, int, float, float, float);
-extern void part_spawn_glow_fade_effects_pal(void *, void *, int, int, void *, float, float, float, float, int, int);
+extern void SpawnTintedEffects_pal(void *, void *, int, int, void *, float, float, float, float, int, int);
 extern void part_spawn_spark_burst_l00_pal(void *, void *, void *, int, int, float, float, float, float, float);
 extern int g_break_group_index __attribute__((sda));
 extern float g_break_piece_params_b[2] __attribute__((sda));
@@ -49,7 +49,7 @@ void breakable_object_update_l09_pal(Moby *obj) {
         *(VecQuad *)velocity = 0;
         velocity[1] = PAL_SPEED(PER_SEC(4));
         matrix_mul_vec3(velocity,velocity,obj->rot_rows);
-        part_spawn_glow_fade_effects_pal(obj,first,10,1,velocity,0.25f,5.0f,0.75f,1.5f,0x7FAAAA40,0);
+        SpawnTintedEffects_pal(obj,first,10,1,velocity,0.25f,5.0f,0.75f,1.5f,0x7FAAAA40,0);
         *(VecQuad *)extra = 0;
         extra[1] = 0.24000001f; extra[2] = -PAL_SPEED(PER_SEC(5));
         part_spawn_spark_burst_l00_pal(obj,offset,extra,60,3,obj->scale*2.0f,PAL_SPEED(0.2f),1.0f,5.0f,1.0f);

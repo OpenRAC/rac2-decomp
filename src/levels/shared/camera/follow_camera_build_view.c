@@ -25,7 +25,7 @@ void follow_camera_build_view(Camera *cam)
     FollowCameraOrbit *rates;
     char *right, *up, *work;
     float dot, flat_length, eye_height, height_drop, length, pitch, pitch_target, ratio, smoothed_pitch, up_speed, speed;
-    float v0[4], v1[4], v2[4], v3[4], v4[4];
+    float v0[4], v1[4], v2[4], v3[4], up_part[4];
 
     view = g_camera_l00.follow.pos;
     vars = cam->state_buf;
@@ -55,8 +55,8 @@ void follow_camera_build_view(Camera *cam)
             FastVecScale(cam, v3, 1.0f / flat_length);
         } else {
             dot = FastVecDot(cam, view->up);
-            FastVecScale(v4, view->up, dot);
-            FastVecSub(cam, cam, v4);
+            FastVecScale(up_part, view->up, dot);
+            FastVecSub(cam, cam, up_part);
         }
         work = cam->basis[1];
         FastVecCross(work, cam, view->up);
@@ -70,7 +70,7 @@ void follow_camera_build_view(Camera *cam)
         look_state->look_height = eye_height;
         FastVecScale(v0, view->up, -FastVecDot(rates->eased_offset, view->up));
         FastVecSub(v0, v0, v3);
-        work = (char *)v4;
+        work = (char *)up_part;
         FastVecSub(work, cam->pos, v0);
         FastVecScale(v0, view->up, -height_drop);
         FastVecSub(work, work, v0);

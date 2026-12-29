@@ -117,7 +117,7 @@ start_path:
         if (moby_enters_state(moby)) boss_select_idle_anim_pal(moby);
         boss_move_toward_target_pal(moby,-1.0f);
         if (moby->state_time==vars->handler_a-vars->length)
-            moby_start_timer_state((u8 *)vars->child,vars->length,vars->length+10);
+            moby_start_timer_state((void *)vars->child,vars->length,vars->length+10);
         else if (moby->state_time==vars->handler_a-PAL_FRAMES(g_boss_frame_offset))
             moby_store_attached_pos(moby,vars->aim.position);
         else if (vars->handler_a<moby->state_time)

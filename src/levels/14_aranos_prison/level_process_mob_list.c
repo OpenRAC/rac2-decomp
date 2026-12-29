@@ -401,19 +401,19 @@ void moby_place_from_group_matrices(Moby *self, float angle_step) {
     SwingingMoverVars *vars = self->pvars;
     char *mB0 = vars->pivot;
     char *mC0 = vars->swing_axis;
-    char *m10 = self->position;
+    char *moby_pos = self->position;
     char *mD0 = self->rot_rows[1];
     char *mE0 = self->rot_rows[2];
-    float f0;
+    float swing_time;
     float zero;
 
-    FastVecSub(buf, m10, mB0);
+    FastVecSub(buf, moby_pos, mB0);
     math_apply_axis_rotation_to_quat(buf, buf, mC0, angle_step);
-    f0 = vars->swing_time + angle_step;
-    vars->swing_time = f0;
+    swing_time = vars->swing_time + angle_step;
+    vars->swing_time = swing_time;
     vec_scale_to_length(buf, buf,
-                math_lerp_float(vars->second_length, vars->first_length, f0 * 0.63661977f));
-    FastVecAdd(m10, mB0, buf);
+                math_lerp_float(vars->second_length, vars->first_length, swing_time * 0.63661977f));
+    FastVecAdd(moby_pos, mB0, buf);
     vec_scale_to_length(mD0, mC0, 1.0f);
     vec_scale_to_length(mE0, buf, -1.0f);
     FastVecCross(self->rot_rows, mE0, mD0);

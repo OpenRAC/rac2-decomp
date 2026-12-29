@@ -20,13 +20,13 @@ int menu_toggle_option_draw_2_l00_us2(void) {
 
 
 extern void SetupGifPaging(long);
-extern void level_call_module_handler_10_l00_us2(void);
+extern void menu_draw_module_prompts_us2(void);
 
 /* Sets up GIF paging, runs one level module handler, finishes paging and returns zero. */
 int level_run_setup_return_zero_9_l00_us2(void)
 {
   SetupGifPaging(0);
-  level_call_module_handler_10_l00_us2();
+  menu_draw_module_prompts_us2();
   DoGifPaging();
   return 0;
 }

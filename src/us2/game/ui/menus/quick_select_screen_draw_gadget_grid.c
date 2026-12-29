@@ -19,12 +19,12 @@ static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 /* Draws the second item grid of the radial menu by filling in a descriptor for DrawItemGrid (PAL). */
 void quick_select_screen_draw_gadget_grid_us2(UiQuickSelectScreen *menu)
 {
-    QuickScreenGadgetWord q0 = g_radial_info_second_word_pair_a;
-    QuickScreenGadgetWord q1 = g_radial_info_second_word_pair_b;
-    QuickScreenGadgetWord q2 = g_radial_info_second_word_pair_a;
-    QuickScreenGadgetWord q3 = g_radial_info_second_word_pair_c;
-    QuickScreenGadgetWord q4 = g_radial_info_shared_word_pair;
-    QuickScreenGadgetWord q5 = g_info_word_pair_page;
+    QuickScreenGadgetWord second_a = g_radial_info_second_word_pair_a;
+    QuickScreenGadgetWord second_b = g_radial_info_second_word_pair_b;
+    QuickScreenGadgetWord second_a_again = g_radial_info_second_word_pair_a;
+    QuickScreenGadgetWord second_c = g_radial_info_second_word_pair_c;
+    QuickScreenGadgetWord shared = g_radial_info_shared_word_pair;
+    QuickScreenGadgetWord page = g_info_word_pair_page;
     int descriptor[23];
     UiSprite *child;
     initDescriptor_340498(descriptor);
@@ -34,7 +34,7 @@ void quick_select_screen_draw_gadget_grid_us2(UiQuickSelectScreen *menu)
     descriptor[3] = menu->column;
     descriptor[4] = menu->row;
     child = &menu->panel;
-    descriptor[9] = (int)&q4;
+    descriptor[9] = (int)&shared;
     descriptor[14] = 1;
     descriptor[13] = 0;
     descriptor[1] = 3;
@@ -45,13 +45,13 @@ void quick_select_screen_draw_gadget_grid_us2(UiQuickSelectScreen *menu)
     descriptor[10] = (int)child;
     descriptor[12] = (int)&menu->cursor;
     descriptor[15] = (int)&menu->icon;
-    descriptor[8] = (int)&q3;
-    descriptor[7] = (int)&q2;
+    descriptor[8] = (int)&second_c;
+    descriptor[7] = (int)&second_a_again;
     descriptor[11] = 0;
     descriptor[18] = (int)menu->position;
-    descriptor[6] = (int)&q1;
-    descriptor[5] = (int)&q0;
-    descriptor[20] = (int)&q5;
+    descriptor[6] = (int)&second_b;
+    descriptor[5] = (int)&second_a;
+    descriptor[20] = (int)&page;
     descriptor[22] = 0;
     DrawItemGrid(descriptor);
 }

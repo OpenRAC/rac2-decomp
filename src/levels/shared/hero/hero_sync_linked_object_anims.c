@@ -7,7 +7,7 @@
 #include "game/save.h"
 
 /* Sets the animations of the two linked hero objects to match the hero's new animation. */
-void hero_sync_linked_object_anims(int seq, int frame, float f12)
+void hero_sync_linked_object_anims(int seq, int frame, float anim_rate)
 {
     Moby *upper_obj;
     Moby *lower_obj;
@@ -15,7 +15,7 @@ void hero_sync_linked_object_anims(int seq, int frame, float f12)
     int anim_b;
     int flag;
     int rate;
-    float speed = f12;
+    float speed = anim_rate;
 
     if (g_hero.items[3].state != HERO_ITEM_READY)
         return;

@@ -6,6 +6,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "globals/is_pal_video.h"
+#include "structs/moby.h"
 
 /* draw_fading_hud_icon_pairs_pal, the PAL copy of DrawFadingHudIconPairs: the same C, where the timer's 300
    becomes 250 and the fourth pair, when the language is 3 or 4 and g_selected_mission_kind is 2, is drawn
@@ -14,7 +15,7 @@
 
 typedef struct { u8 bytes[16]; } FadingHudIconBlock;
 
-extern u8 *g_hud_blink_moby __attribute__((sda));
+extern Moby *g_hud_blink_moby __attribute__((sda));
 extern int g_hud_first_draw_done __attribute__((sda));
 extern int g_hud_last_map_value __attribute__((sda));
 /* The count shown beside the icon is the fourth word of this block. Read as an element, it stays a
@@ -70,7 +71,7 @@ HUD_SCALE_Y(g_hud_scale_l10, g_hud_mode_l10)
 /* Draws the mission HUD icon pairs (PAL); see the note above. */
 void draw_fading_hud_icon_pairs_pal(s32 first, s32 second, s32 third, s32 fourth)
 {
-    u8 *state = *(u8 **)(g_hud_blink_moby + 0x68);
+    u8 *state = ((Moby *)(u8 *)g_hud_blink_moby)->pvars;
     f32 fade;
     void *sprite;
     char text[128];

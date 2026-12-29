@@ -90,7 +90,7 @@ typedef struct {
 void InitOnce_pal(void)
 {
     char buffer[2048];
-    InitOnceImage *image;
+    IopModules *image;
     char *scratch;
     LevelMemory *memory;
     int handle;
@@ -141,16 +141,16 @@ void InitOnce_pal(void)
     fast_decompress_pal(scratch, image);
     FlushCache(0);
     handle = iop_remote_cmd_send3(1, 0x55730, 0);
-    iop_send_block(image->unk_50 + (int)image, image->unk_54, handle);
-    iop_send_block(image->unk_48 + (int)image, image->unk_4C, handle);
-    iop_send_block(image->unk_18 + (int)image, image->unk_1C, handle);
-    iop_send_block(image->unk_20 + (int)image, image->unk_24, handle);
-    iop_send_block(image->unk_28 + (int)image, image->unk_2C, handle);
-    iop_send_block(image->unk_30 + (int)image, image->unk_34, handle);
-    iop_send_block(image->unk_38 + (int)image, image->unk_3C, handle);
-    iop_send_block(image->unk_40 + (int)image, image->unk_44, handle);
-    iop_send_block(image->unk_40 + (int)image, image->unk_44, handle);
-    iop_send_block(image->unk_58 + (int)image, image->unk_5C, handle);
+    iop_send_block(image->files[10].offset + (int)image, image->files[10].size, handle);
+    iop_send_block(image->files[9].offset + (int)image, image->files[9].size, handle);
+    iop_send_block(image->files[3].offset + (int)image, image->files[3].size, handle);
+    iop_send_block(image->files[4].offset + (int)image, image->files[4].size, handle);
+    iop_send_block(image->files[5].offset + (int)image, image->files[5].size, handle);
+    iop_send_block(image->files[6].offset + (int)image, image->files[6].size, handle);
+    iop_send_block(image->files[7].offset + (int)image, image->files[7].size, handle);
+    iop_send_block(image->files[8].offset + (int)image, image->files[8].size, handle);
+    iop_send_block(image->files[8].offset + (int)image, image->files[8].size, handle);
+    iop_send_block(image->files[11].offset + (int)image, image->files[11].size, handle);
     iop_remote_cmd_send1(handle);
     STUB_printf(g_str_loaded_irx_modules);
     iop_init_remote_buffer_server();

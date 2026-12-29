@@ -39,8 +39,8 @@ void part_spawn_spark_effect_pal(void *position, void *matrix, float speed)
         particle->color=(red+143)|((green+143)<<8)|((blue+111)<<16);
         particle->draw_range=FloatToInt(4.0f)+64;
         particle->blend=72; particle->shape=0; particle->spin=0;
-        particle->texture=*(unsigned char *)((char *)g_spark_effect_byte + 0);
-        *(float *)((char *)glow + 4)=math_random_float_range(0.0f,0.0223456f)+0.00001f;
+        particle->texture = *g_spark_effect_byte;
+        glow->alpha = math_random_float_range(0.0f, 0.0223456f) + 0.00001f;
         particle->size=math_random_float_range(10080.0f,19950.0f);
         *(float *)((char *)glow + 8)=0.0f; particle->timer=210; *(float *)((char *)glow + 12)=1.0f;
         qzero_nc(velocity);

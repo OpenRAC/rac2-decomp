@@ -415,18 +415,18 @@ extern void *homing_projectile_spawn(void *, void *, int, int, int);
 
 /* Runs the two optional child passes while the controller's counter lasts. */
 /* Runs the effect for the ship's attached part once for each side, then counts one use down. */
-void space_ship_run_attached_part_effect(Moby *moby, int side_mask, int target, int a3, int force) {
+void space_ship_run_attached_part_effect(Moby *moby, int side_mask, int target, int mode, int force) {
     SpaceShipVars *vars = moby->pvars;
     char point[16];
     if (g_space_ship_ammo[0]->ammo == 0) return;
     if (side_mask & 1) {
         moby_transform_joint_to_world(vars->child, 3, point);
-        homing_projectile_spawn(vars->child, point, target, a3,
+        homing_projectile_spawn(vars->child, point, target, mode,
                       force != 0 || g_space_ship_ammo[0]->boost_frames != 0);
     }
     if (side_mask & 2) {
         moby_transform_joint_to_world(vars->child, 4, point);
-        homing_projectile_spawn(vars->child, point, target, a3,
+        homing_projectile_spawn(vars->child, point, target, mode,
                       force != 0 || g_space_ship_ammo[0]->boost_frames != 0);
     }
     g_space_ship_ammo[0]->ammo = g_space_ship_ammo[0]->ammo - 1;

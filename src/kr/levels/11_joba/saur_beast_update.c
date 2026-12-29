@@ -624,7 +624,7 @@ void saur_beast_update_kr(Moby *saur) {
             HitInfo hit_descriptor __attribute__((aligned(16)));
             f32 beam_end_pos[4] __attribute__((aligned(16)));
                                     PointLight *light_entry;
-            f32 f, f3, f04, f4;
+            f32 f, fire_size, spark_size, spark_size_end;
             s32 n;
 
             pvars->beam_length = pvars->beam_length + 1.0f;
@@ -645,15 +645,15 @@ void saur_beast_update_kr(Moby *saur) {
                 n = n - 1;
             qcopy(beam_end_pos, pvars->beam_step);
             beam_end_pos[2] -= 0.1f;
-            f3 = f * 0.3f;
-            part_spawn_ground_effect(beam_end_pos, 0x19, f3, f, 0xFF000080, 0, n, &g_zero_vector_l11, 0.0f, 0);
+            fire_size = f * 0.3f;
+            part_spawn_ground_effect(beam_end_pos, 0x19, fire_size, f, 0xFF000080, 0, n, &g_zero_vector_l11, 0.0f, 0);
             n = -n;
-            f04 = f * 0.04f;
-            f4 = f * 0.4f;
-            part_spawn_ground_effect(beam_end_pos, 5, f04, f4, 0x7F6F6FFF, 1, n, &g_zero_vector_l11, 0.0f, 0);
-            part_spawn_ground_effect(beam_end_pos, 0x14, f4, f * 0.2f, 0xFF4080FF, 1, n, &g_zero_vector_l11, 0.0f, 0);
-            part_spawn_ground_effect(pvars->end_size, 0xA, f3, f, 0x80CA00CB, 0, n, &g_zero_vector_l11, 0.0f, 0);
-            part_spawn_ground_effect(pvars->end_size, 0xA, f04, f4, 0x7F6F6FFF, 1, -n, &g_zero_vector_l11, 0.0f, 0);
+            spark_size = f * 0.04f;
+            spark_size_end = f * 0.4f;
+            part_spawn_ground_effect(beam_end_pos, 5, spark_size, spark_size_end, 0x7F6F6FFF, 1, n, &g_zero_vector_l11, 0.0f, 0);
+            part_spawn_ground_effect(beam_end_pos, 0x14, spark_size_end, f * 0.2f, 0xFF4080FF, 1, n, &g_zero_vector_l11, 0.0f, 0);
+            part_spawn_ground_effect(pvars->end_size, 0xA, fire_size, f, 0x80CA00CB, 0, n, &g_zero_vector_l11, 0.0f, 0);
+            part_spawn_ground_effect(pvars->end_size, 0xA, spark_size, spark_size_end, 0x7F6F6FFF, 1, -n, &g_zero_vector_l11, 0.0f, 0);
             gfx_add_draw_callback_first(saur_beast_draw_beam, saur);
             if (pvars->light_slot >= 0) {
                 light_entry = &g_point_lights_l11[pvars->light_slot];
@@ -675,7 +675,7 @@ void saur_beast_update_kr(Moby *saur) {
                 f32 beam_end_pos[4] __attribute__((aligned(16)));
                 f32 beam_tip_pos[4] __attribute__((aligned(16)));
                 PointLight *light_entry;
-                f32 f, f4;
+                f32 f, spark_size_end;
                 s32 n;
 
                 pvars->beam_length = pvars->beam_length + 1.0f;
@@ -700,9 +700,9 @@ void saur_beast_update_kr(Moby *saur) {
                 beam_tip_pos[2] -= 0.1f;
                 part_spawn_ground_effect(beam_tip_pos, 0x19, f * 0.3f, f, 0xFF000080, 0, n, &g_zero_vector_l11, 0.0f, 0);
                 n = -n;
-                f4 = f * 0.4f;
-                part_spawn_ground_effect(beam_tip_pos, 5, f * 0.04f, f4, 0x7F6F6FFF, 1, n, &g_zero_vector_l11, 0.0f, 0);
-                part_spawn_ground_effect(beam_tip_pos, 0x14, f4, f * 0.2f, 0xFF4080FF, 1, n, &g_zero_vector_l11, 0.0f, 0);
+                spark_size_end = f * 0.4f;
+                part_spawn_ground_effect(beam_tip_pos, 5, f * 0.04f, spark_size_end, 0x7F6F6FFF, 1, n, &g_zero_vector_l11, 0.0f, 0);
+                part_spawn_ground_effect(beam_tip_pos, 0x14, spark_size_end, f * 0.2f, 0xFF4080FF, 1, n, &g_zero_vector_l11, 0.0f, 0);
                 gfx_add_draw_callback_first(saur_beast_draw_beam, saur);
                 if (pvars->light_slot >= 0) {
                     light_entry = &g_point_lights_l11[pvars->light_slot];

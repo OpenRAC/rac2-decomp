@@ -17,7 +17,7 @@
 
 /* The private data of the object, as far as this file uses it. */
 
-extern void moby_init_spawned_effect_pal(void *);
+extern void moby_init_effect_from_table_pal(void *);
 extern void follower_update_l05_pal(void *);
 extern void moby_spawn_tail_marks_pal(void *);
 extern int g_route_flag_l05 __attribute__((sda));
@@ -37,7 +37,7 @@ void feltzin_route_follower_update_l10_pal(Moby *actor)
         actor->update_dist = 0xFF;
         if (state_get_stored_pointer_value() == 0)
             return;
-        moby_init_spawned_effect_pal(actor);
+        moby_init_effect_from_table_pal(actor);
         if (state->is_active != 0)
             space_add_enemy_kind(actor, (int)moby_reset_counters_and_flag, 0, 0);
         g_route_flag_l05 = 0;

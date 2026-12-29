@@ -28,8 +28,8 @@ int card_prompts_enter_pal(char *key)
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
 extern char *g_ui_l00 __attribute__((sda));
-extern int resident_list_menu_set_selection(int);
-extern int list_menu_selected_row_address_pal(char *);
+extern int ui_update_small_list_menu_pal(int);
+extern int small_list_menu_get_selected_record_pal(char *);
 extern void menu_start_action_pal(void *);
 
 /* Handles input for the save menu page: confirms or closes, passes buttons on, and starts the selected entry action on X (PAL). */
@@ -45,9 +45,9 @@ int title_page_update_pal(void)
     }
     if (flags & 0x900) result = 1;
     else {
-        resident_list_menu_set_selection(flags);
+        ui_update_small_list_menu_pal(flags);
         if (((int)state->pressed_unmasked & 0x40) && g_ui_l00) {
-            char *entry = (char *)list_menu_selected_row_address_pal(g_ui_l00 + 0x3EA78);
+            char *entry = (char *)small_list_menu_get_selected_record_pal(g_ui_l00 + 0x3EA78);
             struct { short unused; short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 0xC);
@@ -65,14 +65,14 @@ int title_page_update_pal(void)
    reached through $gp (-G8), with text id 0xB60 where USA draws 0x2D4F at a scaled y. */
 extern int g_ui_y_offset __attribute__((sda));
 extern void SetupGifPaging(long);
-extern void menu_draw_tab_screen_2_pal(void);
+extern void ui_draw_tab_screen_2_pal(void);
 
 int options_page_draw_pal(void)
 {
     int y;
 
     SetupGifPaging(0);
-    menu_draw_tab_screen_2_pal();
+    ui_draw_tab_screen_2_pal();
     y = 329 - g_ui_y_offset;
     text_draw_right_aligned_small(0x1C7, y, 0x80F0F0F0ULL, (unsigned char *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();

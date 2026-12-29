@@ -25,7 +25,7 @@ extern int g_movie_play_mode __attribute__((sda));
 extern int g_movie_next_size __attribute__((sda));
 extern int g_movie_chunk_state[];
 extern char g_str_movie_name[];
-extern void resident_msg_box_init_short(void *, int);
+extern void resident_msg_box_init_short_alt_pal(void *, int);
 extern int sceGsExecLoadImage(void *,void *);
 extern void mc_update_state_pal(void);
 extern int load_read_disc_with_pause_pal(char *,int,int);
@@ -46,7 +46,7 @@ void mpeg_play_movie_pal(void)
     Stream_5FB8 *stream;
     Display_5FB8 *slot;
     if (g_movie_play_size == 0) {
-        resident_msg_box_init_short(g_str_no_movie_message,-1);
+        resident_msg_box_init_short_alt_pal(g_str_no_movie_message,-1);
         req_flush_queue(g_movie_request_queue);
         game_mode_end(0,0);
         return;

@@ -64,7 +64,7 @@ void initialize_path_moby_group_pal(int group)
         state->start_speed = state->speed;
         state->margin = reciprocal * 3.5f;
         state->path_position = position;
-        vec_clear_128((u8 *)state + 0x20);
+        vec_clear_128((char *)state + 0x20);
         *(float *)((u8 *)state + 0x20) = math_random_signed_float_range(0.0f, *(float *)((u8 *)state + 4));
         *(float *)((u8 *)state + 0x28) = math_random_signed_float_range(0.0f, *(float *)((u8 *)state + 4));
         state->delay_length = (((int)(math_random_int_range(g_spawn_timer_min, g_spawn_timer_max)) * 5 + 2) / 6);

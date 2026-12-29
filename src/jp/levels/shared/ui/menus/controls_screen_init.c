@@ -28,8 +28,8 @@ void vibration_screen_construct_l00_2_jp(UiToggleScreen *object, UiPool *parent)
         holder[3] = 0;
         holder[0] = 0;
     }
-    **(float **)((u8 *)object + 0x2DC) = 255.0f;
-    (*(float **)((u8 *)object + 0x2DC))[1] = 195.0f;
+    *object->position = 255.0f;
+    (object->position)[1] = 195.0f;
     child = &object->prompts.position;
     prompt_bar_init_jp(child, parent, g_prompt_bar_params_a);
     text_a = GetLocalizedString(TEXT_CONTROLS);

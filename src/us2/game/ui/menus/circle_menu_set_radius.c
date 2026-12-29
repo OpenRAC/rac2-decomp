@@ -8,7 +8,7 @@
 void circle_menu_set_radius_us2(UiCircleMenu *menu, f32 radius) { menu->radius = radius; }
 
 /* lot6 -- measured bodies with sizes recorded in the catalogue. */
-void circle_menu_set_entry_mode_us2(u8 *menu, s32 a1, s32 mode) { menu += a1 * 4; *(s32 *)(menu + 0x1C8) = mode; }
+void circle_menu_set_entry_mode_us2(u8 *menu, s32 index, s32 mode) { menu += index * 4; *(s32 *)(menu + 0x1C8) = mode; }
 
 /* Selects an entry in the circle menu if the number is within the entry count. */
 void circle_menu_set_selection_us2(UiCircleMenu *menu, s32 index) { if (index < menu->count) menu->selected = index; }

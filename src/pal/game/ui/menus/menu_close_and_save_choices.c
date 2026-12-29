@@ -15,7 +15,7 @@ extern CollisionHit g_collision_hit;
 extern int g_chosen_items[] __attribute__((sda));
 extern HudFileHeader *g_hud_group_size_table;
 extern Moby *g_vram_frame_base __attribute__((sda));
-extern void level_forward_value_b_pal(int);
+extern void hud_meter_show_pal(int);
 
 /* Closes the pause menu after its fade: runs the widget close callbacks, saves changed weapon choices to the hero state and returns the menu to its idle mode (PAL). */
 void menu_close_and_save_choices_pal(void)
@@ -47,7 +47,7 @@ void menu_close_and_save_choices_pal(void)
         hud_unlink_bank_group(3);
     if (g_hud_group_size_table->bank_address[4])
         hud_unlink_bank_group(4);
-    level_forward_value_b_pal(300);
+    hud_meter_show_pal(300);
     hud_show_bolts_for(150);
     g_menu_system.state = MENU_IS_CLOSING;
     g_menu_system.page_frames = 0;

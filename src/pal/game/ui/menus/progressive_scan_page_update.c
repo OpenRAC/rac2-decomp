@@ -3,7 +3,7 @@
 #include "structs/menu.h"
 #include "game/gameplay.h"
 
-extern int menu_update_progressive_scan_screen_pal(int);
+extern int ui_update_progressive_scan_screen_pal(int);
 
 /* Handles input for a menu page: confirms the selection, closes on a button press, otherwise passes the buttons on (PAL). */
 int progressive_scan_page_update_pal(void) {
@@ -15,18 +15,18 @@ int progressive_scan_page_update_pal(void) {
     if (flags & 0x900)
         result = 1;
     else
-        menu_update_progressive_scan_screen_pal(flags);
+        ui_update_progressive_scan_screen_pal(flags);
     return result;
 }
 
 extern void SetupGifPaging(long);
-extern void menu_draw_progressive_scan_screen_pal(void);
+extern void ui_draw_progressive_scan_screen_pal(void);
 
 /* Draws the progressive scan page of the menu. */
 int progressive_scan_page_draw_pal(void)
 {
   SetupGifPaging(0);
-  menu_draw_progressive_scan_screen_pal();
+  ui_draw_progressive_scan_screen_pal();
   DoGifPaging();
   return 0;
 }

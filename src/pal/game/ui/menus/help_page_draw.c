@@ -4,7 +4,7 @@
 #include "game/gameplay.h"
 
 extern void SetupGifPaging(int);
-extern void menu_draw_tab_screen_pal(void);
+extern void ui_draw_tab_screen_pal(void);
 /* PAL's stored panel text position (455, 293). */
 extern int g_text_right_x_b __attribute__((sda));
 extern int g_text_right_y_b[] __attribute__((sda));
@@ -15,7 +15,7 @@ extern int g_text_right_y_b[] __attribute__((sda));
 int help_page_draw_pal(void)
 {
     SetupGifPaging(0);
-    menu_draw_tab_screen_pal();
+    ui_draw_tab_screen_pal();
     text_draw_right_aligned_small(g_text_right_x_b, g_text_right_y_b[0], 0x80F0F0F0ULL, (u8 *)GetLocalizedString(TEXT_EXIT), -1);
     DoGifPaging();
     return 0;

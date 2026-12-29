@@ -90,7 +90,7 @@ used:
             }
             break;
         }
-        if(*(float *)(ctx)<1.0f) {
+        if(ctx->progress<1.0f) {
             (ctx->frames)++;
             ApproachValue(ctx,0.0f,0.02f);
             if(*(float *)(ctx)>0.0f) obj->rot[2]=fast_subtract_rotations(obj->rot[2],ctx->turns*0.12566371f);

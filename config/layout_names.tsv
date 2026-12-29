@@ -189,14 +189,14 @@ func_PAL_00288638	cam_apply_stick_roll_pal	Scales stick roll by 0.0003490659f an
 func_PAL_00299538	mode_is_two_pal	return g_pal_mode_state[0] == 0x2;
 func_PAL_0029D5E8	msg_box_show_text_id_pal	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
 func_PAL_003388E8	menu_set_word_40_pal	*(s32 *)(a0 + 0x40) = a1;
-func_PAL_00343EC0	list_menu_selected_row_address_pal	int index = small_list_menu_get_selected(object); return *(int *)(object + 0xE8) + index * 20;
+func_PAL_00343EC0	small_list_menu_get_selected_record_pal	int index = small_list_menu_get_selected(object); return *(int *)(object + 0xE8) + index * 20;
 func_PAL_00345618	menu_set_word_360_pal	*(s32 *)(a0 + 0x360) = a1;
 func_PAL_00345620	menu_get_word_360_pal	return *(s32 *)(a0 + 0x360);
 func_PAL_0034F060	menu_set_word_2dc_pal	*(s32 *)(a0 + 0x2dc) = a1;
 func_US2_00299980	mode_is_two_us2	return g_game_mode_words[0] == 0x2;
 func_US2_0029DA88	msg_box_show_text_id_us2	if (g_ui != 0) msg_box_init_localized(g_ui + 0x36F28, first, second, third);
 func_US2_00337A38	menu_set_word_40_us2	*(s32 *)(a0 + 0x40) = a1;
-func_US2_00342D68	list_menu_selected_row_address_us2	int index = small_list_menu_get_selected(object); return *(int *)(object + 0xE8) + index * 20;
+func_US2_00342D68	small_list_menu_get_selected_record_us2	int index = small_list_menu_get_selected(object); return *(int *)(object + 0xE8) + index * 20;
 func_US2_003444C0	menu_set_word_360_us2	*(s32 *)(a0 + 0x360) = a1;
 func_US2_003444C8	menu_get_word_360_us2	return *(s32 *)(a0 + 0x360);
 func_US2_00348E10	menu_set_words_b8_bc_us2	*(s32 *)(a0 + 0xB8) = a1; *(s32 *)(a0 + 0xBC) = a2;

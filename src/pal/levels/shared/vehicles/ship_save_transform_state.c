@@ -28,15 +28,15 @@ void ship_save_transform_state_pal(void)
 {
     ShipSaveTransformState *state = (char *)g_camera_l05.current;
 
-    if (state->unk_86 != 0x19)
+    if (((Camera *)state)->id != 0x19)
         return;
     ship_camera_init_pal(state);
     g_ship_saved_position = *(VecQuad *)(&state->g_ship_saved_position);
-    g_ship_saved_matrix_row0 = *(VecQuad *)(&state->unk_00);
-    g_ship_saved_matrix_row1 = *(VecQuad *)(&state->unk_10);
-    g_ship_saved_matrix_row2 = *(VecQuad *)(&state->unk_20);
+    g_ship_saved_matrix_row0 = *(VecQuad *)((Camera *)state)->basis[0];
+    g_ship_saved_matrix_row1 = *(VecQuad *)((Camera *)state)->basis[1];
+    g_ship_saved_matrix_row2 = *(VecQuad *)((Camera *)state)->basis[2];
     {
-        ShipCameraInfo *sub = g_camera_defs_l05[state->unk_84].info;
+        ShipCameraInfo *sub = g_camera_defs_l05[((Camera *)state)->def_index].info;
         char *dst = g_moby_pool_start_l05[sub->ship_moby].position;
 
         vec_copy(dst, &state->g_ship_saved_position);

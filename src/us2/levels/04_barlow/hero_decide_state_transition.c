@@ -81,7 +81,7 @@ void hero_start_move_state_walk_or_run(s32 a0);
 s32 hero_try_start_transition(void);
 s32 hero_try_start_ledge_move(void);
 s32 hero_check_fall_transition(void);
-s32 hero_select_context_action_us2(void);
+s32 ProcessHeroEquippedItemInput_us2(void);
 s32 hero_try_start_move_from_buffer(s32 arg0, s32 arg1);
 void hero_update_walk_anim_speed(void);
 void hero_end_fidget(void);
@@ -144,7 +144,7 @@ void hero_decide_state_transition_l04_us2(void) {
             goto end;
         }
     }
-    if (hero_select_context_action_us2() != 0) {
+    if (ProcessHeroEquippedItemInput_us2() != 0) {
         goto end;
     }
     if ((hero_check_fall_transition() != 0) || (hero_try_start_ledge_move() != 0) || (hero_try_start_transition() != 0)) {
