@@ -10,7 +10,7 @@
 #include "structs/vector.h"
 
 /* Creates a Gravity Bomb projectile at the given position with the given direction and random spin. */
-char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *direction)
+char *gravity_bomb_spawn_projectile_pal(Moby *owner, char *position, char *direction)
 {
     Moby *object = CreateMoby(MOBY_CLASS_GRAVITY_BOMB_PROJECTILE);
     GravityBombVars *state;

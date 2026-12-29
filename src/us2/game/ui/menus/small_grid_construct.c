@@ -80,6 +80,6 @@ u8 *tab_screen_construct_us2(UiTabScreen *self) {
 }
 
 /* stores three consecutive words; byte-identical across all 27 levels. */
-void tab_screen_set_tables_us2(UiTabScreen *menu, s32 tables_first, s32 tables_second, s32 tables_third) { *(s32 *)menu->tab_rows = tables_first; *(s32 *)&menu->tab_rows[1] = tables_second; *(s32 *)&menu->tab_rows[2] = tables_third; }
+void tab_screen_set_tables_us2(UiTabScreen *menu, void *tables_first, void *tables_second, void *tables_third) { *(s32 *)menu->tab_rows = tables_first; *(s32 *)&menu->tab_rows[1] = tables_second; *(s32 *)&menu->tab_rows[2] = tables_third; }
 
 void tab_screen_set_enabled_us2(UiTabScreen *menu, s32 enabled) { menu->enabled = enabled; }

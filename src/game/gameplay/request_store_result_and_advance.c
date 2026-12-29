@@ -242,8 +242,8 @@ void ClearPadInput(PadState *pad) {
 /* Updates both controller ports. */
 /* rac1-decomp src/game/render/tiefunc.c: light_ties_both_halves() */
 void pad_poll_ports(void) {
-    poll_pad_device_state(g_pad_state);
-    poll_pad_device_state(g_pad_device_state);
+    poll_pad_device_state(&g_pad_state);
+    poll_pad_device_state(&g_pad_device_state);
 }
 
 /* Original assembly: a `j` with a trapping `addi $a1,$zero,0` in its delay slot; the compiler emits only addiu. */
