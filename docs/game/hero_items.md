@@ -126,7 +126,8 @@ of target (`enum SwingshotState` in `include/pvars/swingshot.h`):
 ## Left over from RAC1
 
 Two items have a row in the table but no name, icon or ammo, and no level has code for their mobys. The moby class says
-what they are: RAC1 has the same class in every level.
+what they are: RAC1 has the same class in every level. The other cut weapons are in
+[cut_content.md](cut_content.md#weapons).
 
 | Item | What | Class | What the row still has |
 |---|---|---|---|

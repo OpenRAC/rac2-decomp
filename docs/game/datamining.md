@@ -1,7 +1,7 @@
 # Left in the game
 
 Things on the USA disc (v1.01) that the player never sees: messages of the developers, texts that nothing asks for, and
-numbers with nothing behind them.
+numbers with nothing behind them. The cut weapons, missions and objects are in [cut_content.md](cut_content.md).
 
 How it was looked up: the strings come from the executable and from the data of each level program. The texts come from
 the English text file of the disc. A text counts as **not used** here when its number is not in the executable and not in
@@ -73,8 +73,9 @@ place when the demo for the E3 show was taken out.
 
 ## Numbers with nothing behind them
 
-- **Items.** The items 11, 15, 33 and 34 have a row in the weapon table but no name. Item 40 is a second Sheepinator and
-  item 52 a second pair of Grindboots ([`enum ItemId`](../../include/enums/item_id.h)).
+- **Items.** The items 11, 15, 33, 34 and 35 have a row in the weapon table but no name, and item 40 is a second
+  Sheepinator. What is left of each is in [cut_content.md](cut_content.md#weapons). Item 52 has the name of the Grindboots,
+  but it is used: it is what the hero wears on the feet when nothing else is chosen (`ApplyHeroEquipmentRequest`).
 - **Level 21.** The disc has no level with this number. The file `G/LEVEL21.WAD` holds the museum, and its own number is
   30. The warp ring and the menu still ask for 21, and the museum's code tests for both numbers.
 - **Level 51.** v2.00 has a new test for a level 51 at the TV screens (class 0xFA0) in most levels. No level of the disc
